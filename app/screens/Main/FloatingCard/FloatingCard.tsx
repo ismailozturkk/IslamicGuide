@@ -19,7 +19,7 @@ const { width } = Dimensions.get("window");
 // Kart genişliğini ayarlıyoruz: Ekranın yarısı - kenar boşlukları
 const CARD_WIDTH = width / 2 - 20;
 export default function App() {
-  const [item, setItem] = React.useState(null);
+  const [ayetItem, setAyetItem] = React.useState(null);
 
   const FloatingCard = ({ item, index }) => {
     // index'i aldık (farklı animasyon süresi için)
@@ -66,7 +66,7 @@ export default function App() {
       );
 
       setTimeout(() => {
-        if (item == null) {
+        if (ayetItem) {
           loopY.stop();
           loopX.stop();
         } else {
@@ -74,7 +74,7 @@ export default function App() {
           loopX.start();
         }
       }, delay);
-    }, []);
+    }, [ayetItem]);
 
     // İkili görünümde kartlar birbirine girmesin diye hareket aralığını biraz azalttım
     const translateY = floatY.interpolate({
@@ -99,7 +99,7 @@ export default function App() {
         <TouchableOpacity
           style={styles.glassCard}
           activeOpacity={0.9}
-          onPress={() => setItem(item)}
+          onPress={() => setAyetItem(item)}
         >
           <Text style={styles.ayetText}>"{item.text}"</Text>
           <Text style={styles.surahText}>— {item.surah}</Text>
@@ -167,10 +167,10 @@ export default function App() {
         showsVerticalScrollIndicator={false}
       />
 
-      {item && (
+      {ayetItem && (
         <TouchableOpacity
           activeOpacity={1}
-          onPress={() => setItem(null)}
+          onPress={() => setAyetItem(null)}
           style={{
             position: "absolute",
             bottom: 0,
@@ -198,10 +198,10 @@ export default function App() {
               fontStyle: "italic",
             }}
           >
-            " {item?.text} "
+            " {ayetItem?.text} "
           </Text>
           <Text style={{ color: "#aaccff", textAlign: "center", fontSize: 16 }}>
-            — {item?.surah}
+            — {ayetItem?.surah}
           </Text>
         </TouchableOpacity>
       )}
