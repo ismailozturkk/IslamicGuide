@@ -1,0 +1,65 @@
+import IconSymbol from "@/components/IconSymbol";
+import React, { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+const TimeTracking = () => {
+  const [timeTrack, setTimeTrack] = useState([]);
+  const toggleSayi = (number) => {
+    setTimeTrack((prev) => {
+      if (prev.includes(number)) {
+        // Sayı varsa çıkar (Silme)
+        return prev.filter((item) => item !== number);
+      } else {
+        // Sayı yoksa ekle (Ekleme)
+        return [...prev, number];
+      }
+    });
+  };
+  return (
+    <View>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          backgroundColor: "#1e293b",
+          marginHorizontal: 15,
+          paddingVertical: 5,
+          paddingHorizontal: 5,
+          borderRadius: 20,
+        }}
+      >
+        <TouchableOpacity
+          style={{
+            justifyContent: "center",
+            alignItems: "center",
+
+            gap: 5,
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderRadius: 15,
+            backgroundColor: "#334155",
+            borderWidth: 1,
+            borderColor: timeTrack.includes(0) ? "#41ffc0c5" : "#ff5e5eff",
+          }}
+          onPress={() => {
+            toggleSayi(0);
+          }}
+        >
+          <IconSymbol
+            family="Ionicons"
+            name="radio-button-on"
+            size={24}
+            color={timeTrack.includes(0) ? "#41ffc0c5" : "#ff5e5eff"}
+          />
+          <Text style={{ color: "white" }}>Sabah</Text>
+        </TouchableOpacity>
+      </View>
+      <Text>TimeTracking</Text>
+    </View>
+  );
+};
+
+export default TimeTracking;
+
+const styles = StyleSheet.create({});

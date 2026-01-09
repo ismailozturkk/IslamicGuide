@@ -1,0 +1,26 @@
+import React from "react";
+import { StyleSheet, Text, View } from "react-native";
+
+const Hadiths = () => {
+  return (
+    <View style={{ paddingVertical: 15 }}>
+      <View style={{ backgroundColor: "#1e293b" }}>
+        <View>
+          <Text style={styles.text}>Günün Hadisi</Text>
+        </View>
+        <View>
+          <Text style={styles.text}>
+            "İslam beş şey üzerine kuruludur: Allah'tan başka ilah olmadığına ve
+            Muhammed'in O'nun peygamberi olduğuna şehadet etmek, namaz kılmak,
+            zekat vermek, Ramazan orucunu tutmak ve hacca gitmek."
+          </Text>
+        </View>
+        <Text style={styles.text}>Hadiths</Text>
+      </View>
+    </View>
+  );
+};
+
+export default Hadiths;
+
+const styles = StyleSheet.create({ text: { color: "white" } });

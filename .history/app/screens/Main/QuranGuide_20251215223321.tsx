@@ -1,0 +1,27 @@
+import React from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import QuranProvision from "../QuranProvision.json";
+const QuranGuide = () => {
+  const veri = QuranProvision;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+      <FlatList
+        data={veri}
+        keyExtractor={(item, index) => item.id.toString() + index}
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item, index }) => (
+          <View>
+            <Text>{item.topic}</Text>
+            <Text>{item.id}</Text>
+            <Text>{item.reference}</Text>
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+};
+
+export default QuranGuide;
+
+const styles = StyleSheet.create({});

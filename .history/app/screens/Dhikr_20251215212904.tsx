@@ -1,0 +1,193 @@
+import React, { useRef, useState } from "react";
+import {
+  Animated,
+  Dimensions,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import * as Progress from "react-native-progress";
+
+const { width } = Dimensions.get("window");
+const COLORS = ["#2E86C1", "#28B463", "#884EA0", "#D35400", "#dddf67ff"];
+
+export default function DhikrScreen() {
+  const [count, setCount] = useState(0);
+  const [colorIndex, setColorIndex] = useState(0);
+
+  // Animasyon Değerleri
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const rippleAnim = useRef(new Animated.Value(0)).current;
+
+  const handlePress = () => {
+    setCount((c) => c + 1);
+    if (count >= 32) {
+      setCount(0);
+      setColorIndex(0);
+    }
+
+    setColorIndex((prev) => (prev + 1) % COLORS.length);
+
+    // Buton "Tık" Animasyonu
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 0.9,
+        duration: 50,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 3,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Dalga (Ripple) Animasyonu
+    rippleAnim.setValue(0);
+    Animated.timing(rippleAnim, {
+      toValue: 1,
+      duration: 600,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const currentColor = COLORS[colorIndex];
+
+  return (
+    <View style={[styles.container, { backgroundColor: currentColor + "00" }]}>
+      <Text style={[styles.title, { color: "#28B463" }]}>1</Text>
+
+      <View style={styles.centerContainer}>
+        {/* DÜZELTME BURADA: 
+           pointerEvents="none" ekleyerek bu halkanın tıklamayı engellemesini önledik.
+        */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.circle,
+            styles.ripple,
+            {
+              backgroundColor: currentColor,
+              opacity: rippleAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0.6, 0],
+              }),
+              transform: [
+                {
+                  scale: rippleAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [1, 2.5],
+                  }),
+                },
+              ],
+            },
+          ]}
+        />
+
+        {/* Buton Alanı */}
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={handlePress}
+          style={styles.touchableArea}
+        >
+          <Animated.View
+            style={[
+              styles.circle,
+              styles.mainButton,
+              {
+                backgroundColor: "#111",
+                transform: [{ scale: scaleAnim }],
+                shadowColor: currentColor,
+                shadowOffset: { width: 0, height: 10 },
+                shadowOpacity: 0.3,
+                shadowRadius: 10,
+                // Android için elevation şarttır
+                elevation: 50,
+              },
+            ]}
+          >
+            <Progress.Circle
+              progress={count / 33}
+              borderWidth={0}
+              thickness={10}
+              color={currentColor}
+              size={200}
+              style={{ position: "absolute", zIndex: 1 }}
+            />
+            <Text style={styles.countText}>{count}</Text>
+            <Text style={styles.subText}>BAS</Text>
+          </Animated.View>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity
+        onPress={() => {
+          setCount(0);
+          setColorIndex(0);
+        }}
+      >
+        <Text style={[styles.resetText, { color: "#28B463" }]}>Sıfırla</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "space-around",
+    alignItems: "center",
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: "bold",
+    marginTop: 50,
+  },
+  centerContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    width: "100%", // Tıklama alanı için genişlik
+    height: "100%", // Tıklama alanı için yükseklik
+  },
+  circle: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 200,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  touchableArea: {
+    // Butonun tıklama alanını garantiye almak için zIndex ekledik
+    zIndex: 10,
+    elevation: 10,
+  },
+  mainButton: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    // Android için elevation şarttır
+    elevation: 10,
+  },
+  ripple: {
+    position: "absolute",
+    zIndex: 0, // En altta kalsın
+  },
+  countText: {
+    fontSize: 60,
+    color: "#FFF",
+    fontWeight: "bold",
+  },
+  subText: {
+    fontSize: 14,
+    color: "#EEE",
+    marginTop: -5,
+  },
+  resetText: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 50,
+    padding: 10,
+  },
+});

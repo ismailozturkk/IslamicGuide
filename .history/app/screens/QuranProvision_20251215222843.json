@@ -1,0 +1,602 @@
+[
+  {
+    "id": 1,
+    "topic": "Abdestin Farzları",
+    "reference": "Maide Suresi, 6. Ayet",
+    "note": "Ey iman edenler! Namaza kalkacağınız zaman yüzlerinizi, dirseklere kadar ellerinizi yıkayın; başlarınızı meshedin, topuklara kadar ayaklarınızı yıkayın."
+  },
+  {
+    "id": 2,
+    "topic": "Gusül (Boy) Abdesti",
+    "reference": "Maide Suresi, 6. Ayet",
+    "note": "Eğer cünüp iseniz, iyice temizlenin (yıkanın)."
+  },
+  {
+    "id": 3,
+    "topic": "Teyemmüm",
+    "reference": "Nisa Suresi, 43. Ayet",
+    "note": "Su bulamazsanız temiz toprakla teyemmüm edin; yüzlerinizi ve ellerinizi onunla meshedin."
+  },
+  {
+    "id": 4,
+    "topic": "Namazın Farziyeti",
+    "reference": "Nisa Suresi, 103. Ayet",
+    "note": "Şüphesiz namaz, müminler üzerine belirli vakitlerde yazılı bir farzdır."
+  },
+  {
+    "id": 5,
+    "topic": "Cuma Namazı",
+    "reference": "Cuma Suresi, 9. Ayet",
+    "note": "Ey iman edenler! Cuma günü namaz için çağrı yapıldığı zaman, hemen Allah'ı anmaya koşun ve alışverişi bırakın."
+  },
+  {
+    "id": 6,
+    "topic": "Kıbleye Yönelme",
+    "reference": "Bakara Suresi, 144. Ayet",
+    "note": "Artık yüzünü Mescid-i Haram tarafına çevir. (Ey müminler!) Siz de nerede olursanız olun, (namazda) yüzünüzü o tarafa çevirin."
+  },
+  {
+    "id": 7,
+    "topic": "Zekat Emri",
+    "reference": "Bakara Suresi, 43. Ayet",
+    "note": "Namazı dosdoğru kılın, zekâtı verin ve rükû edenlerle beraber siz de rükû edin."
+  },
+  {
+    "id": 8,
+    "topic": "Zekat Verilecek Yerler",
+    "reference": "Tevbe Suresi, 60. Ayet",
+    "note": "Sadakalar (zekâtlar), Allah’tan bir farz olarak ancak fakirler, düşkünler, zekât toplayan memurlar, kalpleri İslâm’a ısındırılacak olanlar, köleler, borçlular, Allah yolunda cihad edenler ve yolda kalmış yolcular içindir."
+  },
+  {
+    "id": 9,
+    "topic": "Oruç Emri",
+    "reference": "Bakara Suresi, 183. Ayet",
+    "note": "Ey iman edenler! Allah’a karşı gelmekten sakınmanız için oruç, sizden öncekilere farz kılındığı gibi, size de farz kılındı."
+  },
+  {
+    "id": 10,
+    "topic": "Hac İbadeti",
+    "reference": "Al-i İmran Suresi, 97. Ayet",
+    "note": "Yoluna gücü yetenlerin o evi haccetmesi, Allah’ın insanlar üzerindeki bir hakkıdır."
+  },
+  {
+    "id": 11,
+    "topic": "Faiz Yasağı",
+    "reference": "Bakara Suresi, 275. Ayet",
+    "note": "Allah alışverişi helal, faizi haram kıldı. Kim kendisine Rabbinden bir öğüt gelir de faizden vazgeçerse, geçmişte olan kendisinindir."
+  },
+  {
+    "id": 12,
+    "topic": "Borçlanma Hukuku",
+    "reference": "Bakara Suresi, 282. Ayet",
+    "note": "Ey iman edenler! Belirlenmiş bir süre için birbirinize borçlandığınız vakit onu yazın. Aranızda bir yazıcı adaletle yazsın."
+  },
+  {
+    "id": 13,
+    "topic": "Ölçü ve Tartı",
+    "reference": "Mutaffifin Suresi, 1-3. Ayet",
+    "note": "Ölçüde ve tartıda hile yapanların vay haline! Onlar insanlardan bir şey ölçüp aldıkları zaman tam ölçerler; fakat kendileri onlara bir şey ölçüp yahut tartıp verdikleri zaman eksik yaparlar."
+  },
+  {
+    "id": 14,
+    "topic": "Rüşvet Yasağı",
+    "reference": "Bakara Suresi, 188. Ayet",
+    "note": "Mallarınızı aranızda haksız sebeplerle yemeyin. Kendiniz bilip dururken, insanların mallarından bir kısmını haram yollardan yemek için o malları hakimlere (idarecilere veya mahkeme heyetine rüşvet olarak) vermeyin."
+  },
+  {
+    "id": 15,
+    "topic": "Yetim Malı",
+    "reference": "Nisa Suresi, 10. Ayet",
+    "note": "Haksızlıkla yetimlerin mallarını yiyenler şüphesiz karınlarına ancak ateş tıkınmış olurlar; zaten onlar alevlenmiş ateşe gireceklerdir."
+  },
+  {
+    "id": 16,
+    "topic": "Helal Gıdalar",
+    "reference": "Maide Suresi, 4. Ayet",
+    "note": "Sana, kendilerine nelerin helâl kılındığını soruyorlar. De ki: 'Size temiz ve hoş olan şeyler helâl kılındı.'"
+  },
+  {
+    "id": 17,
+    "topic": "Domuz Eti ve Leş Yasağı",
+    "reference": "Maide Suresi, 3. Ayet",
+    "note": "Ölü (leş), kan, domuz eti, Allah’tan başkası adına boğazlanan... size haram kılındı."
+  },
+  {
+    "id": 18,
+    "topic": "İçki ve Kumar",
+    "reference": "Maide Suresi, 90. Ayet",
+    "note": "Ey iman edenler! (Aklı örten) içki (ve benzeri şeyler), kumar, dikili taşlar ve fal okları ancak, şeytan işi birer pisliktir. Onlardan kaçının ki kurtuluşa eresiniz."
+  },
+  {
+    "id": 19,
+    "topic": "Evlenme Yasağı Olanlar",
+    "reference": "Nisa Suresi, 23. Ayet",
+    "note": "Size şunlarla evlenmek haram kılındı: Analarınız, kızlarınız, kız kardeşleriniz, halalarınız, teyzeleriniz, erkek kardeş kızları, kız kardeş kızları, sizi emziren sütanneleriniz, sütkardeşleriniz..."
+  },
+  {
+    "id": 20,
+    "topic": "Mehir Hakkı",
+    "reference": "Nisa Suresi, 4. Ayet",
+    "note": "Kadınlara mehirlerini gönül rızası ile (cömertçe) verin."
+  },
+  {
+    "id": 21,
+    "topic": "Erkeğin Aile Reisliği",
+    "reference": "Nisa Suresi, 34. Ayet",
+    "note": "Allah’ın kimini kimine üstün kılmasından ötürü ve mallarından harcamalarından dolayı erkekler kadınlar üzerinde koruyup kollayıcıdırlar."
+  },
+  {
+    "id": 22,
+    "topic": "Evlilikte Geçimsizlik",
+    "reference": "Nisa Suresi, 35. Ayet",
+    "note": "Eğer karı-kocanın arasının açılmasından endişe ederseniz, erkeğin ailesinden bir hakem, kadının ailesinden bir hakem gönderin."
+  },
+  {
+    "id": 23,
+    "topic": "Boşanma (Talak)",
+    "reference": "Talak Suresi, 1. Ayet",
+    "note": "Kadınları boşadığınız zaman iddetlerini gözeterek boşayın ve iddeti de sayın."
+  },
+  {
+    "id": 24,
+    "topic": "İddet Süresi (Boşanma)",
+    "reference": "Bakara Suresi, 228. Ayet",
+    "note": "Boşanmış kadınlar, kendi başlarına (evlenmeden) üç ay hali (hayız veya temizlik müddeti) beklerler."
+  },
+  {
+    "id": 25,
+    "topic": "Nafaka",
+    "reference": "Talak Suresi, 7. Ayet",
+    "note": "Varlıklı olan kimse, nafakayı varlığına göre versin; rızkı daralmış bulunan da Allah’ın kendisine verdiğinden versin."
+  },
+  {
+    "id": 26,
+    "topic": "Emzirme Süresi",
+    "reference": "Bakara Suresi, 233. Ayet",
+    "note": "Emzirmeyi tamamlamak isteyenler için anneler çocuklarını iki tam yıl emzirirler."
+  },
+  {
+    "id": 27,
+    "topic": "Miras (Çocuklar)",
+    "reference": "Nisa Suresi, 11. Ayet",
+    "note": "Allah, çocuklarınız hakkında, erkeğe iki dişinin payı kadarını emreder."
+  },
+  {
+    "id": 28,
+    "topic": "Miras (Eşler)",
+    "reference": "Nisa Suresi, 12. Ayet",
+    "note": "Yapacakları vasiyetten ve borçtan sonra, eşlerinizin, eğer çocukları yoksa, bıraktıklarının yarısı sizindir."
+  },
+  {
+    "id": 29,
+    "topic": "Vasiyet",
+    "reference": "Bakara Suresi, 180. Ayet",
+    "note": "Birinize ölüm geldiği zaman, eğer bir hayır (mal) bırakacaksa anaya, babaya ve yakınlara uygun bir biçimde vasiyet etmek, Allah’tan sakınanlar üzerine bir hak olarak farz kılındı."
+  },
+  {
+    "id": 30,
+    "topic": "Kısas Cezası",
+    "reference": "Bakara Suresi, 178. Ayet",
+    "note": "Ey iman edenler! Öldürülenler hakkında size kısas farz kılındı. Hüre hür, köleye köle, kadına kadın (kısas edilir)."
+  },
+  {
+    "id": 31,
+    "topic": "Hırsızlık Cezası",
+    "reference": "Maide Suresi, 38. Ayet",
+    "note": "Hırsızlık eden erkek ve hırsızlık eden kadının, yaptıklarına karşılık Allah’tan bir ceza olarak ellerini kesin."
+  },
+  {
+    "id": 32,
+    "topic": "Zina Cezası",
+    "reference": "Nur Suresi, 2. Ayet",
+    "note": "Zina eden kadın ve zina eden erkekten her birine yüz sopa vurun."
+  },
+  {
+    "id": 33,
+    "topic": "İftira Cezası (Kazf)",
+    "reference": "Nur Suresi, 4. Ayet",
+    "note": "Namuslu kadınlara zina isnadında bulunup, sonra (bunu ispat için) dört şahit getiremeyenlere seksen sopa vurun ve artık onların şahitliğini asla kabul etmeyin."
+  },
+  {
+    "id": 34,
+    "topic": "Yol Kesme ve Terör",
+    "reference": "Maide Suresi, 33. Ayet",
+    "note": "Allah’a ve Resûlüne savaş açanların ve yeryüzünde bozgunculuk çıkarmaya çalışanların cezası; ancak öldürülmeleri, yahut asılmaları veya ellerinin ve ayaklarının çaprazlama kesilmesi, yahut o yerden sürülmeleridir."
+  },
+  {
+    "id": 35,
+    "topic": "Tesettür (Başörtüsü)",
+    "reference": "Nur Suresi, 31. Ayet",
+    "note": "Mümin kadınlara da söyle... Başörtülerini yakalarının üzerine salsınlar."
+  },
+  {
+    "id": 36,
+    "topic": "Cilbab (Dış Örtü)",
+    "reference": "Ahzab Suresi, 59. Ayet",
+    "note": "Ey Peygamber! Hanımlarına, kızlarına ve müminlerin kadınlarına söyle, (dışarı çıktıkları zaman) dış örtülerini üstlerine alsınlar."
+  },
+  {
+    "id": 37,
+    "topic": "Gözü Haramdan Sakınma",
+    "reference": "Nur Suresi, 30. Ayet",
+    "note": "Mümin erkeklere söyle, gözlerini haramdan sakınsınlar ve iffetlerini korusunlar."
+  },
+  {
+    "id": 38,
+    "topic": "Evlere İzinle Girme",
+    "reference": "Nur Suresi, 27. Ayet",
+    "note": "Ey iman edenler! Kendi evlerinizden başka evlere, geldiğinizi hissettirip (izin alıp) ev sahiplerine selam vermeden girmeyin."
+  },
+  {
+    "id": 39,
+    "topic": "Selamlaşma",
+    "reference": "Nisa Suresi, 86. Ayet",
+    "note": "Size bir selâm verildiği zaman, ondan daha güzeliyle veya aynı selâmla karşılık verin."
+  },
+  {
+    "id": 40,
+    "topic": "Anne Babaya İyilik",
+    "reference": "İsra Suresi, 23. Ayet",
+    "note": "Rabbin, kendisinden başkasına asla ibadet etmemenizi, anaya babaya iyi davranmanızı kesin olarak emretti. Onlardan biri veya her ikisi senin yanında yaşlanırlarsa, sakın onlara 'of!' bile deme."
+  },
+  {
+    "id": 41,
+    "topic": "Gıybet ve Tecessüs",
+    "reference": "Hucurat Suresi, 12. Ayet",
+    "note": "Ey iman edenler! Zannın çoğundan sakının... Birbirinizin kusurunu araştırmayın (tecessüs etmeyin). Biriniz diğerinizi arkasından çekiştirmesin (gıybet etmesin)."
+  },
+  {
+    "id": 42,
+    "topic": "Alay Etme Yasağı",
+    "reference": "Hucurat Suresi, 11. Ayet",
+    "note": "Ey iman edenler! Bir topluluk bir diğerini alaya almasın... Birbirinizi karalamayın, birbirinizi (kötü) lakaplarla çağırmayın."
+  },
+  {
+    "id": 43,
+    "topic": "Adaletle Hükmetme",
+    "reference": "Nisa Suresi, 58. Ayet",
+    "note": "Allah size, emanetleri mutlaka ehline vermenizi ve insanlar arasında hükmettiğiniz zaman adaletle hükmetmenizi emreder."
+  },
+  {
+    "id": 44,
+    "topic": "Yalancı Şahitlik Yasağı",
+    "reference": "Hac Suresi, 30. Ayet",
+    "note": "Yalan sözden (ve yalancı şahitlikten) sakının."
+  },
+  {
+    "id": 45,
+    "topic": "Şahitlikten Kaçınmama",
+    "reference": "Bakara Suresi, 283. Ayet",
+    "note": "Şahitliği gizlemeyin. Kim onu gizlerse, şüphesiz onun kalbi günahkârdır."
+  },
+  {
+    "id": 46,
+    "topic": "Ahit (Söz) Tutma",
+    "reference": "İsra Suresi, 34. Ayet",
+    "note": "Verdiğiniz sözü de yerine getirin. Çünkü söz (veren sözünden) sorumludur."
+  },
+  {
+    "id": 47,
+    "topic": "Yemin Kefareti",
+    "reference": "Maide Suresi, 89. Ayet",
+    "note": "Allah, kasıtsız olarak ağzınızdan çıkıveren yeminlerinizden dolayı sizi sorumlu tutmaz, fakat bilerek yaptığınız yeminlerden dolayı sizi sorumlu tutar."
+  },
+  {
+    "id": 48,
+    "topic": "Savaş Hukuku (Savunma)",
+    "reference": "Bakara Suresi, 190. Ayet",
+    "note": "Sizinle savaşanlara karşı Allah yolunda siz de savaşın. Ancak aşırı gitmeyin (haksız saldırıda bulunmayın)."
+  },
+  {
+    "id": 49,
+    "topic": "Ganimet Hukuku",
+    "reference": "Enfal Suresi, 41. Ayet",
+    "note": "Bilin ki, ganimet olarak aldığınız herhangi bir şeyin beşte biri mutlaka Allah’a, Peygamber’e, onun yakınlarına, yetimlere, yoksullara ve yolculara aittir."
+  },
+  {
+    "id": 50,
+    "topic": "Tövbe",
+    "reference": "Tahrim Suresi, 8. Ayet",
+    "note": "Ey iman edenler! Allah’a içtenlikle tövbe edin. Umulur ki, Rabbiniz kötülüklerinizi örter."
+  },
+  {
+    "id": 51,
+    "topic": "Müşrikle Evlilik Yasağı",
+    "reference": "Bakara Suresi, 221. Ayet",
+    "note": "İman etmedikçe putperest kadınlarla evlenmeyin. İman etmedikçe putperest erkekleri de (kızlarınızla) evlendirmeyin."
+  },
+  {
+    "id": 52,
+    "topic": "Dinde Zorlama Yoktur",
+    "reference": "Bakara Suresi, 256. Ayet",
+    "note": "Dinde zorlama yoktur. Çünkü doğruluk sapıklıktan iyice ayrılmıştır."
+  },
+  {
+    "id": 53,
+    "topic": "Borçluya Mühlet Verme",
+    "reference": "Bakara Suresi, 280. Ayet",
+    "note": "Eğer borçlu darlık içindeyse, ona eli genişleyinceye kadar mühlet verin."
+  },
+  {
+    "id": 54,
+    "topic": "İyiliği Emretme",
+    "reference": "Al-i İmran Suresi, 104. Ayet",
+    "note": "Sizden, hayra çağıran, iyiliği emredip kötülüğü meneden bir topluluk bulunsun."
+  },
+  {
+    "id": 55,
+    "topic": "Cimrilik",
+    "reference": "Al-i İmran Suresi, 180. Ayet",
+    "note": "Allah’ın lütfundan kendilerine verdiği şeylerde cimrilik gösterenler, bunun kendileri için bir hayır olduğunu sanmasınlar."
+  },
+  {
+    "id": 56,
+    "topic": "Yetimlerin Mallarını Teslim (Rüşt)",
+    "reference": "Nisa Suresi, 6. Ayet",
+    "note": "Yetimleri deneyin. Evlenme çağına erdiklerinde, eğer reşit olduklarını görürseniz, mallarını kendilerine verin."
+  },
+  {
+    "id": 57,
+    "topic": "Eşlerle İyi Geçim",
+    "reference": "Nisa Suresi, 19. Ayet",
+    "note": "Onlarla (kadınlarınızla) iyi geçinin. Eğer onlardan hoşlanmadıysanız, olabilir ki, siz bir şeyden hoşlanmazsınız da Allah onda pek çok hayır yaratmış olur."
+  },
+  {
+    "id": 58,
+    "topic": "İntihar ve Haksız Yere Can Alma",
+    "reference": "Nisa Suresi, 29. Ayet",
+    "note": "Kendi kendinizi öldürmeyin. Şüphesiz Allah size karşı çok merhametlidir."
+  },
+  {
+    "id": 59,
+    "topic": "Gösteriş (Riya)",
+    "reference": "Nisa Suresi, 38. Ayet",
+    "note": "Allah’a ve ahiret gününe inanmadıkları halde mallarını, insanlara gösteriş olsun diye harcayanları da Allah sevmez."
+  },
+  {
+    "id": 60,
+    "topic": "Selamlaşma Güvenliği",
+    "reference": "Nisa Suresi, 94. Ayet",
+    "note": "Size selam verene, dünya hayatının geçici menfaatine göz dikerek 'Sen mümin değilsin' demeyin."
+  },
+  {
+    "id": 61,
+    "topic": "Çok Eşlilikte Adalet",
+    "reference": "Nisa Suresi, 129. Ayet",
+    "note": "Ne kadar uğraşırsanız uğraşın, kadınlar arasında adaleti tam olarak sağlayamazsınız. Öyleyse birine büsbütün gönül verip öbürünü (kocası hem var hem yokmuş gibi) askıda bırakmayın."
+  },
+  {
+    "id": 62,
+    "topic": "Kötü Sözü Açıklama",
+    "reference": "Nisa Suresi, 148. Ayet",
+    "note": "Allah, zulme uğrayanların dışında, çirkin sözün açıkça söylenmesini sevmez."
+  },
+  {
+    "id": 63,
+    "topic": "Avlanma Hukuku",
+    "reference": "Maide Suresi, 4. Ayet",
+    "note": "Allah’ın size öğrettiği bilgi ile eğittiğiniz avcı hayvanların, sizin için yakaladıklarından yiyin ve üzerine Allah’ın adını anın."
+  },
+  {
+    "id": 64,
+    "topic": "Allah'ın İndirdiğiyle Hükmetmek",
+    "reference": "Maide Suresi, 44. Ayet",
+    "note": "Kim Allah’ın indirdiği ile hükmetmezse işte onlar kâfirlerin ta kendileridir."
+  },
+  {
+    "id": 65,
+    "topic": "Yemin Kefareti Detayı",
+    "reference": "Maide Suresi, 89. Ayet",
+    "note": "Yeminin kefareti, ailenize yedirdiğinizin ortalamasından on düşkünü doyurmak yahut giydirmek ya da bir köle azat etmektir."
+  },
+  {
+    "id": 66,
+    "topic": "İhramlıyken Av Yasağı",
+    "reference": "Maide Suresi, 95. Ayet",
+    "note": "Ey iman edenler! İhramlı iken (karada) av hayvanı öldürmeyin."
+  },
+  {
+    "id": 67,
+    "topic": "Deniz Ürünleri",
+    "reference": "Maide Suresi, 96. Ayet",
+    "note": "Hem size hem de yolculara bir geçimlik olmak üzere deniz avı ve onu yemek size helal kılındı."
+  },
+  {
+    "id": 68,
+    "topic": "Besmelesiz Kesilen Hayvan",
+    "reference": "En'am Suresi, 121. Ayet",
+    "note": "Üzerine Allah’ın adı anılmayanlardan yemeyin. Çünkü bu bir fısk (yoldan çıkma) tır."
+  },
+  {
+    "id": 69,
+    "topic": "Ticarette Dürüstlük",
+    "reference": "En'am Suresi, 152. Ayet",
+    "note": "Ölçüyü ve tartıyı adaletle tam yapın. Biz herkesi ancak gücünün yettiği kadarıyla sorumlu tutarız."
+  },
+  {
+    "id": 70,
+    "topic": "İsraf Yasağı",
+    "reference": "Araf Suresi, 31. Ayet",
+    "note": "Yiyin için fakat israf etmeyin. Çünkü O, israf edenleri sevmez."
+  },
+  {
+    "id": 71,
+    "topic": "Savaşta Barış İsteği",
+    "reference": "Enfal Suresi, 61. Ayet",
+    "note": "Eğer onlar barışa yanaşırlarsa, sen de ona yanaş ve Allah’a tevekkül et."
+  },
+  {
+    "id": 72,
+    "topic": "Anlaşmalara Riayet",
+    "reference": "Tevbe Suresi, 4. Ayet",
+    "note": "Anlaşma yaptığınız müşriklerden size karşı bir eksiklik yapmayanlara verdiğiniz sözü, süreleri bitinceye kadar tamamlayın."
+  },
+  {
+    "id": 73,
+    "topic": "Müşriklerin Mescide Girmesi",
+    "reference": "Tevbe Suresi, 28. Ayet",
+    "note": "Ey iman edenler! Müşrikler ancak bir pisliktir. Onun için bu yıllarından sonra Mescid-i Haram’a yaklaşmasınlar."
+  },
+  {
+    "id": 74,
+    "topic": "Adalet ve İyilik",
+    "reference": "Nahl Suresi, 90. Ayet",
+    "note": "Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder; hayâsızlığı, fenalık ve azgınlığı da yasaklar."
+  },
+  {
+    "id": 75,
+    "topic": "Yalan Söylemek",
+    "reference": "Nahl Suresi, 105. Ayet",
+    "note": "Yalanı, ancak Allah’ın âyetlerine inanmayanlar uydurur."
+  },
+  {
+    "id": 76,
+    "topic": "Akrabaya Yardım",
+    "reference": "İsra Suresi, 26. Ayet",
+    "note": "Akrabaya, yoksula ve yolda kalmış yolcuya hakkını ver, fakat saçıp savurma."
+  },
+  {
+    "id": 77,
+    "topic": "Çocukları Öldürmeme (Kürtaj/İnfad)",
+    "reference": "İsra Suresi, 31. Ayet",
+    "note": "Yoksulluk korkusuyla çocuklarınızı öldürmeyin. Onları da, sizi de biz rızıklandırırız."
+  },
+  {
+    "id": 78,
+    "topic": "Zinaya Yaklaşmama",
+    "reference": "İsra Suresi, 32. Ayet",
+    "note": "Zinaya yaklaşmayın. Çünkü o, son derece çirkin bir iştir ve çok kötü bir yoldur."
+  },
+  {
+    "id": 79,
+    "topic": "Ölçüsüz Yürümek (Kibir)",
+    "reference": "İsra Suresi, 37. Ayet",
+    "note": "Yeryüzünde böbürlenerek yürüme. Çünkü sen yeri asla yaramazsın, boyca da dağlara asla erişemezsin."
+  },
+  {
+    "id": 80,
+    "topic": "İnşallah Demek",
+    "reference": "Kehf Suresi, 23-24. Ayet",
+    "note": "Hiçbir şey hakkında sakın 'yarın şunu yapacağım' deme! Ancak, 'Allah dilerse yapacağım' de."
+  },
+  {
+    "id": 81,
+    "topic": "Namazda Huşu",
+    "reference": "Müminun Suresi, 1-2. Ayet",
+    "note": "Müminler gerçekten kurtuluşa ermişlerdir. Onlar ki, namazlarında derin saygı içindedirler."
+  },
+  {
+    "id": 82,
+    "topic": "İffeti Koruma",
+    "reference": "Müminun Suresi, 5. Ayet",
+    "note": "Onlar ki, ırzlarını korurlar."
+  },
+  {
+    "id": 83,
+    "topic": "Emanete Riayet",
+    "reference": "Müminun Suresi, 8. Ayet",
+    "note": "Yine onlar (o müminler) ki, emanetlerine ve ahitlerine riayet ederler."
+  },
+  {
+    "id": 84,
+    "topic": "Evlenemeyenlerin İffeti",
+    "reference": "Nur Suresi, 33. Ayet",
+    "note": "Evlenmeye güçleri yetmeyenler de, Allah kendilerini lütfuyla zengin edinceye kadar iffetlerini korusunlar."
+  },
+  {
+    "id": 85,
+    "topic": "Aile İçi İzin Vakitleri",
+    "reference": "Nur Suresi, 58. Ayet",
+    "note": "Ellerinizin altında bulunanlar (köleler) ve henüz ergenliğe ermemiş olanlar, sabah namazından önce, öğle sıcağında soyunduğunuzda ve yatsı namazından sonra yanınıza gireceklerinde sizden izin istesinler."
+  },
+  {
+    "id": 86,
+    "topic": "Yeryüzünde Böbürlenmek",
+    "reference": "Lokman Suresi, 18. Ayet",
+    "note": "Küçümseyerek surat asıp insanlardan yüz çevirme ve yeryüzünde böbürlenerek yürüme."
+  },
+  {
+    "id": 87,
+    "topic": "Konuşma Adabı",
+    "reference": "Lokman Suresi, 19. Ayet",
+    "note": "Yürüyüşünde tabii ol. Sesini alçalt. Çünkü seslerin en çirkini, şüphesiz eşeklerin sesidir."
+  },
+  {
+    "id": 88,
+    "topic": "Evlatlık Hukuku",
+    "reference": "Ahzab Suresi, 5. Ayet",
+    "note": "Onları (evlat edindiklerinizi) babalarına nispet ederek çağırın. Allah katında en doğru olan budur."
+  },
+  {
+    "id": 89,
+    "topic": "Peygambere Salavat",
+    "reference": "Ahzab Suresi, 56. Ayet",
+    "note": "Şüphesiz Allah ve melekleri Peygamber’e salât ediyorlar. Ey iman edenler! Siz de ona salât edin, selâm edin."
+  },
+  {
+    "id": 90,
+    "topic": "İstişare (Danışma)",
+    "reference": "Şura Suresi, 38. Ayet",
+    "note": "Onların işleri, aralarında danışma (istişare) iledir."
+  },
+  {
+    "id": 91,
+    "topic": "Haberlerin Doğruluğu",
+    "reference": "Hucurat Suresi, 6. Ayet",
+    "note": "Ey iman edenler! Size bir fasık bir haber getirirse, bilmeyerek bir topluluğa zarar verip yaptığınıza pişman olmamak için o haberin doğruluğunu araştırın."
+  },
+  {
+    "id": 92,
+    "topic": "Ara Buluculuk",
+    "reference": "Hucurat Suresi, 9. Ayet",
+    "note": "Eğer inananlardan iki grup birbirleriyle savaşırlarsa aralarını düzeltin."
+  },
+  {
+    "id": 93,
+    "topic": "Çalışmanın Karşılığı",
+    "reference": "Necm Suresi, 39. Ayet",
+    "note": "İnsan için ancak çalıştığı vardır."
+  },
+  {
+    "id": 94,
+    "topic": "Gizli Konuşma (Fısıldaşma)",
+    "reference": "Mücadele Suresi, 9. Ayet",
+    "note": "Ey iman edenler! Aranızda gizli konuşacağınız zaman günahı, düşmanlığı ve Peygamber’e karşı gelmeyi fısıldaşmayın. İyiliği ve takvayı konuşun."
+  },
+  {
+    "id": 95,
+    "topic": "Gayrimüslimlere Adalet",
+    "reference": "Mümtehine Suresi, 8. Ayet",
+    "note": "Allah, sizinle din uğrunda savaşmayan ve sizi yurtlarınızdan çıkarmayanlara iyilik yapmanızı ve onlara âdil davranmanızı yasaklamaz."
+  },
+  {
+    "id": 96,
+    "topic": "Boşama Şahitleri",
+    "reference": "Talak Suresi, 2. Ayet",
+    "note": "İddet sürelerini doldurduklarında... içinizden iki adil kimseyi şahit tutun."
+  },
+  {
+    "id": 97,
+    "topic": "Kur'an Okuma (Tertil)",
+    "reference": "Müzzemmil Suresi, 4. Ayet",
+    "note": "Kur’an’ı tane tane, hakkını vererek oku."
+  },
+  {
+    "id": 98,
+    "topic": "Esirlere Muamele",
+    "reference": "İnsan Suresi, 8. Ayet",
+    "note": "Onlar, kendi canları çekmesine rağmen yemeği yoksula, yetime ve esire yedirirler."
+  },
+  {
+    "id": 99,
+    "topic": "Yetimi Ezmemek",
+    "reference": "Duha Suresi, 9. Ayet",
+    "note": "Öyleyse sakın yetimi ezme!"
+  },
+  {
+    "id": 100,
+    "topic": "Yardıma Engel Olmak",
+    "reference": "Maun Suresi, 7. Ayet",
+    "note": "(Onlar) en ufak bir yardımı (zekâtı ve ödünç verilen şeyleri) bile esirgerler."
+  }
+]

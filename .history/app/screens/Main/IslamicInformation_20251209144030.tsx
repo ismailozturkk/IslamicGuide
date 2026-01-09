@@ -1,0 +1,94 @@
+import IconSymbol from "@/components/IconSymbol";
+import { router } from "expo-router";
+import React, { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+const IslamicInformation = () => {
+  const [category, setCategory] = useState(0);
+  return (
+    <SafeAreaView style={{ flex: 1, paddingHorizontal: 15 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          marginTop: 10,
+          justifyContent: "flex-start",
+        }}
+      >
+        <TouchableOpacity onPress={router.back}>
+          <IconSymbol
+            family="MaterialCommunityIcons"
+            name="keyboard-backspace"
+            size={24}
+            color="#ffffffff"
+          />
+        </TouchableOpacity>
+        <Text style={{ color: "#fff", fontSize: 24, fontWeight: "bold" }}>
+          IslamicInformation
+        </Text>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          backgroundColor: "#2c3d57ff",
+          padding: 5,
+          borderRadius: 15,
+          marginBottom: 10,
+        }}
+      >
+        <TouchableOpacity
+          style={{
+            paddingVertical: 10,
+            paddingHorizontal: 15,
+            backgroundColor: "#4a6691ff",
+            borderRadius: 10,
+          }}
+          onPress={() => {
+            setCategory(0);
+          }}
+        >
+          {category === 0 ? (
+            <Text style={{ color: "#73dd65ff" }}>1</Text>
+          ) : (
+            <IconSymbol
+              family="FontAwesome5"
+              name="pray"
+              size={14}
+              color="#73dd65ff"
+            />
+          )}
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            paddingVertical: 10,
+            paddingHorizontal: 15,
+            backgroundColor: "#4a6691ff",
+            borderRadius: 10,
+          }}
+          onPress={() => {
+            setCategory(1);
+          }}
+        >
+          {category === 0 ? (
+            <Text style={{ color: "#ffffffff" }}>2</Text>
+          ) : (
+            <IconSymbol
+              family="FontAwesome5"
+              name="pray"
+              size={14}
+              color="#73dd65ff"
+            />
+          )}
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+export default IslamicInformation;
+
+const styles = StyleSheet.create({});

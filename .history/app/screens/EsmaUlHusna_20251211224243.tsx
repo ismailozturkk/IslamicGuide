@@ -1,0 +1,129 @@
+import { Audio } from "expo-audio";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+const EsmaUlHusna = () => {
+  const apiKey = "SQcUXZyiaFkjisbYNpLpvZBzf0UUg38tvrqSgWMJaG0plWn1";
+  const [names, setNames] = useState([]);
+  const soundRef = useRef(null);
+
+  useEffect(() => {
+    fetch(
+      `https://islamicapi.com/api/v1/asma-ul-husna/?language=tr&api_key=${apiKey}`
+    )
+      .then((res) => res.json())
+      .then((json) => setNames(json.data.names))
+      .catch((err) => console.error(err));
+
+    return () => {
+      if (soundRef.current) soundRef.current.unloadAsync();
+    };
+  }, []);
+
+  const playAudio = async (url) => {
+    try {
+      if (soundRef.current) await soundRef.current.unloadAsync();
+
+      const { sound } = await Audio.Sound.createAsync({ uri: url });
+      soundRef.current = sound;
+      await sound.playAsync();
+    } catch (e) {
+      console.error("Ses çalınamadı:", e);
+    }
+  };
+
+  const renderItem = ({ item }) => {
+    const scaleAnim = useRef(new Animated.Value(1)).current;
+
+    const onPressIn = () => {
+      Animated.spring(scaleAnim, {
+        toValue: 0.94,
+        useNativeDriver: true,
+      }).start();
+    };
+
+    const onPressOut = () => {
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        useNativeDriver: true,
+      }).start();
+      playAudio(item.audio);
+    };
+
+    return (
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+        <Pressable
+          onPressIn={onPressIn}
+          onPressOut={onPressOut}
+          style={styles.card}
+        >
+          <Text style={styles.arabic}>{item.arabic}</Text>
+          <Text style={styles.name}>{item.transliteration}</Text>
+          <Text style={styles.meaning}>{item.translation}</Text>
+        </Pressable>
+      </Animated.View>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.header}>Esmaül Hüsna</Text>
+
+      <FlatList
+        data={names}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.number.toString()}
+        contentContainerStyle={{ paddingHorizontal: 10 }}
+      />
+    </View>
+  );
+};
+
+export default EsmaUlHusna;
+
+const styles = StyleSheet.create({
+  container: {
+    paddingTop: 20,
+  },
+  header: {
+    fontSize: 26,
+    color: "white",
+    fontWeight: "bold",
+    marginBottom: 10,
+    paddingLeft: 10,
+  },
+  card: {
+    width: 180,
+    backgroundColor: "#1f2937",
+    marginRight: 12,
+    padding: 15,
+    borderRadius: 14,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  arabic: {
+    fontSize: 32,
+    color: "#93ff8f",
+    marginBottom: 6,
+  },
+  name: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  meaning: {
+    color: "#d1d5db",
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 4,
+  },
+});

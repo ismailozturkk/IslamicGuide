@@ -1,24 +1,28 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import "react-native-reanimated";
+// AppProvider genellikle 'context' klasöründedir, yol düzeltildi:
+import { AppProvider } from "../context/AppProvider";
 
 export const unstable_settings = {
-  anchor: '(tabs)',
+  anchor: "(tabs)",
 };
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
+    <AppProvider>
+      {/* SafeAreaView kaldırıldı, Stack tüm ekranı kaplamalı */}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          // Geçiş animasyonlarını ve arka planı native hissettirmek için:
+          contentStyle: { backgroundColor: "#0F172A" },
+        }}
+      >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        {/* index.tsx dosyasını Stack'e açıkça tanıtmaya gerek yok, otomatik algılar */}
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+      <StatusBar style="light" backgroundColor="#0F172A" />
+    </AppProvider>
   );
 }

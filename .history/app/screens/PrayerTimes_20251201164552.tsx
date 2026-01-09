@@ -1,0 +1,255 @@
+import { Ionicons } from "@expo/vector-icons"; // İkonlar için
+import * as Location from "expo-location";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Button,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+// AlAdhan API fetch fonksiyonu (Aynen korundu)
+async function fetchPrayerTimes(lat: number, lng: number, method = 13) {
+  const url = `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=${method}`;
+  const resp = await fetch(url);
+  const data = await resp.json();
+
+  if (!data || !data.data || !data.data.timings)
+    throw new Error("Namaz vakitleri alınamadı");
+  return data.data.timings;
+}
+
+// Görünüm için veri haritası (Türkçe isimler ve ikonlar)
+const PRAYER_MAPPING = [
+  { key: "Fajr", label: "İMSAK", icon: "moon-outline" },
+  { key: "Sunrise", label: "GÜNEŞ", icon: "sunny-outline" },
+  { key: "Dhuhr", label: "ÖĞLE", icon: "sunny" },
+  { key: "Asr", label: "İKİNDİ", icon: "partly-sunny-outline" },
+  { key: "Maghrib", label: "AKŞAM", icon: "sunset-outline" },
+  { key: "Isha", label: "YATSI", icon: "moon" },
+];
+
+const PrayerTimes = () => {
+  const [loading, setLoading] = useState(true);
+  const [times, setTimes] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Mevcut saati simüle etmek veya hesaplamak için basit bir mantık
+  // Görseldeki gibi 'İkindi'yi aktif göstermek için şimdilik statik bir kontrol ekledim.
+  // Gerçek uygulamada burayı `new Date()` ile karşılaştırabilirsiniz.
+  const currentPrayerKey = "Asr";
+
+  const loadTimes = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") throw new Error("Konum izni verilmedi");
+
+      const location = await Location.getCurrentPositionAsync({});
+      const { latitude, longitude } = location.coords;
+
+      const fetchedTimes = await fetchPrayerTimes(latitude, longitude);
+      setTimes(fetchedTimes);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadTimes();
+  }, []);
+
+  if (loading)
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#10b981" />
+      </View>
+    );
+  if (error)
+    return (
+      <View style={styles.centerContainer}>
+        <Text style={{ color: "red" }}>Hata: {error}</Text>
+        <Button title="Tekrar dene" onPress={loadTimes} />
+      </View>
+    );
+
+  return (
+    <View style={styles.container}>
+      {/* Üst Bilgi Alanı */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.headerLabel}>ŞU AN</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+            <Ionicons name="sunny" size={20} color="#10b981" />
+            <Text style={styles.currentPrayerTitle}>İkindi</Text>
+          </View>
+        </View>
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.headerLabel}>KALAN SÜRE</Text>
+          <Text style={styles.countdown}>00:30:04</Text>
+        </View>
+      </View>
+
+      {/* Zaman Çizelgesi */}
+      <View style={styles.timelineWrapper}>
+        {/* Arkadaki Çizgi */}
+        <View style={styles.timelineLine} />
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          {times &&
+            PRAYER_MAPPING.map((item, index) => {
+              const isActive = item.key === currentPrayerKey;
+              const timeValue = times[item.key];
+
+              return (
+                <View key={item.key} style={styles.itemContainer}>
+                  {/* İkon Yuvarlağı */}
+                  <View
+                    style={[
+                      styles.iconCircle,
+                      isActive && styles.activeIconCircle,
+                    ]}
+                  >
+                    <Ionicons
+                      name={item.icon as any}
+                      size={20}
+                      color={isActive ? "#fff" : "#64748b"}
+                    />
+                  </View>
+
+                  {/* Yazılar */}
+                  <Text style={[styles.label, isActive && styles.activeText]}>
+                    {item.label}
+                  </Text>
+                  <Text
+                    style={[styles.timeText, isActive && styles.activeText]}
+                  >
+                    {timeValue}
+                  </Text>
+                </View>
+              );
+            })}
+        </ScrollView>
+      </View>
+    </View>
+  );
+};
+
+export default PrayerTimes;
+
+const styles = StyleSheet.create({
+  centerContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#1e293b",
+  },
+  container: {
+    padding: 16,
+    backgroundColor: "#1e293b", // Koyu lacivert arka plan
+    borderRadius: 20,
+    margin: 10,
+    borderWidth: 1,
+    borderColor: "#334155",
+  },
+
+  // Header Stilleri
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 30,
+    paddingHorizontal: 10,
+  },
+  headerLabel: {
+    color: "#64748b",
+    fontSize: 10,
+    fontWeight: "600",
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  currentPrayerTitle: {
+    color: "#fff",
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  countdown: {
+    color: "#10b981", // Yeşil renk
+    fontSize: 24,
+    fontWeight: "bold",
+    fontVariant: ["tabular-nums"], // Sayıların titrememesi için
+  },
+
+  // Timeline Stilleri
+  timelineWrapper: {
+    position: "relative",
+    height: 120, // Yeterli yükseklik
+    justifyContent: "center",
+  },
+  timelineLine: {
+    position: "absolute",
+    top: 35, // İkonların ortasından geçecek şekilde ayarlandı
+    left: 20,
+    right: 20,
+    height: 2,
+    backgroundColor: "#334155", // Çizgi rengi
+    zIndex: 0,
+  },
+  scrollContent: {
+    alignItems: "center",
+    paddingHorizontal: 10,
+  },
+  itemContainer: {
+    alignItems: "center",
+    marginHorizontal: 18, // Öğeler arası boşluk
+    zIndex: 1,
+    width: 10,
+  },
+
+  // İkon Stilleri
+  iconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#1e293b", // Arka planla aynı renk (çizgiyi kesmek için)
+    borderWidth: 2,
+    borderColor: "#475569",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  activeIconCircle: {
+    borderColor: "#10b981", // Aktif yeşil çerçeve
+    backgroundColor: "#10b981", // İçi dolu yeşil (veya resimdeki gibi glow efekti için shadow eklenebilir)
+    shadowColor: "#10b981",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 10, // Android için glow
+  },
+
+  // Metin Stilleri
+  label: {
+    fontSize: 10,
+    color: "#64748b",
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
+  timeText: {
+    fontSize: 12,
+    color: "#94a3b8",
+  },
+  activeText: {
+    color: "#fff", // Aktif olunca beyaz/parlak
+    fontWeight: "bold",
+  },
+});

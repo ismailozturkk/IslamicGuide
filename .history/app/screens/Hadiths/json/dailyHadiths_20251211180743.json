@@ -1,0 +1,1442 @@
+[
+  {
+    "id": 1,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ömer (r.a.)",
+    "kaynak": "Buhari, Bed'ü'l-Vahy, 1",
+    "hadis_metni": "Ameller niyetlere göredir. Herkes için ancak niyet ettiği şey vardır.",
+    "aciklama": "İslam'da eylemlerin değeri niyetle ölçülür. Gösteriş için yapılan ibadet değersizdir; Allah rızası için yapılan küçük bir iş ise çok değerlidir."
+  },
+  {
+    "id": 2,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Musa (r.a.)",
+    "kaynak": "Buhari, İman, 4",
+    "hadis_metni": "Müslüman, dilinden ve elinden diğer Müslümanların emin olduğu kimsedir.",
+    "aciklama": "Gerçek mümin, çevresine güven veren, zarar vermeyen, dedikodu yapmayan ve şiddetten uzak duran kimsedir."
+  },
+  {
+    "id": 3,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, İlim, 11",
+    "hadis_metni": "Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.",
+    "aciklama": "Dini anlatırken veya insan ilişkilerinde ölçülü, yapıcı ve umut verici olmak; insanları korkutarak uzaklaştırmamak esastır."
+  },
+  {
+    "id": 4,
+    "kategori": "Sahih",
+    "ravi": "Hz. Osman (r.a.)",
+    "kaynak": "Buhari, Fezailü'l-Kur'an, 21",
+    "hadis_metni": "Sizin en hayırlınız, Kur'an'ı öğrenen ve öğretendir.",
+    "aciklama": "Kur'an'ı hem okumayı hem de manasını öğrenip başkalarına aktarmak, bir müminin yapabileceği en hayırlı iştir."
+  },
+  {
+    "id": 5,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 32",
+    "hadis_metni": "Bir kimse, bir müminin dünya sıkıntılarından birini giderirse, Allah da kıyamet gününde onun sıkıntılarından birini giderir.",
+    "aciklama": "İyilik yapan iyilik bulur. İnsanların zor anında yanında olmak, ahirette Allah'ın yardımını kazanmaya vesiledir."
+  },
+  {
+    "id": 6,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Taharet, 1",
+    "hadis_metni": "Temizlik imanın yarısıdır.",
+    "aciklama": "Hem maddi (beden/çevre) temizlik hem de manevi (kalp) temizlik, imanın kemale ermesi için vazgeçilmez bir parçadır."
+  },
+  {
+    "id": 7,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Birr, 62",
+    "hadis_metni": "Müminlerin iman bakımından en mükemmeli, ahlakı en güzel olanıdır.",
+    "aciklama": "İman sadece inanç değil, aynı zamanda karakterdir. Kişinin ahlakı güzelleştikçe imanı da olgunlaşır."
+  },
+  {
+    "id": 8,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Amr (r.a.)",
+    "kaynak": "Tirmizi, Birr, 3",
+    "hadis_metni": "Rabbin hoşnutluğu anne babanın hoşnutluğuna, öfkesi de anne babanın öfkesine bağlıdır.",
+    "aciklama": "Anne ve babaya iyi davranmak, onların rızasını almak, Allah'ın rızasını kazanmanın en kısa yollarından biridir."
+  },
+  {
+    "id": 9,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edebü'l-Müfred, 594",
+    "hadis_metni": "Hediyeleşiniz ki birbirinizi sevesiniz.",
+    "aciklama": "Hediyeleşmek, insanlar arasındaki kini giderir, dostluğu ve muhabbeti artırır."
+  },
+  {
+    "id": 10,
+    "kategori": "Sahih",
+    "ravi": "Hz. Cerir (r.a.)",
+    "kaynak": "Buhari, Edeb, 18",
+    "hadis_metni": "Merhamet etmeyene merhamet olunmaz.",
+    "aciklama": "İnsanlara, hayvanlara ve tüm canlılara şefkat göstermeyen kimse, Allah'ın merhametinden mahrum kalabilir."
+  },
+  {
+    "id": 11,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, İman, 13",
+    "hadis_metni": "Sizden biriniz, kendisi için istediğini kardeşi için de istemedikçe (tam) iman etmiş olmaz.",
+    "aciklama": "İslami kardeşliğin zirvesi, empati yapabilmek ve bencillikten kurtulup başkalarının iyiliğini de kendi iyiliği gibi arzu etmektir."
+  },
+  {
+    "id": 12,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 31",
+    "hadis_metni": "Güzel söz sadakadır.",
+    "aciklama": "Maddi imkanı olmayanlar bile, insanlara tatlı dille hitap ederek, gönül alarak sadaka sevabı kazanabilirler."
+  },
+  {
+    "id": 13,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 143",
+    "hadis_metni": "Müslümanın müslüman üzerindeki hakkı beştir: Selamı almak, hastayı ziyaret etmek, cenazeye katılmak, davete icabet etmek, aksırana dua etmek.",
+    "aciklama": "Toplumsal bağları güçlendiren temel nezaket ve hukuk kuralları sıralanmıştır."
+  },
+  {
+    "id": 14,
+    "kategori": "Sahih",
+    "ravi": "Hz. Nu'man bin Beşir (r.a.)",
+    "kaynak": "Buhari, İman, 7",
+    "hadis_metni": "Helal bellidir, haram da bellidir. İkisi arasında (şüpheli) şeyler vardır. Kim şüpheli şeylerden sakınırsa, dinini ve ırzını korumuş olur.",
+    "aciklama": "Şüpheli durumlardan kaçınmak, takva sahibi olmanın ve harama düşmemenin en güvenli yoludur."
+  },
+  {
+    "id": 15,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Rikak, 10",
+    "hadis_metni": "Zenginlik, mal çokluğu değil, gönül tokluğudur.",
+    "aciklama": "Gerçek zenginlik banka hesabında değil, hırstan uzak durup elindekine kanaat eden huzurlu bir kalptedir."
+  },
+  {
+    "id": 16,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Mesud (r.a.)",
+    "kaynak": "Buhari, Edeb, 69",
+    "hadis_metni": "Doğruluk iyiliğe, iyilik de cennete götürür. Kişi doğru söyleye söyleye Allah katında 'sıddık' (dosdoğru) diye yazılır.",
+    "aciklama": "Yalanın her türlüsünden kaçınmak ve dürüstlüğü bir yaşam biçimi haline getirmek cennetin anahtarıdır."
+  },
+  {
+    "id": 17,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, Edeb, 35",
+    "hadis_metni": "Akrabasıyla ilgisini kesen kimse cennete giremez.",
+    "aciklama": "Sıla-i rahim (akraba ziyareti ve yardımlaşması) İslam'da farz derecesinde önemlidir; bunu terk etmek büyük günahtır."
+  },
+  {
+    "id": 18,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 57",
+    "hadis_metni": "Zandan sakınınız. Çünkü zan, sözlerin en yalan olanıdır.",
+    "aciklama": "Delili olmadan insanlar hakkında kötü düşünmek (su-i zan), toplumsal güveni yıkan büyük bir manevi hastalıktır."
+  },
+  {
+    "id": 19,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Teheccüd, 15",
+    "hadis_metni": "Allah'a en sevimli gelen amel, az da olsa devamlı olanıdır.",
+    "aciklama": "İbadette ve iyilikte istikrar önemlidir. Bir anda yüklenip sonra bırakmak yerine, sürdürülebilir alışkanlıklar kazanmak makbuldür."
+  },
+  {
+    "id": 20,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Buhari, Mezalim, 3",
+    "hadis_metni": "Müslüman, müslümanın kardeşidir. Ona zulmetmez, onu (düşmana) teslim etmez.",
+    "aciklama": "Müslümanlar birbirlerinin koruyucusudur. Haksızlık karşısında kardeşini yalnız bırakmamak temel bir görevdir."
+  },
+  {
+    "id": 21,
+    "kategori": "Sahih",
+    "ravi": "Hz. Sehl bin Sa'd (r.a.)",
+    "kaynak": "Buhari, Rikak, 53",
+    "hadis_metni": "Ben ve yetimi himaye eden kimse, cennette şöylece (işaret parmağı ile orta parmağını göstererek) beraberiz.",
+    "aciklama": "Yetimlere sahip çıkmak, onları koruyup gözetmek, Hz. Peygamber'e (s.a.v.) cennette komşu olmayı sağlayacak kadar büyük bir fazilettir."
+  },
+  {
+    "id": 22,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zikir, 74",
+    "hadis_metni": "Kulun Rabbine en yakın olduğu an secde anıdır. Öyleyse (secdede) duayı çok yapın.",
+    "aciklama": "Namazdaki secde hali, kibrin kırıldığı ve teslimiyetin zirveye ulaştığı andır; bu an duaların kabulü için en uygun zamandır."
+  },
+  {
+    "id": 23,
+    "kategori": "Sahih",
+    "ravi": "Hz. Mikdam (r.a.)",
+    "kaynak": "Buhari, Büyü, 15",
+    "hadis_metni": "Hiç kimse elinin emeğinden daha hayırlı bir yemek yememiştir.",
+    "aciklama": "Alın teriyle, helal yoldan çalışıp kazanmak ve kimseye muhtaç olmamak övülmüştür."
+  },
+  {
+    "id": 24,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Savm, 2",
+    "hadis_metni": "Oruç bir kalkandır.",
+    "aciklama": "Oruç, insanı dünyada günahlardan ve aşırı arzulardan, ahirette ise cehennem ateşinden koruyan manevi bir zırhtır."
+  },
+  {
+    "id": 25,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Mesud (r.a.)",
+    "kaynak": "Buhari, Cihad, 4",
+    "hadis_metni": "Kıyamet günü insanların bana en yakını, bana en çok salavat getirendir.",
+    "aciklama": "Hz. Peygamber'i anmak, ona dua etmek (salavat), onun şefaatine nail olmanın yoludur."
+  },
+  {
+    "id": 26,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 91",
+    "hadis_metni": "İman yetmiş küsur şubedir. En üstünü 'La ilahe illallah' demek, en düşüğü ise yoldan gelip geçene eziyet veren şeyleri kaldırmaktır.",
+    "aciklama": "İman hayatın her alanını kapsar. Çevreyi temiz tutmak gibi basit görünen bir davranış bile imanın bir parçasıdır."
+  },
+  {
+    "id": 27,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zühd, 64",
+    "hadis_metni": "Dünya müminin zindanı, kafirin cennetidir.",
+    "aciklama": "Mümin için dünya; kuralları, haramları ve imtihanları olan geçici bir yerdir. Ancak ahiretteki sonsuz nimetlere kıyasla burası bir zindan gibidir."
+  },
+  {
+    "id": 28,
+    "kategori": "Sahih",
+    "ravi": "Hz. Muaz (r.a.)",
+    "kaynak": "Tirmizi, İman, 8",
+    "hadis_metni": "İnsanları yüzüstü cehenneme sürükleyen, ancak dillerinin ürettikleridir.",
+    "aciklama": "Konuşulan sözlere dikkat etmek hayati önem taşır. Yalan, gıybet ve iftira insanı felakete sürükler."
+  },
+  {
+    "id": 29,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Kader, 34",
+    "hadis_metni": "Güçlü mümin, zayıf müminden hayırlıdır ve Allah'a daha sevimlidir.",
+    "aciklama": "Buradaki güç sadece fiziksel değil; ilim, irade, ekonomi ve maneviyat bakımından güçlü olmayı ifade eder. Müslüman azimli olmalıdır."
+  },
+  {
+    "id": 30,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, Edeb, 81",
+    "hadis_metni": "Rıfk (yumuşak huyluluk) bir şeye girdi mi onu mutlaka güzelleştirir; bir şeyden çıkarıldı mı onu mutlaka çirkinleştirir.",
+    "aciklama": "Nezaket, zarafet ve yumuşak huyluluk her işin süsüdür. Kaba davranışlar ise haklıyken bile insanı haksız duruma düşürebilir."
+  },
+  {
+    "id": 31,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, İman, 16",
+    "hadis_metni": "Haya (utanma duygusu) imandandır.",
+    "aciklama": "Kötü ve çirkin işlerden uzak durmayı sağlayan utanma duygusu, müminin en belirgin süsüdür ve imanın bir parçasıdır."
+  },
+  {
+    "id": 32,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, Edeb, 28",
+    "hadis_metni": "Cebrail bana komşu hakkında o kadar tavsiyede bulundu ki, neredeyse komşuyu komşuya mirasçı kılacak sandım.",
+    "aciklama": "İslam'da komşuluk haklarına verilen büyük önemi gösterir. İyi komşuluk, toplumsal huzurun temelidir."
+  },
+  {
+    "id": 33,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 76",
+    "hadis_metni": "Pehlivan, güreşte rakibini yenen değildir. Asıl pehlivan, öfke anında kendine hakim olandır.",
+    "aciklama": "Gerçek güç fiziksel üstünlükte değil, en zor anlarda bile iradeye sahip çıkıp öfkeyi kontrol edebilmektedir."
+  },
+  {
+    "id": 34,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 69",
+    "hadis_metni": "Sadaka malı eksiltmez. Allah, affeden bir kulunun ancak şerefini artırır.",
+    "aciklama": "Matematiksel olarak para azalsa da, sadaka malın bereketini artırır ve manevi olarak korur. Affedici olmak ise insanı yüceltir."
+  },
+  {
+    "id": 35,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Buhari, Rikak, 1",
+    "hadis_metni": "İki nimet vardır ki insanların çoğu bunların kıymetini bilmez: Sağlık ve boş vakit.",
+    "aciklama": "İnsanlar genellikle hasta olunca sağlığın, meşgul olunca da zamanın değerini anlarlar. Mümin bu sermayeyi boşa harcamamalıdır."
+  },
+  {
+    "id": 36,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Edeb, 96",
+    "hadis_metni": "Kişi sevdiği ile beraberdir.",
+    "aciklama": "Dünyada kimin peşinden gidiyor ve kimi seviyorsak, ahirette de onunla haşrolunacağız. İyileri sevmek kurtuluş vesilesidir."
+  },
+  {
+    "id": 37,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, İman, 24",
+    "hadis_metni": "Münafığın alameti üçtür: Konuştuğunda yalan söyler, söz verdiğinde sözünde durmaz, kendisine bir şey emanet edildiğinde ihanet eder.",
+    "aciklama": "İkiyüzlülük (nifak) alametlerinden kaçınmak, müminin karakterini koruması için hayati önem taşır."
+  },
+  {
+    "id": 38,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Rada, 11",
+    "hadis_metni": "Sizin en hayırlınız, kadınlarına karşı en iyi davrananınızdır.",
+    "aciklama": "Erkeğin karakter kalitesi, ailesine ve eşine gösterdiği nezaket ve merhametle ölçülür."
+  },
+  {
+    "id": 39,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Zer (r.a.)",
+    "kaynak": "Tirmizi, Birr, 36",
+    "hadis_metni": "Kardeşinin yüzüne tebessüm etmen senin için bir sadakadır.",
+    "aciklama": "Pozitif olmak ve insanlara güler yüz göstermek, maddi bir harcama gerektirmeyen en kolay hayır yoludur."
+  },
+  {
+    "id": 40,
+    "kategori": "Sahih",
+    "ravi": "Hz. Sehl bin Sa'd (r.a.)",
+    "kaynak": "Buhari, Rikak, 23",
+    "hadis_metni": "Kim bana iki çenesi arasındaki (dili) ile iki bacağı arasındaki (iffeti) konusunda garanti verirse, ben de ona cenneti garanti ederim.",
+    "aciklama": "Günahların çoğu dil ve şehvet yoluyla işlenir. Bu iki uzva hakim olmak cennetin yolunu açar."
+  },
+  {
+    "id": 41,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Musakat, 32",
+    "hadis_metni": "Ödeme güçlüğü çeken borçluya zaman tanıyan veya alacağının bir kısmını bağışlayan kimseyi Allah, kıyamet gününde himayesine alır.",
+    "aciklama": "Ekonomik ilişkilerde merhametli ve anlayışlı davranmak, Allah'ın özel korumasını kazandıran büyük bir fazilettir."
+  },
+  {
+    "id": 42,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 147",
+    "hadis_metni": "Kalbinde zerre kadar kibir bulunan kimse cennete giremez.",
+    "aciklama": "Büyüklük taslamak (kibir) sadece Allah'a mahsus bir sıfattır. İnsanın haddini bilmeyip kibirlenmesi manevi bir felakettir."
+  },
+  {
+    "id": 43,
+    "kategori": "Sahih",
+    "ravi": "Hz. Cabir (r.a.)",
+    "kaynak": "Müslim, Birr, 56",
+    "hadis_metni": "Zulümden sakının! Çünkü zulüm, kıyamet gününde (zalim için) zifiri karanlıklar olacaktır.",
+    "aciklama": "Haksızlık yapmak, başkasının hakkını yemek, ahirette sahibini çaresiz ve ışıksız bırakır."
+  },
+  {
+    "id": 44,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Müslim, Eşribe, 107",
+    "hadis_metni": "Sizden biriniz yemek yediği zaman sağ eliyle yesin, içtiği zaman da sağ eliyle içsin.",
+    "aciklama": "Yeme içme adabında sağ eli kullanmak, Peygamber Efendimiz'in (s.a.v.) sünnetidir ve şeytana muhalefettir."
+  },
+  {
+    "id": 45,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Birr, 35",
+    "hadis_metni": "İnsanlara teşekkür etmeyen, Allah'a da şükretmez.",
+    "aciklama": "Kadirşinaslık bir bütündür. İnsanlardan gördüğü iyiliğe minnet duymayan, Allah'ın nimetlerini de görmezden gelir."
+  },
+  {
+    "id": 46,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Ezan, 30",
+    "hadis_metni": "Münafıklara en ağır gelen namaz, yatsı ve sabah namazlarıdır.",
+    "aciklama": "Namazlarda devamlılık, özellikle de uykunun ve istirahatin tatlı olduğu vakitlerde camiye gitmek samimiyet testidir."
+  },
+  {
+    "id": 47,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Mesud (r.a.)",
+    "kaynak": "Müslim, İmare, 133",
+    "hadis_metni": "Bir iyiliğe öncülük eden (sebep olan) kimse, o iyiliği yapan kadar sevap alır.",
+    "aciklama": "Hayra vesile olmak, hayrı bizzat yapmak gibidir. İyi projeler başlatmak veya teşvik etmek sadaka-i cariyedir."
+  },
+  {
+    "id": 48,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Cuma, 6",
+    "hadis_metni": "Güneşin doğduğu en hayırlı gün Cuma günüdür.",
+    "aciklama": "Cuma günü, Müslümanlar için haftalık bayramdır, duaların kabul olduğu özel bir zaman dilimidir."
+  },
+  {
+    "id": 49,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Tirmizi, Birr, 15",
+    "hadis_metni": "Küçüğümüze merhamet etmeyen, büyüğümüze saygı göstermeyen bizden değildir.",
+    "aciklama": "Toplumun dengesi sevgi ve saygı üzerine kuruludur. Gençler saygılı, yaşlılar şefkatli olmalıdır."
+  },
+  {
+    "id": 50,
+    "kategori": "Sahih",
+    "ravi": "Hz. Habbab (r.a.)",
+    "kaynak": "Buhari, Rikak, 7",
+    "hadis_metni": "İnsanoğlunun iki vadi dolusu altını olsa, üçüncüsünü ister. Onun gözünü (hırsını) ancak toprak doldurur.",
+    "aciklama": "İnsanın içindeki hırs ve dünya sevgisi bitmez. Gerçek zenginlik, bu hırsı terbiye edip kanaat edebilmektir."
+  },
+  {
+    "id": 51,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Said (r.a.)",
+    "kaynak": "Tirmizi, Büyü, 4",
+    "hadis_metni": "Dürüst ve güvenilir tüccar, (ahirette) peygamberler, sıddıklar ve şehitlerle beraberdir.",
+    "aciklama": "Ticarette yalan söylememek ve hile yapmamak o kadar zordur ki, bunu başaranlar en yüksek mertebedeki kişilerle ödüllendirilir."
+  },
+  {
+    "id": 52,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 72",
+    "hadis_metni": "Allah sizin dış görünüşünüze ve mallarınıza bakmaz; fakat kalplerinize ve amellerinize bakar.",
+    "aciklama": "İlahi değerlendirme kriteri fiziksel güzellik veya marka kıyafetler değil, kalpteki samimiyet ve yapılan işlerdir."
+  },
+  {
+    "id": 53,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Amr (r.a.)",
+    "kaynak": "Buhari, Edeb, 44",
+    "hadis_metni": "Büyük günahların en ağırlarından biri, kişinin anne babasına lanet etmesidir.",
+    "aciklama": "Anne babaya kötü söz söylemek veya başkasının anne babasına söverek kendi ebeveynine sövülmesine sebep olmak büyük günahtır."
+  },
+  {
+    "id": 54,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 60",
+    "hadis_metni": "Mümin, aynı delikten iki defa ısırılmaz (sokulmaz).",
+    "aciklama": "Müslüman uyanık ve ferasetli olmalıdır. Bir hatayı bir kez yapabilir ama ondan ders çıkarıp aynı tuzağa tekrar düşmemelidir."
+  },
+  {
+    "id": 55,
+    "kategori": "Sahih",
+    "ravi": "Hz. Sevban (r.a.)",
+    "kaynak": "Müslim, Müsafirun, 85",
+    "hadis_metni": "Çokça secde etmeye bak! Zira senin Allah için yaptığın her secde karşılığında Allah seni bir derece yükseltir ve bir günahını siler.",
+    "aciklama": "Namaz ve secde, manevi yükselişin merdivenleridir."
+  },
+  {
+    "id": 56,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Tıb, 1",
+    "hadis_metni": "Allah, şifasını vermediği hiçbir hastalığı yaratmamıştır.",
+    "aciklama": "Ümitsizliğe yer yoktur. Her derdin bir devası vardır; Müslüman hem dua etmeli hem de tıbbi tedavi yollarını aramalıdır."
+  },
+  {
+    "id": 57,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Selam (r.a.)",
+    "kaynak": "Tirmizi, Sıfatü'l-Kıyame, 42",
+    "hadis_metni": "Ey insanlar! Selamı yayınız, yemek yediriniz, insanlar uyurken namaz kılınız ki selametle cennete giresiniz.",
+    "aciklama": "Cennete giden yol: Sosyal barış (selam), cömertlik (yemek) ve maneviyat (gece namazı) dengesinden geçer."
+  },
+  {
+    "id": 58,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zikir, 5",
+    "hadis_metni": "Kulunun tövbe etmesinden dolayı Allah Teala'nın duyduğu hoşnutluk, sizden birinin ıssız çölde kaybettiği devesini bulduğu andaki sevincinden çok daha fazladır.",
+    "aciklama": "Allah, kullarının hatadan dönüp kendine yönelmesini çok sever ve tövbeleri kabul eder."
+  },
+  {
+    "id": 59,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Ezan, 32",
+    "hadis_metni": "Dua, ezan ile kamet arasında reddolunmaz.",
+    "aciklama": "Ezan okunduktan sonra farz namaza başlanana kadar geçen süre, duaların kabulü için çok kıymetli bir fırsattır."
+  },
+  {
+    "id": 60,
+    "kategori": "Sahih",
+    "ravi": "Hz. Muaz (r.a.)",
+    "kaynak": "Ebu Davud, Cenaiz, 15",
+    "hadis_metni": "Kimin son sözü 'La ilahe illallah' olursa, o kişi cennete girer.",
+    "aciklama": "Hayatı imanla yaşayıp son nefesi Kelime-i Tevhid ile vermek, müminin en büyük arzusudur."
+  },
+  {
+    "id": 61,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 164",
+    "hadis_metni": "Bizi aldatan, bizden değildir.",
+    "aciklama": "İslam'da ticaret, eğitim veya insan ilişkilerinde hileye yer yoktur. Dürüstlük, Müslüman kimliğinin ayrılmaz bir parçasıdır; sahtekarlık yapan bu kimliğe zarar verir."
+  },
+  {
+    "id": 62,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Ömer (r.a.)",
+    "kaynak": "Buhari, Zekat, 18",
+    "hadis_metni": "Veren el, alan elden üstündür.",
+    "aciklama": "Müslüman, imkanı ölçüsünde yardım eden, üreten ve infak eden taraf olmaya teşvik edilir. Başkasına yük olmak yerine yük alan olmak daha faziletlidir."
+  },
+  {
+    "id": 63,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Vasiyyet, 14",
+    "hadis_metni": "İnsan öldüğü zaman amel defteri kapanır. Ancak üç şey hariç: Sadaka-i cariye (kalıcı hayır), faydalanılan ilim ve kendisine dua eden hayırlı evlat.",
+    "aciklama": "Ölümden sonra da sevap kazanmanın yolları anlatılır. Eser bırakmak, öğrenci yetiştirmek veya iyi bir nesil yetiştirmek amel defterini açık tutar."
+  },
+  {
+    "id": 64,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Buhari, Mezalim, 9",
+    "hadis_metni": "Mazlumun bedduasından sakın! Çünkü onunla Allah arasında (duasının kabulüne engel olan) hiçbir perde yoktur.",
+    "aciklama": "Haksızlığa uğrayan kişinin duası veya bedduası Allah katında anında karşılık bulur. Güçlüye güvenip zayıfı ezmek büyük bir risk taşır."
+  },
+  {
+    "id": 65,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Rikak, 23",
+    "hadis_metni": "Kim Allah'a ve ahiret gününe iman ediyorsa, ya hayır söylesin ya da sussun.",
+    "aciklama": "Dilin kontrolü imanın göstergesidir. Boş, kırıcı veya faydasız konuşmak yerine susmak, manevi bir erdemdir."
+  },
+  {
+    "id": 66,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Buhari, Ezan, 30",
+    "hadis_metni": "Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir.",
+    "aciklama": "Birlik ve beraberlik ruhunu aşılayan cemaat namazı, bireysel ibadetten çok daha yüksek bir manevi kazanç sağlar."
+  },
+  {
+    "id": 67,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Buhari, Eşribe, 1",
+    "hadis_metni": "Her sarhoşluk veren şey hamrdır (içkidir) ve her sarhoşluk veren şey haramdır.",
+    "aciklama": "İsmi veya yapıldığı madde ne olursa olsun, aklı örten ve sarhoşluk veren her türlü madde İslam'da kesin olarak yasaklanmıştır."
+  },
+  {
+    "id": 68,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Derda (r.a.)",
+    "kaynak": "Tirmizi, Birr, 62",
+    "hadis_metni": "Kıyamet gününde müminin mizanında (terazisinde) güzel ahlaktan daha ağır basan hiçbir şey yoktur.",
+    "aciklama": "İbadetler önemlidir, ancak ahirette teraziyi asıl ağırlaştıracak olan, o ibadetlerin kişiye kazandırdığı güzel karakterdir."
+  },
+  {
+    "id": 69,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Said el-Hudri (r.a.)",
+    "kaynak": "Müslim, İman, 78",
+    "hadis_metni": "Sizden kim bir kötülük görürse onu eliyle düzeltsin; buna gücü yetmezse diliyle düzeltsin; buna da gücü yetmezse kalbiyle buğzetsin. Bu ise imanın en zayıf derecesidir.",
+    "aciklama": "Müslüman toplumsal sorunlara duyarsız kalamaz. Gücü ve konumu nispetinde kötülüğe müdahale etmeli veya en azından tarafını belli etmelidir."
+  },
+  {
+    "id": 70,
+    "kategori": "Sahih",
+    "ravi": "Hz. Nu'man bin Beşir (r.a.)",
+    "kaynak": "Müslim, Birr, 66",
+    "hadis_metni": "Müminler birbirlerini sevmekte, birbirlerine merhamet etmekte ve birbirlerini korumakta bir vücudun organları gibidirler. Vücudun bir organı hastalandığında, diğer organlar da uykusuzluk ve yüksek ateşle bu acıya ortak olurlar.",
+    "aciklama": "İslam toplumu organik bir bütündür. Dünyanın bir ucundaki Müslümanın acısı, diğer ucundakini rahatsız etmelidir."
+  },
+  {
+    "id": 71,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Cenaiz, 32",
+    "hadis_metni": "(Gerçek) sabır, musibetin ilk vurduğu andadır.",
+    "aciklama": "Zamanla herkes acıya alışır. Önemli olan, felaketle ilk karşılaşılan o şok anında isyan etmeyip metanetli durabilmektir."
+  },
+  {
+    "id": 72,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Zühd, 11",
+    "hadis_metni": "Kişinin kendisini ilgilendirmeyen (boş) şeyleri terk etmesi, İslam'ının güzelliğindendir.",
+    "aciklama": "Faydasız tartışmalar, dedikodular ve boş işlerle vakit harcamamak, kaliteli bir Müslüman olmanın işaretidir."
+  },
+  {
+    "id": 73,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Buhari, Rikak, 3",
+    "hadis_metni": "Dünyada sanki bir garip veya bir yolcu gibi ol.",
+    "aciklama": "Dünyaya aşırı bağlanmamak, her an göç edecek bir yolcu gibi hafif ve hazırlıklı yaşamak tavsiye edilir."
+  },
+  {
+    "id": 74,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "İbn Mace, Ruhun, 4",
+    "hadis_metni": "İşçiye ücretini, alnının teri kurumadan veriniz.",
+    "aciklama": "Emek hakkı kutsaldır. Çalışanın hakkını geciktirmek veya eksik vermek büyük bir vebaldir."
+  },
+  {
+    "id": 75,
+    "kategori": "Sahih",
+    "ravi": "Hz. Cabir (r.a.)",
+    "kaynak": "Acluni, Keşfü'l-Hafa, 2/463 (Sahih kabul edilir)",
+    "hadis_metni": "İnsanların en hayırlısı, insanlara en faydalı olandır.",
+    "aciklama": "Bireysel ibadetlerin ötesinde, topluma hizmet etmek, sorun çözmek ve fayda üretmek üstün bir derecedir."
+  },
+  {
+    "id": 76,
+    "kategori": "Sahih",
+    "ravi": "Hz. Temim ed-Dari (r.a.)",
+    "kaynak": "Müslim, İman, 95",
+    "hadis_metni": "Din samimiyettir.",
+    "aciklama": "Dinin özü; Allah'a, Kitabına, Peygamberine, yöneticilere ve tüm Müslümanlara karşı içten ve dürüst olmaktır."
+  },
+  {
+    "id": 77,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Hakim, Müstedrek, 4/167",
+    "hadis_metni": "Komşusu açken tok yatan bizden değildir.",
+    "aciklama": "Sosyal dayanışmanın en çarpıcı ifadesidir. Yakın çevresindeki yoksulluğa duyarsız kalan bir kimsenin imanı sorgulanır."
+  },
+  {
+    "id": 78,
+    "kategori": "Sahih",
+    "ravi": "Hz. Numan bin Beşir (r.a.)",
+    "kaynak": "Buhari, Hibe, 12",
+    "hadis_metni": "Allah'tan korkunuz ve çocuklarınız arasında adaleti gözetiniz.",
+    "aciklama": "Ebeveynler, sevgi ve hediye konusunda çocukları arasında ayrım yapmamalıdır; bu durum kardeşler arası düşmanlığa yol açar."
+  },
+  {
+    "id": 79,
+    "kategori": "Sahih",
+    "ravi": "Hz. Huzeyfe (r.a.)",
+    "kaynak": "Buhari, Edeb, 50",
+    "hadis_metni": "Koğuculuk yapan (söz taşıyan) cennete giremez.",
+    "aciklama": "İnsanların arasını bozmak için laf taşımak (nemime), toplumsal barışı yıkan büyük bir günahtır."
+  },
+  {
+    "id": 80,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zikir, 39",
+    "hadis_metni": "Her kim bir yol tutar ve o yolda ilim ararsa, Allah ona cennet yolunu kolaylaştırır.",
+    "aciklama": "Öğrenme çabası, kişiyi sadece dünyada bilgili kılmaz, aynı zamanda ahirette cennete ulaştıran bir ibadet yoludur."
+  },
+  {
+    "id": 81,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Hakim, Müstedrek, 4/306",
+    "hadis_metni": "Beş şey gelmeden önce beş şeyin kıymetini bil: İhtiyarlığından önce gençliğinin, hastalığından önce sağlığının, fakirliğinden önce zenginliğinin, meşguliyetinden önce boş vaktinin ve ölümünden önce hayatının.",
+    "aciklama": "Hayatın sermayesini doğru kullanmak için en kapsamlı zaman yönetimi ve farkındalık hadisidir."
+  },
+  {
+    "id": 82,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 23",
+    "hadis_metni": "Birbirinize haset etmeyiniz, birbirinize küsmeyiniz, birbirinize sırt çevirmeyiniz. Ey Allah'ın kulları, kardeş olunuz.",
+    "aciklama": "Kıskançlık ve küslük, toplumun kökünü kazıyan hastalıklardır. Müslümanlar arası ilişkilerde affedici ve birleştirici olmak esastır."
+  },
+  {
+    "id": 83,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Salat, 188",
+    "hadis_metni": "Kıyamet gününde kulun ilk hesaba çekileceği amel namazdır. Eğer o tamamsa, kurtulmuş ve kazanmıştır.",
+    "aciklama": "Ahiret sorgusunun ilk ve en kritik aşaması namazdır. Namazın düzgün olması, diğer hesapların da kolay geçeceğinin habercisidir."
+  },
+  {
+    "id": 84,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Müslim, Eşribe, 112",
+    "hadis_metni": "Sizden biriniz ayakta su içmesin.",
+    "aciklama": "Sağlık ve edep açısından oturarak su içmek tavsiye edilmiştir. Bu, bedene saygının ve sünnete uymanın bir yansımasıdır."
+  },
+  {
+    "id": 85,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Ezan, 36",
+    "hadis_metni": "Başka bir gölgenin bulunmadığı Kıyamet gününde Allah Teala, yedi sınıf insanı Arş'ının gölgesinde barındıracaktır. (Adil devlet başkanı, Allah'a ibadetle büyüyen genç...)",
+    "aciklama": "Zorlu mahşer gününde özel koruma altında olacak kişiler sayılmıştır. Adalet, iffet ve ibadet bu korumanın anahtarıdır."
+  },
+  {
+    "id": 86,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Şürb, 9",
+    "hadis_metni": "Bir adam yolda yürürken susadı... Bir kuyu bulup indi ve su içti. Çıktığında susuzluktan toprağı yalayan bir köpek gördü. Ayakkabısına su doldurup köpeğe içirdi. Allah onun bu davranışını beğendi ve günahlarını affetti.",
+    "aciklama": "Bir hayvana gösterilen merhamet bile insanın kurtuluşuna vesile olabilir. İslam'da her canlıya yapılan iyilikte sevap vardır."
+  },
+  {
+    "id": 87,
+    "kategori": "Sahih",
+    "ravi": "Hz. Said bin Zeyd (r.a.)",
+    "kaynak": "Buhari, Mezalim, 13",
+    "hadis_metni": "Kim haksız yere bir karış toprak gasp ederse, kıyamet günü o toprak yedi kat olarak boynuna geçirilir.",
+    "aciklama": "Mülkiyet haklarına tecavüz etmek, sınır ihlali yapmak ve arazi gasp etmek, ahirette çok ağır bir cezayı gerektirir."
+  },
+  {
+    "id": 88,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, Savm, 27",
+    "hadis_metni": "Misvak (diş temizliği), ağzı temizler, Rabbin rızasını kazandırır.",
+    "aciklama": "Kişisel hijyen, özellikle ağız ve diş temizliği, Allah'ın hoşnutluğunu kazandıran bir ibadet niteliğindedir."
+  },
+  {
+    "id": 89,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 101",
+    "hadis_metni": "Allah güzeldir, güzelliği sever.",
+    "aciklama": "İslam estetiğe, temizliğe ve düzene önem verir. Hem dış görünüşte hem de ahlakta güzel olmak Allah'ın sevdiği bir haslettir."
+  },
+  {
+    "id": 90,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Katade (r.a.)",
+    "kaynak": "Müslim, Musakat, 132",
+    "hadis_metni": "Alışverişte çok yemin etmekten sakının. Çünkü yemin malı sattırır fakat bereketini yok eder.",
+    "aciklama": "Ticarette müşteriyi ikna etmek için sürekli yemin etmek, kısa vadede satış yaptırsa da kazancın manevi bereketini ve hayrını ortadan kaldırır."
+  },
+  {
+    "id": 91,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 70",
+    "hadis_metni": "Gıybet nedir biliyor musunuz? Kardeşini, hoşlanmayacağı bir şekilde anmandır.",
+    "aciklama": "Bir kişinin arkasından, doğru bile olsa, duyduğunda üzüleceği şeyleri konuşmak gıybettir ve büyük günahtır. Eğer söylenen yalan ise bu iftira olur."
+  },
+  {
+    "id": 92,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Deavat, 47",
+    "hadis_metni": "Üç dua vardır ki, kabul olunacağında şüphe yoktur: Mazlumun duası, misafirin duası ve babanın evladına duası.",
+    "aciklama": "Bu üç sınıf insan, Allah katında özel bir yere sahiptir. Onların gönlünü hoş tutmak ve dualarını almak büyük bir fırsattır."
+  },
+  {
+    "id": 93,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Said (r.a.)",
+    "kaynak": "Buhari, Mezalim, 22",
+    "hadis_metni": "Yolların hakkını veriniz: Gözü haramdan sakınmak, gelip geçene eziyet vermemek, selamı almak, iyiliği emredip kötülükten sakındırmak.",
+    "aciklama": "Sokakta veya kamusal alanda bulunmanın bir hukuku vardır. Müslüman, dışarıda bile olsa ahlaki sorumluluklarını terk edemez."
+  },
+  {
+    "id": 94,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 2",
+    "hadis_metni": "'Ey Allah'ın Resulü! İnsanlar arasında iyi davranmama en çok layık olan kimdir?' diye soruldu. Peygamberimiz: 'Annendir, sonra annendir, sonra annendir, sonra babandır' buyurdu.",
+    "aciklama": "Anne hakkı İslam'da zirvededir. Çocuğun hayatında en çok saygı, sevgi ve hizmeti hak eden varlık annedir."
+  },
+  {
+    "id": 95,
+    "kategori": "Sahih",
+    "ravi": "Hz. Adiy bin Hatim (r.a.)",
+    "kaynak": "Buhari, Zekat, 10",
+    "hadis_metni": "Yarım hurma ile de olsa kendinizi cehennem ateşinden koruyunuz.",
+    "aciklama": "Yapılan iyiliğin küçüklüğüne bakılmamalıdır. İmkanlar dahilinde verilen çok küçük bir sadaka bile büyük felaketleri önleyebilir."
+  },
+  {
+    "id": 96,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Müslim, İman, 71",
+    "hadis_metni": "Üç özellik vardır ki bunlar kimde bulunursa o kişi imanın tadını alır: Allah ve Resulünü her şeyden çok sevmek, sevdiği kişiyi sadece Allah için sevmek, imandan sonra küfre dönmekten ateşe atılmak kadar korkmak.",
+    "aciklama": "İman sadece bir bilgi değil, kalpte hissedilen bir lezzettir. Bu lezzete ulaşmak, sevgiyi ve korkuyu doğru yönlendirmekle mümkündür."
+  },
+  {
+    "id": 97,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Nafakat, 1",
+    "hadis_metni": "Dul kadınlara ve yoksullara yardım etmek için çalışan kimse, Allah yolunda cihad eden veya gündüzleri oruç tutup geceleri namaz kılan kimse gibidir.",
+    "aciklama": "Toplumun savunmasız kesimlerine hizmet etmek, en zorlu ibadetlerle eşdeğer sevap kazandırır."
+  },
+  {
+    "id": 98,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Müsafirun, 252",
+    "hadis_metni": "Kur'an okuyunuz! Çünkü o, kıyamet gününde okuyanlarına şefaatçi olarak gelecektir.",
+    "aciklama": "Kur'an ile meşgul olmak, onu hayatın merkezine almak, ahirette sahibini yalnız bırakmayacak bir dost kazanmaktır."
+  },
+  {
+    "id": 99,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Amr (r.a.)",
+    "kaynak": "Müslim, İmare, 119",
+    "hadis_metni": "Şehidin, borç (kul hakkı) dışındaki bütün günahları affedilir.",
+    "aciklama": "Şehitlik en yüksek mertebelerden biri olmasına rağmen, kul hakkı ve borç o kadar önemlidir ki şehitlik bile bunu temizlemez; mutlaka ödenmesi veya helalleşilmesi gerekir."
+  },
+  {
+    "id": 100,
+    "kategori": "Sahih",
+    "ravi": "Hz. Sevban (r.a.)",
+    "kaynak": "Müslim, Birr, 40",
+    "hadis_metni": "Müslüman, hasta kardeşini ziyaret ettiği sürece, dönünceye kadar cennet meyveleri arasındadır.",
+    "aciklama": "Hasta ziyareti, sosyal bir nezaketin ötesinde, kişiyi manevi olarak cennet bahçelerinde geziyormuş gibi huzura erdiren bir ibadettir."
+  },
+  {
+    "id": 101,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 33",
+    "hadis_metni": "Akrabalık bağlarını kesenle bağ kur, sana vermeyene ver, sana zulmedeni affet.",
+    "aciklama": "Üstün ahlak; iyiliğe iyilikle karşılık vermek değil, kötülüğe ve ilgisizliğe rağmen iyilik yapmaya devam edebilmektir."
+  },
+  {
+    "id": 102,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Buhari, Nikah, 1",
+    "hadis_metni": "Ey gençler topluluğu! Aranızdan evlenmeye gücü yetenler evlensin. Çünkü evlenmek, gözü haramdan çevirmek ve iffeti korumak için en iyi yoldur.",
+    "aciklama": "Evlilik, hem bireysel huzur hem de toplumsal ahlakın korunması için teşvik edilmiştir."
+  },
+  {
+    "id": 103,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Rikak, 28",
+    "hadis_metni": "Cehennem nefse hoş gelen şeylerle, cennet ise nefsin hoşlanmadığı zorluklarla kuşatılmıştır.",
+    "aciklama": "Günahlar genellikle cazip ve kolaydır; ibadet ve dürüstlük ise disiplin ve sabır gerektirir. Cennete giden yol bu zorlukları aşmaktan geçer."
+  },
+  {
+    "id": 104,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İlim, 6",
+    "hadis_metni": "Kim hidayete (doğru yola) davet ederse, ona uyanların sevabı kadar sevap yazılır; bu, onların sevaplarından hiçbir şey eksiltmez.",
+    "aciklama": "İyi bir çığır açmak, insanları hayra yönlendirmek, kesintisiz bir sevap kaynağıdır (Sadaka-i Cariye mantığı)."
+  },
+  {
+    "id": 105,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Mezalim, 4",
+    "hadis_metni": "'Zalim de olsa mazlum da olsa kardeşine yardım et.' Denildi ki: 'Ey Allah'ın Resulü, mazluma yardım ederim ama zalime nasıl yardım edeyim?' Buyurdu ki: 'Onu zulümden alıkoyarsın. İşte bu ona yardımdır.'",
+    "aciklama": "Zalime yapılacak en büyük iyilik, onun zulmetmesine engel olarak günaha girmesini önlemektir."
+  },
+  {
+    "id": 106,
+    "kategori": "Sahih",
+    "ravi": "Hz. Numan bin Beşir (r.a.)",
+    "kaynak": "Tirmizi, Deavat, 1",
+    "hadis_metni": "Dua ibadetin ta kendisidir.",
+    "aciklama": "Dua sadece bir istekte bulunma hali değil, kulun acizliğini itiraf edip Rabbine yöneldiği en özlü ibadettir."
+  },
+  {
+    "id": 107,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 98",
+    "hadis_metni": "Mümin; başkalarıyla iyi geçinen, kendisiyle de iyi geçinilen insandır. İyi geçinmeyen ve kendisiyle geçinilmeyen kimsede hayır yoktur.",
+    "aciklama": "Sosyal uyum, geçimsizlik yapmamak ve insanları idare edebilmek müminin temel karakter özelliklerindendir."
+  },
+  {
+    "id": 108,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, Zühd, 4",
+    "hadis_metni": "Ağız zevklerini bıçak gibi keseni (ölümü) çokça hatırlayınız.",
+    "aciklama": "Ölümü düşünmek, insanı dünyevi hırslara kapılmaktan korur ve ahiret hazırlığına yöneltir; hayatı dengeler."
+  },
+  {
+    "id": 109,
+    "kategori": "Sahih",
+    "ravi": "Hz. Cabir (r.a.)",
+    "kaynak": "Buhari, Edeb, 39",
+    "hadis_metni": "Her iyilik sadakadır.",
+    "aciklama": "Sadaka sadece para ile olmaz. Gülümsemek, yol tarif etmek, bir taşı yoldan kaldırmak gibi her türlü olumlu eylem sadaka sayılır."
+  },
+  {
+    "id": 110,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, Et'ime, 11",
+    "hadis_metni": "Bir evde hurma (yiyecek) yoksa, o ev halkı açtır.",
+    "aciklama": "O dönemin temel gıdası üzerinden, ev ekonomisinde tedbirli olmanın ve temel ihtiyaçları hazır bulundurmanın önemi vurgulanır."
+  },
+  {
+    "id": 111,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 58",
+    "hadis_metni": "İnsanların en kötüsü, şunlara bir yüzle, bunlara başka bir yüzle gelen ikiyüzlülerdir.",
+    "aciklama": "Karakter tutarsızlığı ve duruma göre şekil almak (münafıklık alameti), İslam ahlakında en aşağılanan davranışlardan biridir."
+  },
+  {
+    "id": 112,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Müslim, Sıfatü'l-Münafikin, 54",
+    "hadis_metni": "Cennet annelerin ayakları altındadır. (Not: Hadis ilmi açısından lafzen tartışmalı olsa da manası sahih rivayetlerle desteklenmiştir: Nesai, Cihad, 6)",
+    "aciklama": "Annenin rızasını kazanmak ve ona hizmet etmek, kişiyi cennete götüren en garanti yollardan biridir."
+  },
+  {
+    "id": 113,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 76",
+    "hadis_metni": "Bir kişi Peygamberimize 'Bana öğüt ver' dedi. O da 'Kızma!' buyurdu. Adam isteğini birkaç kez tekrarladı, o her defasında 'Kızma!' dedi.",
+    "aciklama": "Öfke, aklı örter ve insanı telafisi olmayan hatalara sürükler. Öfkeyi kontrol etmek, birçok şerrin kapısını kapatır."
+  },
+  {
+    "id": 114,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Buhari, Cuma, 2",
+    "hadis_metni": "Cuma namazına gelmek isteyen kimse boy abdesti alsın.",
+    "aciklama": "Toplu ibadet yerlerine giderken fiziksel temizliğe, güzel kokuya ve başkalarını rahatsız etmemeye özen gösterilmelidir."
+  },
+  {
+    "id": 115,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zikir, 87",
+    "hadis_metni": "Allah'ın doksan dokuz ismi vardır. Kim bunları ezberler (ve manasıyla hayatına yansıtırsa) cennete girer.",
+    "aciklama": "Esma-ül Hüsna'yı öğrenmek ve Allah'ı sıfatlarıyla tanımak, imanı güçlendirir ve ahlakı güzelleştirir."
+  },
+  {
+    "id": 116,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Tirmizi, İlim, 19",
+    "hadis_metni": "Allah Refik'tir (nezaket sahibidir), her işte rıfkı (nezaketi ve kolaylığı) sever.",
+    "aciklama": "Allah'ın bir sıfatı da yumuşaklıktır. Kullarının da işlerinde kaba ve sert değil, nazik ve kolaylaştırıcı olmasını ister."
+  },
+  {
+    "id": 117,
+    "kategori": "Sahih",
+    "ravi": "Hz. Abdullah bin Amr (r.a.)",
+    "kaynak": "Ebu Davud, Edeb, 131",
+    "hadis_metni": "Merhamet edenlere Rahman da merhamet eder. Yeryüzündekilere merhamet edin ki, gökyüzündekiler de size merhamet etsin.",
+    "aciklama": "Evrensel merhamet yasasıdır. İnsanlara ve hayvanlara şefkat göstermek, ilahi rahmeti celbetmenin anahtarıdır."
+  },
+  {
+    "id": 118,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Buhari, Et'ime, 11",
+    "hadis_metni": "Bereket yemeğin ortasına iner. Öyleyse kenarlarından yiyin, ortasından yemeyin.",
+    "aciklama": "Sofra adabında hem estetik hem de başkalarının hakkına saygı vardır. Ortadan yemek açgözlülük olarak görülmüştür."
+  },
+  {
+    "id": 119,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 80",
+    "hadis_metni": "Müminin durumu ne hoştur! Her hali kendisi için hayırlıdır. Başına sevinçli bir iş gelse şükreder, kazanır; üzücü bir iş gelse sabreder, yine kazanır.",
+    "aciklama": "Müslüman asla kaybetmez. Pozitif olayları şükürle, negatif olayları sabırla sevaba dönüştürme mekanizmasına sahiptir."
+  },
+  {
+    "id": 120,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, İsti'zan, 2",
+    "hadis_metni": "Binekli olan yürüyene, yürüyen oturana, az olan çok olana selam verir.",
+    "aciklama": "Toplumsal ilişkilerde selamlaşma adabı, hiyerarşi ve düzeni sağlar; iletişimi başlatmayı kolaylaştırır."
+  },
+  {
+    "id": 121,
+    "kategori": "Sahih",
+    "ravi": "Hz. Muaz (r.a.)",
+    "kaynak": "Tirmizi, Birr, 55",
+    "hadis_metni": "Nerede olursan ol Allah'tan kork ve kötülüğün arkasından hemen bir iyilik yap ki onu silsin.",
+    "aciklama": "Müslüman her ortamda oto-kontrole sahip olmalıdır. İnsanlık haliyle bir hata işlediğinde, hemen peşinden bir iyilik yaparak o hatanın manevi izini silmelidir."
+  },
+  {
+    "id": 122,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 31",
+    "hadis_metni": "Allah'a ve ahiret gününe iman eden kimse misafirine ikram etsin.",
+    "aciklama": "Misafiri ağırlamak, ona yiyecek ve içecek sunmak, sadece bir gelenek değil, imanın bir gereği ve göstergesidir."
+  },
+  {
+    "id": 123,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "İbn Mace, Mukaddime, 17",
+    "hadis_metni": "İlim talep etmek her Müslümana farzdır.",
+    "aciklama": "İslam'da eğitim; kadın-erkek ayrımı olmaksızın, beşikten mezara kadar herkesin üzerine düşen temel bir yükümlülüktür."
+  },
+  {
+    "id": 124,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Musa (r.a.)",
+    "kaynak": "Buhari, Salat, 88",
+    "hadis_metni": "Müminin mümine karşı durumu, bir parçası diğer parçasını sımsıkı kenetleyip tutan binalar gibidir.",
+    "aciklama": "Müslümanlar arasındaki dayanışma, bir binanın tuğlaları gibi birbirine destek olan ve birbirinden güç alan bir yapıda olmalıdır."
+  },
+  {
+    "id": 125,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Tirmizi, Kıyamet, 49",
+    "hadis_metni": "Bütün insanoğlu hataya düşebilir. Ancak hata yapanların en hayırlısı tövbe edenlerdir.",
+    "aciklama": "Günahsızlık sadece meleklere ve peygamberlere mahsustur. İnsandan beklenen hiç hata yapmaması değil, hatasını fark edip düzeltme erdemini göstermesidir."
+  },
+  {
+    "id": 126,
+    "kategori": "Sahih",
+    "ravi": "Hz. Cabir (r.a.)",
+    "kaynak": "Müslim, İman, 134",
+    "hadis_metni": "Kişi ile şirk ve küfür arasında sadece namazın terki vardır.",
+    "aciklama": "Namaz, mümini inançsızlıktan ayıran en belirgin settir. Bu ibadetin terk edilmesi, kişiyi manevi uçuruma tehlikeli derecede yaklaştırır."
+  },
+  {
+    "id": 127,
+    "kategori": "Sahih",
+    "ravi": "Hz. Osman (r.a.)",
+    "kaynak": "Buhari, Salat, 65",
+    "hadis_metni": "Kim Allah'ın rızasını gözeterek bir mescit inşa ederse, Allah da ona cennette bir köşk hazırlar.",
+    "aciklama": "Topluma hizmet eden ibadethanelerin yapımına katkıda bulunmak, ahirette kalıcı bir mülk edinmenin yoludur."
+  },
+  {
+    "id": 128,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Enbiya, 54",
+    "hadis_metni": "Önceki peygamberlerden insanlara ulaşan söz şudur: 'Eğer utanmıyorsan dilediğini yap!'",
+    "aciklama": "İnsanı kötülükten alıkoyan temel duygu 'utanma' (haya) duygusudur. Bu fren mekanizması bozulursa, kişi her türlü kötülüğü yapabilir hale gelir."
+  },
+  {
+    "id": 129,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 28",
+    "hadis_metni": "Birbirinizin kusurlarını ve mahremiyetlerini araştırmayınız (Tecessüs etmeyiniz).",
+    "aciklama": "İnsanların gizli hallerini, evlerini veya telefonlarını karıştırmak, özel hayatın gizliliğini ihlal etmek İslam'da kesinlikle yasaktır."
+  },
+  {
+    "id": 130,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Tirmizi, İlim, 19",
+    "hadis_metni": "Hikmet (faydalı bilgi), müminin yitiğidir. Onu nerede bulursa almaya en çok o hak sahibidir.",
+    "aciklama": "Bilgi hangi kaynaktan, hangi kültürden gelirse gelsin, eğer doğru ve faydalıysa Müslüman onu almalı ve kullanmalıdır."
+  },
+  {
+    "id": 131,
+    "kategori": "Sahih",
+    "ravi": "Hz. Sad (r.a.)",
+    "kaynak": "Ebu Davud, Zekat, 41",
+    "hadis_metni": "Sadakanın en faziletlisi su dağıtmaktır.",
+    "aciklama": "Canlıların en temel ihtiyacı olan suyu temin etmek (kuyu açtırmak, çeşme yaptırmak veya su ikram etmek) en büyük hayırlardandır."
+  },
+  {
+    "id": 132,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Vesaya, 23",
+    "hadis_metni": "Yedi helak ediciden sakının: Allah'a şirk koşmak, büyü yapmak, haksız yere adam öldürmek, faiz yemek, yetim malı yemek, savaştan kaçmak, masum kadınlara iftira atmak.",
+    "aciklama": "İnsanın dünya ve ahiretini tamamen yıkan en büyük günahlar (Mübikat) bunlardır."
+  },
+  {
+    "id": 133,
+    "kategori": "Sahih",
+    "ravi": "Hz. Hasan bin Ali (r.a.)",
+    "kaynak": "Tirmizi, Kıyamet, 60",
+    "hadis_metni": "Sana şüphe veren şeyi bırak, şüphe vermeyene yönel.",
+    "aciklama": "Bir işin, kazancın veya yiyeceğin helal olup olmadığı konusunda kalbinde tereddüt varsa, onu terk etmek takvadır."
+  },
+  {
+    "id": 134,
+    "kategori": "Sahih",
+    "ravi": "Hz. Zeyd bin Halid (r.a.)",
+    "kaynak": "Tirmizi, Savm, 82",
+    "hadis_metni": "Kim bir oruçluya iftar ettirirse, oruçlu kadar sevap kazanır. Oruçlunun sevabından da hiçbir şey eksilmez.",
+    "aciklama": "Ramazan ayında iftar sofraları kurmanın ve paylaşmanın manevi kazancını vurgular."
+  },
+  {
+    "id": 135,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zühd, 9",
+    "hadis_metni": "Hayat şartları sizden daha aşağı olanlara bakınız; sizden daha iyi olanlara bakmayınız. Bu, Allah'ın üzerinizdeki nimetini küçümsememeniz için daha uygundur.",
+    "aciklama": "Mutluluğun formülü: Dünyalık konularda bizden durumu kötü olanlara bakıp şükretmek; manevi konularda ise bizden iyi olanlara bakıp gıpta etmektir."
+  },
+  {
+    "id": 136,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Nikah, 107",
+    "hadis_metni": "Yemeklerin en kötüsü, zenginlerin çağrılıp fakirlerin çağrılmadığı düğün yemeğidir.",
+    "aciklama": "Sosyal etkinliklerde ve davetlerde sınıf ayrımı yapmak, ihtiyaç sahiplerini dışlamak İslam ahlakıyla bağdaşmaz."
+  },
+  {
+    "id": 137,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Müslim, Salat, 96",
+    "hadis_metni": "Sabah namazının iki rekat (sünneti), dünyadan ve dünyadaki her şeyden daha hayırlıdır.",
+    "aciklama": "Günün en bereketli vaktinde kılınan o kısa namazın değeri, dünyanın bütün hazinelerinden daha büyüktür."
+  },
+  {
+    "id": 138,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 67",
+    "hadis_metni": "Kim Allah'a ve ahiret gününe inanıyorsa komşusuna eziyet etmesin.",
+    "aciklama": "Mümin olmak sadece ibadetle değil, yan komşusunu gürültü, çöp veya kötü sözle rahatsız etmemekle de ölçülür."
+  },
+  {
+    "id": 139,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Tevhid, 15",
+    "hadis_metni": "Söz (Kelime-i Şehadet) bakımından hafif, terazide ağır, Rahman'a sevimli iki kelime vardır: Sübhanallahi ve bihamdihi, Sübhanallahil azim.",
+    "aciklama": "Söylemesi çok kolay olan bu zikir, Allah'ı noksan sıfatlardan tenzih ettiği için sevap terazisinde çok ağır basar."
+  },
+  {
+    "id": 140,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Sulh, 11",
+    "hadis_metni": "İnsanların her bir eklemi için her gün bir sadaka gerekir. İki kişinin arasını bulman sadakadır. Birine bineğine binmesi veya yükünü yüklemesi için yardım etmen sadakadır.",
+    "aciklama": "Sağlıklı bir vücuda sahip olmanın şükrü, o vücutla her gün insanlara faydalı işler yaparak ödenir."
+  },
+  {
+    "id": 141,
+    "kategori": "Sahih",
+    "ravi": "Hz. Mikdam (r.a.)",
+    "kaynak": "Tirmizi, Zühd, 54",
+    "hadis_metni": "Ademoğlu midesinden daha şerli bir kap doldurmamıştır. İnsana belini doğrultacak birkaç lokma yeter.",
+    "aciklama": "Aşırı yemek hem beden sağlığına hem de manevi uyanıklığa zarardır. Sofradan tıka basa doymadan kalkmak peygamber tavsiyesidir."
+  },
+  {
+    "id": 142,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zikir, 38",
+    "hadis_metni": "Allah, kulunun kendisine yardım etmesi süresince kulunun yardımındadır.",
+    "aciklama": "Siz başkalarının işini kolaylaştırdığınız sürece, Allah da sizin işlerinizi kolaylaştırır."
+  },
+  {
+    "id": 143,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Ömer (r.a.)",
+    "kaynak": "Müslim, Salat, 137",
+    "hadis_metni": "Allah'ın kadın kullarını, Allah'ın mescitlerinden menetmeyin (engellemeyin).",
+    "aciklama": "Kadınların camilere gitmesi, cemaate katılması ve ilim meclislerinde bulunması haklarıdır; engellenmemelidir."
+  },
+  {
+    "id": 144,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Cihad, 42",
+    "hadis_metni": "Düşmanla karşılaşmayı temenni etmeyin. Ancak karşılaşırsanız sabredin (direnin).",
+    "aciklama": "Savaş veya kavga istenmez; barış esastır. Ancak kaçınılmaz olduğunda korkup kaçmak değil, cesaretle durmak gerekir."
+  },
+  {
+    "id": 145,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ka'b bin Malik (r.a.)",
+    "kaynak": "Müslim, Zühd, 61",
+    "hadis_metni": "Müminin durumu taze ekin gibidir. Rüzgar nereden gelirse onu eğer (ama kırmaz), rüzgar dinince yine doğrulur.",
+    "aciklama": "Mümin, belalar karşısında esnek ve dirençlidir. Yıkılmaz, sadece imtihan süresince eğilir ve sonra tekrar eski gücüne kavuşur."
+  },
+  {
+    "id": 146,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 19",
+    "hadis_metni": "Her kim Allah'a ve ahiret gününe iman ediyorsa akrabasını görüp gözetsin (Sıla-i rahim yapsın).",
+    "aciklama": "Akrabalık bağlarını canlı tutmak, ziyaretleşmek ve yardımlaşmak, imanın pratik hayattaki en önemli yansımalarındandır."
+  },
+  {
+    "id": 147,
+    "kategori": "Sahih",
+    "ravi": "Hz. Mikdam (r.a.)",
+    "kaynak": "Buhari, Tevhid, 35",
+    "hadis_metni": "Bir kişi kardeşini seviyorsa, bunu ona bildirsin.",
+    "aciklama": "Sevgiyi içinde saklamak yerine ifade etmek, kalplerdeki dostluğu pekiştirir ve toplumdaki güveni artırır."
+  },
+  {
+    "id": 148,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 296",
+    "hadis_metni": "Siz iman etmedikçe cennete giremezsiniz; birbirinizi sevmedikçe de (tam) iman etmiş olmazsınız. Size, yaptığınız takdirde birbirinizi seveceğiniz bir şeyi haber vereyim mi? Aranızda selamı yayınız.",
+    "aciklama": "İman, cennet ve sevgi arasında kopmaz bir bağ vardır. Bu zincirin ilk halkası ise selamlaşmaktır."
+  },
+  {
+    "id": 149,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Salat, 14",
+    "hadis_metni": "Müezzinler, kıyamet gününde boyunları en uzun (en çok dikkat çeken ve taltif edilen) kimselerdir.",
+    "aciklama": "İnsanları namaza, yani kurtuluşa çağıran müezzinler, mahşer gününde özel bir itibara ve görünürlüğe sahip olacaklardır."
+  },
+  {
+    "id": 150,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Edeb, 39",
+    "hadis_metni": "Din kolaylıktır. Dini aşırı zorlaştıran kimse, dine yenik düşer (yorulur ve bırakır).",
+    "aciklama": "İslam, insan doğasına uygun, yaşanabilir bir dindir. Aşırıya kaçmak, insanı ibadetten soğutur; orta yolu tutmak esastır."
+  },
+  {
+    "id": 151,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Mevakit, 6",
+    "hadis_metni": "Birinizin kapısının önünden bir nehir aksa ve günde beş defa o nehirde yıkansa, üzerinde kirden bir şey kalır mı? İşte beş vakit namaz da böyledir, Allah onlarla hataları siler.",
+    "aciklama": "Namazın manevi arındırıcılığı üzerine en çarpıcı örnektir. Düzenli kılınan namaz, gün içinde bulaşan manevi kirleri (küçük günahları) temizler."
+  },
+  {
+    "id": 152,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Umame (r.a.)",
+    "kaynak": "Ebu Davud, Edeb, 7",
+    "hadis_metni": "Haklı bile olsa tartışmayı terk eden kimseye cennetin kenarında bir köşk verileceğine kefilim.",
+    "aciklama": "Tartışmayı uzatmak kalpleri kırar ve kini artırır. Haklıyken susabilmek, nefse çok ağır geldiği için mükafatı da çok büyüktür."
+  },
+  {
+    "id": 153,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Zekat, 65",
+    "hadis_metni": "Bir adam uzun bir yolculuğa çıkar, ellerini semaya kaldırıp 'Ya Rab, Ya Rab!' diye dua eder. Oysa yediği haram, içtiği haram, giydiği haramdır. Böyle birinin duası nasıl kabul edilir?",
+    "aciklama": "Duanın kabulünün ön şartı helal lokmadır. Haram kazançla beslenen bedenin ibadeti ve duası manevi engellere takılır."
+  },
+  {
+    "id": 154,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Müslim, Birr, 147",
+    "hadis_metni": "Kim kız çocuklarından bir şeyle imtihan edilir (sorumluluğunu üstlenir) ve onlara iyilik ederse, o kızlar onun için cehennem ateşine karşı perde olurlar.",
+    "aciklama": "Kız çocuklarını sevgiyle büyütmek, cahiliye adetlerinin aksine İslam'da cenneti garantileyen bir vesile olarak görülmüştür."
+  },
+  {
+    "id": 155,
+    "kategori": "Sahih",
+    "ravi": "Hz. Osman (r.a.)",
+    "kaynak": "Müslim, Taharet, 32",
+    "hadis_metni": "Kim (usulüne uygun) güzelce abdest alırsa, o kimsenin günahları tırnaklarının altına varıncaya kadar bütün vücudundan çıkar.",
+    "aciklama": "Abdest sadece fiziksel bir temizlik değil, uzuvların işlediği günahlardan arınma seansıdır."
+  },
+  {
+    "id": 156,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ümmü Habibe (r.a.)",
+    "kaynak": "Müslim, Müsafirun, 103",
+    "hadis_metni": "Her kim gece ve gündüzde (farzlar dışında) on iki rekat (revatib sünnet) namaz kılarsa, Allah ona cennette bir ev bina eder.",
+    "aciklama": "Farz namazların önünde ve arkasında kılınan sünnetlerin (Sabah 2, Öğle 4+2, Akşam 2, Yatsı 2) muazzam mükafatıdır."
+  },
+  {
+    "id": 157,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, İman, 35",
+    "hadis_metni": "Kim bir cenazeye namazı kılınana kadar eşlik ederse ona bir kırat (Uhud dağı kadar) sevap vardır. Gömülünceye kadar eşlik edene ise iki kırat sevap vardır.",
+    "aciklama": "Cenaze törenlerine katılmak, mümin kardeşine son görevi yapmak ve ölümü hatırlamak çok büyük sevaptır."
+  },
+  {
+    "id": 158,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Katade (r.a.)",
+    "kaynak": "Ahmet b. Hanbel, Müsned, 5/310",
+    "hadis_metni": "Hırsızlığın en kötüsü, namazından çalan kimsedir. (Rüku ve secdesini tam yapmaz).",
+    "aciklama": "Namazı aceleye getirmek, hareketleri yarım yamalak yapmak, Allah'ın huzurundaki duruşa saygısızlıktır ve 'hırsızlık' olarak nitelenmiştir."
+  },
+  {
+    "id": 159,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Said (r.a.)",
+    "kaynak": "Buhari, Fezailü'l-Kur'an, 13",
+    "hadis_metni": "Canım elinde olan Allah'a yemin olsun ki, İhlas Suresi (Kul hüvallâhü ehad), Kur'an'ın üçte birine denktir.",
+    "aciklama": "İhlas suresi, Tevhid inancını (Allah'ın birliğini) en özlü şekilde anlattığı için manası itibariyle Kur'an'ın temel mesajının üçte birini kapsar."
+  },
+  {
+    "id": 160,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Rüya, 1",
+    "hadis_metni": "Salih (güzel) rüya Allah'tan, kötü (karışık) rüya şeytandandır.",
+    "aciklama": "Mümin güzel bir rüya gördüğünde Allah'a şükretmeli, kötü rüya gördüğünde ise kimseye anlatmayıp Allah'a sığınmalıdır."
+  },
+  {
+    "id": 161,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Libas, 63",
+    "hadis_metni": "Fıtrat (yaratılış gereği yapılması gereken temizlik) beştir: Sünnet olmak, kasıkları tıraş etmek, tırnakları kesmek, koltuk altını temizlemek, bıyıkları kısaltmak.",
+    "aciklama": "İslam, bedensel bakım ve hijyen konusunda insanın doğasına uygun standartlar getirmiştir."
+  },
+  {
+    "id": 162,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Tıb, 7",
+    "hadis_metni": "Çörek otunda (Habbetü's-sevda), ölüm hariç her derde deva vardır.",
+    "aciklama": "Tıbb-ı Nebevi'nin en bilinen tavsiyesidir. Bağışıklık sistemini güçlendirdiği modern tıp tarafından da araştırılmaktadır."
+  },
+  {
+    "id": 163,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 158",
+    "hadis_metni": "Allah sizin suretlerinize ve mallarınıza bakmaz, ancak kalplerinize ve amellerinize bakar.",
+    "aciklama": "Dış görünüş veya zenginlik Allah katında bir üstünlük ölçüsü değildir; esas olan niyet ve eylemdir."
+  },
+  {
+    "id": 164,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Cuma, 37",
+    "hadis_metni": "Cuma gününde bir saat (zaman dilimi) vardır ki, Müslüman bir kul namaz kılarken o saate rastlar da Allah'tan bir şey isterse, Allah ona isteğini mutlaka verir.",
+    "aciklama": "Cuma gününün 'icabet saati' olarak bilinen bu vakti yakalamak için günü dua ve ibadetle geçirmek tavsiye edilir."
+  },
+  {
+    "id": 165,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 38",
+    "hadis_metni": "Bir kimse, başka bir köydeki din kardeşini ziyaret etmek için yola çıktı. Allah onun yolu üzerine bir melek görevlendirdi... Melek dedi ki: 'Allah, senin o kardeşini sevdiğin gibi seni seviyor.'",
+    "aciklama": "Çıkar gözetmeksizin, sırf Allah rızası için yapılan dost ziyaretleri, Allah'ın sevgisini kazanmaya vesiledir."
+  },
+  {
+    "id": 166,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Edeb, 18",
+    "hadis_metni": "Peygamber Efendimiz kadınlara karşı çok nazikti. Bir yolculukta 'Ey Enceşe! Yavaş sür, camlar (kadınlar) kırılmasın' buyurdu.",
+    "aciklama": "Kadınların tabiatının narin ve hassas olduğunu vurgulayan, onlara karşı kaba davranılmaması gerektiğini anlatan edebi bir hadistir."
+  },
+  {
+    "id": 167,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Buhari, Rikak, 40",
+    "hadis_metni": "Sağlıklı iken, malın sevgisi içindeyken, fakirlikten korkup zenginliği umarken yaptığın sadaka, sadakanın en hayırlısıdır.",
+    "aciklama": "İş işten geçtikten veya ölüm yaklaştıktan sonra değil, paraya ve hayata en çok ihtiyaç duyduğun genç ve sağlıklı dönemde vermek asıl fedakarlıktır."
+  },
+  {
+    "id": 168,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, İlim, 21",
+    "hadis_metni": "Kuran'ı sesinizle süsleyiniz.",
+    "aciklama": "Kur'an-ı Kerim'i düz bir metin gibi değil, güzel bir ses ve makamla, kalplere işleyecek şekilde okumak tavsiye edilir."
+  },
+  {
+    "id": 169,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, Ezan, 44",
+    "hadis_metni": "Peygamber evinde ne yapardı diye soruldu. Aişe validemiz: 'Ailesinin hizmetinde bulunurdu, namaz vakti gelince de namaza giderdi' dedi.",
+    "aciklama": "Hz. Peygamber ev işlerinde ailesine yardım eder, kendi söküğünü dikerdi. Bu, erkekler için önemli bir sünnettir."
+  },
+  {
+    "id": 170,
+    "kategori": "Sahih",
+    "ravi": "Hz. İbn Abbas (r.a.)",
+    "kaynak": "Tirmizi, Fezailü'l-Cihad, 12",
+    "hadis_metni": "İki göz vardır ki onlara cehennem ateşi değmez: Allah korkusundan ağlayan göz ve Allah yolunda nöbet bekleyen göz.",
+    "aciklama": "Biri ibadet ve haşyet (maneviyat), diğeri vatan savunması ve hizmet (aksiyon); ikisi de cehennemden azattır."
+  },
+  {
+    "id": 171,
+    "kategori": "Sahih",
+    "ravi": "Hz. Enes (r.a.)",
+    "kaynak": "Buhari, Rikak, 42",
+    "hadis_metni": "Ölüyü üç şey takip eder: Ailesi, malı ve ameli. İkisi geri döner, biri kalır. Ailesi ve malı döner, ameli kendisiyle kalır.",
+    "aciklama": "Mezara ne sevdiklerimiz ne de servetimiz gelir; bizimle gelecek tek şey, dünyada yaptığımız iyilik veya kötülüklerdir."
+  },
+  {
+    "id": 172,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, İman, 232",
+    "hadis_metni": "İslam garip başladı, başladığı gibi (bir gün) yine garip hale dönecektir. Ne mutlu o gariplere!",
+    "aciklama": "İslam'ın ilk döneminde Müslümanlar azınlıktaydı. Ahir zamanda da gerçek manada İslam'ı yaşayanlar azınlıkta ve 'garip' (yabancı) kalabilirler. Onlara müjde vardır."
+  },
+  {
+    "id": 173,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Müslim, Birr, 126",
+    "hadis_metni": "Sizden biriniz kardeşine silahla işaret etmesin. Çünkü bilmez ki, belki şeytan elini dürter de (kaza çıkar), bu yüzden cehennem çukuruna yuvarlanır.",
+    "aciklama": "Şaka yoluyla bile olsa silah, bıçak gibi kesici aletleri insana doğrultmak haramdır; iş güvenliği ve ciddiyet esastır."
+  },
+  {
+    "id": 174,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Edeb, 125",
+    "hadis_metni": "Allah hapşırmayı sever, esnemeyi sevmez. Esneme gelince gücünüz yettiği kadar onu tutmaya çalışın, 'hah, hah' diye ses çıkarmayın.",
+    "aciklama": "Esnemek genellikle tembellik ve gaflet halidir; hapşırmak ise bedenin zindeliğidir. Esnerken ağzı kapatmak edeptir."
+  },
+  {
+    "id": 175,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ali (r.a.)",
+    "kaynak": "Tirmizi, Libas, 1",
+    "hadis_metni": "İpek ve altın ümmetimin erkeklerine haram, kadınlarına helaldir.",
+    "aciklama": "Erkeklerin lüks, şatafat ve kadınsı süslerden uzak durması; sadelik ve vakar üzere olması emredilmiştir."
+  },
+  {
+    "id": 176,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Umame (r.a.)",
+    "kaynak": "Nesai, Amelü'l-Yevm, 100",
+    "hadis_metni": "Kim her farz namazın peşinden Ayete'l-Kürsi'yi okursa, cennete girmesine ölümden başka bir engel yoktur.",
+    "aciklama": "Namaz tesbihatında Ayete'l-Kürsi okumanın fazileti çok büyüktür, adeta cennetin anahtarı gibidir."
+  },
+  {
+    "id": 177,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Tıb, 56",
+    "hadis_metni": "Kim kendini bir dağdan atıp intihar ederse, o cehennem ateşinde devamlı olarak kendini atar durur.",
+    "aciklama": "Can Allah'ın emanetidir. İntihar, bu emanete ihanettir ve ahirette cezası, intihar şeklinin sürekli tekrarı şeklindedir."
+  },
+  {
+    "id": 178,
+    "kategori": "Sahih",
+    "ravi": "Hz. Aişe (r.a.)",
+    "kaynak": "Buhari, İman, 32",
+    "hadis_metni": "Gücünüzün yettiği amelleri yapın. Allah'a yemin olsun ki, siz bıkmadıkça Allah (sevap vermekten) bıkmaz.",
+    "aciklama": "İbadette aşırıya kaçıp sonra terk etmek yerine, az da olsa sürekli ve güç yetirilebilir olanı yapmak makbuldür."
+  },
+  {
+    "id": 179,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Hureyre (r.a.)",
+    "kaynak": "Buhari, Mezalim, 20",
+    "hadis_metni": "Hiçbiriniz, duvarına ağaç çakmak (veya dalını uzatmak) isteyen komşusuna engel olmasın.",
+    "aciklama": "Komşuluk hukukunda toleranslı olmak, küçük menfaatler veya zararsız kullanımlar için komşuya zorluk çıkarmamak gerekir."
+  },
+  {
+    "id": 180,
+    "kategori": "Sahih",
+    "ravi": "Hz. Ebu Said (r.a.)",
+    "kaynak": "Buhari, Cuma, 2",
+    "hadis_metni": "Cuma günü gusül abdesti almak, ergenlik çağına gelmiş her (Müslüman) kişiye gereklidir.",
+    "aciklama": "Haftalık genel temizlik ve Cuma namazına hazırlık açısından gusletmek kuvvetli bir sünnet (bazı alimlere göre vacip) olarak vurgulanmıştır."
+  }
+]

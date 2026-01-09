@@ -1,0 +1,1202 @@
+[
+  {
+    "id": 1,
+    "title": "Selam Vermek",
+    "explanation": "Tanıdık veya tanımadık herkese selam vermek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 2,
+    "title": "Selamı Almak",
+    "explanation": "Verilen selamı daha güzeliyle veya aynısıyla almak.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 3,
+    "title": "Sağ Eli Kullanmak",
+    "explanation": "Yeme, içme ve iyi işlerde sağ eli kullanmak.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 4,
+    "title": "Tebessüm Etmek",
+    "explanation": "İnsanlara karşı güler yüzlü olmak sadakadır.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 5,
+    "title": "Misvak Kullanmak",
+    "explanation": "Diş temizliğine özen göstermek, namaz öncesi misvaklamak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 6,
+    "title": "Suyu Oturarak İçmek",
+    "explanation": "Suyu oturarak içmek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 7,
+    "title": "Suyu Üç Yudumda İçmek",
+    "explanation": "Suyu tek nefeste değil, üç nefeste içmek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 8,
+    "title": "Besmele Çekmek",
+    "explanation": "Her hayırlı işe 'Bismillah' diyerek başlamak.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 9,
+    "title": "Erken Yatmak",
+    "explanation": "Yatsıdan sonra lüzumsuz konuşmayıp uyumak.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 10,
+    "title": "Erken Kalkmak",
+    "explanation": "Güne sabah namazı ile erken başlamak.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 11,
+    "title": "Tuz ile Başlamak",
+    "explanation": "Yemeğe bir miktar tuz ile başlamak.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 12,
+    "title": "Hasta Ziyareti",
+    "explanation": "Hastaları ziyaret edip dua etmek, moral vermek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 13,
+    "title": "Hediyeleşmek",
+    "explanation": "Muhabbeti artırmak için hediyeleşmek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 14,
+    "title": "Sıla-i Rahim",
+    "explanation": "Akrabaları ziyaret etmek, bağları koparmamak.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 15,
+    "title": "Öfkeyi Kontrol Etmek",
+    "explanation": "Kızgınlık anında sabretmek, öfkeyi yutmak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 16,
+    "title": "Abdestli Olmak",
+    "explanation": "Mümkün olduğunca gün boyu abdestli bulunmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 17,
+    "title": "Eve Girerken Selam",
+    "explanation": "Kendi evine girerken bile selam vermek.",
+    "category": "Aile"
+  },
+  {
+    "id": 18,
+    "title": "Önünden Yemek",
+    "explanation": "Toplu yemeklerde tabağın kendi önündeki kısmından yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 19,
+    "title": "Elhamdülillah Demek",
+    "explanation": "Hapşırınca Allah'a hamd etmek.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 20,
+    "title": "Yerhamükallah Demek",
+    "explanation": "Hapşırana hayır duada bulunmak.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 21,
+    "title": "Ağzı Kapatmak",
+    "explanation": "Esnerken ağzı sol elin tersiyle kapatmak.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 22,
+    "title": "Ayakkabıyı Sağla Giymek",
+    "explanation": "Giyerken sağ ayakla başlamak.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 23,
+    "title": "Ayakkabıyı Solla Çıkarmak",
+    "explanation": "Çıkarırken sol ayakla çıkarmak.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 24,
+    "title": "Güzel Koku",
+    "explanation": "Temiz olmak ve güzel koku sürünmek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 25,
+    "title": "Yoldan Engel Kaldırmak",
+    "explanation": "Yoldaki taşı, dikeni kenara çekmek.",
+    "category": "Sosyal Sorumluluk"
+  },
+  {
+    "id": 26,
+    "title": "Tane Tane Konuşmak",
+    "explanation": "Anlaşılır, yavaş ve net konuşmak.",
+    "category": "İletişim"
+  },
+  {
+    "id": 27,
+    "title": "Cuma Guslü",
+    "explanation": "Cuma namazı için boy abdesti almak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 28,
+    "title": "Yemek Öncesi El Yıkama",
+    "explanation": "Yemeğe oturmadan elleri yıkamak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 29,
+    "title": "Yemek Sonrası El Yıkama",
+    "explanation": "Yemekten sonra elleri yıkayıp kurulamak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 30,
+    "title": "Beyaz Giymek",
+    "explanation": "Kıyafetlerde beyaz rengi tercih etmek.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 31,
+    "title": "İlim Öğrenmek",
+    "explanation": "Hayat boyu öğrenmeye devam etmek.",
+    "category": "Eğitim"
+  },
+  {
+    "id": 32,
+    "title": "Sağ Tarafa Yatmak",
+    "explanation": "Uyurken sağ yan üzerine yatmak.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 33,
+    "title": "Yüzüstü Yatmamak",
+    "explanation": "Yüzüstü yatmayı sakıncalı bulmak.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 34,
+    "title": "Abdestli Yatmak",
+    "explanation": "Gece yatağa abdestli girmek.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 35,
+    "title": "Kaylule Yapmak",
+    "explanation": "Öğle vaktinde kısa bir şekerleme yapmak.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 36,
+    "title": "Dua Ederken El Açmak",
+    "explanation": "İstekleri Allah'a elleri açarak iletmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 37,
+    "title": "Musafaha Yapmak",
+    "explanation": "Mümin kardeşiyle karşılaşınca iki elle tokalaşmak.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 38,
+    "title": "Davete İcabet",
+    "explanation": "Yapılan davete gitmek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 39,
+    "title": "Cenazeye Katılmak",
+    "explanation": "Cenaze namazına ve defnine iştirak etmek.",
+    "category": "Sosyal Sorumluluk"
+  },
+  {
+    "id": 40,
+    "title": "Komşu Hakkı",
+    "explanation": "Komşuya ikramda bulunmak, eziyet etmemek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 41,
+    "title": "Yetime Bakmak",
+    "explanation": "Yetimlerin başını okşamak, ihtiyaçlarını görmek.",
+    "category": "Sosyal Sorumluluk"
+  },
+  {
+    "id": 42,
+    "title": "Çocukları Sevmek",
+    "explanation": "Çocuklarla şakalaşmak, onları öpmek.",
+    "category": "Aile"
+  },
+  {
+    "id": 43,
+    "title": "Ev İşine Yardım",
+    "explanation": "Kendi söküğünü dikmek, ev işlerine yardım etmek.",
+    "category": "Aile"
+  },
+  {
+    "id": 44,
+    "title": "Tırnak Kesmek",
+    "explanation": "Tırnakları düzenli kesmek (Cuma günü müstehaptır).",
+    "category": "Temizlik"
+  },
+  {
+    "id": 45,
+    "title": "İstişare Etmek",
+    "explanation": "İşleri bilenlere danışarak yapmak.",
+    "category": "Yönetim"
+  },
+  {
+    "id": 46,
+    "title": "Az Konuşmak",
+    "explanation": "Çok konuşmaktan, boş sözden kaçınmak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 47,
+    "title": "Yalan Söylememek",
+    "explanation": "Şaka dahi olsa yalan söylememek.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 48,
+    "title": "Sözünde Durmak",
+    "explanation": "Verilen vaadi mutlaka yerine getirmek.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 49,
+    "title": "Emanete Riayet",
+    "explanation": "Emaneti korumak, hainlik etmemek.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 50,
+    "title": "Pazartesi Orucu",
+    "explanation": "Haftanın ilk günü oruç tutmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 51,
+    "title": "Perşembe Orucu",
+    "explanation": "Perşembe günleri oruç tutmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 52,
+    "title": "Eyyam-ı Biyz",
+    "explanation": "Her hicri ayın 13, 14, 15. günü oruç tutmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 53,
+    "title": "Sahur Yapmak",
+    "explanation": "Oruç tutarken sahura kalkmak berekettir.",
+    "category": "İbadet"
+  },
+  {
+    "id": 54,
+    "title": "Acele İftar",
+    "explanation": "Vakit girince iftarı geciktirmemek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 55,
+    "title": "Hurma ile İftar",
+    "explanation": "Orucu hurma veya su ile açmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 56,
+    "title": "Kuşluk Namazı",
+    "explanation": "Güneş yükselince nafile namaz kılmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 57,
+    "title": "Teheccüd Namazı",
+    "explanation": "Gece uykudan uyanıp namaz kılmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 58,
+    "title": "Evvabin Namazı",
+    "explanation": "Akşam ile yatsı arası nafile kılmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 59,
+    "title": "Mescide Sağla Girmek",
+    "explanation": "Camiye sağ ayakla girmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 60,
+    "title": "Mescitten Solla Çıkmak",
+    "explanation": "Camiden sol ayakla çıkmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 61,
+    "title": "Tuvalete Solla Girmek",
+    "explanation": "Tuvalete sol ayakla girmek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 62,
+    "title": "Tuvaletten Sağla Çıkmak",
+    "explanation": "Tuvaletten sağ ayakla çıkmak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 63,
+    "title": "Kabak Yemek",
+    "explanation": "Kabağı sevmek ve yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 64,
+    "title": "Çörek Otu",
+    "explanation": "Çörek otunu şifa niyetiyle tüketmek.",
+    "category": "Sağlık"
+  },
+  {
+    "id": 65,
+    "title": "Bal Şerbeti",
+    "explanation": "Sabahları ılık bal şerbeti içmek.",
+    "category": "Sağlık"
+  },
+  {
+    "id": 66,
+    "title": "Zeytinyağı",
+    "explanation": "Zeytinyağı yemek ve sürmek.",
+    "category": "Sağlık"
+  },
+  {
+    "id": 67,
+    "title": "Süt İçmek",
+    "explanation": "Süt içince bereket duası yapmak.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 68,
+    "title": "Tek Sayı Yemek",
+    "explanation": "Hurma gibi taneli yiyecekleri tek sayıda yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 69,
+    "title": "Üflememek",
+    "explanation": "Yemeğe ve suya üflememek, soğumasını beklemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 70,
+    "title": "Kapları Örtmek",
+    "explanation": "Gece yiyecek ve içecek kaplarının üzerini kapatmak.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 71,
+    "title": "Ayakkabıyı Silkelemek",
+    "explanation": "Giymeden önce içini kontrol etmek/silkelemek.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 72,
+    "title": "Yatağı Silkelemek",
+    "explanation": "Yatmadan önce yatak örtüsünü silkelemek.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 73,
+    "title": "Bıyıkları Kısaltmak",
+    "explanation": "Bıyıkları dudağın kırmızısı görünecek kadar kısaltmak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 74,
+    "title": "Sakal Bırakmak",
+    "explanation": "Erkekler için sakalı bir tutam uzatmak.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 75,
+    "title": "Saç Bakımı",
+    "explanation": "Saçı temiz tutmak, taramak ve yağlamak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 76,
+    "title": "Sürme Çekmek",
+    "explanation": "Göze ismid sürmesi çekmek (göz sağlığı için).",
+    "category": "Sağlık"
+  },
+  {
+    "id": 77,
+    "title": "Gümüş Yüzük",
+    "explanation": "Erkeklerin serçe parmağa gümüş yüzük takması.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 78,
+    "title": "Hayvan Sevgisi",
+    "explanation": "Hayvanlara su vermek, eziyet etmemek.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 79,
+    "title": "Ağaç Dikmek",
+    "explanation": "Kıyamet kopacak olsa bile eldeki fidanı dikmek.",
+    "category": "Doğa"
+  },
+  {
+    "id": 80,
+    "title": "Yolu Sormak",
+    "explanation": "Bilmediğini sormaktan çekinmemek.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 81,
+    "title": "Borcu Yazmak",
+    "explanation": "Borç alıp verirken yazılı kayıt tutmak.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 82,
+    "title": "Ödeme Kolaylığı",
+    "explanation": "Borçluya mühlet vermek veya kolaylık sağlamak.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 83,
+    "title": "Pazarlık Yapmak",
+    "explanation": "Alışverişte aşırıya kaçmadan pazarlık yapmak.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 84,
+    "title": "İsim Koymak",
+    "explanation": "Çocuğa güzel ve anlamlı isim koymak.",
+    "category": "Aile"
+  },
+  {
+    "id": 85,
+    "title": "Akika Kurbanı",
+    "explanation": "Çocuk için şükür kurbanı kesmek.",
+    "category": "Aile"
+  },
+  {
+    "id": 86,
+    "title": "Sünnet Olmak",
+    "explanation": "Erkek çocuklarını sünnet ettirmek.",
+    "category": "Aile"
+  },
+  {
+    "id": 87,
+    "title": "Mezarlık Ziyareti",
+    "explanation": "Ölümü hatırlamak için kabir ziyareti yapmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 88,
+    "title": "Ezanı Dinlemek",
+    "explanation": "Ezan okunurken susup dinlemek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 89,
+    "title": "Ezan Tekrarı",
+    "explanation": "Müezzinin sözlerini tekrar etmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 90,
+    "title": "Ezan Duası",
+    "explanation": "Ezandan sonra vesile duasını okumak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 91,
+    "title": "Kıbleye Saygı",
+    "explanation": "Tuvalette kıbleye dönmemek.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 92,
+    "title": "İstibra",
+    "explanation": "Tuvalet sonrası temizliğe tam dikkat etmek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 93,
+    "title": "Koltuk Altı Temizliği",
+    "explanation": "Vücut temizliğine dikkat etmek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 94,
+    "title": "Gıybet Etmemek",
+    "explanation": "Kardeşinin etini yemek gibi olan gıybetten kaçınmak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 95,
+    "title": "Tecessüs Etmemek",
+    "explanation": "Başkalarının gizli hallerini araştırmamak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 96,
+    "title": "Hüsn-ü Zan",
+    "explanation": "Olaylara ve kişilere iyi niyetle yaklaşmak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 97,
+    "title": "Yaşlılara Hürmet",
+    "explanation": "Büyüklere saygıda kusur etmemek.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 98,
+    "title": "Misafire İkram",
+    "explanation": "Misafiri Allah'ın hediyesi bilmek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 99,
+    "title": "Misafiri Uğurlamak",
+    "explanation": "Misafiri ev kapısına kadar geçirmek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 100,
+    "title": "Ayna Duası",
+    "explanation": "Aynaya bakınca ahlakının güzelleşmesini istemek.",
+    "category": "Dua"
+  },
+  {
+    "id": 101,
+    "title": "Kıyafeti Katlamak",
+    "explanation": "Elbiseyi çıkarınca katlayıp koymak.",
+    "category": "Düzen"
+  },
+  {
+    "id": 102,
+    "title": "Yeni Kıyafet Duası",
+    "explanation": "Yeni giysiye şükretmek.",
+    "category": "Dua"
+  },
+  {
+    "id": 103,
+    "title": "Mezara Oturmamak",
+    "explanation": "Kabirlerin üzerine basmamak ve oturmamak.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 104,
+    "title": "Cenaze Evine Yemek",
+    "explanation": "Taziyeye giderken yemek götürmek.",
+    "category": "Sosyal Sorumluluk"
+  },
+  {
+    "id": 105,
+    "title": "Aksırana Dua",
+    "explanation": "Aksırana 'Yerhamükallah' demek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 106,
+    "title": "Müjde Hediyesi",
+    "explanation": "Güzel haber getirene hediye vermek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 107,
+    "title": "Kerahat Uykusu",
+    "explanation": "Güneş doğarken ve batarken uyumamak.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 108,
+    "title": "Yer Sofrası",
+    "explanation": "Tevazu için yerde yemek yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 109,
+    "title": "Sirke Yemek",
+    "explanation": "Sirke ne güzel katıktır buyurmak.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 110,
+    "title": "Kelime-i Tevhid",
+    "explanation": "Ölmek üzere olana Allah'ı hatırlatmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 111,
+    "title": "Bütün Vücutla Dönmek",
+    "explanation": "Biri seslendiğinde sadece başla değil gövdeyle dönmek.",
+    "category": "İletişim"
+  },
+  {
+    "id": 112,
+    "title": "Hızlı Yürümek",
+    "explanation": "Yürürken hafif öne eğik ve canlı yürümek.",
+    "category": "Günlük Yaşam"
+  },
+  {
+    "id": 113,
+    "title": "Çocuklarla Selamlaşmak",
+    "explanation": "Çocuklara selam vererek onlara değer vermek.",
+    "category": "Aile"
+  },
+  {
+    "id": 114,
+    "title": "İkramı Reddetmemek",
+    "explanation": "Süt ve güzel koku gibi ikramları geri çevirmemek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 115,
+    "title": "Yemekte Kusur Aramamak",
+    "explanation": "Yemeği beğenmemezlik yapmamak, varsa yemek yoksa sabretmek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 116,
+    "title": "Çarşıya Girince Dua",
+    "explanation": "Pazara girince 'La ilahe illallah' zikrini okumak.",
+    "category": "Dua"
+  },
+  {
+    "id": 117,
+    "title": "Yağmur Duası",
+    "explanation": "Yağmur yağarken bereket için dua etmek.",
+    "category": "Dua"
+  },
+  {
+    "id": 118,
+    "title": "Hacamat Olmak",
+    "explanation": "Belirli günlerde kan aldırmak (Hacamat).",
+    "category": "Sağlık"
+  },
+  {
+    "id": 119,
+    "title": "Sutre Kullanmak",
+    "explanation": "Açık alanda namaz kılarken önüne bir engel koymak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 120,
+    "title": "Yolculuğa Perşembe Çıkmak",
+    "explanation": "Yolculuklara genelde Perşembe günü başlamak.",
+    "category": "Yolculuk"
+  },
+  {
+    "id": 121,
+    "title": "Yolculuktan Gündüz Dönmek",
+    "explanation": "Ailesine haber vermeden gece ansızın dönmemek.",
+    "category": "Yolculuk"
+  },
+  {
+    "id": 122,
+    "title": "Fısıldaşmamak",
+    "explanation": "Üç kişi varken ikisinin gizli konuşmaması.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 123,
+    "title": "Kavun/Karpuz Yemek",
+    "explanation": "Kavun veya karpuzu severek yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 124,
+    "title": "Kaşları Düzeltmek",
+    "explanation": "Erkeklerin kaşlarının aşırı uzayan kıllarını düzeltmesi.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 125,
+    "title": "Parmakla İşaret Etmemek",
+    "explanation": "Birini gösterirken tüm el ile işaret etmek.",
+    "category": "İletişim"
+  },
+  {
+    "id": 126,
+    "title": "Düşene Gülmemek",
+    "explanation": "Ayağı kayıp düşene gülmemek, yardım etmek.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 127,
+    "title": "Kıyamda Ayak Arası",
+    "explanation": "Namazda ayakların arasını omuz hizasında açmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 128,
+    "title": "Secdede Kollar",
+    "explanation": "Erkeklerin secdede karnını uyluktan, kolları yanlardan ayırması.",
+    "category": "İbadet"
+  },
+  {
+    "id": 129,
+    "title": "Namazda Gözler",
+    "explanation": "Namaz kılarken secde yerine bakmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 130,
+    "title": "İlk Safta Namaz",
+    "explanation": "Cemaatle namazda ilk safa gayret etmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 131,
+    "title": "Suyu Emmek",
+    "explanation": "Suyu içerken gürültüyle değil, emerek içmek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 132,
+    "title": "Ekmeğe Saygı",
+    "explanation": "Ekmeği tek elle bölmemek, yere düşeni alıp temizleyip yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 133,
+    "title": "Tabağı Sıyırmak",
+    "explanation": "Tabağın dibinde yemek bırakmamak (Sünnetlemek).",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 134,
+    "title": "Meyve Çekirdeği",
+    "explanation": "Yenilen meyvenin çekirdeğini tabağa geri atmamak (ayrı yere koymak).",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 135,
+    "title": "Isırarak Yemek",
+    "explanation": "Eti ve ekmeği bıçakla kesmek yerine ısırarak yemek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 136,
+    "title": "Sıcak Yemek Yememek",
+    "explanation": "Yemeği çok sıcakken yememek.",
+    "category": "Sağlık"
+  },
+  {
+    "id": 137,
+    "title": "Ayakta İdrar Yapmamak",
+    "explanation": "Tıbben ve dinen oturarak ihtiyaç gidermek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 138,
+    "title": "Banyoda Konuşmamak",
+    "explanation": "Banyo yaparken gereksiz konuşmamak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 139,
+    "title": "Suyu İsraf Etmemek",
+    "explanation": "Abdest alırken dahi suyu israf etmemek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 140,
+    "title": "Saçı Ortadan Ayırmak",
+    "explanation": "Saçları tararken ortadan ikiye ayırmak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 141,
+    "title": "Beyaz Tel",
+    "explanation": "Saç ve sakaldaki beyaz telleri koparmamak.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 142,
+    "title": "Kıyafeti Oturarak Giymek",
+    "explanation": "Pantolon gibi kıyafetleri oturarak giymek.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 143,
+    "title": "Kırmızı Giymek",
+    "explanation": "Bazen kırmızı renkli hırka veya elbise giymek.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 144,
+    "title": "Yeşil Giymek",
+    "explanation": "Yeşil rengi sevmek ve giymek.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 145,
+    "title": "Sarık Sarmak",
+    "explanation": "Namazda veya günlük hayatta sarık/takke kullanmak.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 146,
+    "title": "Akrabayı Gözetmek",
+    "explanation": "Maddi yardımda önceliği akrabaya vermek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 147,
+    "title": "Anne Hakkı",
+    "explanation": "Anneye babadan üç kat daha fazla hürmet göstermek.",
+    "category": "Aile"
+  },
+  {
+    "id": 148,
+    "title": "Baba Dostunu Ziyaret",
+    "explanation": "Baba vefat etse bile dostlarını ziyaret etmek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 149,
+    "title": "Hanıma Şaka Yapmak",
+    "explanation": "Eşiyle koşu yarışı yapmak, şakalaşmak.",
+    "category": "Aile"
+  },
+  {
+    "id": 150,
+    "title": "Kız Çocuğuna İlgi",
+    "explanation": "Eve gelince hediyeyi önce kız çocuğuna vermek.",
+    "category": "Aile"
+  },
+  {
+    "id": 151,
+    "title": "Çocuğa Namazı Öğretmek",
+    "explanation": "7 yaşında çocuğa namazı emretmek/öğretmek.",
+    "category": "Eğitim"
+  },
+  {
+    "id": 152,
+    "title": "Yüzmeye Teşvik",
+    "explanation": "Çocuklara yüzme ve okçuluk öğretmek.",
+    "category": "Eğitim"
+  },
+  {
+    "id": 153,
+    "title": "Ticarette Doğruluk",
+    "explanation": "Kusurlu malı müşteriye söylemek.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 154,
+    "title": "Yemin Etmemek",
+    "explanation": "Malı satmak için yemin etmemek.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 155,
+    "title": "Karaborsa Yapmamak",
+    "explanation": "Fiyat artsın diye malı stoklamamak.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 156,
+    "title": "İşçinin Hakkı",
+    "explanation": "İşçinin ücretini alnının teri kurumadan vermek.",
+    "category": "Ticaret"
+  },
+  {
+    "id": 157,
+    "title": "Duanın Kabul Saati",
+    "explanation": "Cuma günü duaların kabul olduğu saati aramak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 158,
+    "title": "Kehf Suresi",
+    "explanation": "Cuma günü Kehf suresini okumak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 159,
+    "title": "Salavat Getirmek",
+    "explanation": "Cuma günü çokça salavat getirmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 160,
+    "title": "Tırnakları Gömmek",
+    "explanation": "Kesilen tırnakları rastgele atmayıp toprağa gömmek.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 161,
+    "title": "Sadaka Vermek",
+    "explanation": "Az da olsa devamlı sadaka vermek.",
+    "category": "Sosyal Sorumluluk"
+  },
+  {
+    "id": 162,
+    "title": "Sol El İle Yememek",
+    "explanation": "Şeytan sol el ile yer, buna muhalefet etmek.",
+    "category": "Yeme İçme"
+  },
+  {
+    "id": 163,
+    "title": "Dua İstemek",
+    "explanation": "Salih kimselerden dua istemek.",
+    "category": "Dua"
+  },
+  {
+    "id": 164,
+    "title": "Amin Demek",
+    "explanation": "Fatiha'dan sonra 'Amin' demek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 165,
+    "title": "Tesbihat",
+    "explanation": "Namaz sonrası 33'er defa Sübhanallah, Elhamdülillah, Allahuekber demek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 166,
+    "title": "Ayete'l Kürsi",
+    "explanation": "Her namazdan sonra Ayete'l Kürsi okumak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 167,
+    "title": "İhlas-Felak-Nas",
+    "explanation": "Yatmadan önce Muavvizeteyn surelerini okuyup vücuda meshetmek.",
+    "category": "Uyku Adabı"
+  },
+  {
+    "id": 168,
+    "title": "Mülk Suresi",
+    "explanation": "Her gece Mülk (Tebareke) suresini okumak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 169,
+    "title": "Kuran Okumak",
+    "explanation": "Her gün Kur'an-ı Kerim'den bir bölüm okumak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 170,
+    "title": "Sessiz Ağlamak",
+    "explanation": "Allah korkusuyla gözyaşı dökmek ama bağırarak ağlamamak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 171,
+    "title": "Kibir Yapmamak",
+    "explanation": "Elbisesini sürüyerek yürüyen (kibirli) kimse olmamak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 172,
+    "title": "İstighfar",
+    "explanation": "Günde en az 70 veya 100 kere tevbe istiğfar etmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 173,
+    "title": "Dini Nikah",
+    "explanation": "Evlenirken nikahı ilan etmek ve yemek vermek (Velime).",
+    "category": "Aile"
+  },
+  {
+    "id": 174,
+    "title": "Kedi Beslemek",
+    "explanation": "Evde kedi bulundurmak ve ona iyi bakmak.",
+    "category": "Doğa"
+  },
+  {
+    "id": 175,
+    "title": "Horoz Sesi",
+    "explanation": "Horoz ötünce Allah'tan lütuf istemek (melek görmüştür).",
+    "category": "Dua"
+  },
+  {
+    "id": 176,
+    "title": "Köpek Havlaması",
+    "explanation": "Köpek havlayınca Allah'a sığınmak.",
+    "category": "Dua"
+  },
+  {
+    "id": 177,
+    "title": "Yıldızlara Bakmak",
+    "explanation": "Gökyüzüne bakıp tefekkür etmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 178,
+    "title": "Kötü Söz Söylememek",
+    "explanation": "Lanet okumaktan kaçınmak.",
+    "category": "İletişim"
+  },
+  {
+    "id": 179,
+    "title": "Münakaşayı Terk",
+    "explanation": "Haklı olsa bile tartışmayı bırakmak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 180,
+    "title": "Şükür Secdesi",
+    "explanation": "Güzel bir haber alınca şükür secdesi yapmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 181,
+    "title": "Tilavet Secdesi",
+    "explanation": "Secde ayeti okuyunca secde etmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 182,
+    "title": "Kabirleri Çiğnememek",
+    "explanation": "Mezarlara basarak yürümemek.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 183,
+    "title": "Ölüyü Hayırla Anmak",
+    "explanation": "Ölmüşlerin kusurlarını değil, iyiliklerini konuşmak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 184,
+    "title": "Vasiyet Yazmak",
+    "explanation": "Üzerinde kul hakkı veya borç varsa vasiyet yazmak.",
+    "category": "Hukuk"
+  },
+  {
+    "id": 185,
+    "title": "Soğan/Sarımsak",
+    "explanation": "Çiğ soğan sarımsak yiyince (koku gitmeden) mescide gitmemek.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 186,
+    "title": "Ateş Söndürmek",
+    "explanation": "Yatmadan önce evdeki ateşi (mum, soba vb.) söndürmek.",
+    "category": "Güvenlik"
+  },
+  {
+    "id": 187,
+    "title": "Kapıyı Kilitlemek",
+    "explanation": "Gece yatarken kapıları kilitlemek ve besmele çekmek.",
+    "category": "Güvenlik"
+  },
+  {
+    "id": 188,
+    "title": "Güneşlenmek",
+    "explanation": "Güneşte otururken yarısı gölgede yarısı güneşte oturmamak.",
+    "category": "Sağlık"
+  },
+  {
+    "id": 189,
+    "title": "Tek Ayakkabı",
+    "explanation": "Tek ayakkabı ile yürümemek.",
+    "category": "Giyim Kuşam"
+  },
+  {
+    "id": 190,
+    "title": "İki Kişinin Arası",
+    "explanation": "İzin almadan oturan iki kişinin arasına girmemek.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 191,
+    "title": "Meclis Genişletmek",
+    "explanation": "Sonradan gelene yer açmak.",
+    "category": "Sosyal İlişkiler"
+  },
+  {
+    "id": 192,
+    "title": "Aksıranın Ağzı",
+    "explanation": "Hapşırırken sesini kısmak ve yüzünü kapatmak.",
+    "category": "Adab-ı Muaşeret"
+  },
+  {
+    "id": 193,
+    "title": "Vitir Namazı",
+    "explanation": "Günün son namazını vitir yapmak.",
+    "category": "İbadet"
+  },
+  {
+    "id": 194,
+    "title": "Teravih Namazı",
+    "explanation": "Ramazan gecelerini ibadetle (Teravih) geçirmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 195,
+    "title": "Fitre Vermek",
+    "explanation": "Ramazan bayramından önce fıtır sadakası vermek.",
+    "category": "Sosyal Sorumluluk"
+  },
+  {
+    "id": 196,
+    "title": "Yolu Temizlemek",
+    "explanation": "Mescidin veya evin yolunu temiz tutmak.",
+    "category": "Temizlik"
+  },
+  {
+    "id": 197,
+    "title": "Güzel İsimle Çağırmak",
+    "explanation": "İnsanlara sevdikleri isim veya lakapla hitap etmek.",
+    "category": "İletişim"
+  },
+  {
+    "id": 198,
+    "title": "Kötü Lakap Takmamak",
+    "explanation": "İnsanları hoşlanmadıkları lakaplarla çağırmamak.",
+    "category": "Ahlak"
+  },
+  {
+    "id": 199,
+    "title": "Başı Mesh Etmek",
+    "explanation": "Abdestte başın tamamını mesh etmek.",
+    "category": "İbadet"
+  },
+  {
+    "id": 200,
+    "title": "Veda Hutbesi",
+    "explanation": "Veda hutbesindeki insan hakları prensiplerine uymak.",
+    "category": "Hukuk"
+  }
+]

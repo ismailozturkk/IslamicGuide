@@ -1,0 +1,191 @@
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
+import { router } from "expo-router";
+import React from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import MiniQiblaCompass from "../screens/Main/MiniQiblaCompass";
+import PrayerTimes from "../screens/PrayerTimes";
+
+const MainScreen = () => {
+  return (
+    <View
+      style={{
+        flex: 1,
+        //justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#0F172A",
+      }}
+    >
+      <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
+        <Text style={styles.text}>Namaz Vakitleri</Text>
+      </View>
+      <PrayerTimes />
+      <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
+        <Text style={styles.text}>Hızlı menü</Text>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-around",
+          alignItems: "center",
+        }}
+      >
+        <View style={{ width: "50%" }}>
+          <TouchableOpacity
+            style={styles.MainTouch}
+            onPress={() => {
+              router.push("/screens/Main/HzMuhammetLife");
+            }}
+          >
+            <View
+              style={[
+                {
+                  backgroundColor: "#3aff4a2c",
+                  shadowColor: "#3aff4aff",
+                },
+                styles.button,
+              ]}
+            >
+              <FontAwesome6 name="newspaper" size={24} color="#68ff54ff" />
+            </View>
+            <View style={{ width: "60%" }}>
+              <Text style={styles.text1}>Hz Muhammet (s.a.v) 'in Hayatı</Text>
+              <Text style={styles.text2}>Siyer ve Sünnetler</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.MainTouch}
+            onPress={() => {
+              router.push("/screens/Main/QuranGuide");
+            }}
+          >
+            <View
+              style={[
+                {
+                  backgroundColor: "#ff28282f",
+                  shadowColor: "#ff2828ff",
+                },
+                styles.button,
+              ]}
+            >
+              <FontAwesome6 name="scale-balanced" size={24} color="#ff5e5eff" />
+            </View>
+            <View style={{ width: "60%" }}>
+              <Text style={styles.text1}>Kur'an Rehberi</Text>
+              <Text style={styles.text2}>Konulu Ayetler</Text>
+            </View>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.MainTouch}
+            onPress={() => {
+              router.push("/screens/Main/IslamicInformation");
+            }}
+          >
+            <View
+              style={[
+                {
+                  backgroundColor: "#4992ff3f",
+                  shadowColor: "#4992ffff",
+                },
+                styles.button,
+              ]}
+            >
+              <FontAwesome6 name="graduation-cap" size={24} color="#84b5ffff" />
+            </View>
+
+            <View style={{ width: "60%" }}>
+              <Text style={styles.text1}>İslami Bilgiler</Text>
+              <Text style={styles.text2}>Namaz,Abdest...</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+        <View style={{ width: "50%", height: "100%" }}>
+          <TouchableOpacity
+            style={[
+              styles.MainTouch,
+              { flexDirection: "column", paddingVertical: 15, height: 200 },
+            ]}
+            onPress={() => {
+              router.push("/screens/Main/QiblaCompass");
+            }}
+          >
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+            >
+              <View
+                style={[
+                  {
+                    backgroundColor: "#a556ff42",
+                    shadowColor: "#a556ffff",
+                  },
+                  styles.button,
+                ]}
+              >
+                <FontAwesome6 name="compass" size={24} color="#c796ffff" />
+              </View>
+              <View style={{ width: "60%" }}>
+                <Text style={styles.text1}>Kıble</Text>
+              </View>
+            </View>
+            <View>
+              <MiniQiblaCompass size={80} color="#10b981" />
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default MainScreen;
+
+const styles = StyleSheet.create({
+  text: {
+    color: "white",
+    fontFamily: "System",
+    fontSize: 12,
+    marginBottom: 10,
+    fontWeight: "bold",
+  },
+  text1: { color: "white" },
+  text2: { color: "gray" },
+  MainTouch: {
+    margin: 3,
+    flexDirection: "row",
+    overflow: "hidden",
+    gap: 10,
+
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#1E293B",
+    padding: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#334155",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 5,
+  },
+  button: {
+    width: 50,
+    height: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 10,
+    borderRadius: 15,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 20,
+  },
+});
