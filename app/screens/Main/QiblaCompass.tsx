@@ -1,24 +1,64 @@
-import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
+import IconSymbol from "@/components/IconSymbol";
+import {
+  Feather,
+  FontAwesome6,
+  MaterialCommunityIcons,
+  MaterialIcons,
+} from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import * as Location from "expo-location";
-import { Magnetometer } from "expo-sensors";
-import React, { useEffect, useRef, useState } from "react";
+import { router } from "expo-router";
+import { DeviceMotion } from "expo-sensors";
+import React, { memo, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Animated,
   Dimensions,
   Easing,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
-import { useAppConfig } from "../../../context/AppProvider";
+import { useSettings } from "../../../context/SettingsContext"; // settingsState'e ihtiyacınız olursa
+import { useWorship } from "../../../context/WorshipContext";
 
 const { width } = Dimensions.get("window");
 const COMPASS_SIZE = width * 0.8;
 
+// Performans için çizgileri memoize ediyoruz
+const CompassTicks = memo(() => {
+  return (
+    <>
+      {Array.from({ length: 120 }).map((_, i) => {
+        const angle = (360 / 120) * i;
+        const isMajor = i % 10 === 0;
+
+        return (
+          <View
+            key={i}
+            style={{
+              position: "absolute",
+              width: isMajor ? 2 : 1,
+              height: isMajor ? 25 : 10,
+              backgroundColor: "#94a3b8",
+              transform: [
+                { rotate: `${angle}deg` },
+                { translateY: -(COMPASS_SIZE / 2) + 5 },
+              ],
+            }}
+          />
+        );
+      })}
+    </>
+  );
+});
+
 const QiblaCompass = () => {
   // Context'ten ayarları çekiyoruz
-  const { settings, updateSetting } = useAppConfig();
+  const { worshipState, updateWorshipState } = useWorship();
+  const { settingsState } = useSettings(); // Genel ayarlar için, eğer gerekirse
 
   const [subscription, setSubscription] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +70,10 @@ const QiblaCompass = () => {
 
   // --- ANIMASYON DEĞERLERİ ---
   const compassAnim = useRef(new Animated.Value(0)).current;
-  const lastHeading = useRef(0);
+  const smoothedAngle = useRef(0);
+  const isAlignedRef = useRef(false);
+  const headingRef = useRef(0);
+  const lastTargetValue = useRef(0); // Animasyonun sıçramasını önlemek için kümülatif değer
 
   useEffect(() => {
     _initCompass();
@@ -51,11 +94,11 @@ const QiblaCompass = () => {
       const location = await Location.getCurrentPositionAsync({});
       const { latitude, longitude } = location.coords;
 
-      if (settings.qiblaAngle) {
+      if (worshipState.qiblaAngle) {
         setLoading(false);
         _subscribe();
         fetchQiblaDirection(latitude, longitude);
-      } else {
+      } else if (!worshipState.qiblaAngle) {
         await fetchQiblaDirection(latitude, longitude);
         _subscribe();
       }
@@ -68,12 +111,14 @@ const QiblaCompass = () => {
   const fetchQiblaDirection = async (lat: number, lng: number) => {
     try {
       const response = await fetch(
-        `http://api.aladhan.com/v1/qibla/${lat}/${lng}`
+        `http://api.aladhan.com/v1/qibla/${lat}/${lng}`,
       );
       const json = await response.json();
       if (json.data && json.data.direction) {
-        await updateSetting("qiblaAngle", json.data.direction);
-        await updateSetting("lastKnownLocation", { lat, lng });
+        await updateWorshipState({
+          qiblaAngle: json.data.direction,
+          lastKnownLocation: { lat, lng },
+        });
       }
     } catch (error) {
       console.log("API Hatası:", error);
@@ -82,13 +127,24 @@ const QiblaCompass = () => {
     }
   };
 
-  const _subscribe = () => {
-    Magnetometer.setUpdateInterval(60);
-    setSubscription(
-      Magnetometer.addListener((data) => {
-        _handleMagnetometerData(data);
-      })
+  const handleRecalibrate = async () => {
+    _unsubscribe();
+    smoothedAngle.current = 0;
+    lastTargetValue.current = 0;
+    compassAnim.setValue(0);
+
+    // Sensörü ve konumu yeniden başlat
+    await _initCompass();
+
+    Alert.alert(
+      "Pusula Sıfırlandı",
+      "En doğru sonuç için telefonunuzu havada '8' çizecek şekilde hareket ettirin ve metal nesnelerden uzak tutun.",
     );
+  };
+
+  const _subscribe = () => {
+    DeviceMotion.setUpdateInterval(60);
+    setSubscription(DeviceMotion.addListener(_handleMotionData));
   };
 
   const _unsubscribe = () => {
@@ -96,54 +152,72 @@ const QiblaCompass = () => {
     setSubscription(null);
   };
 
-  const _handleMagnetometerData = (data: any) => {
-    let { x, y } = data;
-    // Radyan -> Derece
-    let angle = Math.atan2(y, x) * (180 / Math.PI);
+  const _handleMotionData = (data: any) => {
+    if (!data.rotation) return;
 
-    // Açıyı 0-360 arasına sabitle
-    angle = angle - 90;
-    if (angle < 0) {
-      angle += 360;
-    }
+    // DeviceMotion radyan cinsinden alpha (Z ekseni) verir.
+    // alpha: 0 (Kuzey), saat yönünün tersine artar.
+    let angle = data.rotation.alpha * (180 / Math.PI);
 
-    // --- YUMUŞATMA MANTIĞI ---
-    let newHeading = Math.round(angle);
-    const currentHeading = lastHeading.current;
+    // Bazı cihazlarda yönü düzeltmek gerekebilir
+    if (angle < 0) angle += 360;
 
-    let delta = newHeading - currentHeading;
+    // --- LOW-PASS FILTER (TİTREME ENGELLEME) ---
+    const alpha = 0.15; // 0.1 ile 0.2 arası en idealidir
+    let diff = angle - smoothedAngle.current;
 
-    if (delta > 180) delta -= 360;
-    if (delta < -180) delta += 360;
+    // 360 derece geçişlerindeki sıçramayı düzelt
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
 
-    const targetHeading = currentHeading + delta;
-    lastHeading.current = targetHeading;
+    smoothedAngle.current = smoothedAngle.current + alpha * diff;
+
+    // Değeri 0-360 arasına normalize et
+    if (smoothedAngle.current >= 360) smoothedAngle.current -= 360;
+    if (smoothedAngle.current < 0) smoothedAngle.current += 360;
 
     Animated.timing(compassAnim, {
-      toValue: -targetHeading,
-      duration: 100,
+      toValue: -smoothedAngle.current,
+      duration: 60, // Sensör intervali ile aynı (daha akıcı)
       easing: Easing.linear,
       useNativeDriver: true,
     }).start();
 
     // HİZALAMA KONTROLÜ
-    const normalized = ((targetHeading % 360) + 360) % 360;
-    const qibla = settings.qiblaAngle || 0;
+    const normalized = smoothedAngle.current; // Cihazın yönü
+    const qibla = worshipState.qiblaAngle || 0; // Kıble yönü
 
-    const diff = Math.abs(normalized - qibla);
-    const isAlignedNow = diff < 5 || diff > 355; // 5 derece tolerans
+    let alignmentDiff = Math.abs(normalized - qibla);
+    if (alignmentDiff > 180) alignmentDiff = 360 - alignmentDiff;
 
-    // Titreşim kaldırıldı, sadece state güncelliyoruz
-    setNormalizedHeading(normalized);
-    setIsAligned(isAlignedNow);
+    const isAlignedNow = alignmentDiff < 5; // 5 derece tolerans
+
+    // Titremeyi önlemek için sadece tam sayı değiştiğinde state güncelle
+    const roundedHeading = Math.round(normalized);
+    if (roundedHeading !== headingRef.current) {
+      headingRef.current = roundedHeading;
+      setNormalizedHeading(normalized);
+    }
+
+    if (isAlignedNow !== isAlignedRef.current) {
+      isAlignedRef.current = isAlignedNow;
+      setIsAligned(isAlignedNow);
+    }
   };
 
   if (loading) {
     return (
       <View style={styles.centerContainer}>
+        <LinearGradient
+          // Background Linear Gradient
+          colors={["#000000e0", "#000000bd", "#00000080", "#0F172A"]}
+          style={styles.background}
+        />
         <ActivityIndicator size="large" color="#10b981" />
-        <Text style={{ color: "white", marginTop: 10 }}>
-          Pusula Hazırlanıyor...
+        <Text style={{ color: "white", marginTop: 10, textAlign: "center" }}>
+          Pusula Hazırlanıyor lütfen telefonu zemine düz tutun...{"\n"}{" "}
+          Telefonunuzun manyetik sensörünün doğru çalışması için çevresinde
+          güçlü manyetik alanlar olmadığından ve doğru çalıştığından emin olun.
         </Text>
       </View>
     );
@@ -161,29 +235,67 @@ const QiblaCompass = () => {
     transform: [
       {
         rotate: compassAnim.interpolate({
-          inputRange: [0, 360],
-          outputRange: ["0deg", "360deg"],
+          inputRange: [0, 1],
+          outputRange: ["0deg", "1deg"],
         }),
       },
     ],
   };
 
   const qiblaRotation = {
-    transform: [{ rotate: `${settings.qiblaAngle || 0}deg` }],
+    transform: [{ rotate: `${worshipState.qiblaAngle || 0}deg` }],
   };
 
   return (
     <View style={styles.container}>
+      <LinearGradient
+        // Background Linear Gradient
+        colors={[
+          isAligned ? "#23ff77" : "#000000e0",
+          "#000000bd",
+          "#00000080",
+          "#0F172A",
+        ]}
+        style={styles.background}
+      />
       <View style={styles.header}>
-        <Text style={styles.title}>Kıble Pusulası</Text>
+        <View
+          style={{
+            width: "90%",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            paddingHorizontal: 5,
+          }}
+        >
+          <TouchableOpacity onPress={router.back}>
+            <IconSymbol
+              family="MaterialCommunityIcons"
+              name="keyboard-backspace"
+              size={28}
+              color="#23447cff"
+            />
+          </TouchableOpacity>
+          <Text style={styles.title}>Kıble Pusulası</Text>
+          <TouchableOpacity onPress={handleRecalibrate}>
+            <MaterialCommunityIcons
+              name="compass-rose"
+              size={32}
+              color="#23447cff"
+            />
+          </TouchableOpacity>
+        </View>
         <Text style={styles.subtitle}>
-          Kıble Açısı:{" "}
-          {settings.qiblaAngle ? settings.qiblaAngle.toFixed(1) : "..."}°
+          Kıble Açısı:
+          {worshipState.qiblaAngle ? worshipState.qiblaAngle.toFixed(1) : "..."}
+          °
         </Text>
         <Text style={styles.subtitle}>
-          Telefon Açısı:{" "}
+          Telefon Açısı:
           {normalizedHeading ? normalizedHeading.toFixed(1) : "..."}°
         </Text>
+
         <View
           style={[
             styles.statusBadge,
@@ -191,7 +303,19 @@ const QiblaCompass = () => {
           ]}
         >
           <Text style={styles.statusText}>
-            {isAligned ? "HİZALANDI" : "KABEYİ ARAYIN"}
+            {isAligned // Cihaz yönü ve Kıble açısına göre hizalama kontrolü
+              ? "HİZALANDI"
+              : (() => {
+                  const qibla = worshipState.qiblaAngle;
+                  if (qibla === undefined || qibla === null) return "...";
+
+                  let diff = normalizedHeading - qibla;
+                  // En kısa dönüş yönünü hesaplamak için 360 derece düzeltmesi
+                  if (diff > 180) diff -= 360;
+                  if (diff < -180) diff += 360;
+
+                  return diff > 0 ? "Sola Dönün" : "Sağa Dönün";
+                })()}
           </Text>
         </View>
       </View>
@@ -203,15 +327,16 @@ const QiblaCompass = () => {
             <Text style={[styles.directionText, styles.eastText]}>E</Text>
             <Text style={[styles.directionText, styles.southText]}>S</Text>
             <Text style={[styles.directionText, styles.westText]}>W</Text>
+            <CompassTicks />
 
             <View style={styles.crossHairVer} />
             <View style={styles.crossHairHor} />
 
             <View style={[styles.qiblaPointerContainer, qiblaRotation]}>
               <View style={styles.kaabaIconContainer}>
-                <FontAwesome5
-                  name="kaaba"
-                  size={24}
+                <FontAwesome6
+                  name="arrow-up"
+                  size={40}
                   color={isAligned ? "#10b981" : "#fbbf24"}
                 />
                 <View
@@ -226,17 +351,32 @@ const QiblaCompass = () => {
         </Animated.View>
 
         <View style={styles.fixedIndicator}>
-          <MaterialCommunityIcons
-            name="arrow-up-thick"
-            size={40}
-            color="white"
+          <FontAwesome6
+            name="kaaba"
+            size={32}
+            color={isAligned ? "#10b981" : "#fbbf24"}
+          />
+          <MaterialIcons
+            name="keyboard-arrow-down"
+            size={24}
+            color={isAligned ? "#10b981" : "#fbbf24"}
           />
         </View>
       </View>
 
       <Text style={styles.instruction}>
-        Telefonunuzu yere paralel tutun ve oku hizalayın.
+        Telefonunuzu yere paralel tutun ve oku hizalayın.{"\n"} Telefonunuzun
+        manyetik sensörünün doğru çalışması için çevresinde güçlü manyetik
+        alanlar olmadığından ve doğru çalıştığından emin olun.
       </Text>
+
+      <TouchableOpacity
+        style={styles.recalibrateButton}
+        onPress={handleRecalibrate}
+      >
+        <Feather name="refresh-cw" size={18} color="#10b981" />
+        <Text style={styles.recalibrateText}>Pusulayı Yeniden Başlat</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -246,16 +386,15 @@ export default QiblaCompass;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0F172A",
     alignItems: "center",
     justifyContent: "space-around",
-    paddingVertical: 50,
   },
   centerContainer: {
     flex: 1,
     backgroundColor: "#0F172A",
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: 20,
   },
   header: {
     alignItems: "center",
@@ -293,7 +432,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     borderRadius: COMPASS_SIZE / 2,
-    borderWidth: 4,
+    borderWidth: 1,
     borderColor: "#334155",
     backgroundColor: "#1e293b",
     justifyContent: "center",
@@ -305,10 +444,10 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   cardInner: {
-    width: "90%",
-    height: "90%",
+    width: "100%",
+    height: "100%",
     borderRadius: COMPASS_SIZE / 2,
-    borderWidth: 2,
+    borderWidth: 0,
     borderColor: "#475569",
     position: "relative",
     justifyContent: "center",
@@ -320,10 +459,10 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#64748b",
   },
-  northText: { top: 10, color: "#f87171" },
-  southText: { bottom: 10 },
-  eastText: { right: 15 },
-  westText: { left: 15 },
+  northText: { top: 20, color: "#f87171" },
+  southText: { bottom: 20 },
+  eastText: { right: 20 },
+  westText: { left: 20 },
   crossHairVer: {
     position: "absolute",
     width: 1,
@@ -347,19 +486,20 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   kaabaIconContainer: {
-    marginTop: 25,
+    marginTop: 15,
     alignItems: "center",
   },
   arrowLine: {
     width: 4,
     height: 30,
     borderRadius: 2,
-    marginTop: 5,
   },
   fixedIndicator: {
     position: "absolute",
-    top: -40,
+    top: -80,
     zIndex: 20,
+    justifyContent: "center",
+    alignItems: "center",
     shadowColor: "#fff",
     shadowOpacity: 0.5,
     shadowRadius: 10,
@@ -368,6 +508,29 @@ const styles = StyleSheet.create({
     color: "#64748b",
     textAlign: "center",
     width: "80%",
-    fontSize: 14,
+    fontSize: 12,
+  },
+  background: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  },
+  recalibrateButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#1e293b",
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#334155",
+  },
+  recalibrateText: {
+    color: "#10b981",
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

@@ -1,0 +1,152 @@
+[
+  {
+    "cuz": 1,
+    "start": { "sura": 1, "ayah": 1 },
+    "end": { "sura": 2, "ayah": 141 }
+  },
+  {
+    "cuz": 2,
+    "start": { "sura": 2, "ayah": 142 },
+    "end": { "sura": 2, "ayah": 252 }
+  },
+  {
+    "cuz": 3,
+    "start": { "sura": 2, "ayah": 253 },
+    "end": { "sura": 3, "ayah": 92 }
+  },
+  {
+    "cuz": 4,
+    "start": { "sura": 3, "ayah": 93 },
+    "end": { "sura": 4, "ayah": 23 }
+  },
+  {
+    "cuz": 5,
+    "start": { "sura": 4, "ayah": 24 },
+    "end": { "sura": 4, "ayah": 147 }
+  },
+  {
+    "cuz": 6,
+    "start": { "sura": 4, "ayah": 148 },
+    "end": { "sura": 5, "ayah": 81 }
+  },
+  {
+    "cuz": 7,
+    "start": { "sura": 5, "ayah": 82 },
+    "end": { "sura": 6, "ayah": 110 }
+  },
+  {
+    "cuz": 8,
+    "start": { "sura": 6, "ayah": 111 },
+    "end": { "sura": 7, "ayah": 87 }
+  },
+  {
+    "cuz": 9,
+    "start": { "sura": 7, "ayah": 88 },
+    "end": { "sura": 8, "ayah": 40 }
+  },
+  {
+    "cuz": 10,
+    "start": { "sura": 8, "ayah": 41 },
+    "end": { "sura": 9, "ayah": 92 }
+  },
+  {
+    "cuz": 11,
+    "start": { "sura": 9, "ayah": 93 },
+    "end": { "sura": 11, "ayah": 5 }
+  },
+  {
+    "cuz": 12,
+    "start": { "sura": 11, "ayah": 6 },
+    "end": { "sura": 12, "ayah": 52 }
+  },
+  {
+    "cuz": 13,
+    "start": { "sura": 12, "ayah": 53 },
+    "end": { "sura": 14, "ayah": 52 }
+  },
+  {
+    "cuz": 14,
+    "start": { "sura": 15, "ayah": 1 },
+    "end": { "sura": 16, "ayah": 128 }
+  },
+  {
+    "cuz": 15,
+    "start": { "sura": 17, "ayah": 1 },
+    "end": { "sura": 18, "ayah": 74 }
+  },
+  {
+    "cuz": 16,
+    "start": { "sura": 18, "ayah": 75 },
+    "end": { "sura": 20, "ayah": 135 }
+  },
+  {
+    "cuz": 17,
+    "start": { "sura": 21, "ayah": 1 },
+    "end": { "sura": 22, "ayah": 78 }
+  },
+  {
+    "cuz": 18,
+    "start": { "sura": 23, "ayah": 1 },
+    "end": { "sura": 25, "ayah": 20 }
+  },
+  {
+    "cuz": 19,
+    "start": { "sura": 25, "ayah": 21 },
+    "end": { "sura": 27, "ayah": 55 }
+  },
+  {
+    "cuz": 20,
+    "start": { "sura": 27, "ayah": 56 },
+    "end": { "sura": 29, "ayah": 45 }
+  },
+  {
+    "cuz": 21,
+    "start": { "sura": 29, "ayah": 46 },
+    "end": { "sura": 33, "ayah": 30 }
+  },
+  {
+    "cuz": 22,
+    "start": { "sura": 33, "ayah": 31 },
+    "end": { "sura": 36, "ayah": 27 }
+  },
+  {
+    "cuz": 23,
+    "start": { "sura": 36, "ayah": 28 },
+    "end": { "sura": 39, "ayah": 31 }
+  },
+  {
+    "cuz": 24,
+    "start": { "sura": 39, "ayah": 32 },
+    "end": { "sura": 41, "ayah": 46 }
+  },
+  {
+    "cuz": 25,
+    "start": { "sura": 41, "ayah": 47 },
+    "end": { "sura": 45, "ayah": 37 }
+  },
+  {
+    "cuz": 26,
+    "start": { "sura": 46, "ayah": 1 },
+    "end": { "sura": 51, "ayah": 30 }
+  },
+  {
+    "cuz": 27,
+    "start": { "sura": 51, "ayah": 31 },
+    "end": { "sura": 57, "ayah": 29 }
+  },
+  {
+    "cuz": 28,
+    "start": { "sura": 58, "ayah": 1 },
+    "end": { "sura": 66, "ayah": 12 }
+  },
+  {
+    "cuz": 29,
+    "start": { "sura": 67, "ayah": 1 },
+    "end": { "sura": 77, "ayah": 50 }
+  },
+  {
+    "cuz": 30,
+    "start": { "sura": 78, "ayah": 1 },
+    "end": { "sura": 114, "ayah": 6 }
+  }
+]

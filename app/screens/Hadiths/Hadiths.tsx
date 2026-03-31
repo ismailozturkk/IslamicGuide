@@ -1,11 +1,11 @@
 import IconSymbol from "@/components/IconSymbol";
-import { useAppConfig } from "@/context/AppProvider";
+import { useSettings } from "@/context/SettingsContext";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import dailyHadiths from "./json/dailyHadiths.json";
 
 const Hadiths = () => {
-  const { settings } = useAppConfig();
+  const { settingsState: settings } = useSettings();
   const selectionHadiths = settings.selectionHadiths;
 
   const getDayOfYear = () => {
@@ -189,7 +189,7 @@ const Hadiths = () => {
               onPress={() => {
                 // Karıştır (Shuffle)
                 setCurrentId(
-                  Math.floor(Math.random() * dailyHadiths.length) + 1
+                  Math.floor(Math.random() * dailyHadiths.length) + 1,
                 );
               }}
             >

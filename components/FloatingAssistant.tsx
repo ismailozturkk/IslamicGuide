@@ -1,7 +1,7 @@
 // components/FloatingAssistant.tsx
+import LottieView from "lottie-react-native";
 import React from "react";
 import { Platform, StyleSheet, TouchableOpacity, View } from "react-native";
-import IconSymbol from "./IconSymbol";
 
 type Props = {
   onPress: () => void;
@@ -11,8 +11,8 @@ type Props = {
 
 export default function FloatingAssistant({
   onPress,
-  size = 64,
-  color = "#43d87a49",
+  size = 90,
+  color = "#1e293b8e",
 }: Props) {
   return (
     <View pointerEvents="box-none" style={styles.wrapper}>
@@ -25,15 +25,19 @@ export default function FloatingAssistant({
             width: size,
             height: size,
             borderRadius: size / 2,
-            backgroundColor: color,
+            overflow: "hidden",
           },
         ]}
       >
-        <IconSymbol
-          family="MaterialCommunityIcons"
-          name="robot"
-          size={28}
-          color="#fff"
+        <LottieView
+          autoPlay
+          loop
+          style={{
+            width: 160,
+            height: 160,
+          }}
+          // Yerel dosya (Önerilen)
+          source={require("../lottie/Chatbot.json")}
         />
       </TouchableOpacity>
     </View>
@@ -51,10 +55,5 @@ const styles = StyleSheet.create({
   fab: {
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
   },
 });

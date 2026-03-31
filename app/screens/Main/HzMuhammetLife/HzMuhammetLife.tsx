@@ -37,12 +37,14 @@ const HzMuhammetLife = () => {
           duration: 1000,
           useNativeDriver: true,
         }),
-      ])
+      ]),
     ).start(); // Döngüyü başlat
   }, [fadeAnim]);
 
   return (
-    <SafeAreaView style={{ flex: 1, paddingHorizontal: 15 }}>
+    <SafeAreaView
+      style={{ flex: 1, paddingHorizontal: 15, backgroundColor: "#0F172A" }}
+    >
       <View
         style={{
           flexDirection: "row",

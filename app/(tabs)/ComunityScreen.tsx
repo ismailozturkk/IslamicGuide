@@ -1,3 +1,4 @@
+import RamadanPattern from "@/components/RamadanPattern";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -11,9 +12,10 @@ const ComunityScreen = () => {
         alignItems: "center",
       }}
     >
-      <Text>ComunityScreen</Text>
+      <RamadanPattern opacity={0.3} />
+
       <Text style={{ color: "#334155", fontSize: 48, fontWeight: "bold" }}>
-        Coming Soon...
+        Çok Yakında...
       </Text>
     </View>
   );

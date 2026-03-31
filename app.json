@@ -2,7 +2,7 @@
   "expo": {
     "name": "Islamic Guide",
     "slug": "IslamicGuide",
-    "version": "1.0.1",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "islamicguide",
@@ -50,6 +50,9 @@
     },
     "extra": {
       "router": {},
+      "supabaseUrl": "https://rocqhchktqbuiizlutum.supabase.co", // Buraya not ettiğin URL
+      "supabaseAnonKey": "sb_publishable_gjbNTFgfRzClmJ_D5bzX2w_mA69w2HD", // Buraya anon key
+
       "eas": {
         "projectId": "71bbdbe4-ed86-4ab8-8473-6379142ff09a"
       }

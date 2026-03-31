@@ -1,4 +1,4 @@
-import { useAppConfig } from "@/context/AppProvider";
+import { useWorship } from "@/context/WorshipContext";
 import React, { useRef } from "react";
 import {
   Animated,
@@ -58,8 +58,8 @@ const EsmaCard = ({ item }) => {
 };
 
 const EsmaUlHusna = () => {
-  const { settings } = useAppConfig();
-  const names = settings?.asmaulHusna;
+  const { worshipState } = useWorship();
+  const names = worshipState.asmaulHusna;
 
   return (
     <View style={styles.container}>

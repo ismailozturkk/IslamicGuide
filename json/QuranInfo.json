@@ -1,0 +1,1600 @@
+{
+  "sura": [
+    {
+      "index": 1,
+      "arabicName": "الفاتحة",
+      "turkishName": "Fâtiha",
+      "englishName": "The Opening",
+      "meaning": "Açılış",
+      "verseCount": 7,
+      "revelationPlace": "Mekke",
+      "juz": [1],
+      "description": {
+        "tr": "Kur’an’ın ilk suresi, kulluk ve hidayet duasıdır.",
+        "en": "The first chapter of the Qur'an, a prayer for guidance and worship."
+      }
+    },
+    {
+      "index": 2,
+      "arabicName": "البقرة",
+      "turkishName": "Bakara",
+      "englishName": "The Cow",
+      "meaning": "İnek",
+      "verseCount": 286,
+      "revelationPlace": "Medine",
+      "juz": [1, 2, 3],
+      "description": {
+        "tr": "En uzun suredir; iman, ibadet ve toplumla ilgili ayetleri kapsar.",
+        "en": "The longest chapter, covering faith, worship, and community guidance."
+      }
+    },
+    {
+      "index": 3,
+      "arabicName": "آل عمران",
+      "turkishName": "Âl-i İmrân",
+      "englishName": "The Family of Imran",
+      "meaning": "İmran Ailesi",
+      "verseCount": 200,
+      "revelationPlace": "Medine",
+      "juz": [3, 4],
+      "description": {
+        "tr": "Ümmetler arası diyalog ve iman konularına yer verir.",
+        "en": "Addresses interfaith dialogue and principles of belief."
+      }
+    },
+    {
+      "index": 4,
+      "arabicName": "النساء",
+      "turkishName": "Nisâ",
+      "englishName": "The Women",
+      "meaning": "Kadınlar",
+      "verseCount": 176,
+      "revelationPlace": "Medine",
+      "juz": [4, 5, 6],
+      "description": {
+        "tr": "Aile hukuku ve toplum düzeniyle ilgili hükümler içerir.",
+        "en": "Contains rulings and guidance on family and society."
+      }
+    },
+    {
+      "index": 5,
+      "arabicName": "المائدة",
+      "turkishName": "Mâide",
+      "englishName": "The Table Spread",
+      "meaning": "Ziyafet (Sofra)",
+      "verseCount": 120,
+      "revelationPlace": "Medine",
+      "juz": [6, 7],
+      "description": {
+        "tr": "Helâl–haram ve ahlâk konularına değinir.",
+        "en": "Deals with lawful and unlawful matters and ethics."
+      }
+    },
+    {
+      "index": 6,
+      "arabicName": "الأنعام",
+      "turkishName": "En‘âm",
+      "englishName": "The Cattle",
+      "meaning": "Davar / Hayvanlar",
+      "verseCount": 165,
+      "revelationPlace": "Mekke",
+      "juz": [7, 8],
+      "description": {
+        "tr": "Allah’ın varlığı ve yaratılışın delilleri vurgulanır.",
+        "en": "Highlights signs of Allah’s existence and creation."
+      }
+    },
+    {
+      "index": 7,
+      "arabicName": "الأعراف",
+      "turkishName": "A‘râf",
+      "englishName": "The Heights",
+      "meaning": "Yüksek Yerler",
+      "verseCount": 206,
+      "revelationPlace": "Mekke",
+      "juz": [8, 9],
+      "description": {
+        "tr": "Peygamber kıssaları ve öğütler içerir.",
+        "en": "Contains narratives of prophets and moral lessons."
+      }
+    },
+    {
+      "index": 8,
+      "arabicName": "الأنفال",
+      "turkishName": "Enfâl",
+      "englishName": "The Spoils of War",
+      "meaning": "Ganimetler",
+      "verseCount": 75,
+      "revelationPlace": "Medine",
+      "juz": [9, 10],
+      "description": {
+        "tr": "Savaş ve düzenle ilgili ilke hükümleri içerir.",
+        "en": "Discusses war, spoils, and community rulings."
+      }
+    },
+    {
+      "index": 9,
+      "arabicName": "التوبة",
+      "turkishName": "Tevbe",
+      "englishName": "The Repentance",
+      "meaning": "Tövbe",
+      "verseCount": 129,
+      "revelationPlace": "Medine",
+      "juz": [10, 11],
+      "description": {
+        "tr": "Tevbe ve iman sorumluluklarına odaklanır.",
+        "en": "Focuses on repentance and commitment to faith."
+      }
+    },
+    {
+      "index": 10,
+      "arabicName": "يونس",
+      "turkishName": "Yunus",
+      "englishName": "Jonah",
+      "meaning": "Hz. Yunus",
+      "verseCount": 109,
+      "revelationPlace": "Mekke",
+      "juz": [11],
+      "description": {
+        "tr": "Hz. Yunus’un kıssasını anlatır.",
+        "en": "Narrates the story of Jonah and lessons on patience."
+      }
+    },
+    {
+      "index": 11,
+      "arabicName": "هود",
+      "turkishName": "Hûd",
+      "englishName": "Hud",
+      "meaning": "Hz. Hûd",
+      "verseCount": 123,
+      "revelationPlace": "Mekke",
+      "juz": [11, 12],
+      "description": {
+        "tr": "Peygamber Hûd’un kıssası ve uyarıları.",
+        "en": "Story of Prophet Hud and his warnings."
+      }
+    },
+    {
+      "index": 12,
+      "arabicName": "يوسف",
+      "turkishName": "Yusuf",
+      "englishName": "Joseph",
+      "meaning": "Hz. Yusuf",
+      "verseCount": 111,
+      "revelationPlace": "Mekke",
+      "juz": [12, 13],
+      "description": {
+        "tr": "Hz. Yusuf’un kıssası ve sabır öğütleri içerir.",
+        "en": "Narrates the story of Joseph and lessons on patience."
+      }
+    },
+    {
+      "index": 13,
+      "arabicName": "الرعد",
+      "turkishName": "Ra‘d",
+      "englishName": "The Thunder",
+      "meaning": "Gök Gürültüsü",
+      "verseCount": 43,
+      "revelationPlace": "Medine",
+      "juz": [13],
+      "description": {
+        "tr": "Allah’ın kudreti ve doğa olayları ile ilgili ayetler.",
+        "en": "Verses on Allah’s power and natural phenomena."
+      }
+    },
+    {
+      "index": 14,
+      "arabicName": "ابراهيم",
+      "turkishName": "İbrâhim",
+      "englishName": "Abraham",
+      "meaning": "Hz. İbrahim",
+      "verseCount": 52,
+      "revelationPlace": "Mekke",
+      "juz": [13, 14],
+      "description": {
+        "tr": "Hz. İbrahim’in kıssaları ve Allah’a teslimiyet.",
+        "en": "Stories of Abraham and devotion to Allah."
+      }
+    },
+    {
+      "index": 15,
+      "arabicName": "الحجر",
+      "turkishName": "Hicr",
+      "englishName": "Al-Hijr",
+      "meaning": "Taşlık Bölge",
+      "verseCount": 99,
+      "revelationPlace": "Mekke",
+      "juz": [14, 15],
+      "description": {
+        "tr": "Geçmiş kavimlerin uyarı hikâyeleri.",
+        "en": "Warnings to previous communities."
+      }
+    },
+    {
+      "index": 16,
+      "arabicName": "النحل",
+      "turkishName": "Nahl",
+      "englishName": "The Bee",
+      "meaning": "Arı",
+      "verseCount": 128,
+      "revelationPlace": "Mekke",
+      "juz": [15, 16],
+      "description": {
+        "tr": "Doğa ve Allah’ın nimetleri hakkında ayetler.",
+        "en": "Verses about nature and Allah’s blessings."
+      }
+    },
+    {
+      "index": 17,
+      "arabicName": "الإسراء",
+      "turkishName": "İsrâ",
+      "englishName": "The Night Journey",
+      "meaning": "Gece Yolculuğu",
+      "verseCount": 111,
+      "revelationPlace": "Mekke",
+      "juz": [16, 17],
+      "description": {
+        "tr": "Hz. Muhammed’in gece yolculuğu ve öğütler.",
+        "en": "The night journey of Prophet Muhammad and lessons."
+      }
+    },
+    {
+      "index": 18,
+      "arabicName": "الكهف",
+      "turkishName": "Kehf",
+      "englishName": "The Cave",
+      "meaning": "Mağara",
+      "verseCount": 110,
+      "revelationPlace": "Mekke",
+      "juz": [17, 18],
+      "description": {
+        "tr": "Ashab-ı Kehf kıssası ve iman dersleri.",
+        "en": "Story of the People of the Cave and lessons on faith."
+      }
+    },
+    {
+      "index": 19,
+      "arabicName": "مريم",
+      "turkishName": "Meryem",
+      "englishName": "Mary",
+      "meaning": "Hz. Meryem",
+      "verseCount": 98,
+      "revelationPlace": "Mekke",
+      "juz": [18, 19],
+      "description": {
+        "tr": "Hz. Meryem’in hayatı ve mucizeler.",
+        "en": "Story of Mary and miraculous events."
+      }
+    },
+    {
+      "index": 20,
+      "arabicName": "طه",
+      "turkishName": "Tâhâ",
+      "englishName": "Tâhâ",
+      "meaning": "Tâhâ",
+      "verseCount": 135,
+      "revelationPlace": "Mekke",
+      "juz": [19, 20],
+      "description": {
+        "tr": "Hz. Musa kıssası ve öğütler.",
+        "en": "Story of Moses and moral lessons."
+      }
+    },
+    {
+      "index": 21,
+      "arabicName": "الأنبياء",
+      "turkishName": "Enbiyâ",
+      "englishName": "The Prophets",
+      "meaning": "Peygamberler",
+      "verseCount": 112,
+      "revelationPlace": "Mekke",
+      "juz": [21, 22],
+      "description": {
+        "tr": "Peygamberlerin kıssaları ve uyarıları.",
+        "en": "Stories and warnings of the Prophets."
+      }
+    },
+    {
+      "index": 22,
+      "arabicName": "الحج",
+      "turkishName": "Hac",
+      "englishName": "The Pilgrimage",
+      "meaning": "Hac",
+      "verseCount": 78,
+      "revelationPlace": "Medine",
+      "juz": [22, 23],
+      "description": {
+        "tr": "Hac ibadeti ve Allah’a yönelişin önemi.",
+        "en": "Guidance on pilgrimage and devotion to Allah."
+      }
+    },
+    {
+      "index": 23,
+      "arabicName": "المؤمنون",
+      "turkishName": "Mü’minûn",
+      "englishName": "The Believers",
+      "meaning": "Müminler",
+      "verseCount": 118,
+      "revelationPlace": "Mekke",
+      "juz": [23, 24],
+      "description": {
+        "tr": "İman ve salih amellerin özellikleri.",
+        "en": "Characteristics of faith and righteous deeds."
+      }
+    },
+    {
+      "index": 24,
+      "arabicName": "النور",
+      "turkishName": "Nûr",
+      "englishName": "The Light",
+      "meaning": "Nur",
+      "verseCount": 64,
+      "revelationPlace": "Medine",
+      "juz": [24],
+      "description": {
+        "tr": "Ahlak, toplum düzeni ve aile hayatı konuları.",
+        "en": "Morality, social order, and family life."
+      }
+    },
+    {
+      "index": 25,
+      "arabicName": "الفرقان",
+      "turkishName": "Furkân",
+      "englishName": "The Criterion",
+      "meaning": "Ayırıcı",
+      "verseCount": 77,
+      "revelationPlace": "Mekke",
+      "juz": [24, 25],
+      "description": {
+        "tr": "Kur’an’ın hak ve batılı ayırıcı özelliği.",
+        "en": "The Qur’an’s ability to distinguish truth from falsehood."
+      }
+    },
+    {
+      "index": 26,
+      "arabicName": "الشعراء",
+      "turkishName": "Şu‘arâ",
+      "englishName": "The Poets",
+      "meaning": "Şairler",
+      "verseCount": 227,
+      "revelationPlace": "Mekke",
+      "juz": [25, 26],
+      "description": {
+        "tr": "Peygamber kıssaları ve uyarılar.",
+        "en": "Stories of Prophets and moral warnings."
+      }
+    },
+    {
+      "index": 27,
+      "arabicName": "النمل",
+      "turkishName": "Neml",
+      "englishName": "The Ant",
+      "meaning": "Karınca",
+      "verseCount": 93,
+      "revelationPlace": "Mekke",
+      "juz": [26, 27],
+      "description": {
+        "tr": "Hz. Süleyman ve karıncaların hikâyesi.",
+        "en": "Story of Solomon and the ants."
+      }
+    },
+    {
+      "index": 28,
+      "arabicName": "القصص",
+      "turkishName": "Kasas",
+      "englishName": "The Stories",
+      "meaning": "Hikâyeler",
+      "verseCount": 88,
+      "revelationPlace": "Mekke",
+      "juz": [27, 28],
+      "description": {
+        "tr": "Hz. Musa ve Firavun kıssası.",
+        "en": "Stories of Moses and Pharaoh."
+      }
+    },
+    {
+      "index": 29,
+      "arabicName": "العنكبوت",
+      "turkishName": "Ankebut",
+      "englishName": "The Spider",
+      "meaning": "Örümcek",
+      "verseCount": 69,
+      "revelationPlace": "Mekke",
+      "juz": [28, 29],
+      "description": {
+        "tr": "İman, sabır ve imtihan konuları.",
+        "en": "Faith, patience, and tests of believers."
+      }
+    },
+    {
+      "index": 30,
+      "arabicName": "الروم",
+      "turkishName": "Rûm",
+      "englishName": "The Romans",
+      "meaning": "Romalılar",
+      "verseCount": 60,
+      "revelationPlace": "Mekke",
+      "juz": [29],
+      "description": {
+        "tr": "Roma–Bizans mücadelesi ve Allah’ın kudreti.",
+        "en": "The Roman–Byzantine struggle and divine power."
+      }
+    },
+    {
+      "index": 31,
+      "arabicName": "لقمان",
+      "turkishName": "Lukman",
+      "englishName": "Luqman",
+      "meaning": "Hz. Lokman",
+      "verseCount": 34,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Hz. Lokman’ın öğütleri.",
+        "en": "Advice of Luqman the Wise."
+      }
+    },
+    {
+      "index": 32,
+      "arabicName": "السجدة",
+      "turkishName": "Secde",
+      "englishName": "Prostration",
+      "meaning": "Secde",
+      "verseCount": 30,
+      "revelationPlace": "Mekke",
+      "juz": [21],
+      "description": {
+        "tr": "Allah’a secde ve kulluk bilinci.",
+        "en": "Prostration and consciousness of worship."
+      }
+    },
+    {
+      "index": 33,
+      "arabicName": "الأحزاب",
+      "turkishName": "Ahzâb",
+      "englishName": "The Confederates",
+      "meaning": "Ahzâb",
+      "verseCount": 73,
+      "revelationPlace": "Medine",
+      "juz": [21, 22],
+      "description": {
+        "tr": "Medine toplumunda savaş ve düzen konuları.",
+        "en": "War and social rules in Medina community."
+      }
+    },
+    {
+      "index": 34,
+      "arabicName": "سبأ",
+      "turkishName": "Sebâ",
+      "englishName": "Sheba",
+      "meaning": "Sebâ",
+      "verseCount": 54,
+      "revelationPlace": "Mekke",
+      "juz": [22, 23],
+      "description": {
+        "tr": "Sebâ kavmi ve Allah’ın lütfu.",
+        "en": "People of Sheba and divine blessings."
+      }
+    },
+    {
+      "index": 35,
+      "arabicName": "فاطر",
+      "turkishName": "Fâtır",
+      "englishName": "Originator",
+      "meaning": "Yaratan",
+      "verseCount": 45,
+      "revelationPlace": "Mekke",
+      "juz": [23],
+      "description": {
+        "tr": "Allah’ın kudreti ve yaratılışın delilleri.",
+        "en": "Divine power and signs of creation."
+      }
+    },
+    {
+      "index": 36,
+      "arabicName": "يس",
+      "turkishName": "Yâsîn",
+      "englishName": "Yâsîn",
+      "meaning": "Yâsîn",
+      "verseCount": 83,
+      "revelationPlace": "Mekke",
+      "juz": [23, 24],
+      "description": {
+        "tr": "Kur’an’ın özeti ve peygamberlerin mesajı.",
+        "en": "Summary of the Qur’an and message of prophets."
+      }
+    },
+    {
+      "index": 37,
+      "arabicName": "الصافات",
+      "turkishName": "Sâffât",
+      "englishName": "Those Who Set the Ranks",
+      "meaning": "Sıra Dizenler",
+      "verseCount": 182,
+      "revelationPlace": "Mekke",
+      "juz": [24, 25],
+      "description": {
+        "tr": "Meleklerin görevleri ve peygamber kıssaları.",
+        "en": "Angels’ duties and stories of prophets."
+      }
+    },
+    {
+      "index": 38,
+      "arabicName": "ص",
+      "turkishName": "Sâd",
+      "englishName": "Sad",
+      "meaning": "Sad",
+      "verseCount": 88,
+      "revelationPlace": "Mekke",
+      "juz": [25],
+      "description": {
+        "tr": "Peygamberlerin uyarıları ve öğütleri.",
+        "en": "Warnings and lessons of the prophets."
+      }
+    },
+    {
+      "index": 39,
+      "arabicName": "الزمر",
+      "turkishName": "Zümer",
+      "englishName": "The Groups",
+      "meaning": "Gruplar",
+      "verseCount": 75,
+      "revelationPlace": "Mekke",
+      "juz": [25, 26],
+      "description": {
+        "tr": "İman, ahiret ve kulluk konuları.",
+        "en": "Faith, afterlife, and servitude."
+      }
+    },
+    {
+      "index": 40,
+      "arabicName": "غافر",
+      "turkishName": "Gâfir",
+      "englishName": "The Forgiver",
+      "meaning": "Affeden",
+      "verseCount": 85,
+      "revelationPlace": "Mekke",
+      "juz": [26, 27],
+      "description": {
+        "tr": "Allah’ın affı ve kulların sorumlulukları.",
+        "en": "Allah’s forgiveness and duties of believers."
+      }
+    },
+    {
+      "index": 41,
+      "arabicName": "فصلت",
+      "turkishName": "Fussilet",
+      "englishName": "Explained in Detail",
+      "meaning": "Ayrıntılı Anlatılan",
+      "verseCount": 54,
+      "revelationPlace": "Mekke",
+      "juz": [27],
+      "description": {
+        "tr": "Allah’ın birliği, mucizeler ve uyarılar.",
+        "en": "Oneness of Allah, miracles, and warnings."
+      }
+    },
+    {
+      "index": 42,
+      "arabicName": "الشورى",
+      "turkishName": "Şûrâ",
+      "englishName": "Consultation",
+      "meaning": "Danışma",
+      "verseCount": 53,
+      "revelationPlace": "Mekke",
+      "juz": [27, 28],
+      "description": {
+        "tr": "Danışma ve adalet esasları.",
+        "en": "Principles of consultation and justice."
+      }
+    },
+    {
+      "index": 43,
+      "arabicName": "الزخرف",
+      "turkishName": "Zühruf",
+      "englishName": "Ornaments of Gold",
+      "meaning": "Süsler",
+      "verseCount": 89,
+      "revelationPlace": "Mekke",
+      "juz": [28, 29],
+      "description": {
+        "tr": "Dünya nimetleri ve uyarılar.",
+        "en": "Worldly pleasures and warnings."
+      }
+    },
+    {
+      "index": 44,
+      "arabicName": "الدخان",
+      "turkishName": "Duhân",
+      "englishName": "Smoke",
+      "meaning": "Duman",
+      "verseCount": 59,
+      "revelationPlace": "Mekke",
+      "juz": [29],
+      "description": {
+        "tr": "Ahiret ve uyarıcı olaylar.",
+        "en": "Hereafter and warning events."
+      }
+    },
+    {
+      "index": 45,
+      "arabicName": "الجاثية",
+      "turkishName": "Câsiye",
+      "englishName": "The Crouching",
+      "meaning": "Diz Çökenler",
+      "verseCount": 37,
+      "revelationPlace": "Mekke",
+      "juz": [29, 30],
+      "description": {
+        "tr": "İman ve Allah’a yöneliş.",
+        "en": "Faith and turning to Allah."
+      }
+    },
+    {
+      "index": 46,
+      "arabicName": "الأحقاف",
+      "turkishName": "Ahkâf",
+      "englishName": "The Wind-Curved Sandhills",
+      "meaning": "Rüzgârla Yığılan Kum Tepeleri",
+      "verseCount": 35,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Hz. Hud ve kavmi kıssası.",
+        "en": "Story of Prophet Hud and his people."
+      }
+    },
+    {
+      "index": 47,
+      "arabicName": "محمد",
+      "turkishName": "Muhammed",
+      "englishName": "Muhammad",
+      "meaning": "Muhammed",
+      "verseCount": 38,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "Hz. Muhammed ve savaş emirleri.",
+        "en": "Prophet Muhammad and guidance on battles."
+      }
+    },
+    {
+      "index": 48,
+      "arabicName": "الفتح",
+      "turkishName": "Fetih",
+      "englishName": "The Victory",
+      "meaning": "Zafer",
+      "verseCount": 29,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "Mekke’nin fethi ve Allah’ın yardımı.",
+        "en": "Conquest of Mecca and Allah’s support."
+      }
+    },
+    {
+      "index": 49,
+      "arabicName": "الحجرات",
+      "turkishName": "Hucurât",
+      "englishName": "The Rooms",
+      "meaning": "Odalar",
+      "verseCount": 18,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "Toplumsal ahlak ve kardeşlik kuralları.",
+        "en": "Social ethics and brotherhood rules."
+      }
+    },
+    {
+      "index": 50,
+      "arabicName": "ق",
+      "turkishName": "Kâf",
+      "englishName": "Qaf",
+      "meaning": "Kaf",
+      "verseCount": 45,
+      "revelationPlace": "Mekke",
+      "juz": [26],
+      "description": {
+        "tr": "Ölüm, diriliş ve ahiret hayatı.",
+        "en": "Death, resurrection, and the afterlife."
+      }
+    },
+    {
+      "index": 51,
+      "arabicName": "الذاريات",
+      "turkishName": "Zâriyât",
+      "englishName": "The Winnowing Winds",
+      "meaning": "Savuran Rüzgârlar",
+      "verseCount": 60,
+      "revelationPlace": "Mekke",
+      "juz": [26],
+      "description": {
+        "tr": "Allah’ın kudreti ve kudret delilleri.",
+        "en": "Divine power and signs of authority."
+      }
+    },
+    {
+      "index": 52,
+      "arabicName": "الطور",
+      "turkishName": "Tûr",
+      "englishName": "The Mount",
+      "meaning": "Dağ",
+      "verseCount": 49,
+      "revelationPlace": "Mekke",
+      "juz": [26],
+      "description": {
+        "tr": "Hz. Musa ve vahiy olayları.",
+        "en": "Prophet Moses and revelation events."
+      }
+    },
+    {
+      "index": 53,
+      "arabicName": "النجم",
+      "turkishName": "Necm",
+      "englishName": "The Star",
+      "meaning": "Yıldız",
+      "verseCount": 62,
+      "revelationPlace": "Mekke",
+      "juz": [27],
+      "description": {
+        "tr": "Vahiy ve peygamberlerin doğruluğu.",
+        "en": "Revelation and truthfulness of prophets."
+      }
+    },
+    {
+      "index": 54,
+      "arabicName": "القمر",
+      "turkishName": "Kamer",
+      "englishName": "The Moon",
+      "meaning": "Ay",
+      "verseCount": 55,
+      "revelationPlace": "Mekke",
+      "juz": [27],
+      "description": {
+        "tr": "Ahiret uyarıları ve ibretlik olaylar.",
+        "en": "Hereafter warnings and lessons."
+      }
+    },
+    {
+      "index": 55,
+      "arabicName": "الرحمن",
+      "turkishName": "Rahmân",
+      "englishName": "The Most Merciful",
+      "meaning": "Merhametli",
+      "verseCount": 78,
+      "revelationPlace": "Medine",
+      "juz": [27, 28],
+      "description": {
+        "tr": "Allah’ın rahmeti ve nimetleri.",
+        "en": "Allah’s mercy and blessings."
+      }
+    },
+    {
+      "index": 56,
+      "arabicName": "الواقعة",
+      "turkishName": "Vâkıa",
+      "englishName": "The Inevitable",
+      "meaning": "Vakıa",
+      "verseCount": 96,
+      "revelationPlace": "Mekke",
+      "juz": [28, 29],
+      "description": {
+        "tr": "Kıyamet ve insanlar üzerindeki etkisi.",
+        "en": "Day of Judgment and its impact on people."
+      }
+    },
+    {
+      "index": 57,
+      "arabicName": "الحديد",
+      "turkishName": "Hadîd",
+      "englishName": "The Iron",
+      "meaning": "Demir",
+      "verseCount": 29,
+      "revelationPlace": "Medine",
+      "juz": [28],
+      "description": {
+        "tr": "İman, infak ve sabır konuları.",
+        "en": "Faith, charity, and patience."
+      }
+    },
+    {
+      "index": 58,
+      "arabicName": "المجادلة",
+      "turkishName": "Mücâdele",
+      "englishName": "The Pleading Woman",
+      "meaning": "Davacı Kadın",
+      "verseCount": 22,
+      "revelationPlace": "Medine",
+      "juz": [28],
+      "description": {
+        "tr": "Toplumsal adalet ve aile meseleleri.",
+        "en": "Social justice and family matters."
+      }
+    },
+    {
+      "index": 59,
+      "arabicName": "الحشر",
+      "turkishName": "Haşr",
+      "englishName": "The Exile",
+      "meaning": "Sürgün",
+      "verseCount": 24,
+      "revelationPlace": "Medine",
+      "juz": [28],
+      "description": {
+        "tr": "Müslümanların Medine’deki durumu.",
+        "en": "Situation of Muslims in Medina."
+      }
+    },
+    {
+      "index": 60,
+      "arabicName": "الممتحنة",
+      "turkishName": "Mümtahine",
+      "englishName": "She That Is to Be Examined",
+      "meaning": "Sınanan Kadın",
+      "verseCount": 13,
+      "revelationPlace": "Medine",
+      "juz": [28, 29],
+      "description": {
+        "tr": "İman testi ve toplumsal ilişkiler.",
+        "en": "Test of faith and social relations."
+      }
+    },
+    {
+      "index": 61,
+      "arabicName": "الصف",
+      "turkishName": "Saff",
+      "englishName": "The Ranks",
+      "meaning": "Sıralar",
+      "verseCount": 14,
+      "revelationPlace": "Medine",
+      "juz": [29],
+      "description": {
+        "tr": "İman, cihad ve Allah yolunda düzen.",
+        "en": "Faith, striving, and order in Allah’s path."
+      }
+    },
+    {
+      "index": 62,
+      "arabicName": "الجمعة",
+      "turkishName": "Cuma",
+      "englishName": "Friday",
+      "meaning": "Cuma",
+      "verseCount": 11,
+      "revelationPlace": "Medine",
+      "juz": [29],
+      "description": {
+        "tr": "Cuma namazı ve öğütler.",
+        "en": "Friday prayer and admonitions."
+      }
+    },
+    {
+      "index": 63,
+      "arabicName": "المنافقون",
+      "turkishName": "Münâfikûn",
+      "englishName": "The Hypocrites",
+      "meaning": "Münafıklar",
+      "verseCount": 11,
+      "revelationPlace": "Medine",
+      "juz": [29],
+      "description": {
+        "tr": "Münafıkların davranışları ve uyarılar.",
+        "en": "Behavior of hypocrites and warnings."
+      }
+    },
+    {
+      "index": 64,
+      "arabicName": "التغابن",
+      "turkishName": "Teğâbun",
+      "englishName": "Mutual Disillusion",
+      "meaning": "Aldanış",
+      "verseCount": 18,
+      "revelationPlace": "Medine",
+      "juz": [29],
+      "description": {
+        "tr": "Dünya ve ahiret ilişkisi.",
+        "en": "Relation between worldly life and hereafter."
+      }
+    },
+    {
+      "index": 65,
+      "arabicName": "الطلاق",
+      "turkishName": "Talâk",
+      "englishName": "Divorce",
+      "meaning": "Boşanma",
+      "verseCount": 12,
+      "revelationPlace": "Medine",
+      "juz": [29],
+      "description": {
+        "tr": "Boşanma ve aile hukuku.",
+        "en": "Divorce and family law."
+      }
+    },
+    {
+      "index": 66,
+      "arabicName": "التحريم",
+      "turkishName": "Tahrîm",
+      "englishName": "Prohibition",
+      "meaning": "Yasaklama",
+      "verseCount": 12,
+      "revelationPlace": "Medine",
+      "juz": [29, 30],
+      "description": {
+        "tr": "Peygamberin aile hayatı ve öğütler.",
+        "en": "Prophet’s family life and admonitions."
+      }
+    },
+    {
+      "index": 67,
+      "arabicName": "الملك",
+      "turkishName": "Mülk",
+      "englishName": "The Sovereignty",
+      "meaning": "Mülk",
+      "verseCount": 30,
+      "revelationPlace": "Mekke",
+      "juz": [29, 30],
+      "description": {
+        "tr": "Allah’ın kudreti ve ölüm uyarısı.",
+        "en": "Allah’s power and warning of death."
+      }
+    },
+    {
+      "index": 68,
+      "arabicName": "القلم",
+      "turkishName": "Kalem",
+      "englishName": "The Pen",
+      "meaning": "Kalem",
+      "verseCount": 52,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Peygamberlerin sabrı ve öğütler.",
+        "en": "Patience of prophets and admonitions."
+      }
+    },
+    {
+      "index": 69,
+      "arabicName": "الحاقة",
+      "turkishName": "Hâkka",
+      "englishName": "The Reality",
+      "meaning": "Hakikat",
+      "verseCount": 52,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve insanların akıbeti.",
+        "en": "Day of Judgment and fate of people."
+      }
+    },
+    {
+      "index": 70,
+      "arabicName": "المعارج",
+      "turkishName": "Mearic",
+      "englishName": "The Ascending Stairways",
+      "meaning": "Yükselen Merdivenler",
+      "verseCount": 44,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Ahiret ve günahkarların akıbeti.",
+        "en": "Hereafter and fate of sinners."
+      }
+    },
+    {
+      "index": 71,
+      "arabicName": "نوح",
+      "turkishName": "Nuh",
+      "englishName": "Noah",
+      "meaning": "Nuh",
+      "verseCount": 28,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Hz. Nuh ve kavmi kıssası.",
+        "en": "Story of Prophet Noah and his people."
+      }
+    },
+    {
+      "index": 72,
+      "arabicName": "الجن",
+      "turkishName": "Cinn",
+      "englishName": "The Jinn",
+      "meaning": "Cinn",
+      "verseCount": 28,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Cinnler ve iman edenlerin durumu.",
+        "en": "Jinn and the state of the believers."
+      }
+    },
+    {
+      "index": 73,
+      "arabicName": "المزمل",
+      "turkishName": "Müzzemmil",
+      "englishName": "The Enshrouded One",
+      "meaning": "Örtülenen",
+      "verseCount": 20,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "İbadet, gece namazı ve sabır.",
+        "en": "Worship, night prayer, and patience."
+      }
+    },
+    {
+      "index": 74,
+      "arabicName": "المدثر",
+      "turkishName": "Müddessir",
+      "englishName": "The Cloaked One",
+      "meaning": "Örtülü",
+      "verseCount": 56,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Vahiy, uyarılar ve ahiret.",
+        "en": "Revelation, warnings, and the hereafter."
+      }
+    },
+    {
+      "index": 75,
+      "arabicName": "القيامة",
+      "turkishName": "Kıyâme",
+      "englishName": "The Resurrection",
+      "meaning": "Kıyamet",
+      "verseCount": 40,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve insanın hesap günü.",
+        "en": "Day of Judgment and human accountability."
+      }
+    },
+    {
+      "index": 76,
+      "arabicName": "الانسان",
+      "turkishName": "İnsan",
+      "englishName": "Man",
+      "meaning": "İnsan",
+      "verseCount": 31,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "İnsan ve nimetlerin şükrü.",
+        "en": "Man and gratitude for blessings."
+      }
+    },
+    {
+      "index": 77,
+      "arabicName": "المر",
+      "turkishName": "Mür",
+      "englishName": "The Cursed",
+      "meaning": "Lanetliler",
+      "verseCount": 50,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve iman edenlerin durumu.",
+        "en": "Day of Judgment and state of believers."
+      }
+    },
+    {
+      "index": 78,
+      "arabicName": "النبأ",
+      "turkishName": "Nebe",
+      "englishName": "The Tidings",
+      "meaning": "Haber",
+      "verseCount": 40,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Ahiret ve kıyamet uyarıları.",
+        "en": "Hereafter and Day of Judgment warnings."
+      }
+    },
+    {
+      "index": 79,
+      "arabicName": "النازعات",
+      "turkishName": "Nâziât",
+      "englishName": "Those Who Pull Out",
+      "meaning": "Çekip Alanlar",
+      "verseCount": 46,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Ölüm ve diriliş konuları.",
+        "en": "Topics of death and resurrection."
+      }
+    },
+    {
+      "index": 80,
+      "arabicName": "عبس",
+      "turkishName": "Abese",
+      "englishName": "He Frowned",
+      "meaning": "Kaşlarını Çattı",
+      "verseCount": 42,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Peygamberin tebliğ ve sabrı.",
+        "en": "Prophet’s preaching and patience."
+      }
+    },
+    {
+      "index": 81,
+      "arabicName": "التكوير",
+      "turkishName": "Tekvir",
+      "englishName": "The Overthrowing",
+      "meaning": "Kapanış ve Yıkılış",
+      "verseCount": 29,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve insanların akıbeti.",
+        "en": "Day of Judgment and the fate of humans."
+      }
+    },
+    {
+      "index": 82,
+      "arabicName": "الإنفطار",
+      "turkishName": "İnfitâr",
+      "englishName": "The Cleaving",
+      "meaning": "Parçalanış",
+      "verseCount": 19,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet alametleri ve hesap günü.",
+        "en": "Signs of the Day of Judgment and accountability."
+      }
+    },
+    {
+      "index": 83,
+      "arabicName": "المطففين",
+      "turkishName": "Mütaffin",
+      "englishName": "Defrauding",
+      "meaning": "Hilecilik",
+      "verseCount": 36,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Haksızlık yapanlar ve cezaları.",
+        "en": "Those who cheat in weights and measures and their punishment."
+      }
+    },
+    {
+      "index": 84,
+      "arabicName": "الإنشقاق",
+      "turkishName": "İnşikâk",
+      "englishName": "The Splitting",
+      "meaning": "Yırtılma",
+      "verseCount": 25,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet günü ve insanların durumu.",
+        "en": "Day of Judgment and the state of people."
+      }
+    },
+    {
+      "index": 85,
+      "arabicName": "البروج",
+      "turkishName": "Bürûc",
+      "englishName": "The Mansions of the Stars",
+      "meaning": "Burçlar",
+      "verseCount": 22,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Allah’ın kudreti ve inkar edenlerin akıbeti.",
+        "en": "Allah’s power and fate of disbelievers."
+      }
+    },
+    {
+      "index": 86,
+      "arabicName": "الطارق",
+      "turkishName": "Târiq",
+      "englishName": "The Morning Star",
+      "meaning": "Gökyüzünde Yıldız",
+      "verseCount": 17,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Allah’ın yaratışı ve uyarılar.",
+        "en": "Creation of Allah and admonitions."
+      }
+    },
+    {
+      "index": 87,
+      "arabicName": "الأعلى",
+      "turkishName": "A’lâ",
+      "englishName": "The Most High",
+      "meaning": "Yüce",
+      "verseCount": 19,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Vahiy ve insanların akıbeti.",
+        "en": "Revelation and the fate of humans."
+      }
+    },
+    {
+      "index": 88,
+      "arabicName": "الغاشية",
+      "turkishName": "Ğaşiye",
+      "englishName": "The Overwhelming",
+      "meaning": "Üzerine Çökme",
+      "verseCount": 26,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve cennet-cahennem uyarısı.",
+        "en": "Day of Judgment and warnings about Paradise and Hell."
+      }
+    },
+    {
+      "index": 89,
+      "arabicName": "الفجر",
+      "turkishName": "Fecir",
+      "englishName": "The Dawn",
+      "meaning": "Şafak",
+      "verseCount": 30,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve geçmiş kavimlerin akıbeti.",
+        "en": "Day of Judgment and fate of past nations."
+      }
+    },
+    {
+      "index": 90,
+      "arabicName": "البلد",
+      "turkishName": "Belad",
+      "englishName": "The City",
+      "meaning": "Şehir",
+      "verseCount": 20,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Mekke ve insanın mücadelesi.",
+        "en": "Mecca and the struggle of mankind."
+      }
+    },
+    {
+      "index": 91,
+      "arabicName": "الشمس",
+      "turkishName": "Şems",
+      "englishName": "The Sun",
+      "meaning": "Güneş",
+      "verseCount": 15,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Allah’ın kudreti ve insanın sorumluluğu.",
+        "en": "Allah’s power and human responsibility."
+      }
+    },
+    {
+      "index": 92,
+      "arabicName": "الليل",
+      "turkishName": "Leyl",
+      "englishName": "The Night",
+      "meaning": "Gece",
+      "verseCount": 21,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Gece ve gündüzün işleyişi, insanın sorumluluğu.",
+        "en": "Course of night and day, and human responsibility."
+      }
+    },
+    {
+      "index": 93,
+      "arabicName": "الضحى",
+      "turkishName": "Duhâ",
+      "englishName": "The Morning Hours",
+      "meaning": "Öğle Vakti",
+      "verseCount": 11,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Allah’ın lütfu ve Peygambere teselli.",
+        "en": "Blessings of Allah and comfort for the Prophet."
+      }
+    },
+    {
+      "index": 94,
+      "arabicName": "الشرح",
+      "turkishName": "İnşirah",
+      "englishName": "The Relief",
+      "meaning": "Ferahlama",
+      "verseCount": 8,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Zorlukların ardından kolaylık.",
+        "en": "Ease after hardship."
+      }
+    },
+    {
+      "index": 95,
+      "arabicName": "التين",
+      "turkishName": "Tin",
+      "englishName": "The Fig",
+      "meaning": "İncir",
+      "verseCount": 8,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "İman ve ibadet önemi.",
+        "en": "Importance of faith and worship."
+      }
+    },
+    {
+      "index": 96,
+      "arabicName": "العلق",
+      "turkishName": "Alak",
+      "englishName": "The Clot",
+      "meaning": "Kan Pıhtısı",
+      "verseCount": 19,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "İlk vahiy ve insanın yaratılışı.",
+        "en": "First revelation and creation of man."
+      }
+    },
+    {
+      "index": 97,
+      "arabicName": "القدر",
+      "turkishName": "Kadr",
+      "englishName": "The Power",
+      "meaning": "Kadir",
+      "verseCount": 5,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kadir gecesi ve önemi.",
+        "en": "Night of Qadr and its significance."
+      }
+    },
+    {
+      "index": 98,
+      "arabicName": "البينة",
+      "turkishName": "Beyyine",
+      "englishName": "The Clear Evidence",
+      "meaning": "Açık Delil",
+      "verseCount": 8,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "Gerçek mesaj ve iman edenlerin durumu.",
+        "en": "True message and believers’ state."
+      }
+    },
+    {
+      "index": 99,
+      "arabicName": "الزلزلة",
+      "turkishName": "Zilzâl",
+      "englishName": "The Earthquake",
+      "meaning": "Deprem",
+      "verseCount": 8,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet ve insanların amelleri.",
+        "en": "Day of Judgment and human deeds."
+      }
+    },
+    {
+      "index": 100,
+      "arabicName": "العاديات",
+      "turkishName": "Âdiyât",
+      "englishName": "The Chargers",
+      "meaning": "Koşan Atlar",
+      "verseCount": 11,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Savaş ve insanların nankörlüğü.",
+        "en": "War and ingratitude of humans."
+      }
+    },
+    {
+      "index": 101,
+      "arabicName": "القارعة",
+      "turkishName": "Kâri’a",
+      "englishName": "The Calamity",
+      "meaning": "Çarpan Felaket",
+      "verseCount": 11,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kıyamet günü ve insanların amelleri.",
+        "en": "Day of Judgment and human deeds."
+      }
+    },
+    {
+      "index": 102,
+      "arabicName": "التكاثر",
+      "turkishName": "Tekâsur",
+      "englishName": "Rivalry in Worldly Increase",
+      "meaning": "Çoğalma Yarışı",
+      "verseCount": 8,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Dünya malına dalıp ahireti unutanlar.",
+        "en": "Those who are engrossed in worldly wealth and forget the Hereafter."
+      }
+    },
+    {
+      "index": 103,
+      "arabicName": "العصر",
+      "turkishName": "Asr",
+      "englishName": "The Time",
+      "meaning": "Zaman",
+      "verseCount": 3,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Zaman ve insanın kaybı, iman ve salih amel önemi.",
+        "en": "Time and human loss, importance of faith and righteous deeds."
+      }
+    },
+    {
+      "index": 104,
+      "arabicName": "الهمزة",
+      "turkishName": "Hümeze",
+      "englishName": "The Slanderer",
+      "meaning": "Kötü Söz",
+      "verseCount": 9,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Günahkârların ahiretteki durumu.",
+        "en": "Fate of sinners in the Hereafter."
+      }
+    },
+    {
+      "index": 105,
+      "arabicName": "الفيل",
+      "turkishName": "Fil",
+      "englishName": "The Elephant",
+      "meaning": "Fil",
+      "verseCount": 5,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Fil ordusu ve Allah’ın kudreti.",
+        "en": "Army of the Elephant and Allah’s power."
+      }
+    },
+    {
+      "index": 106,
+      "arabicName": "قريش",
+      "turkishName": "Kureyş",
+      "englishName": "Quraysh",
+      "meaning": "Kureyş",
+      "verseCount": 4,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Kureyş kabilesine verilen nimetler ve şükretmeleri.",
+        "en": "Blessings given to Quraysh tribe and their obligation to be grateful."
+      }
+    },
+    {
+      "index": 107,
+      "arabicName": "الماعون",
+      "turkishName": "Ma’un",
+      "englishName": "Small Kindnesses",
+      "meaning": "Yardım",
+      "verseCount": 7,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "İyilikleri yapmayanların eleştirisi.",
+        "en": "Critique of those who neglect small acts of kindness."
+      }
+    },
+    {
+      "index": 108,
+      "arabicName": "الكوثر",
+      "turkishName": "Kevser",
+      "englishName": "Abundance",
+      "meaning": "Bolluk",
+      "verseCount": 3,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Peygambere verilen nimet ve ibadet çağrısı.",
+        "en": "Blessing granted to the Prophet and call to worship."
+      }
+    },
+    {
+      "index": 109,
+      "arabicName": "الكافرون",
+      "turkishName": "Kâfirûn",
+      "englishName": "The Disbelievers",
+      "meaning": "Kafirler",
+      "verseCount": 6,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "İman ve şirk karşıtı mesaj.",
+        "en": "Message of faith and rejection of polytheism."
+      }
+    },
+    {
+      "index": 110,
+      "arabicName": "النصر",
+      "turkishName": "Nasr",
+      "englishName": "Divine Support",
+      "meaning": "Yardım",
+      "verseCount": 3,
+      "revelationPlace": "Medine",
+      "juz": [30],
+      "description": {
+        "tr": "Zafer ve Allah’a övgü.",
+        "en": "Victory and praise to Allah."
+      }
+    },
+    {
+      "index": 111,
+      "arabicName": "المسد",
+      "turkishName": "Mesed",
+      "englishName": "The Palm Fiber",
+      "meaning": "Hurmanın Lifi",
+      "verseCount": 5,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Şeyh ve ailesine uyarı.",
+        "en": "Warning to a specific arrogant man and his family."
+      }
+    },
+    {
+      "index": 112,
+      "arabicName": "الإخلاص",
+      "turkishName": "İhlas",
+      "englishName": "Sincerity",
+      "meaning": "Samimiyet",
+      "verseCount": 4,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Allah’ın birliği ve ibadet çağrısı.",
+        "en": "Unity of Allah and call to worship."
+      }
+    },
+    {
+      "index": 113,
+      "arabicName": "الفلق",
+      "turkishName": "Felak",
+      "englishName": "The Daybreak",
+      "meaning": "Şafak",
+      "verseCount": 5,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Şerlerden Allah’a sığınma.",
+        "en": "Seeking refuge with Allah from evils."
+      }
+    },
+    {
+      "index": 114,
+      "arabicName": "الناس",
+      "turkishName": "Nâs",
+      "englishName": "Mankind",
+      "meaning": "İnsanlar",
+      "verseCount": 6,
+      "revelationPlace": "Mekke",
+      "juz": [30],
+      "description": {
+        "tr": "Allah’a sığınma ve insanın korunması.",
+        "en": "Seeking refuge with Allah and protection for mankind."
+      }
+    }
+  ]
+}

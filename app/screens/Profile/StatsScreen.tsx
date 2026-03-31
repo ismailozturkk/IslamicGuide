@@ -1,13 +1,13 @@
-import { useAppConfig } from "@/context/AppProvider";
 import React, { useMemo } from "react";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
 import { LineChart } from "react-native-chart-kit";
+import { useWorship } from "../../../context/WorshipContext";
 
 const screenWidth = Dimensions.get("window").width;
 
 const StatsScreen = () => {
-  const { settings } = useAppConfig();
-  const history = settings.worshipHistory || {};
+  const { worshipState } = useWorship();
+  const history = worshipState.worshipHistory || {};
 
   // --- VERİ İŞLEME MANTIĞI ---
   // Son 7 günün verilerini hesapla
@@ -38,7 +38,7 @@ const StatsScreen = () => {
   // Toplam kılınan namaz sayısı
   const totalPrayers = Object.values(history).reduce(
     (acc, curr) => acc + curr.length,
-    0
+    0,
   );
 
   // Bugünün durumu
@@ -56,40 +56,40 @@ const StatsScreen = () => {
             labels: chartData.labels,
             datasets: [{ data: chartData.data }],
           }}
-          width={300} // Kart padding'ini düşüyoruz
-          height={200}
+          width={250} // Kart padding'ini düşüyoruz
+          height={170}
           yAxisLabel=""
           yAxisSuffix=""
-          yAxisInterval={1}
+          yAxisInterval={1} // Y ekseninde 0.5 aralıklarla çizgi
           fromZero={true}
           segments={5} // 0-5 arası olduğu için 5 çizgi olsun
           chartConfig={{
-            backgroundColor: "#1e293b",
-            backgroundGradientFrom: "#1e293b",
+            //backgroundColor: "#1e293b",
+            backgroundGradientFrom: "#111b2b",
             backgroundGradientTo: "#1e293b",
             decimalPlaces: 0, // Ondalık sayı gösterme
             color: (opacity = 1) => `rgba(65, 255, 192, ${opacity})`, // Sizin Teal renginiz
             labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
             style: { borderRadius: 16 },
             propsForDots: {
-              r: "6",
+              r: "4",
               strokeWidth: "2",
               stroke: "#0f172a",
             },
           }}
           bezier // Çizgileri yumuşatır (kıvrımlı yapar)
           style={{
-            borderRadius: 16,
+            borderRadius: 15,
           }}
         />
       </View>
 
       {/* --- 2. ÖZET KARTLARI --- */}
       <View style={styles.statsRow}>
-        <View style={[styles.statBox, { flexDirection: "row", padding: 10 }]}>
+        <View style={[styles.statBox, { flexDirection: "row", padding: 5 }]}>
           <View style={styles.statBox}>
             <Text style={styles.statNumber}>{totalPrayers}</Text>
-            <Text style={styles.statLabel}>Toplam Vakit</Text>
+            <Text style={styles.statLabel}>Kılınan</Text>
           </View>
           <View style={styles.statBox}>
             <Text style={styles.statNumber}>{todayCount} / 5</Text>
@@ -100,11 +100,11 @@ const StatsScreen = () => {
         <View
           style={[
             styles.statBox,
-            { paddingHorizontal: 20, paddingVertical: 10 },
+            { paddingHorizontal: 15, paddingVertical: 5 },
           ]}
         >
           <Text style={styles.cardTitle}>Motivasyon Notu</Text>
-          <Text style={{ color: "#94a3b8" }}>
+          <Text style={{ color: "#94a3b8", fontSize: 12 }}>
             "Amellerin en sevimlisi, az da olsa devamlı olanıdır." (Hadis-i
             Şerif)
           </Text>
@@ -118,8 +118,6 @@ export default StatsScreen;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: "#0f172a",
     paddingHorizontal: 15,
   },
   headerTitle: {
@@ -131,16 +129,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   chartCard: {
-    backgroundColor: "#1e293b",
     borderRadius: 20,
     paddingHorizontal: 20,
     paddingVertical: 10,
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 8,
   },
   cardTitle: {
     color: "white",
@@ -152,7 +144,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 10,
-    gap: 15,
+    gap: 5,
   },
   statBox: {
     flex: 1,
@@ -162,13 +154,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   statNumber: {
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: "bold",
     color: "#41ffc0c5", // Sizin accent renginiz
   },
   statLabel: {
     color: "#b6c1cd",
-    marginTop: 5,
-    fontSize: 14,
+    fontSize: 12,
+    textAlign: "center",
   },
 });

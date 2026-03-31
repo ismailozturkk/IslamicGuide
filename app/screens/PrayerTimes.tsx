@@ -1,9 +1,10 @@
 import IconSymbol from "@/components/IconSymbol";
 import PrayerTimeSkeleton from "@/module/PrayerTimeSkeleton";
 import React, { useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as Progress from "react-native-progress";
-import { useAppConfig } from "../../context/AppProvider";
+import { useSettings } from "../../context/SettingsContext";
+import { useWorship } from "../../context/WorshipContext";
 // --- TİP TANIMLAMALARI ---
 interface PrayerTimesData {
   Fajr: string;
@@ -70,10 +71,15 @@ const PRAYER_MAPPING = [
 ];
 
 const PrayerTimes = () => {
-  const { settings, loading } = useAppConfig();
+  const {
+    worshipState,
+    loading: worshipLoading,
+    loadPrayerTimes,
+  } = useWorship();
+  const { settingsState, loading: settingsLoading } = useSettings(); // settingsState'i kullanmak için
 
-  const times: PrayerTimesData | null = settings.prayerTimes;
-  const date: DateData | null = settings.prayerDate;
+  const times: PrayerTimesData | null = worshipState.prayerTimes;
+  const date: DateData | null = worshipState.prayerDate;
 
   const [timeValue, setTimeValue] = useState<TimeValue>({
     current: "",
@@ -91,7 +97,7 @@ const PrayerTimes = () => {
 
   // --- HANGİ VAKİTTEYİZ? ---
   const getCurrentPeriod = (
-    currentTimes: PrayerTimesData
+    currentTimes: PrayerTimesData,
   ): TimeValue | null => {
     if (!currentTimes) return null;
 
@@ -187,31 +193,44 @@ const PrayerTimes = () => {
 
   // --- TIMER ---
   useEffect(() => {
-    if (!times) return;
+    if (!worshipLoading && !times) {
+      // Eğer yükleme bitmiş ve namaz vakitleri hala null ise, yüklemeyi dene
+      loadPrayerTimes().catch((error) => {
+        console.error("Namaz vakitleri yüklenemedi:", error);
+        Alert.alert("Hata", "Namaz vakitleri yüklenirken bir sorun oluştu.");
+      });
+    }
 
-    const initial = getCurrentPeriod(times);
-    if (initial) setTimeValue(initial);
-
-    const timer = setInterval(() => {
-      const newPeriod = getCurrentPeriod(times);
-
-      if (newPeriod) {
-        if (newPeriod.current !== timeValueRef.current.current) {
-          setTimeValue(newPeriod);
-        }
-
-        setTimeLeft(calculateTimeLeft(newPeriod.nextTime));
-        setProgress(
-          calculateProgress(times[newPeriod.current], newPeriod.nextTime)
-        );
+    let timer: NodeJS.Timeout;
+    if (times) {
+      const initial = getCurrentPeriod(times);
+      if (initial) {
+        setTimeValue(initial);
       }
-    }, 1000);
 
-    return () => clearInterval(timer);
-  }, [times]);
+      timer = setInterval(() => {
+        const newPeriod = getCurrentPeriod(times);
+
+        if (newPeriod) {
+          if (newPeriod.current !== timeValueRef.current.current) {
+            setTimeValue(newPeriod);
+          }
+
+          setTimeLeft(calculateTimeLeft(newPeriod.nextTime));
+          setProgress(
+            calculateProgress(times[newPeriod.current], newPeriod.nextTime),
+          );
+        }
+      }, 1000);
+    }
+
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [times, worshipLoading, loadPrayerTimes]);
 
   // --- UI ---
-  if (loading) return <PrayerTimeSkeleton />;
+  if (worshipLoading || settingsLoading) return <PrayerTimeSkeleton />;
 
   if (!timeValue.current) return null;
 
@@ -339,8 +358,8 @@ const PrayerTimes = () => {
                           isCurrent
                             ? "#ffffff"
                             : isNext
-                            ? "#41ffc0c5"
-                            : "#64748b"
+                              ? "#41ffc0c5"
+                              : "#64748b"
                         }
                       />
                     </View>

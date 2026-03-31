@@ -2,8 +2,7 @@ import IconSymbol from "@/components/IconSymbol";
 import React, { useRef, useState } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
-// Lütfen AppProvider dosyanız nerede kayıtlıysa oradan import edin:
-import { useAppConfig } from "@/context/AppProvider";
+import { useWorship } from "../../../context/WorshipContext";
 
 // --- TAKVİM TÜRKÇELEŞTİRME ---
 LocaleConfig.locales["tr"] = {
@@ -104,7 +103,7 @@ const TimeButton = ({ id, label, isSelected, onToggle, index }: any) => {
 // --- ANA EKRAN ---
 const CalendarTrackerScreen = () => {
   // 1. CONTEXT BAĞLANTISI: Verileri ve fonksiyonu buradan alıyoruz
-  const { settings, toggleWorship } = useAppConfig();
+  const { worshipState, toggleWorship } = useWorship();
 
   // Local state sadece UI (takvim görünürlüğü ve seçili gün) için kaldı
   const today = new Date().toISOString().split("T")[0];
@@ -112,7 +111,7 @@ const CalendarTrackerScreen = () => {
   const [calendarVisible, setCalendarVisible] = useState(false);
 
   // Veritabanındaki geçmişi alıyoruz
-  const history = settings.worshipHistory || {};
+  const history = worshipState.worshipHistory || {};
 
   const vakitler = [
     { id: 0, label: "Sabah" },

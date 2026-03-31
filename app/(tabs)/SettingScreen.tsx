@@ -2,17 +2,19 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { useAppConfig } from "../../context/AppProvider";
+import { useSettings } from "../../context/SettingsContext";
+import { useWorship } from "../../context/WorshipContext"; // Esmaul Husna ve namaz vakitlerini yüklemek için
 
 import IconSymbol from "@/components/IconSymbol";
+import RamadanPattern from "@/components/RamadanPattern";
 import SwitchToggle from "@/components/SwitchToggle";
 import * as MailComposer from "expo-mail-composer";
+import { FlatList } from "react-native";
 import methodsData from "../json/methodsData.json";
 
 interface MethodData {
@@ -30,9 +32,10 @@ const languages = [
 ];
 
 const SettingScreen = () => {
-  const { settings, updateSetting } = useAppConfig();
+  const { settingsState: settings, updateSetting } = useSettings();
+  const { loadAsmaulHusna, loadPrayerTimes } = useWorship();
 
-  const selectionHadiths = settings.selectionHadiths;
+  const selectionHadiths = settings.selectionHadiths; // Bu zaten useSettings'ten geliyor
 
   const setSelectionHadiths = async () => {
     await updateSetting("selectionHadiths", !selectionHadiths);
@@ -59,10 +62,13 @@ const SettingScreen = () => {
 
   const handleSelectMethod = async (id: number) => {
     await updateSetting("calculationMethod", id);
+    await loadPrayerTimes(id); // Yeni yöntemle namaz vakitlerini yeniden yükle
   };
 
   const handleLanguageSelect = async (code: string) => {
     await updateSetting("language", code);
+    // Dil değiştiğinde Esmaul Husna'yı yeniden yükle
+    loadAsmaulHusna(code);
   };
 
   const handleEmail = async () => {
@@ -82,6 +88,7 @@ const SettingScreen = () => {
   };
   return (
     <View style={styles.container}>
+      <RamadanPattern opacity={0.3} />
       <Text style={styles.title}>Ayarlar</Text>
 
       <View style={{ width: "90%", gap: 10, flex: 1 }}>
@@ -117,7 +124,7 @@ const SettingScreen = () => {
                 const isSelected = settings.language === item.code;
                 return (
                   <TouchableOpacity
-                    style={[styles.card, isSelected && styles.selectedCard]}
+                    style={[styles.card, isSelected && styles.selectedCard]} // styles.card ve styles.selectedCard kullanın
                     onPress={() => handleLanguageSelect(item.code)}
                   >
                     <Text
@@ -159,7 +166,7 @@ const SettingScreen = () => {
                 color="#84b5ffff"
               />
 
-              <Text style={styles.sectionTitle}>Hesaplama Yöntemi</Text>
+              <Text style={styles.sectionTitle}>Vakit Hesaplama Yöntemi</Text>
             </View>
             <Text style={styles.sectionTitle}>
               Seçili: {settings.calculationMethod}
@@ -258,6 +265,17 @@ const SettingScreen = () => {
             />
             <Text style={{ color: "#64748b" }}>Tema Ayarı (Yakında)</Text>
           </View>
+          <View
+            style={{
+              height: 50,
+              width: 50,
+              borderRadius: 10,
+              justifyContent: "center",
+              alignItems: "center",
+              backgroundColor: "#334155",
+              marginVertical: 15,
+            }}
+          />
         </View>
         <View style={styles.sectionContainer}>
           <View
