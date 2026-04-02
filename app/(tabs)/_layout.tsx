@@ -1,12 +1,14 @@
 import AssistantSheet from "@/components/AssistantSheet";
 import FloatingAssistant from "@/components/FloatingAssistant";
 import IconSymbol from "@/components/IconSymbol";
+import { useTheme } from "@/hooks/useTheme";
 import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
 import React, { useState } from "react";
 import { View } from "react-native";
 
 export default function TabLayout() {
+  const theme = useTheme();
   const [assistantOpen, setAssistantOpen] = useState(false);
 
   // İkon ve yazıyı yatayda düzenleyen yardımcı fonksiyon
@@ -32,7 +34,7 @@ export default function TabLayout() {
           style={{
             width: 5,
             height: 5,
-            backgroundColor: "#38bdf8",
+            backgroundColor: theme.accent,
             borderRadius: 10,
           }}
         />
@@ -41,14 +43,14 @@ export default function TabLayout() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <View style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <Tabs
         screenOptions={{
           headerShown: false,
           tabBarShowLabel: false,
           tabBarHideOnKeyboard: false,
-          tabBarActiveTintColor: "#38bdf8",
-          tabBarInactiveTintColor: "#64748b",
+          tabBarActiveTintColor: theme.accent,
+          tabBarInactiveTintColor: theme.text.level5,
           // Tıklanan öğenin çevresindeki görünmez kutuyu merkeze hizalar
           tabBarItemStyle: {
             justifyContent: "center",
@@ -63,7 +65,7 @@ export default function TabLayout() {
                 flex: 1,
                 borderRadius: 40,
                 borderWidth: 1,
-                borderColor: "rgba(51, 65, 85, 0.5)",
+                borderColor: `${theme.ui.level4}80`,
                 overflow: "hidden",
               }}
             />

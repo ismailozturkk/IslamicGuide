@@ -27,9 +27,15 @@ const EsmaItem = ({ item, playAudio }) => {
         onPressOut={onPressOut}
         style={styles.card}
       >
-        <Text style={styles.arabic}>{item.arabic}</Text>
-        <Text style={styles.name}>{item.transliteration}</Text>
-        <Text style={styles.meaning}>{item.translation}</Text>
+        <Text allowFontScaling={false} style={styles.arabic}>
+          {item.arabic}
+        </Text>
+        <Text allowFontScaling={false} style={styles.name}>
+          {item.transliteration}
+        </Text>
+        <Text allowFontScaling={false} style={styles.meaning}>
+          {item.translation}
+        </Text>
       </Pressable>
     </Animated.View>
   );

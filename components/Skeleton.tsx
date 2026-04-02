@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/useTheme";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useRef } from "react";
 import { Animated, StyleSheet, View } from "react-native";
@@ -19,6 +20,7 @@ const Skeleton: React.FC<Props> = ({
   children,
   shimmer = true, // varsayılan: açık
 }) => {
+  const theme = useTheme();
   const translateX = useRef(new Animated.Value(-250)).current;
 
   useEffect(() => {
@@ -31,13 +33,22 @@ const Skeleton: React.FC<Props> = ({
           duration: 1300,
           useNativeDriver: true,
         }),
-      ])
+      ]),
     ).start();
   }, [shimmer]);
 
   return (
     <View
-      style={[styles.container, { width, height, borderRadius: radius }, style]}
+      style={[
+        styles.container,
+        {
+          width,
+          height,
+          borderRadius: radius,
+          backgroundColor: `${theme.ui.level4}80`,
+        },
+        style,
+      ]}
     >
       {/* 🔥 Shimmer Layer - sadece shimmer true ise */}
       {shimmer && (
@@ -50,7 +61,11 @@ const Skeleton: React.FC<Props> = ({
           ]}
         >
           <LinearGradient
-            colors={["#ffffff00", "#ffffff80", "#ffffff00"]}
+            colors={[
+              `${theme.ui.level5}00`,
+              `${theme.ui.level5}50`,
+              `${theme.ui.level5}00`,
+            ]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.shimmer}
@@ -65,7 +80,6 @@ const Skeleton: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#e0e0e040",
     overflow: "hidden",
     position: "relative",
   },

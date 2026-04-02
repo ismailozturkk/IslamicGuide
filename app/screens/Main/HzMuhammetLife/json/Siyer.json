@@ -2,141 +2,260 @@
   {
     "id": 1,
     "year": 571,
-    "title": "Kutlu Doğum",
-    "summary": "Hz. Muhammed'in (s.a.v.) dünyaya gelişi.",
-    "detail": "Rebiülevvel ayının 12. gecesi (20 Nisan) Mekke'de dünyaya teşrif ettiler. Babası Abdullah doğumdan önce vefat etmişti. Bu yıl aynı zamanda Kabe'yi yıkmaya gelen Ebrehe ordusunun helak olduğu Fil Vakası yılıdır."
+    "title": "Kutlu Doğum ve Fil Vakası",
+    "summary": "Hz. Muhammed'in (s.a.v.) Mekke'de dünyaya gelişi.",
+    "detail": "Rebiülevvel ayının 12. gecesi (20 Nisan) Mekke'de doğdu. Babası Abdullah o doğmadan vefat etmişti. Aynı yıl Yemen Valisi Ebrehe'nin Kabe'yi yıkmak için getirdiği fil ordusu Ebabil kuşları tarafından helak edildi (Fil Vakası)."
   },
   {
     "id": 2,
     "year": 575,
-    "title": "Sütanneden Dönüş",
-    "summary": "Sütannesi Halime'nin yanından Mekke'ye dönüş.",
-    "detail": "Dört yaşına kadar Benî Sa'd yurdunda sütannesi Halime'nin yanında kaldıktan sonra Mekke'ye getirilip annesi Amine'ye teslim edildi."
+    "title": "Sütanne Dönemi ve Şakk-ı Sadr",
+    "summary": "Sütannesi Halime'nin yanında geçen yıllar ve göğsünün yarılması mucizesi.",
+    "detail": "Mekke'nin havası ağır olduğu için Benî Sa'd kabilesinden sütannesi Halime'ye verildi. Dört yaşına kadar burada kaldı. Kaynaklarda bu dönemde melekler tarafından göğsünün yarılıp kalbinin temizlendiği (Şakk-ı Sadr) olayı rivayet edilir. Ardından annesi Amine'ye teslim edildi."
   },
   {
     "id": 3,
     "year": 577,
-    "title": "Annenin Vefatı",
-    "summary": "Annesi Amine'nin Ebva köyünde vefatı.",
-    "detail": "Annesiyle birlikte Medine'deki akrabalarını ziyaretten dönerken Ebva köyünde annesi Amine vefat etti. Hz. Muhammed (s.a.v.) dadısı Ümmü Eymen ile Mekke'ye döndü ve dedesi Abdülmuttalib'in himayesine girdi."
+    "title": "Hz. Amine'nin Vefatı",
+    "summary": "Annesini kaybetmesi ve dedesinin himayesine girmesi.",
+    "detail": "Altı yaşındayken annesi ve sadık hizmetçileri Ümmü Eymen ile Medine'ye (Yesrib) babasının kabrini ziyarete gittiler. Dönüş yolunda Ebva köyünde annesi Hz. Amine hastalanarak vefat etti. Bakımını Mekke'nin lideri olan dedesi Abdülmuttalib üstlendi."
   },
   {
     "id": 4,
     "year": 579,
-    "title": "Dedenin Vefatı",
-    "summary": "Dedesi Abdülmuttalib'in vefatı ve amcası Ebu Talib'in himayesi.",
-    "detail": "Dedesi Abdülmuttalib vefat etti. Vasiyeti üzerine amcası Ebu Talib O'nu himayesine aldı ve evleninceye kadar amcasının yanında kaldı."
+    "title": "Ebu Talip'in Himayesi",
+    "summary": "Dedesinin vefatı ve amcası Ebu Talip'in yanına geçişi.",
+    "detail": "Sekiz yaşındayken dedesi Abdülmuttalib vefat etti. Vefatından önce, oğulları arasında ona en çok şefkat gösterecek olan Ebu Talip'e torununu emanet etti. Hz. Muhammed (s.a.v) gençlik yıllarını bu ailenin yanında, amcasına çobanlık ve ticaret işlerinde yardım ederek geçirdi."
   },
   {
     "id": 5,
-    "year": 596,
-    "title": "Hz. Hatice ile Evlilik",
-    "summary": "Hz. Hatice validemiz ile izdivacı.",
-    "detail": "Ticari ortaklık yaptığı Hz. Hatice ile evlendi. Bu sırada Peygamberimiz 25, Hz. Hatice ise 40 yaşındaydı. Bu evlilikten Kasım, Abdullah, Zeynep, Rukiye, Ümmü Gülsüm ve Fatıma adında çocukları oldu."
+    "year": 583,
+    "title": "Şam Ticaret Yolculuğu ve Bahira",
+    "summary": "Amcası ile Şam'a yolculuğu ve Rahip Bahira'nın uyarısı.",
+    "detail": "On iki yaşlarındayken amcası Ebu Talip'in ticaret kervanıyla Şam'a doğru yola çıktı. Busra (Havran) mevkiinde mola verdiklerinde Hristiyan Rahip Bahira, bulutun onu gölgelediğini gördü. Onda son peygamberin alametlerini teşhis ederek amcasını 'Onu Yahudilerden koru' diyerek uyardı."
   },
   {
     "id": 6,
-    "year": 610,
-    "title": "İlk Vahiy ve Peygamberlik",
-    "summary": "Hira Mağarası'nda ilk vahyin gelişi.",
-    "detail": "Ramazan ayında, Nur Dağı'ndaki Hira Mağarası'nda Cebrail (a.s.) aracılığıyla Alak Suresi'nin ilk 5 ayeti indi. Böylece 40 yaşında Peygamberlik vazifesi başladı."
+    "year": 591,
+    "title": "Ficar Savaşları ve Hılfu'l-Fudul",
+    "summary": "Haram aylarda çıkan savaş ve Erdemliler İttifakı'na katılımı.",
+    "detail": "Yirmi yaşındayken haram aylarda Kureyş ile Hevazin kabileleri arasında çıkan Ficar savaşlarına katıldı ancak kimseye ok atmadı, sadece amcalarına ok taşıdı. Aynı dönemde, Mekke'ye gelen yabancıların ve zayıfların hakkını korumak için kurulan Hılfu'l-Fudul (Erdemliler İttifakı) cemiyetinde aktif rol aldı. Güvenilirliği sebebiyle 'El-Emin' lakabıyla anılmaya başlandı."
   },
   {
     "id": 7,
-    "year": 613,
-    "title": "Açık Davet",
-    "summary": "İslam'a davetin halka açıkça yapılmaya başlanması.",
-    "detail": "Üç yıl süren gizli davet döneminden sonra, 'Sana emrolunanı açıkça söyle' ayeti üzerine İslam'a davet açıktan yapılmaya başlandı. Müşriklerin tepkileri ve işkenceleri bu dönemde arttı."
+    "year": 596,
+    "title": "Hz. Hatice ile Evlilik",
+    "summary": "Ticaret ortaklığı ve Hz. Hatice (r.a.) ile evliliği.",
+    "detail": "Yirmi beş yaşındayken, Mekke'nin soylu ve zengin tüccarlarından Hz. Hatice'nin kervanını yönetti. Yardımcısı Meysere'nin onun üstün ahlakını anlatması üzerine, kırk yaşındaki Hz. Hatice ona evlilik teklif etti. Bu mutlu evlilikten Kasım, Zeynep, Rukiye, Ümmü Gülsüm, Fatıma ve Abdullah dünyaya geldi."
   },
   {
     "id": 8,
-    "year": 615,
-    "title": "Habeşistan'a Hicret",
-    "summary": "Müslümanların ilk hicreti.",
-    "detail": "Mekke'deki baskı ve zulümlerin artması üzerine bir grup Müslüman, Peygamberimizin izniyle Habeşistan'a hicret etti. Bu İslam tarihindeki ilk hicrettir."
+    "year": 605,
+    "title": "Kabe Hakemliği",
+    "summary": "Hacerü'l-Esved'in yerleştirilmesindeki krizi çözmesi.",
+    "detail": "Otuz beş yaşındayken selden zarar gören Kabe yeniden inşa edildi. Kutsal Hacerü'l-Esved taşını yerine koyma şerefi için kabileler birbirine girecekken, Kabe'ye ilk giren kişi olarak onu hakem seçtiler. Taşı bir örtüye koyup tüm kabile reislerine tutturarak büyük bir kan dökülmesini zekice önledi."
   },
   {
     "id": 9,
-    "year": 617,
-    "title": "Boykot Yılları",
-    "summary": "Müşriklerin Müslümanlara uyguladığı ambargo.",
-    "detail": "Müşrikler, Haşimoğulları ile her türlü ilişkiyi (alışveriş, evlilik, konuşma) kesti. Müslümanlar Şi'b-i Ebu Talib mahallesinde 3 yıl sürecek büyük bir açlık ve sıkıntı dönemine girdi."
+    "year": 610,
+    "title": "İlk Vahiy ve Nübüvvet",
+    "summary": "Hira Mağarası'nda ilk vahyin gelişi.",
+    "detail": "Kırk yaşındayken Nur Dağı'ndaki Hira Mağarası'nda tefekküre daldığı Ramazan ayında (Kadir Gecesi), Cebrail (a.s) gelerek Alak Suresi'nin ilk 5 ayetini (İkra - Oku) vahyetti. Büyük bir heyecanla eve dönüp Hz. Hatice'ye sığındı. Eşi onu, önceki kitapları bilen amcaoğlu Varaka bin Nevfel'e götürdü; Varaka onun beklenen peygamber olduğunu müjdeledi."
   },
   {
     "id": 10,
-    "year": 619,
-    "title": "Hüzün Yılı",
-    "summary": "Ebu Talib ve Hz. Hatice'nin vefatı.",
-    "detail": "Peygamberimizi koruyan amcası Ebu Talib ve en büyük destekçisi eşi Hz. Hatice kısa aralıklarla vefat etti. Bu yıla İslam tarihinde 'Senetü'l Hüzün' (Hüzün Yılı) denildi. Taif yolculuğu da bu yıl gerçekleşti."
+    "year": 610,
+    "title": "İlk Müslümanlar ve Gizli Davet",
+    "summary": "İslam'ın en yakınlara tebliğ edilmesi.",
+    "detail": "İlk inananlar eşi Hz. Hatice, yakın dostu Hz. Ebubekir, amcasının oğlu Hz. Ali (henüz çocuktu) ve azatlı kölesi Hz. Zeyd bin Harise oldu. İslam üç yıl boyunca gizlice yayıldı. Erkam bin Ebi'l-Erkam'ın evi (Darü'l-Erkam) Müslümanların ilk eğitim ve toplanma merkezi oldu."
   },
   {
     "id": 11,
-    "year": 620,
-    "title": "İsra ve Miraç",
-    "summary": "Gece yürüyüşü ve göğe yükseliş mucizesi.",
-    "detail": "Recep ayının 27. gecesi, Mescid-i Haram'dan Mescid-i Aksa'ya (İsra) ve oradan göklerin ötesine (Miraç) yolculuk gerçekleşti. Beş vakit namaz bu gece farz kılındı."
+    "year": 613,
+    "title": "Açık Davet ve Safa Tepesi",
+    "summary": "Mekke halkının açıktan İslam'a çağrılması.",
+    "detail": "'Önce en yakın akrabanı uyar' ve 'Sana emrolunanı açıkça söyle' ayetlerinin inmesiyle Safa Tepesi'ne çıkarak Kureyş'i açıktan İslam'a davet etti. Amcası Ebu Leheb başta olmak üzere Mekke'nin ileri gelenleri bu çağrıya şiddetle karşı çıktı ve alay etmeye başladılar."
   },
   {
     "id": 12,
-    "year": 621,
-    "title": "Birinci Akabe Biatı",
-    "summary": "Medineli Müslümanlarla yapılan ilk sözleşme.",
-    "detail": "Medine'den gelen 12 kişilik bir grup, Akabe mevkiinde Peygamberimizle görüşerek İslam'a bağlı kalacaklarına dair söz verdiler."
+    "year": 614,
+    "title": "Sahabelere İşkence ve İlk Şehitler",
+    "summary": "Müşriklerin zayıf Müslümanlara yönelik ağır işkenceleri.",
+    "detail": "İslam'ın yayılmasından korkan müşrikler, korumasız Müslümanlara ağır işkencelere başladı. Bilal-i Habeşi kızgın kumlara yatırılıp üzerine kayalar konarak işkence gördü. Ammar bin Yasir'in gözü önünde babası Yasir ve annesi Sümeyye (r.a) Ebu Cehil tarafından mızraklanarak İslam'ın ilk şehitleri oldular. Habbab bin Eret kor ateşler üzerinde yatırıldı."
   },
   {
     "id": 13,
-    "year": 622,
-    "title": "Hicret",
-    "summary": "Mekke'den Medine'ye büyük göç.",
-    "detail": "Müşriklerin suikast planı üzerine Hz. Ebubekir ile birlikte Medine'ye hicret edildi. Bu olay İslam tarihinin dönüm noktası oldu ve Hicri takvimin başlangıcı kabul edildi. Medine'de Mescid-i Nebevi inşa edildi."
+    "year": 615,
+    "title": "Habeşistan'a Birinci Hicret",
+    "summary": "Zulümden kaçan Müslümanların ilk hicreti.",
+    "detail": "İşkencelerin dayanılmaz boyuta ulaşması üzerine Peygamberimiz, adil bir Hristiyan kral olan Necaşi'nin ülkesi Habeşistan'a hicret izni verdi. Hz. Osman ve eşi Hz. Rukiye'nin de aralarında bulunduğu 11 erkek ve 4 kadından oluşan ilk kafile gizlice yola çıktı."
   },
   {
     "id": 14,
-    "year": 624,
-    "title": "Bedir Savaşı",
-    "summary": "Müslümanların müşriklere karşı ilk büyük zaferi.",
-    "detail": "Müslümanlar ile Mekkeli müşrikler arasında yapılan ilk büyük savaştır. Müslümanlar sayıca az olmalarına rağmen büyük bir zafer kazandı."
+    "year": 616,
+    "title": "Hz. Hamza ve Hz. Ömer'in Müslüman Olması",
+    "summary": "İki büyük kahramanın İslam'a girmesiyle Müslümanların güçlenmesi.",
+    "detail": "Peygamberimize yapılan hakarete öfkelenen amcası Hz. Hamza Müslüman oldu. Üç gün sonra ise Peygamberimizi öldürmeye giden Hz. Ömer, kız kardeşi Fatıma'nın evinde dinlediği Taha Suresi'nden etkilenerek İslam'ı seçti. Bu iki güçlü ismin katılımıyla Müslümanlar ilk defa Kabe'de açıktan topluca namaz kıldılar."
   },
   {
     "id": 15,
-    "year": 625,
-    "title": "Uhud Savaşı",
-    "summary": "Uhud Dağı eteklerinde yapılan zorlu savaş.",
-    "detail": "Okçuların yerlerini terk etmesi sonucu Müslümanların zor anlar yaşadığı savaştır. Peygamberimizin amcası Hz. Hamza bu savaşta şehit oldu ve Peygamberimiz yaralandı."
+    "year": 616,
+    "title": "Şi'b-i Ebi Talip: Boykot Yılları",
+    "summary": "Müslümanlara uygulanan üç yıllık ağır sosyal ve ekonomik ambargo.",
+    "detail": "İslam'ın durdurulamaması üzerine Kureyşli müşrikler, Müslümanları ve onları koruyan Haşimoğullarını Şi'b-i Ebi Talip (Ebu Talip Mahallesi) adlı vadide kuşattı. Kız alıp verme, alışveriş ve konuşma yasaklandı. Üç yıl süren bu dönemde Müslümanlar ağaç yaprakları yiyecek kadar büyük bir açlık ve sefalet çekti. Boykot, asılan belgenin güveler tarafından yenmesi ve bazı vicdanlı Mekkelilerin girişimiyle son buldu."
   },
   {
     "id": 16,
-    "year": 627,
-    "title": "Hendek Savaşı",
-    "summary": "Medine'nin savunulması için hendek kazılması.",
-    "detail": "Mekkelilerin büyük bir orduyla Medine'yi kuşatması üzerine, Selman-ı Farisi'nin önerisiyle şehrin etrafına hendekler kazılarak savunma yapıldı. Müşrikler şehre giremeden geri dönmek zorunda kaldı."
+    "year": 620,
+    "title": "Hüzün Yılı (Senetü'l-Hüzn)",
+    "summary": "Hz. Hatice ve Ebu Talip'in peş peşe vefatı.",
+    "detail": "Boykotun bitmesinden kısa bir süre sonra, Peygamberimizin en büyük hamisi amcası Ebu Talip ve 25 yıllık hayat arkadaşı, en büyük destekçisi Hz. Hatice peş peşe vefat etti. Bu kayıplar nedeniyle bu yıla 'Hüzün Yılı' adı verildi. Müşriklerin baskıları daha da pervasızlaştı."
   },
   {
     "id": 17,
-    "year": 628,
-    "title": "Hudeybiye Antlaşması",
-    "summary": "Mekkelilerle yapılan barış antlaşması.",
-    "detail": "Müslümanların Kabe'yi ziyaret etmek istemesi üzerine Mekkelilerle yapılan, ilk başta Müslümanların aleyhine gibi görünen ancak siyasi olarak İslam devletinin resmen tanınmasını sağlayan antlaşmadır."
+    "year": 620,
+    "title": "Taif Yolculuğu",
+    "summary": "Destek arayışı için gidilen Taif'te taşlanması.",
+    "detail": "Mekke'de tebliğ imkanının daralması üzerine Zeyd bin Harise ile birlikte Taif'e gitti. Ancak Taif'in ileri gelenleri onu reddettiği gibi, köle ve çocuklara taşlattılar. Ayakları kan içinde kalan Peygamberimiz bir bağa sığındı. Burada Hristiyan köle Addas, ona üzüm ikram etti ve kısa bir sohbetin ardından Müslüman oldu. Cebrail'in Taif'i helak etme teklifini 'Onların neslinden inananlar çıkabilir' diyerek merhametle reddetti."
   },
   {
     "id": 18,
-    "year": 629,
-    "title": "Hayber'in Fethi ve Mute Savaşı",
-    "summary": "Yahudi kalesinin fethi ve Bizans ile ilk karşılaşma.",
-    "detail": "Yahudilerin merkezi olan Hayber kalesi fethedildi. Ayrıca Bizans ordusu ile Müslümanlar arasında ilk çarpışma olan Mute Savaşı gerçekleşti."
+    "year": 621,
+    "title": "İsra ve Miraç Mucizesi",
+    "summary": "Mescid-i Aksa'ya gece yürüyüşü ve göklere yükseliş.",
+    "detail": "Hüzün yılının ardından Allah'ın bir tesellisi olarak, Cebrail (a.s) ile birlikte gece vakti Burak adlı binekle Mekke'den Kudüs'teki Mescid-i Aksa'ya (İsra), oradan da yedi kat göğü aşarak Sidretü'l-Münteha'ya (Miraç) yükseltildi. Beş vakit namaz bu gecede farz kılındı, Bakara Suresi'nin son iki ayeti (Amenerrasulü) vahyedildi."
   },
   {
     "id": 19,
-    "year": 630,
-    "title": "Mekke'nin Fethi",
-    "summary": "Kutsal toprakların şirkten temizlenmesi.",
-    "detail": "Hudeybiye antlaşmasının bozulması üzerine İslam ordusu Mekke'ye girdi. Şehir kan dökülmeden fethedildi, Kabe putlardan temizlendi ve genel af ilan edildi."
+    "year": 621,
+    "title": "Akabe Biatları ve Mus'ab bin Umeyr",
+    "summary": "Medinelilerin İslam'ı kabulü ve ilk öğretmenin gönderilmesi.",
+    "detail": "Hac mevsiminde Akabe mevkisinde Medineli (Yesribli) Hazrec kabilesinden 12 kişi gizlice Peygamberimizle görüşüp biat etti (1. Akabe). Peygamberimiz onlara Kur'an öğretmek ve İslam'ı yaymak için genç sahabe Mus'ab bin Umeyr'i Medine'ye ilk öğretmen (elçi) olarak gönderdi. Mus'ab'ın çabalarıyla Medine'de İslam hızla yayıldı."
   },
   {
     "id": 20,
+    "year": 622,
+    "title": "İkinci Akabe Biatı ve Hicret Kararı",
+    "summary": "Medinelilerin Peygamberimizi şehirlerine davet etmesi.",
+    "detail": "Bir yıl sonra 73 erkek ve 2 kadından oluşan Medineli grup Akabe'de Peygamberimizle tekrar buluştu. Onu ve Mekkeli Müslümanları Medine'ye davet ederek, kendi canlarını ve ailelerini korudukları gibi onu koruyacaklarına dair yemin ettiler. Bunun üzerine Mekke'deki Müslümanlar gizlice Medine'ye göç (Hicret) etmeye başladı."
+  },
+  {
+    "id": 21,
+    "year": 622,
+    "title": "Hicret ve Sevr Mağarası",
+    "summary": "Hz. Muhammed'in (s.a.v) Mekke'den ayrılışı.",
+    "detail": "Müşriklerin Darünnedve'de suikast kararı alması üzerine, Hz. Ali'yi yatağına yatırarak Hz. Ebubekir ile birlikte gece vakti Mekke'den ayrıldı. Sevr Mağarası'nda üç gün gizlendiler; mağara girişine örümceğin ağ örmesi ve güvercinin yuva yapması mucizesiyle müşrikler onları bulamadı. Uzun ve zorlu bir yolculuğun ardından Kuba köyüne, oradan da Medine'ye ulaştılar."
+  },
+  {
+    "id": 22,
+    "year": 622,
+    "title": "Medine'nin İnşası ve Muahat (Kardeşlik)",
+    "summary": "İlk İslam toplumunun ve devletinin temellerinin atılması.",
+    "detail": "Medine'ye varışta ilk iş olarak Kuba Mescidi, ardından Medine merkezinde Mescid-i Nebevi (Peygamber Mescidi) inşa edildi. Mescidin bitişiğine kimsesiz sahabelerin kalıp eğitim göreceği 'Suffa' yapıldı (İlk İslam Üniversitesi). Mekkeli Muhacirler ile Medineli Ensarlar arasında efsanevi bir kardeşlik (Muahat) ilan edildi; Ensarlar evlerini ve mallarını Muhacirlerle paylaştı. Ayrıca Medine'deki Yahudilerle barış içinde yaşamayı öngören 'Medine Vesikası' (ilk yazılı anayasa) imzalandı."
+  },
+  {
+    "id": 23,
+    "year": 624,
+    "title": "Bedir Savaşı",
+    "summary": "Hakkın batıldan ayrıldığı ilk büyük askeri zafer.",
+    "detail": "Mekkeli müşriklerin Müslümanların el konulan mallarıyla finanse ettiği büyük kervanını durdurmak için çıkılan sefer, Ebu Cehil komutasındaki 1000 kişilik tam teçhizatlı müşrik ordusuyla karşılaşmaya dönüştü. Bedir kuyuları mevkiinde 313 kişilik İslam ordusu meleklerin de yardımıyla kesin bir zafer kazandı. Ebu Cehil dahil 70 müşrik lideri öldürüldü. Esirler, 10 Müslümana okuma yazma öğretme karşılığında serbest bırakıldı."
+  },
+  {
+    "id": 24,
+    "year": 624,
+    "title": "Beni Kaynuka Gazvesi",
+    "summary": "İhanet eden Yahudi kabilesinin sürgün edilmesi.",
+    "detail": "Bedir zaferinden sonra Medine Vesikası'na uymayarak taşkınlık yapan ve bir Müslüman kadının tesettürüne saldırıp bir sahabeyi şehit eden Beni Kaynuka Yahudileri 15 gün kuşatıldı ve Medine'den Şam tarafına sürgün edildi."
+  },
+  {
+    "id": 25,
+    "year": 625,
+    "title": "Uhud Savaşı ve Hz. Hamza'nın Şehadeti",
+    "summary": "Okçuların hatası sebebiyle yaşanan acı tecrübe.",
+    "detail": "Müşrikler Bedir'in intikamını almak için Ebu Süfyan komutasında 3000 kişiyle geldi. Uhud Dağı eteklerinde Müslümanlar (700 kişi) başlangıçta galip gelirken, Ayneyn Tepesi'ne yerleştirilen okçuların ganimet için yerlerini terk etmesiyle Halid bin Velid komutasındaki süvariler arkadan saldırdı. Hz. Hamza, Vahşi'nin mızrağıyla şehit edildi, Mus'ab bin Umeyr şehit oldu, Peygamberimizin mübarek dişi kırıldı ve yüzü yaralandı. Toplam 70 sahabe şehit düştü."
+  },
+  {
+    "id": 26,
+    "year": 625,
+    "title": "Raci ve Bi'r-i Mauna Faciası",
+    "summary": "Kur'an muallimi sahabelerin tuzağa düşürülüp şehit edilmesi.",
+    "detail": "Uhud'dan kısa süre sonra bazı kabileler İslam'ı öğrenmek için öğretmen istediler. Ancak bu bir tuzaktı. Raci suyunda 10 sahabe, Bi'r-i Mauna (Mauna Kuyusu) mevkiinde ise 70 hafız sahabe ihanete uğrayarak pusuya düşürülüp vahşice şehit edildi. Bu olay Peygamberimizi derinden üzdü ve katillere bir ay boyunca sabah namazlarında beddua etti."
+  },
+  {
+    "id": 27,
+    "year": 627,
+    "title": "Hendek (Ahzab) Savaşı",
+    "summary": "Medine'nin hendekler kazılarak son büyük savunması.",
+    "detail": "Mekkeli müşrikler, Yahudiler ve diğer Arap kabilelerinin birleşmesiyle oluşan (Ahzab) 10.000 kişilik muazzam ordu Medine'ye yürüdü. İranlı sahabe Selman-ı Farisi'nin stratejik önerisiyle Medine'nin açık yönlerine derin ve geniş hendekler kazıldı. Yaklaşık bir ay süren şiddetli kuşatma ve psikolojik savaş, Allah'ın gönderdiği şiddetli bir kasırga ve soğuk rüzgarın düşman çadırlarını uçurmasıyla müttefik ordusunun dağılmasıyla sonuçlandı."
+  },
+  {
+    "id": 28,
+    "year": 627,
+    "title": "Beni Kurayza Kuşatması",
+    "summary": "Hendek'te ihanet eden son Yahudi kabilesinin cezalandırılması.",
+    "detail": "Hendek Savaşı'nın en kritik anında Medine Vesikası'na ihanet ederek düşmanla işbirliği yapan Beni Kurayza Yahudileri, savaş biter bitmez kuşatıldı. Kuşatma sonunda kendi seçtikleri hakem Sa'd bin Muaz'ın Tevrat hükümlerine göre verdiği karar doğrultusunda cezalandırıldılar."
+  },
+  {
+    "id": 29,
+    "year": 628,
+    "title": "Hudeybiye Antlaşması ve Rıdvan Biatı",
+    "summary": "Siyasi bir zafer olan 10 yıllık barış antlaşması.",
+    "detail": "Peygamberimiz 1400 sahabeyle Umre yapmak için silahsız olarak yola çıktı ancak müşrikler Mekke'ye sokmadı. Elçi olarak giden Hz. Osman'ın şehit edildiği şayiası üzerine ağaç altında ölmek var dönmek yok diyerek 'Rıdvan Biatı' yapıldı. Korkan müşrikler masaya oturdu. Zahiren Müslümanların aleyhine görünen (o yıl Umre yapılamaması, Mekke'den kaçanların geri verilmesi vb.) Hudeybiye Antlaşması imzalandı. Ancak bu 10 yıllık barış ortamı (Fetih Suresi'nde 'Açık bir fetih' olarak müjdelenir) İslam'ın kabileler arasında inanılmaz hızla yayılmasını sağladı."
+  },
+  {
+    "id": 30,
+    "year": 628,
+    "title": "Devlet Başkanlarına İslam'a Davet Mektupları",
+    "summary": "İslam'ın evrensel çağrısının dünya liderlerine ulaştırılması.",
+    "detail": "Hudeybiye barışından faydalanarak; Bizans İmparatoru Herakliyus, Sasani (İran) Kisrası Perviz, Habeşistan Necaşisi, Mısır Mukavkısı ve civar Arap emirlerine İslam'a davet mektupları gönderildi. İran Kisrası mektubu yırtarken, diğerleri elçilere saygıyla muamele etti."
+  },
+  {
+    "id": 31,
+    "year": 629,
+    "title": "Hayber'in Fethi",
+    "summary": "Yahudilerin Arabistan'daki en güçlü kalesinin düşmesi.",
+    "detail": "Medine'den sürülen ve Hendek Savaşı'nı kışkırtan Yahudilerin toplandığı sarp Hayber kaleleri kuşatıldı. Hz. Ali'nin efsanevi kahramanlıkları (kamus kalesinin kapısını kalkan yapması) ile fethedildi. Yahudiler arazileri işleme şartıyla cizye ödeyerek orada bırakıldı."
+  },
+  {
+    "id": 32,
+    "year": 629,
+    "title": "Mute Savaşı",
+    "summary": "Bizans ordusuyla yapılan ilk büyük muharebe.",
+    "detail": "İslam elçisinin Bizans valisi tarafından şehit edilmesi üzerine Zeyd bin Harise komutasında 3.000 kişilik ordu gönderildi. Mute'de 100.000 kişilik Bizans ordusuyla karşılaşıldı. Sırasıyla Zeyd bin Harise, Cafer bin Ebi Talip ve Abdullah bin Revaha şehit düştü. Sancağı devralan Halid bin Velid (Seyfullah - Allah'ın Kılıcı), dâhiyane bir taktikle İslam ordusunu yok olmaktan kurtararak sağ salim geri çekti."
+  },
+  {
+    "id": 33,
+    "year": 630,
+    "title": "Mekke'nin Fethi",
+    "summary": "Kan dökülmeden doğduğu şehrin fethi ve putların yıkılışı.",
+    "detail": "Müşriklerin Hudeybiye antlaşmasını bozması üzerine, 10.000 kişilik muazzam İslam ordusuyla dört koldan Mekke'ye girildi. Şehir neredeyse hiç kan dökülmeden fethedildi. Peygamberimiz Kabe'deki 360 putu asasıyla yıkarak devirdi. Yıllarca Müslümanlara zulmeden Mekkeliler için genel af (El-Yevme yevmü'l-merhame: Bugün merhamet günüdür) ilan etti. Ebu Süfyan dahil Mekke halkı İslam'a girdi."
+  },
+  {
+    "id": 34,
+    "year": 630,
+    "title": "Huneyn Savaşı ve Taif Kuşatması",
+    "summary": "Hevazin ve Sakif kabilelerinin isyanının bastırılması.",
+    "detail": "Mekke'nin fethinden hemen sonra, sayıca çokluğa güvenen Hevazin ve Sakif kabileleri birleşerek İslam ordusuna pusu kurdu. Huneyn vadisinde başlangıçta Müslümanlar dağılıp paniklese de, Peygamberimizin cesareti ve sebatıyla toparlanıp büyük bir zafer kazanıldı. Ardından düşmanın sığındığı Taif şehri kuşatıldı, kuşatma kaldırılarak dönüldükten bir yıl sonra Taifliler kendi istekleriyle Müslüman oldular."
+  },
+  {
+    "id": 35,
+    "year": 631,
+    "title": "Tebük Seferi ve Elçiler Yılı",
+    "summary": "Son gazve ve Arabistan'ın tamamen İslamlaşması.",
+    "detail": "Bizans'ın büyük bir orduyla Arabistan'a gireceği haberi üzerine, yazın en sıcak günlerinde ve kıtlık zamanında 30.000 kişilik orduyla Tebük'e kadar gidildi (Ceyşü'l-Usre: Zorluk Ordusu). Hz. Ebubekir tüm malını, Hz. Ömer yarısını, Hz. Osman ordunun üçte birini donatarak büyük fedakarlık gösterdi. Düşmanın gelmediği anlaşılınca geri dönüldü. Aynı yıl (Senetü'l-Vüfud), Arabistan'ın dört bir yanından kabile heyetleri Medine'ye akın ederek Müslüman olduklarını bildirdiler."
+  },
+  {
+    "id": 36,
     "year": 632,
-    "title": "Veda Haccı ve Vefat",
-    "summary": "Son hac, Veda Hutbesi ve Refik-i A'lâ'ya yolculuk.",
-    "detail": "Peygamberimiz on binlerce Müslümanla hac yaptı ve meşhur Veda Hutbesi'ni irad etti. Medine'ye dönüşünden kısa bir süre sonra hastalanarak 13 Rebiülevvel (8 Haziran) tarihinde 61 yaşındayken vefat etti."
+    "title": "Veda Haccı ve Veda Hutbesi",
+    "summary": "Peygamberimizin son haccı ve evrensel mesajları.",
+    "detail": "Peygamberimiz 100.000'i aşkın sahabeyle birlikte Mekke'ye giderek hac farizasını yerine getirdi. Arafat'ta irad ettiği Veda Hutbesi'nde; kan davalarının ve faizin kaldırıldığını, kadın haklarını, ırk eşitliğini (Arap'ın Acem'e üstünlüğü yoktur) ve Kuran ile Sünnet'e sarılmayı vasiyet etti. Maide Suresi 3. ayet inerek dinin tamamlandığı müjdelendi."
+  },
+  {
+    "id": 37,
+    "year": 632,
+    "title": "Ebediyete İrtihal (Vefat)",
+    "summary": "Hz. Muhammed'in (s.a.v) refik-i a'laya (Yüce Dosta) kavuşması.",
+    "detail": "Veda Haccı'ndan Medine'ye döndükten bir süre sonra hastalandı. Son günlerinde cemaate namaz kıldırma görevini Hz. Ebubekir'e verdi. 8 Haziran 632 (13 Rebiülevvel 11) Pazartesi günü, Hz. Aişe'nin odasında başı onun göğsündeyken 'La ilahe illallah, Yüce Dosta (Refik-i A'la)' diyerek 63 yaşında ahirete irtihal etti. Kabri şerifi (Ravza-i Mutahhara) vefat ettiği yerdedir."
   }
 ]

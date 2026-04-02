@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -9,12 +8,15 @@ import {
 } from "react-native";
 import { useSettings } from "../../context/SettingsContext";
 import { useWorship } from "../../context/WorshipContext"; // Esmaul Husna ve namaz vakitlerini yüklemek için
+import { useTheme } from "@/hooks/useTheme";
+import { ThemeType, Themes } from "@/theme/Theme";
 
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import SwitchToggle from "@/components/SwitchToggle";
 import * as MailComposer from "expo-mail-composer";
 import { FlatList } from "react-native";
+import Toast from "react-native-toast-message";
 import methodsData from "../json/methodsData.json";
 
 interface MethodData {
@@ -32,8 +34,11 @@ const languages = [
 ];
 
 const SettingScreen = () => {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   const { settingsState: settings, updateSetting } = useSettings();
-  const { loadAsmaulHusna, loadPrayerTimes } = useWorship();
+  const { loadAsmaulHusna, loadPrayerTimes, refreshLocation } = useWorship();
+  const [locationRefreshing, setLocationRefreshing] = useState(false);
 
   const selectionHadiths = settings.selectionHadiths; // Bu zaten useSettings'ten geliyor
 
@@ -47,7 +52,7 @@ const SettingScreen = () => {
   useEffect(() => {
     const loadMethods = () => {
       try {
-        const dataArray: MethodData[] = Object.values(methodsData);
+        const dataArray: MethodData[] = Object.values(methodsData) as MethodData[];
         dataArray.sort((a, b) => a.id - b.id);
         setMethods(dataArray);
       } catch (error) {
@@ -66,8 +71,11 @@ const SettingScreen = () => {
   };
 
   const handleLanguageSelect = async (code: string) => {
-    await updateSetting("language", code);
-    // Dil değiştiğinde Esmaul Husna'yı yeniden yükle
+    await updateSetting("language", code as "tr" | "ar" | "en");
+    Toast.show({
+      type: "success",
+      text1: `${code.toUpperCase()} dilinde değiştirildi.`,
+    });
     loadAsmaulHusna(code);
   };
 
@@ -83,13 +91,18 @@ const SettingScreen = () => {
         body: "Merhabalar, uygulamada şöyle bir durumla karşılaştım: \n\n", // Kullanıcıya kolaylık olsun diye başlangıç metni
       });
     } else {
-      Alert.alert("Hata", "Cihazınızda mail uygulaması kurulu değil.");
+      Toast.show({
+        type: "error",
+        text1: `Cihazınızda mail uygulaması kurulu değil.`,
+      });
     }
   };
   return (
     <View style={styles.container}>
       <RamadanPattern opacity={0.3} />
-      <Text style={styles.title}>Ayarlar</Text>
+      <Text allowFontScaling={false} style={styles.title}>
+        Ayarlar
+      </Text>
 
       <View style={{ width: "90%", gap: 10, flex: 1 }}>
         {/* Dil Ayarı */}
@@ -109,10 +122,12 @@ const SettingScreen = () => {
                 name="language"
                 family="FontAwesome"
                 size={18}
-                color="#84b5ffff"
+                color={theme.accent}
               />
 
-              <Text style={styles.sectionTitle}>Dil Seçimi</Text>
+              <Text allowFontScaling={false} style={styles.sectionTitle}>
+                Dil Seçimi
+              </Text>
             </View>
 
             <FlatList
@@ -128,9 +143,10 @@ const SettingScreen = () => {
                     onPress={() => handleLanguageSelect(item.code)}
                   >
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.methodName,
-                        isSelected && { color: "#10b981" },
+                        isSelected && { color: theme.success },
                       ]}
                     >
                       {item.label}
@@ -163,18 +179,20 @@ const SettingScreen = () => {
                 name="field-time"
                 family="AntDesign"
                 size={18}
-                color="#84b5ffff"
+                color={theme.accent}
               />
 
-              <Text style={styles.sectionTitle}>Vakit Hesaplama Yöntemi</Text>
+              <Text allowFontScaling={false} style={styles.sectionTitle}>
+                Vakit Hesaplama Yöntemi
+              </Text>
             </View>
-            <Text style={styles.sectionTitle}>
+            <Text allowFontScaling={false} style={styles.sectionTitle}>
               Seçili: {settings.calculationMethod}
             </Text>
           </View>
 
           {loading ? (
-            <ActivityIndicator color="#10b981" />
+            <ActivityIndicator color={theme.success} />
           ) : (
             <FlatList
               horizontal
@@ -191,14 +209,15 @@ const SettingScreen = () => {
                     onPress={() => handleSelectMethod(item.id)}
                   >
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.methodName,
-                        isSelected && { color: "#10b981" },
+                        isSelected && { color: theme.success },
                       ]}
                     >
                       {item.name}
                     </Text>
-                    <Text style={styles.methodParams}>
+                    <Text allowFontScaling={false} style={styles.methodParams}>
                       İmsak: {item.params?.Fajr}° • Yatsı: {item.params?.Isha}°
                     </Text>
                   </TouchableOpacity>
@@ -214,11 +233,13 @@ const SettingScreen = () => {
             name="library-books"
             family="MaterialIcons"
             size={24}
-            color="#84b5ffff"
+            color={theme.accent}
           />
           <View style={{ flex: 1, marginLeft: 10 }}>
-            <Text style={{ color: "#ffffffff" }}>Hadis Ayarı</Text>
-            <Text style={{ color: "#64748b" }}>
+            <Text allowFontScaling={false} style={{ color: theme.text.level1 }}>
+              Hadis Ayarı
+            </Text>
+            <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>
               Her gün 1 tane veya her girişte rastgele 1 tane
             </Text>
           </View>
@@ -243,10 +264,12 @@ const SettingScreen = () => {
               name="support-agent"
               family="MaterialIcons"
               size={24}
-              color="#84b5ffff"
+              color={theme.accent}
             />
 
-            <Text style={{ color: "#64748b" }}>Bize ulaşın</Text>
+            <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>
+              Bize ulaşın
+            </Text>
           </TouchableOpacity>
         </View>
         <View style={styles.sectionContainer}>
@@ -255,46 +278,141 @@ const SettingScreen = () => {
               flexDirection: "row",
               alignItems: "center",
               gap: 10,
+              marginBottom: 14,
             }}
           >
             <IconSymbol
               name="theme-light-dark"
               family="MaterialCommunityIcons"
-              size={24}
-              color="#84b5ffff"
+              size={20}
+              color={theme.accent}
             />
-            <Text style={{ color: "#64748b" }}>Tema Ayarı (Yakında)</Text>
+            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "600" }}>
+              Tema Ayarı
+            </Text>
           </View>
-          <View
-            style={{
-              height: 50,
-              width: 50,
-              borderRadius: 10,
-              justifyContent: "center",
-              alignItems: "center",
-              backgroundColor: "#334155",
-              marginVertical: 15,
+
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={[
+              { key: "blue" as ThemeType, label: "Mavi", swatches: ["#0F172A", "#1E293B", "#84B5FF"] },
+              { key: "black" as ThemeType, label: "Gece", swatches: ["#000000", "#171717", "#EAB308"] },
+              { key: "green" as ThemeType, label: "Zümrüt", swatches: ["#022C22", "#064E3B", "#F59E0B"] },
+              { key: "gold" as ThemeType, label: "Altın", swatches: ["#1A1200", "#3B2A00", "#F59E0B"] },
+              { key: "purple" as ThemeType, label: "Mistik", swatches: ["#0D0720", "#1E1250", "#A78BFA"] },
+            ]}
+            keyExtractor={(item) => item.key}
+            contentContainerStyle={{ gap: 8, paddingRight: 4 }}
+            renderItem={({ item: { key, label, swatches } }) => {
+              const isSelected = settings.theme === key;
+              return (
+                <TouchableOpacity
+                  onPress={() => updateSetting("theme", key)}
+                  activeOpacity={0.75}
+                  style={[
+                    styles.themeCardStyle,
+                    { width: 80 },
+                    isSelected && {
+                      borderColor: Themes[key].accent,
+                      borderWidth: 2,
+                    },
+                  ]}
+                >
+                  <View style={{ flexDirection: "row", borderRadius: 6, overflow: "hidden", marginBottom: 6, height: 32 }}>
+                    {swatches.map((color, i) => (
+                      <View key={i} style={{ flex: 1, backgroundColor: color }} />
+                    ))}
+                  </View>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: isSelected ? Themes[key].accent : "#94a3b8",
+                      fontSize: 10,
+                      fontWeight: isSelected ? "700" : "400",
+                      textAlign: "center",
+                    }}
+                  >
+                    {label}
+                  </Text>
+                  {isSelected && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: 4,
+                        right: 4,
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: Themes[key].accent,
+                      }}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
             }}
           />
         </View>
-        <View style={styles.sectionContainer}>
+        <TouchableOpacity
+          style={styles.sectionContainer}
+          onPress={async () => {
+            if (locationRefreshing) return;
+            setLocationRefreshing(true);
+            const result = await refreshLocation(settings.calculationMethod);
+            setLocationRefreshing(false);
+            if (result.success) {
+              Toast.show({
+                type: "success",
+                text1: "Konum Güncellendi ✓",
+                text2: "Namaz vakitleri ve kıble yönü yenilendi.",
+              });
+            } else {
+              Toast.show({
+                type: "error",
+                text1: "Konum Alınamadı",
+                text2: result.error ?? "Bilinmeyen hata",
+              });
+            }
+          }}
+          activeOpacity={0.7}
+        >
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: 10,
+              justifyContent: "space-between",
             }}
           >
-            <IconSymbol
-              family="FontAwesome6"
-              name="location-dot"
-              size={24}
-              color="#84b5ffff"
-            />
-
-            <Text style={{ color: "#64748b" }}>Konum Ayarları (Yakında)</Text>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+            >
+              <IconSymbol
+                family="FontAwesome6"
+                name="location-dot"
+                size={24}
+                color={theme.accent}
+              />
+              <View>
+                <Text allowFontScaling={false} style={{ color: theme.text.level1 }}>
+                  Konumu Güncelle
+                </Text>
+                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12 }}>
+                  Namaz, kıble ve cami verilerini yenile
+                </Text>
+              </View>
+            </View>
+            {locationRefreshing ? (
+              <ActivityIndicator size="small" color={theme.accent} />
+            ) : (
+              <IconSymbol
+                family="MaterialIcons"
+                name="my-location"
+                size={20}
+                color="#64748b"
+              />
+            )}
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -302,17 +420,17 @@ const SettingScreen = () => {
 
 export default SettingScreen;
 
-const styles = StyleSheet.create({
+const getStyles = (theme: any) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     gap: 20,
-    backgroundColor: "#0F172A",
+    backgroundColor: theme.ui.level1 as any,
     paddingTop: 50,
   },
   title: {
-    color: "white",
+    color: theme.text.level1,
     fontSize: 32,
     fontWeight: "bold",
   },
@@ -320,14 +438,14 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     paddingHorizontal: 10,
     width: "100%",
-    backgroundColor: "#1E293B",
+    backgroundColor: theme.ui.level2 as any,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#334155",
+    borderColor: theme.ui.level3 as any,
     justifyContent: "center",
   },
   sectionTitle: {
-    color: "#94a3b8",
+    color: theme.text.level3,
     fontWeight: "600",
     marginBottom: 5,
   },
@@ -335,31 +453,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   card: {
-    backgroundColor: "#334155",
+    backgroundColor: theme.ui.level3 as any,
     marginRight: 10,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: "#475569",
+    borderColor: theme.ui.level4 as any,
   },
   selectedCard: {
-    borderColor: "#10b981",
-    backgroundColor: "#1e293b",
+    borderColor: theme.success as any,
+    backgroundColor: theme.ui.level2 as any,
     borderWidth: 2,
   },
   methodName: {
-    color: "#fff",
+    color: theme.text.level1,
     fontSize: 13,
     fontWeight: "600",
   },
   methodParams: {
-    color: "#94a3b8",
+    color: theme.text.level3,
     fontSize: 10,
   },
   rowContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  themeCardStyle: {
+    flex: 1,
+    backgroundColor: theme.ui.level1 as any,
+    borderRadius: 12,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: theme.ui.level3 as any,
+    position: "relative",
+    overflow: "hidden",
   },
 });

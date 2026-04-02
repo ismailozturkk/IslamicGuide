@@ -5,6 +5,7 @@ import { useUserContent } from "@/context/UserContentContext";
 import juzMapping from "@/json/JuzMapping.json";
 import quran from "@/json/Quran.json";
 import quranInfo from "@/json/QuranInfo.json";
+import { useTheme } from "@/hooks/useTheme";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -49,6 +50,7 @@ const Juz = () => {
   const { favorites, setFavorites } = useUserContent();
   const { quranState, setBookmark } = useQuran();
   const { settingsState: settings } = useSettings(); // settings.language için
+  const theme = useTheme();
 
   useEffect(() => {
     const fetchJuzData = async () => {
@@ -191,14 +193,14 @@ const Juz = () => {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#FFD600" />
+      <View style={[styles.center, { backgroundColor: theme.ui.level1 }]}>
+        <ActivityIndicator size="large" color={theme.accent} />
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <FlatList
         ref={flatListRef}
         onScrollToIndexFailed={(info) => {
@@ -232,7 +234,7 @@ const Juz = () => {
                 alignItems: "center",
                 paddingBottom: 15,
                 borderBottomWidth: 1,
-                borderBottomColor: "#1E293B",
+                borderBottomColor: theme.ui.level3,
               }}
             >
               <TouchableOpacity onPress={router.back}>
@@ -240,14 +242,15 @@ const Juz = () => {
                   family="MaterialCommunityIcons"
                   name="keyboard-backspace"
                   size={28}
-                  color="#7495e2"
+                  color={theme.text.level2}
                 />
               </TouchableOpacity>
               <Text
+                allowFontScaling={false}
                 style={{
                   fontSize: 24,
                   fontWeight: "bold",
-                  color: "#fff",
+                  color: theme.text.level1,
                   textAlign: "center",
                 }}
               >
@@ -257,7 +260,7 @@ const Juz = () => {
                 name="book-open"
                 family="MaterialCommunityIcons"
                 size={20}
-                color="#7495e2"
+                color={theme.text.level3}
               />
             </View>
           </View>
@@ -292,7 +295,7 @@ const Juz = () => {
               {showSuraHeader && (
                 <View
                   style={{
-                    backgroundColor: "#1e293b",
+                    backgroundColor: theme.ui.level2,
                     padding: 10,
                     marginHorizontal: 16,
                     borderRadius: 10,
@@ -301,8 +304,9 @@ const Juz = () => {
                   }}
                 >
                   <Text
+                    allowFontScaling={false}
                     style={{
-                      color: "#FFD600",
+                      color: theme.accent,
                       fontWeight: "bold",
                       fontSize: 16,
                     }}
@@ -317,7 +321,7 @@ const Juz = () => {
                 onPress={() => toggleExpand(uniqueId)}
                 style={[
                   styles.suraItem,
-                  { borderBottomColor: isBookmarked ? "#03a8f4" : "#1E293B" },
+                  { borderBottomColor: isBookmarked ? theme.accent : theme.ui.level3 },
                 ]}
               >
                 <View style={styles.textContainer}>
@@ -326,7 +330,7 @@ const Juz = () => {
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        backgroundColor: "#f59e0b33",
+                        backgroundColor: `${theme.warning}33`,
                         paddingHorizontal: 10,
                         paddingVertical: 5,
                         borderRadius: 12,
@@ -338,11 +342,12 @@ const Juz = () => {
                         family="MaterialCommunityIcons"
                         name="hands-pray"
                         size={16}
-                        color="#f59e0b"
+                        color={theme.warning}
                       />
                       <Text
+                        allowFontScaling={false}
                         style={{
-                          color: "#f59e0b",
+                          color: theme.warning,
                           fontSize: 12,
                           fontWeight: "bold",
                           marginLeft: 6,
@@ -360,8 +365,10 @@ const Juz = () => {
                       justifyContent: "space-between",
                     }}
                   >
-                    <View style={styles.indexCircle}>
-                      <Text style={styles.suraIndex}>{item.index}</Text>
+                    <View style={[styles.indexCircle, { backgroundColor: theme.ui.level2 }]}>
+                      <Text allowFontScaling={false} style={[styles.suraIndex, { color: theme.text.level1 }]}>
+                        {item.index}
+                      </Text>
 
                       <TouchableOpacity
                         onPress={() => handleToggleFavorite(item)}
@@ -371,7 +378,7 @@ const Juz = () => {
                           family="Ionicons"
                           name={isFav ? "heart" : "heart-outline"}
                           size={24}
-                          color={isFav ? "#ef4444" : "#64748B"}
+                          color={isFav ? theme.error : theme.text.level4}
                         />
                       </TouchableOpacity>
 
@@ -390,22 +397,30 @@ const Juz = () => {
                           family="Ionicons"
                           name={isBookmarked ? "bookmark" : "bookmark-outline"}
                           size={22}
-                          color={isBookmarked ? "#03a8f4" : "#64748B"}
+                          color={isBookmarked ? theme.accent : theme.text.level4}
                         />
                       </TouchableOpacity>
                     </View>
                     <View style={{ width: "90%" }}>
-                      <Text style={styles.arabicText}>{item.text}</Text>
+                      <Text allowFontScaling={false} style={[styles.arabicText, { color: theme.text.level1 }]}>
+                        {item.text}
+                      </Text>
                     </View>
                   </View>
 
                   {isExpanded && item.transliteration && (
-                    <Text style={styles.transliterationText}>
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.transliterationText, { color: theme.success }]}
+                    >
                       {item.transliteration}
                     </Text>
                   )}
                   {isExpanded && item.translation && (
-                    <Text style={styles.translationText}>
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.translationText, { color: theme.text.level3 }]}
+                    >
                       {item.translation}
                     </Text>
                   )}
@@ -426,12 +441,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#0F172A",
   },
   suraItem: {
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E293B",
     borderStyle: "dashed",
   },
   indexCircle: {
@@ -439,7 +452,6 @@ const styles = StyleSheet.create({
     maxHeight: 110,
     paddingVertical: 10,
     borderRadius: 15,
-    backgroundColor: "#1E293B",
     paddingHorizontal: 4,
     justifyContent: "center",
     alignItems: "center",
@@ -448,7 +460,6 @@ const styles = StyleSheet.create({
   },
   suraIndex: {
     fontSize: 14,
-    color: "#7495e2",
     fontWeight: "bold",
   },
   textContainer: {
@@ -458,19 +469,16 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "bold",
     textAlign: "right",
-    color: "#ffed93",
     lineHeight: 45,
   },
   translationText: {
     fontSize: 15,
-    color: "#94A3B8",
     textAlign: "left",
     marginTop: 12,
     lineHeight: 22,
   },
   transliterationText: {
     fontSize: 16,
-    color: "#34D399",
     textAlign: "left",
     marginTop: 12,
     fontStyle: "italic",

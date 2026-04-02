@@ -2,7 +2,7 @@
   "expo": {
     "name": "Islamic Guide",
     "slug": "IslamicGuide",
-    "version": "1.0.5",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "islamicguide",
@@ -11,7 +11,16 @@
     "ios": {
       "supportsTablet": true
     },
+    "extra": {
+      "eas": {
+        "projectId": "71bbdbe4-ed86-4ab8-8473-6379142ff09a"
+      },
+      "router": {},
+      "supabaseUrl": "https://rocqhchktqbuiizlutum.supabase.co",
+      "supabaseAnonKey": "sb_publishable_gjbNTFgfRzClmJ_D5bzX2w_mA69w2HD"
+    },
     "android": {
+      "package": "com.smlztrkk.IslamicGuide",
       "adaptiveIcon": {
         "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -20,7 +29,11 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.smlztrkk.IslamicGuide"
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyAAYuT9Vd0s-Hwjff7XoeMRsbo9h4aDzEA"
+        }
+      }
     },
     "web": {
       "output": "static",
@@ -47,15 +60,6 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    },
-    "extra": {
-      "router": {},
-      "supabaseUrl": "https://rocqhchktqbuiizlutum.supabase.co", // Buraya not ettiğin URL
-      "supabaseAnonKey": "sb_publishable_gjbNTFgfRzClmJ_D5bzX2w_mA69w2HD", // Buraya anon key
-
-      "eas": {
-        "projectId": "71bbdbe4-ed86-4ab8-8473-6379142ff09a"
-      }
     }
   }
 }

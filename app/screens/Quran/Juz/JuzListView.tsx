@@ -3,6 +3,7 @@ import RamadanPattern from "@/components/RamadanPattern";
 import { useQuran } from "@/context/QuranContext";
 import juzMapping from "@/json/JuzMapping.json";
 import quranInfo from "@/json/QuranInfo.json";
+import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React, { useMemo } from "react";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
@@ -28,6 +29,7 @@ const SAJDAH_AYAHS = [
 const JuzListView = () => {
   const { quranState, toggleJuzRead } = useQuran();
   const { readJuzList, lastReadBookmark } = quranState;
+  const theme = useTheme();
 
   // Eksik olan matematiksel hesaplama kısmını tam olarak ekledik:
   const cuzData = useMemo(() => {
@@ -70,7 +72,7 @@ const JuzListView = () => {
   }, [readJuzList]);
 
   return (
-    <View style={{ paddingTop: 50, flex: 1, backgroundColor: "#0F172A" }}>
+    <View style={{ paddingTop: 50, flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
       <View
         style={{
@@ -86,17 +88,20 @@ const JuzListView = () => {
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={28}
-            color="#7495e2"
+            color={theme.text.level2}
           />
         </TouchableOpacity>
-        <Text style={{ color: "#7495e2", fontSize: 40, fontWeight: "bold" }}>
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.accent, fontSize: 40, fontWeight: "bold" }}
+        >
           Hatim
         </Text>
         <IconSymbol
           name="book-open"
           family="MaterialCommunityIcons"
           size={20}
-          color="#7495e2"
+          color={theme.accent}
         />
       </View>
 
@@ -121,11 +126,11 @@ const JuzListView = () => {
         style={{
           marginHorizontal: 15,
           marginBottom: 15,
-          backgroundColor: "#03a8f433",
+          backgroundColor: `${theme.accent}22`,
           padding: 15,
           borderRadius: 15,
           borderWidth: 1,
-          borderColor: "#03a8f4",
+          borderColor: theme.accent,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -133,15 +138,19 @@ const JuzListView = () => {
             family="Ionicons"
             name="bookmark"
             size={24}
-            color="#50c7ff"
+            color={theme.accent}
           />
           <View>
             <Text
-              style={{ color: "#50c7ff", fontWeight: "bold", fontSize: 16 }}
+              allowFontScaling={false}
+              style={{ color: theme.accent, fontWeight: "bold", fontSize: 16 }}
             >
               {lastReadBookmark ? "Kaldığın Yerden Devam Et" : "Sıradaki Cüz"}
             </Text>
-            <Text style={{ color: "#fff", fontSize: 13, marginTop: 2 }}>
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level1, fontSize: 13, marginTop: 2 }}
+            >
               {lastReadBookmark
                 ? `${lastReadBookmark.cuzNo}. Cüz, ${quranInfo.sura.find((s) => s.index === lastReadBookmark.suraIndex)?.turkishName} Suresi, ${lastReadBookmark.ayahIndex}. Ayet`
                 : `${nextUnreadJuz}. Cüz'e başla`}
@@ -173,7 +182,7 @@ const JuzListView = () => {
             >
               <View
                 style={{
-                  backgroundColor: "#28374d",
+                  backgroundColor: theme.ui.level3,
                   paddingBottom: 6,
                   paddingHorizontal: 2,
                   borderRadius: 25,
@@ -183,7 +192,7 @@ const JuzListView = () => {
                   style={{
                     padding: 15,
                     borderRadius: 20,
-                    backgroundColor: "#1e293b",
+                    backgroundColor: theme.ui.level2,
                     gap: 10,
                   }}
                 >
@@ -208,12 +217,13 @@ const JuzListView = () => {
                           width: 45,
                           height: 45,
                           borderRadius: 15,
-                          backgroundColor: isRead ? "#10b9814b" : "#03a8f44b",
+                          backgroundColor: isRead ? `${theme.success}33` : `${theme.ui.level4}80`,
                         }}
                       >
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: isRead ? "#10b981" : "#50c7ff",
+                            color: isRead ? theme.success : theme.text.level1,
                             fontSize: 18,
                             fontWeight: "bold",
                           }}
@@ -223,8 +233,9 @@ const JuzListView = () => {
                       </View>
                       <View>
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: "#ffed93",
+                            color: theme.text.level1,
                             fontSize: 18,
                             fontWeight: "bold",
                           }}
@@ -232,8 +243,9 @@ const JuzListView = () => {
                           {item.cuz}. Cüz
                         </Text>
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: "#34D399",
+                            color: theme.text.level3,
                             fontSize: 12,
                             fontWeight: "bold",
                             marginTop: 2,
@@ -252,7 +264,7 @@ const JuzListView = () => {
                         family="Ionicons"
                         name={isRead ? "checkmark-circle" : "ellipse-outline"}
                         size={28}
-                        color={isRead ? "#10b981" : "#64748B"}
+                        color={isRead ? theme.success : theme.text.level4}
                       />
                     </TouchableOpacity>
                   </View>
@@ -260,16 +272,20 @@ const JuzListView = () => {
                   {/* Detay Kısmı Geri Getirildi */}
                   <View
                     style={{
-                      backgroundColor: "#0F172A",
+                      backgroundColor: theme.ui.level1,
                       padding: 10,
                       borderRadius: 12,
                       marginTop: 5,
                     }}
                   >
                     <Text
-                      style={{ color: "#94A3B8", fontSize: 13, lineHeight: 20 }}
+                      allowFontScaling={false}
+                      style={{ color: theme.text.level3, fontSize: 13, lineHeight: 20 }}
                     >
-                      <Text style={{ color: "#7495e2", fontWeight: "bold" }}>
+                      <Text
+                        allowFontScaling={false}
+                        style={{ color: theme.accent, fontWeight: "bold" }}
+                      >
                         İçerik:{" "}
                       </Text>
                       {item.surasListText}
@@ -280,7 +296,7 @@ const JuzListView = () => {
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
-                          backgroundColor: "#f59e0b22",
+                          backgroundColor: `${theme.warning}22`,
                           padding: 8,
                           borderRadius: 8,
                           marginTop: 10,
@@ -290,11 +306,12 @@ const JuzListView = () => {
                           family="MaterialCommunityIcons"
                           name="hands-pray"
                           size={18}
-                          color="#f59e0b"
+                          color={theme.warning}
                         />
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: "#f59e0b",
+                            color: theme.warning,
                             fontSize: 12,
                             fontWeight: "bold",
                             marginLeft: 8,

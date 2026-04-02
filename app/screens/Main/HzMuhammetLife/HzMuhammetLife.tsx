@@ -12,10 +12,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Siyer from "../HzMuhammetLife/json/Siyer.json";
 import Sunnetler from "../HzMuhammetLife/json/Sunnetler.json";
+import { useTheme } from "@/hooks/useTheme";
+
 const HzMuhammetLife = () => {
+  const theme = useTheme();
   const [tabs, setTabs] = useState(0);
   const [selectedItem, setSelectedItem] = useState<number | null>(null);
-  const renderCategoryItem = () => {
+  const renderCategoryItem = (): any[] => {
     return tabs === 0 ? Siyer : Sunnetler;
   };
 
@@ -43,7 +46,7 @@ const HzMuhammetLife = () => {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, paddingHorizontal: 15, backgroundColor: "#0F172A" }}
+      style={{ flex: 1, paddingHorizontal: 15, backgroundColor: theme.ui.level1 }}
     >
       <View
         style={{
@@ -59,15 +62,21 @@ const HzMuhammetLife = () => {
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={24}
-            color="#ffffffff"
+            color={theme.text.level1}
           />
         </TouchableOpacity>
 
         <View>
-          <Text style={{ color: "#fff", fontSize: 24, fontWeight: "bold" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, fontSize: 24, fontWeight: "bold" }}
+          >
             Hz. Muhammed (s.a.v)
           </Text>
-          <Text style={{ color: "#aaa", fontSize: 14, fontWeight: "500" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level3, fontSize: 14, fontWeight: "500" }}
+          >
             Hayatı ve Sünnetleri
           </Text>
         </View>
@@ -75,7 +84,7 @@ const HzMuhammetLife = () => {
           family="FontAwesome6"
           name="newspaper"
           size={24}
-          color="#73dd65ff"
+          color={theme.success}
         />
       </View>
 
@@ -83,7 +92,7 @@ const HzMuhammetLife = () => {
         style={{
           flexDirection: "row",
           marginTop: 20,
-          backgroundColor: "#94a3b8",
+          backgroundColor: theme.ui.level4,
           padding: 5,
           justifyContent: "space-between",
           borderRadius: 15,
@@ -95,7 +104,7 @@ const HzMuhammetLife = () => {
         <TouchableOpacity
           style={{
             flex: 1,
-            backgroundColor: tabs === 0 ? "#0F172A" : "#94a3b8",
+            backgroundColor: tabs === 0 ? theme.accent : "transparent",
             borderRadius: 10,
             alignItems: "center",
             justifyContent: "center",
@@ -106,7 +115,10 @@ const HzMuhammetLife = () => {
             setTabs(0);
           }}
         >
-          <Text style={{ color: tabs === 1 ? "#0F172A" : "#94a3b8" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: tabs === 0 ? "#fff" : theme.text.level3 }}
+          >
             Hayatı
           </Text>
         </TouchableOpacity>
@@ -114,7 +126,7 @@ const HzMuhammetLife = () => {
           style={{
             flex: 1,
 
-            backgroundColor: tabs === 1 ? "#0F172A" : "#94a3b8",
+            backgroundColor: tabs === 1 ? theme.accent : "transparent",
             borderRadius: 10,
             alignItems: "center",
             justifyContent: "center",
@@ -125,7 +137,10 @@ const HzMuhammetLife = () => {
             setTabs(1);
           }}
         >
-          <Text style={{ color: tabs === 0 ? "#0F172A" : "#94a3b8" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: tabs === 1 ? "#fff" : theme.text.level3 }}
+          >
             Sünnetleri
           </Text>
         </TouchableOpacity>
@@ -133,18 +148,18 @@ const HzMuhammetLife = () => {
 
       <FlatList
         data={renderCategoryItem()}
-        keyExtractor={(item, index) => item.id.toString() + index}
+        keyExtractor={(item: any, index) => item.id.toString() + index}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item, index }) => (
+        renderItem={({ item, index }: { item: any, index: number }) => (
           <View style={{ flexDirection: "row" }} key={item.id || index}>
             <View style={{ alignItems: "center" }}>
               <View
                 style={{
                   width: 10,
                   height: 10,
-                  backgroundColor: "#73dd65ff",
+                  backgroundColor: theme.success,
                   borderRadius: 10,
-                  shadowColor: "#73dd65ff",
+                  shadowColor: theme.success,
                   shadowOffset: { width: 0, height: 0 },
                   shadowOpacity: 0.8,
                   shadowRadius: 10,
@@ -156,9 +171,9 @@ const HzMuhammetLife = () => {
                 style={{
                   width: 3,
                   flex: 1,
-                  backgroundColor: "#73dd65ff",
+                  backgroundColor: theme.success,
                   borderRadius: 10,
-                  shadowColor: "#73dd65ff",
+                  shadowColor: theme.success,
                   shadowOffset: { width: 0, height: 0 },
                   shadowOpacity: 0.8,
                   shadowRadius: 10,
@@ -170,21 +185,24 @@ const HzMuhammetLife = () => {
             <TouchableOpacity
               style={{
                 flex: 1,
-                backgroundColor: "#1e293b",
+                backgroundColor: theme.ui.level2,
                 borderRadius: 15,
                 padding: 10,
                 marginVertical: 10,
                 overflow: "hidden",
+                borderWidth: 1,
+                borderColor: theme.ui.level3,
               }}
               onPress={() => {
                 setSelectedItem(selectedItem === index ? null : index);
               }}
             >
               <Text
+                allowFontScaling={false}
                 style={{
                   marginTop: 5,
-                  color: "#94a3b8",
-                  fontSize: 22,
+                  color: theme.text.level1,
+                  fontSize: 20,
                   fontWeight: "bold",
                 }}
               >
@@ -192,10 +210,11 @@ const HzMuhammetLife = () => {
               </Text>
               {tabs === 0 && (
                 <Text
+                  allowFontScaling={false}
                   style={{
                     marginTop: 5,
-                    color: "#94a3b8",
-                    fontSize: 16,
+                    color: theme.text.level2,
+                    fontSize: 14,
                     fontWeight: "bold",
                   }}
                 >
@@ -203,7 +222,8 @@ const HzMuhammetLife = () => {
                 </Text>
               )}
               <Text
-                style={{ marginTop: 5, color: "#94a3b8" }}
+                allowFontScaling={false}
+                style={{ marginTop: 5, color: theme.text.level3, fontSize: 12, lineHeight: 18 }}
                 numberOfLines={selectedItem === index ? undefined : 1}
               >
                 {item.detail}
@@ -212,11 +232,11 @@ const HzMuhammetLife = () => {
               <Animated.Text
                 style={{
                   position: "absolute",
-                  top: tabs === 0 ? -20 : 3,
-                  right: tabs === 0 ? -10 : 5,
-                  color: "#73dd65ff",
+                  top: tabs === 0 ? -15 : 3,
+                  right: tabs === 0 ? -5 : 5,
+                  color: theme.success,
                   opacity: fadeAnim,
-                  fontSize: tabs === 0 ? 64 : 16,
+                  fontSize: tabs === 0 ? 50 : 14,
                   fontWeight: "bold",
                 }}
               >

@@ -4,6 +4,7 @@ import { useQuran } from "@/context/QuranContext";
 import { useUserContent } from "@/context/UserContentContext";
 import quran from "@/json/Quran.json";
 import quranInfo from "@/json/QuranInfo.json";
+import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -18,6 +19,7 @@ const SuraListView = () => {
   const sura = quran?.sura;
   const info = quranInfo?.sura;
   const [searchQuery, setSearchQuery] = useState("");
+  const theme = useTheme();
 
   const { favorites } = useUserContent();
   const { quranState, toggleSuraMemorized } = useQuran();
@@ -76,7 +78,7 @@ const SuraListView = () => {
   }, [quranState.memorizedAyahs]);
 
   return (
-    <View style={{ paddingTop: 50, flex: 1, backgroundColor: "#0F172A" }}>
+    <View style={{ paddingTop: 50, flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
 
       <View style={{ justifyContent: "center", alignItems: "center" }}>
@@ -94,18 +96,21 @@ const SuraListView = () => {
               family="MaterialCommunityIcons"
               name="keyboard-backspace"
               size={28}
-              color="#7495e2"
+              color={theme.text.level2}
             />
           </TouchableOpacity>
 
-          <Text style={{ color: "#7495e2", fontSize: 48, fontWeight: "bold" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.accent, fontSize: 48, fontWeight: "bold" }}
+          >
             Kur'an
           </Text>
           <IconSymbol
             name="book-open"
             family="MaterialCommunityIcons"
             size={20}
-            color="#7495e2"
+            color={theme.accent}
           />
         </View>
 
@@ -113,29 +118,30 @@ const SuraListView = () => {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            backgroundColor: "#1e293b",
+            backgroundColor: theme.ui.level2,
             paddingHorizontal: 10,
             borderRadius: 25,
             marginTop: 10,
             borderRightWidth: 2,
             borderLeftWidth: 2,
             borderBottomWidth: 4,
-            borderColor: "#28374d",
+            borderColor: theme.ui.level3,
           }}
         >
           <IconSymbol
             family="Ionicons"
             name="search-outline"
             size={18}
-            color="#7495e2"
+            color={theme.text.level2}
           />
           <TextInput
+            allowFontScaling={false}
             placeholder="Sure adı, numarası, anlamı ara..."
-            placeholderTextColor={"#7495e262"}
+            placeholderTextColor={theme.text.level4}
             onChangeText={(text) => setSearchQuery(text)}
             value={searchQuery}
             style={{
-              color: "#7495e2",
+              color: theme.text.level1,
               fontSize: 16,
               fontWeight: "bold",
               borderRadius: 10,
@@ -170,11 +176,11 @@ const SuraListView = () => {
           marginHorizontal: 15,
           marginTop: 15,
           marginBottom: 5,
-          backgroundColor: "#10b98133",
+          backgroundColor: `${theme.success}22`,
           padding: 15,
           borderRadius: 15,
           borderWidth: 1,
-          borderColor: "#10b981",
+          borderColor: theme.success,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -182,15 +188,19 @@ const SuraListView = () => {
             family="Ionicons"
             name="bookmark"
             size={24}
-            color="#10b981"
+            color={theme.success}
           />
           <View>
             <Text
-              style={{ color: "#10b981", fontWeight: "bold", fontSize: 16 }}
+              allowFontScaling={false}
+              style={{ color: theme.success, fontWeight: "bold", fontSize: 16 }}
             >
               {lastMemorizeBookmark ? "Ezberine Devam Et" : "Ezberlemeye Başla"}
             </Text>
-            <Text style={{ color: "#fff", fontSize: 13, marginTop: 2 }}>
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level1, fontSize: 13, marginTop: 2 }}
+            >
               {lastMemorizeBookmark
                 ? `${quranInfo.sura.find((s) => s.index === lastMemorizeBookmark.suraIndex)?.turkishName} Suresi, ${lastMemorizeBookmark.ayahIndex}. Ayet`
                 : `${quranInfo.sura.find((s) => s.index === nextUnmemorizedSura)?.turkishName} Suresi ile başla`}
@@ -212,7 +222,10 @@ const SuraListView = () => {
         }}
         ListEmptyComponent={
           <View style={{ padding: 20, alignItems: "center" }}>
-            <Text style={{ color: "#7495e262", fontSize: 16 }}>
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level4, fontSize: 16 }}
+            >
               Arama kriterlerine uygun sure bulunamadı.
             </Text>
           </View>
@@ -236,7 +249,7 @@ const SuraListView = () => {
               <View
                 style={{
                   flex: 1,
-                  backgroundColor: "#28374d",
+                  backgroundColor: theme.ui.level3,
                   paddingBottom: 3,
                   paddingLeft: 2,
                   paddingRight: 2,
@@ -254,7 +267,7 @@ const SuraListView = () => {
                     paddingHorizontal: 10,
                     paddingVertical: 15,
                     borderRadius: 20,
-                    backgroundColor: "#1e293b",
+                    backgroundColor: theme.ui.level2,
                   }}
                 >
                   <View
@@ -280,13 +293,14 @@ const SuraListView = () => {
                           height: 30,
                           borderRadius: 10,
                           backgroundColor: isFullyMemorized
-                            ? "#10b9814b"
-                            : "#03a8f44b",
+                            ? `${theme.success}33`
+                            : `${theme.ui.level4}80`,
                         }}
                       >
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: isFullyMemorized ? "#10b981" : "#50c7ff",
+                            color: isFullyMemorized ? theme.success : theme.text.level1,
                             fontSize: 16,
                             fontWeight: "bold",
                           }}
@@ -297,8 +311,9 @@ const SuraListView = () => {
 
                       <View>
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: "#7495e2",
+                            color: theme.accent,
                             fontSize: 16,
                             fontWeight: "bold",
                           }}
@@ -306,8 +321,9 @@ const SuraListView = () => {
                           {item.turkishName}
                         </Text>
                         <Text
+                          allowFontScaling={false}
                           style={{
-                            color: "#7495e2",
+                            color: theme.text.level4,
                             fontSize: 10,
                             fontWeight: "bold",
                           }}
@@ -324,8 +340,9 @@ const SuraListView = () => {
                       }}
                     >
                       <Text
+                        allowFontScaling={false}
                         style={{
-                          color: "#7495e2",
+                          color: theme.text.level3,
                           fontSize: 10,
                           fontWeight: "bold",
                           textAlign: "center",
@@ -336,8 +353,9 @@ const SuraListView = () => {
                     </View>
                     <View style={{ justifyContent: "center", width: "25%" }}>
                       <Text
+                        allowFontScaling={false}
                         style={{
-                          color: "#ffed93",
+                          color: theme.text.level1,
                           fontSize: 24,
                           fontWeight: "bold",
                           textAlign: "right",
@@ -355,7 +373,6 @@ const SuraListView = () => {
                     paddingTop: 3,
                   }}
                 >
-                  {/* YENİ: İLERLEME GÖSTERGESİ */}
                   <TouchableOpacity
                     onPress={() =>
                       toggleSuraMemorized(item.index, item.verseCount)
@@ -368,8 +385,9 @@ const SuraListView = () => {
                     }}
                   >
                     <Text
+                      allowFontScaling={false}
                       style={{
-                        color: isFullyMemorized ? "#10b981" : "#7495e2",
+                        color: isFullyMemorized ? theme.success : theme.text.level4,
                         fontSize: 12,
                         fontWeight: isFullyMemorized ? "bold" : "normal",
                       }}
@@ -386,7 +404,7 @@ const SuraListView = () => {
                           : "checkbox-blank-circle-outline"
                       }
                       size={16}
-                      color={isFullyMemorized ? "#10b981" : "#7495e2"}
+                      color={isFullyMemorized ? theme.success : theme.text.level4}
                     />
                   </TouchableOpacity>
 
@@ -398,12 +416,16 @@ const SuraListView = () => {
                       padding: 5,
                     }}
                   >
-                    <Text style={{ color: "#7495e2", fontSize: 12 }}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{ color: theme.text.level3, fontSize: 12 }}
+                    >
                       Favorilenen
                     </Text>
                     <Text
+                      allowFontScaling={false}
                       style={{
-                        color: "#ef4444",
+                        color: theme.error,
                         fontSize: 12,
                         fontWeight: "bold",
                       }}
@@ -416,7 +438,7 @@ const SuraListView = () => {
                       family="Ionicons"
                       name="heart"
                       size={12}
-                      color="#ef4444"
+                      color={theme.error}
                     />
                   </View>
                 </View>

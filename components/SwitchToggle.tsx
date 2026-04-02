@@ -47,6 +47,7 @@ const SwitchToggle = ({ text = "", text1 = "", text2 = "", onPress }) => {
         ]}
       >
         <Text
+          allowFontScaling={false}
           style={{ color: toggleSelect ? "#22c55e" : "#ffffff", fontSize: 10 }}
         >
           {toggleSelect ? text : text1}

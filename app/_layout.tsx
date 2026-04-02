@@ -5,6 +5,7 @@ import "react-native-reanimated";
 
 import { AppProviders } from "@/context/AppProviders";
 import { supabase } from "@/database/supabase";
+// TextInput import edildi
 import { StyleSheet, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 
@@ -17,17 +18,23 @@ export default function RootLayout() {
   const toastConfig = {
     error: ({ text1, props }) => (
       <View style={styles.toastError}>
-        <Text style={styles.toastText}>{text1}</Text>
+        <Text allowFontScaling={false} style={styles.toastText}>
+          {text1}
+        </Text>
       </View>
     ),
     warning: ({ text1, props }) => (
       <View style={styles.toastWarning}>
-        <Text style={styles.toastText}>{text1}</Text>
+        <Text allowFontScaling={false} style={styles.toastText}>
+          {text1}
+        </Text>
       </View>
     ),
     success: ({ text1, props }) => (
       <View style={styles.toastSuccess}>
-        <Text style={styles.toastText}>{text1}</Text>
+        <Text allowFontScaling={false} style={styles.toastText}>
+          {text1}
+        </Text>
       </View>
     ),
   };
@@ -73,8 +80,6 @@ export default function RootLayout() {
       router.replace("/(tabs)/MainScreen");
     }
   }, [session, initialized, segments]);
-  // console.log("Current segments:", segments);
-  // console.log("Session:", session);
 
   return (
     <AppProviders>
@@ -84,7 +89,6 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: "transparent" },
         }}
       >
-        {/* Gruplarınızı burada tanımlayabilirsiniz */}
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       </Stack>
@@ -93,6 +97,7 @@ export default function RootLayout() {
     </AppProviders>
   );
 }
+
 const styles = StyleSheet.create({
   toastError: {
     top: -50,

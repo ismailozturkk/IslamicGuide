@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useRef } from "react";
+import { useTheme } from "@/hooks/useTheme";
 import {
   Animated,
   Dimensions,
@@ -19,9 +20,10 @@ const { width } = Dimensions.get("window");
 // Kart genişliğini ayarlıyoruz: Ekranın yarısı - kenar boşlukları
 const CARD_WIDTH = width / 2 - 20;
 export default function App() {
-  const [ayetItem, setAyetItem] = React.useState(null);
+  const [ayetItem, setAyetItem] = React.useState<any>(null);
+  const theme = useTheme();
 
-  const FloatingCard = ({ item, index }) => {
+  const FloatingCard = ({ item, index }: { item: any, index: number }) => {
     // index'i aldık (farklı animasyon süresi için)
     const floatY = useRef(new Animated.Value(0)).current;
     const floatX = useRef(new Animated.Value(0)).current;
@@ -45,7 +47,7 @@ export default function App() {
             easing: Easing.inOut(Easing.sin),
             useNativeDriver: true,
           }),
-        ])
+        ]),
       );
 
       const loopX = Animated.loop(
@@ -62,7 +64,7 @@ export default function App() {
             easing: Easing.inOut(Easing.ease),
             useNativeDriver: true,
           }),
-        ])
+        ]),
       );
 
       setTimeout(() => {
@@ -101,8 +103,12 @@ export default function App() {
           activeOpacity={0.9}
           onPress={() => setAyetItem(item)}
         >
-          <Text style={styles.ayetText}>"{item.text}"</Text>
-          <Text style={styles.surahText}>— {item.surah}</Text>
+          <Text allowFontScaling={false} style={[styles.ayetText, { color: theme.text.level1 }]}>
+            "{item.text}"
+          </Text>
+          <Text allowFontScaling={false} style={[styles.surahText, { color: theme.text.level3 }]}>
+            — {item.surah}
+          </Text>
         </TouchableOpacity>
       </Animated.View>
     );
@@ -124,12 +130,14 @@ export default function App() {
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={28}
-            color="#23447cff"
+            color={theme.accent}
           />
         </TouchableOpacity>
         <View>
-          <Text style={styles.headerTitle}>Huzur Ayetleri</Text>
-          <Text style={styles.headerSubtitle}>
+          <Text allowFontScaling={false} style={[styles.headerTitle, { color: theme.text.level1 }]}>
+            Huzur Ayetleri
+          </Text>
+          <Text allowFontScaling={false} style={[styles.headerSubtitle, { color: theme.text.level3 }]}>
             Allah'a iman, Allah'a güven...
           </Text>
         </View>
@@ -137,17 +145,17 @@ export default function App() {
           family="FontAwesome6"
           name="newspaper"
           size={28}
-          color="#23447cff"
+          color={theme.accent}
         />
       </View>
     </View>
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.ui.level1 }]}>
       <StatusBar style="light" />
       <LinearGradient
-        colors={["#83b3faff", "#2b5194ff", "#1b3463ff", "#0f1d36ff", "#000000"]}
+        colors={[theme.ui.level2, theme.ui.level1]}
         style={styles.background}
       />
       <FlatList
@@ -191,8 +199,9 @@ export default function App() {
             style={StyleSheet.absoluteFill}
           />
           <Text
+            allowFontScaling={false}
             style={{
-              color: "#fff",
+              color: theme.text.level1,
               textAlign: "center",
               fontSize: 24,
               fontStyle: "italic",
@@ -200,7 +209,10 @@ export default function App() {
           >
             " {ayetItem?.text} "
           </Text>
-          <Text style={{ color: "#aaccff", textAlign: "center", fontSize: 16 }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level3, textAlign: "center", fontSize: 16 }}
+          >
             — {ayetItem?.surah}
           </Text>
         </TouchableOpacity>

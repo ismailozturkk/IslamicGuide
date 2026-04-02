@@ -1,5 +1,6 @@
 import RamadanPattern from "@/components/RamadanPattern";
 import { router } from "expo-router";
+import { useTheme } from "@/hooks/useTheme";
 import React, { useState } from "react";
 import {
   StyleSheet,
@@ -13,6 +14,7 @@ import Toast from "react-native-toast-message";
 import { supabase } from "../../database/supabase"; // Oluşturduğumuz dosya
 
 const RegisterScreen = () => {
+  const theme = useTheme();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -68,7 +70,7 @@ const RegisterScreen = () => {
     setLoading(false);
   };
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 as any }}>
       <View
         style={{
           flex: 1,
@@ -77,21 +79,25 @@ const RegisterScreen = () => {
         }}
       >
         <RamadanPattern />
-        <Text style={{ color: "#3e5791", fontSize: 48, fontWeight: "bold" }}>
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.accent, fontSize: 48, fontWeight: "bold" }}
+        >
           Kayıt Ekranı
         </Text>
 
         <TextInput
+          allowFontScaling={false}
           style={{
             width: 300,
             borderWidth: 1,
-            borderColor: "#3e5791",
+            borderColor: theme.accent as any,
             borderRadius: 12,
             marginTop: 20,
             paddingVertical: 10,
             paddingHorizontal: 10,
-            color: "#ffffff",
-            backgroundColor: "#1d2c4e",
+            color: theme.text.level1,
+            backgroundColor: theme.ui.level3 as any,
             shadowColor: "#000",
             shadowOffset: {
               width: 0,
@@ -102,21 +108,22 @@ const RegisterScreen = () => {
             elevation: 5,
           }}
           placeholder="Kullanıcı İsmi"
-          placeholderTextColor={"#3e5791"}
+          placeholderTextColor={theme.accent}
           value={displayName}
           onChangeText={setDisplayName}
         />
         <TextInput
+          allowFontScaling={false}
           style={{
             width: 300,
             borderWidth: 1,
-            borderColor: "#3e5791",
+            borderColor: theme.accent as any,
             borderRadius: 12,
             marginTop: 20,
             paddingVertical: 10,
             paddingHorizontal: 10,
-            color: "#ffffff",
-            backgroundColor: "#1d2c4e",
+            color: theme.text.level1,
+            backgroundColor: theme.ui.level3 as any,
             shadowColor: "#000",
             shadowOffset: {
               width: 0,
@@ -127,21 +134,22 @@ const RegisterScreen = () => {
             elevation: 5,
           }}
           placeholder="Kullanıcı E-posta"
-          placeholderTextColor={"#3e5791"}
+          placeholderTextColor={theme.accent}
           value={email}
           onChangeText={setEmail}
         />
         <TextInput
+          allowFontScaling={false}
           style={{
             width: 300,
             borderWidth: 1,
-            borderColor: "#3e5791",
+            borderColor: theme.accent as any,
             borderRadius: 12,
             marginTop: 20,
             paddingVertical: 10,
             paddingHorizontal: 10,
-            color: "#ffffff",
-            backgroundColor: "#1d2c4e",
+            color: theme.text.level1,
+            backgroundColor: theme.ui.level3 as any,
             shadowColor: "#000",
             shadowOffset: {
               width: 0,
@@ -152,27 +160,28 @@ const RegisterScreen = () => {
             elevation: 5,
           }}
           placeholder="Şifre"
-          placeholderTextColor={"#3e5791"}
+          placeholderTextColor={theme.accent}
           secureTextEntry // Şifrenin görünmemesi için
           value={password}
           onChangeText={setPassword}
         />
         <TextInput
+          allowFontScaling={false}
           style={{
             width: 300,
             borderWidth: 1,
             borderColor:
               confirmPassword === ""
-                ? "#3e5791" // Alan boşsa varsayılan mavi tonu
+                ? theme.accent // Alan boşsa varsayılan mavi tonu
                 : confirmPassword === password
-                  ? "#a8ff96" // Eşleşiyorsa yeşil
-                  : "#ff0000", // Yanlışsa/Eşleşmiyorsa kırmızı
+                  ? theme.success as any // Eşleşiyorsa yeşil
+                  : theme.error as any, // Yanlışsa/Eşleşmiyorsa kırmızı
             borderRadius: 12,
             marginTop: 20,
             paddingVertical: 10,
             paddingHorizontal: 10,
-            color: "#ffffff",
-            backgroundColor: "#1d2c4e",
+            color: theme.text.level1,
+            backgroundColor: theme.ui.level3 as any,
             shadowColor: "#000",
             shadowOffset: {
               width: 0,
@@ -183,14 +192,14 @@ const RegisterScreen = () => {
             elevation: 5,
           }}
           placeholder="Şifre Tekrar"
-          placeholderTextColor={"#3e5791"}
+          placeholderTextColor={theme.accent}
           secureTextEntry // Şifrenin görünmemesi için
           value={confirmPassword}
           onChangeText={setConfirmPassword}
         />
         <TouchableOpacity
           style={{
-            backgroundColor: "#1d2c4e",
+            backgroundColor: theme.ui.level3 as any,
             width: 300,
             justifyContent: "center",
             alignItems: "center",
@@ -208,13 +217,16 @@ const RegisterScreen = () => {
           }}
           onPress={() => router.push("/(auth)/LoginScreen")}
         >
-          <Text style={{ color: "#3e5791", fontSize: 18, fontWeight: "bold" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.accent, fontSize: 18, fontWeight: "bold" }}
+          >
             Giriş Yap Ekranına Git
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={{
-            backgroundColor: "#1d2c4e",
+            backgroundColor: theme.ui.level3 as any,
             width: 300,
             justifyContent: "center",
             alignItems: "center",
@@ -230,9 +242,12 @@ const RegisterScreen = () => {
             shadowRadius: 3.84,
             elevation: 5,
           }}
-          onPress={() => handleSignUp(email, password)}
+          onPress={() => handleSignUp()}
         >
-          <Text style={{ color: "#3e5791", fontSize: 18, fontWeight: "bold" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.accent, fontSize: 18, fontWeight: "bold" }}
+          >
             Kayıt Ol
           </Text>
         </TouchableOpacity>

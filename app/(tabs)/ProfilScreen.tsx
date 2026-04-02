@@ -1,10 +1,10 @@
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
+import { useTheme } from "@/hooks/useTheme";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -12,18 +12,17 @@ import {
 import { supabase } from "../../database/supabase";
 import StatsScreen from "../screens/Profile/StatsScreen";
 
-import { useSettings } from "@/context/SettingsContext";
 import { useUserContent } from "@/context/UserContentContext";
 import { router } from "expo-router";
 
 const ProfilScreen = () => {
+  const theme = useTheme();
+
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) console.error("Çıkış hatası:", error.message);
   };
 
-  // 🌟 YENİ: Ayarları ve Senkronizasyon fonksiyonunu çekiyoruz
-  // Kullanıcı ve Favori verileri buradan gelir
   const {
     favorites,
     displayName,
@@ -32,8 +31,6 @@ const ProfilScreen = () => {
     userContentState,
   } = useUserContent();
 
-  // Ayarlar buradan gelir (Dosyandaki diğer kodlar bozulmasın diye 'settingsState'i 'settings' adıyla çekiyoruz)
-  const { settingsState: settings } = useSettings();
   const [syncing, setSyncing] = useState(false);
 
   const stats = useMemo(() => {
@@ -60,10 +57,25 @@ const ProfilScreen = () => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <View style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
-      <ScrollView>
-        <View style={styles.header}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+        {/* Header */}
+        <View
+          style={{
+            width: "100%",
+            height: 200,
+            paddingTop: 50,
+            justifyContent: "center",
+            alignItems: "center",
+            paddingHorizontal: 20,
+            backgroundColor: `${theme.ui.level2}C7`,
+            borderBottomLeftRadius: 30,
+            borderBottomRightRadius: 30,
+            elevation: 10,
+            marginBottom: 20,
+          }}
+        >
           <View
             style={{
               flexDirection: "row",
@@ -73,73 +85,26 @@ const ProfilScreen = () => {
               width: "100%",
             }}
           >
-            <View
-              style={{
-                width: 120,
-                height: 120,
-                borderRadius: 50,
-                justifyContent: "center",
-                alignItems: "center",
-                shadowColor: "#eeff00",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
-                shadowRadius: 3.84,
-                elevation: 0,
-              }}
-            >
-              <View
-                style={{
-                  width: 110,
-                  height: 110,
-                  borderRadius: 50,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  shadowColor: "#ff5e00",
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.25,
-                  shadowRadius: 3.84,
-                  elevation: 0,
-                }}
-              >
-                <View
-                  style={{
-                    width: 100,
-                    height: 100,
-                    borderRadius: 50,
-                    justifyContent: "center",
-                    alignItems: "center",
-                    shadowColor: "#ff0000",
-                    shadowOffset: { width: 0, height: 2 },
-                    shadowOpacity: 0.25,
-                    shadowRadius: 3.84,
-                    elevation: 0,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 90,
-                      height: 90,
-                      borderRadius: 50,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      shadowColor: "#ff0000",
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.25,
-                      shadowRadius: 3.84,
-                      elevation: 0,
-                    }}
-                  >
-                    <View style={styles.avatarCircle}>
+            {/* Avatar */}
+            <View style={{ width: 120, height: 120, borderRadius: 60, justifyContent: "center", alignItems: "center" }}>
+              <View style={{ width: 110, height: 110, borderRadius: 55, justifyContent: "center", alignItems: "center" }}>
+                <View style={{ width: 100, height: 100, borderRadius: 50, justifyContent: "center", alignItems: "center" }}>
+                  <View style={{ width: 90, height: 90, borderRadius: 45, justifyContent: "center", alignItems: "center" }}>
+                    <View
+                      style={{
+                        justifyContent: "center",
+                        alignItems: "center",
+                        width: 80,
+                        height: 80,
+                        borderRadius: 40,
+                        backgroundColor: theme.accent,
+                      }}
+                    >
                       <Text
-                        style={{
-                          color: "#0F172A",
-                          fontSize: 48,
-                          fontWeight: "bold",
-                        }}
+                        allowFontScaling={false}
+                        style={{ color: theme.ui.level1, fontSize: 48, fontWeight: "bold" }}
                       >
-                        {displayName
-                          ? displayName.slice(0, 1).toUpperCase()
-                          : "?"}
+                        {displayName ? displayName.slice(0, 1).toUpperCase() : "?"}
                       </Text>
                     </View>
                   </View>
@@ -147,25 +112,22 @@ const ProfilScreen = () => {
               </View>
             </View>
             <View>
-              <Text
-                style={{ color: "#ffffffff", fontSize: 18, fontWeight: "bold" }}
-              >
+              <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 18, fontWeight: "bold" }}>
                 {displayName}
               </Text>
-              <Text
-                style={{ color: "#c5fffc", fontSize: 12, fontWeight: "600" }}
-              >
+              <Text allowFontScaling={false} style={{ color: theme.brand.cyan, fontSize: 12, fontWeight: "600" }}>
                 {email}
               </Text>
             </View>
           </View>
         </View>
 
+        {/* İstatistikler */}
         <View>
           <StatsScreen />
         </View>
 
-        {/* 🌟 YENİ: SENKRONİZASYON BEKLEYEN DEĞİŞİKLİK VARSA REKLAM BUTONU ÇIKAR userContentState.hasUnsyncedChanges &&*/}
+        {/* Bulut Senkronizasyon */}
         {!userContentState.isPremium && (
           <View style={{ alignItems: "center", marginTop: 10 }}>
             <TouchableOpacity
@@ -174,45 +136,29 @@ const ProfilScreen = () => {
               style={{
                 width: "90%",
                 backgroundColor: userContentState.hasUnsyncedChanges
-                  ? "#ef444430"
-                  : "#10b98130",
+                  ? `${theme.error}1E`
+                  : `${theme.success}1E`,
                 padding: 12,
                 borderRadius: 15,
                 borderWidth: 1,
-                borderColor: userContentState.hasUnsyncedChanges
-                  ? "#ef4444"
-                  : "#10b981",
+                borderColor: userContentState.hasUnsyncedChanges ? theme.error : theme.success,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",
               }}
             >
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 10,
-                  flex: 1,
-                }}
-              >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
                 <IconSymbol
                   family="Ionicons"
-                  name={
-                    userContentState.hasUnsyncedChanges
-                      ? "cloud-upload"
-                      : "cloud-done"
-                  }
+                  name={userContentState.hasUnsyncedChanges ? "cloud-upload" : "cloud-done"}
                   size={24}
-                  color={
-                    userContentState.hasUnsyncedChanges ? "#ef4444" : "#10b981"
-                  }
+                  color={userContentState.hasUnsyncedChanges ? theme.error : theme.success}
                 />
                 <View style={{ flex: 1 }}>
                   <Text
+                    allowFontScaling={false}
                     style={{
-                      color: userContentState.hasUnsyncedChanges
-                        ? "#ef4444"
-                        : "#10b981",
+                      color: userContentState.hasUnsyncedChanges ? theme.error : theme.success,
                       fontWeight: "bold",
                       fontSize: 14,
                     }}
@@ -222,12 +168,8 @@ const ProfilScreen = () => {
                       : "Tüm Veriler Buluta Yedeklendi!"}
                   </Text>
                   <Text
-                    style={{
-                      color: userContentState.hasUnsyncedChanges
-                        ? "#f87171"
-                        : "#10b98198",
-                      fontSize: 11,
-                    }}
+                    allowFontScaling={false}
+                    style={{ color: userContentState.hasUnsyncedChanges ? theme.error : theme.success, fontSize: 11, opacity: 0.7 }}
                   >
                     {userContentState.hasUnsyncedChanges
                       ? "Verileriniz güvende değil, kaybetmemek için hemen yedekleyin!"
@@ -237,166 +179,97 @@ const ProfilScreen = () => {
               </View>
               {syncing ? (
                 <ActivityIndicator
-                  color={
-                    userContentState.hasUnsyncedChanges ? "#ef4444" : "#10b981"
-                  }
+                  color={userContentState.hasUnsyncedChanges ? theme.error : theme.success}
                   size="small"
                 />
               ) : (
                 <IconSymbol
                   family="Ionicons"
-                  name={
-                    userContentState.hasUnsyncedChanges
-                      ? "play-circle"
-                      : "checkmark-done-circle"
-                  }
+                  name={userContentState.hasUnsyncedChanges ? "play-circle" : "checkmark-done-circle"}
                   size={28}
-                  color={
-                    userContentState.hasUnsyncedChanges ? "#ef4444" : "#10b981"
-                  }
+                  color={userContentState.hasUnsyncedChanges ? theme.error : theme.success}
                 />
               )}
             </TouchableOpacity>
           </View>
         )}
 
-        <View style={[styles.headerContainer, { alignItems: "center" }]}>
+        {/* Favorilerim */}
+        <View style={{ justifyContent: "center", alignItems: "center", width: "100%", paddingVertical: 15 }}>
           <TouchableOpacity
             onPress={() => router.push("../screens/Profile/Favorites")}
             style={{
               width: "90%",
-              backgroundColor: "#1e293b",
+              backgroundColor: theme.ui.level2,
               padding: 12,
               borderRadius: 20,
               borderWidth: 1,
-              borderColor: "#334155",
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.2,
-              shadowRadius: 3,
+              borderColor: theme.ui.level4,
               elevation: 4,
             }}
             activeOpacity={0.8}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: 15,
-              }}
-            >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-              >
-                <IconSymbol
-                  family="Ionicons"
-                  name="heart"
-                  size={24}
-                  color="#ef4444"
-                />
-                <Text
-                  style={{ fontSize: 18, fontWeight: "bold", color: "#7495e2" }}
-                >
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 15 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                <IconSymbol family="Ionicons" name="heart" size={24} color={theme.error} />
+                <Text allowFontScaling={false} style={{ fontSize: 18, fontWeight: "bold", color: theme.accent }}>
                   Favorilerim
                 </Text>
               </View>
-              <IconSymbol
-                family="Ionicons"
-                name="chevron-forward"
-                size={20}
-                color="#7495e2"
-              />
+              <IconSymbol family="Ionicons" name="chevron-forward" size={20} color={theme.accent} />
             </View>
 
             <View
               style={{
                 flexDirection: "row",
                 justifyContent: "space-between",
-                backgroundColor: "#0F172A",
+                backgroundColor: theme.ui.level1,
                 padding: 6,
                 borderRadius: 15,
               }}
             >
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: 10,
-                  flex: 1,
-                }}
-              >
-                <Text style={{ color: "#94A3B8", fontSize: 11, marginTop: 4 }}>
-                  Sure
-                </Text>
-                <Text
-                  style={{ color: "#50c7ff", fontSize: 18, fontWeight: "bold" }}
-                >
-                  {stats.suraCount}
-                </Text>
-              </View>
-              <View
-                style={{ width: 1, backgroundColor: "#1E293B", height: "100%" }}
-              />
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: 10,
-                  flex: 1,
-                }}
-              >
-                <Text style={{ color: "#94A3B8", fontSize: 11, marginTop: 4 }}>
-                  Ayet
-                </Text>
-                <Text
-                  style={{ color: "#10b981", fontSize: 18, fontWeight: "bold" }}
-                >
-                  {stats.ayahCount}
-                </Text>
-              </View>
-              <View
-                style={{ width: 1, backgroundColor: "#1E293B", height: "100%" }}
-              />
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: 10,
-                  flex: 1,
-                }}
-              >
-                <Text style={{ color: "#94A3B8", fontSize: 11, marginTop: 4 }}>
-                  Sohbet
-                </Text>
-                <Text
-                  style={{ color: "#f59e0b", fontSize: 18, fontWeight: "bold" }}
-                >
-                  {stats.aiCount}
-                </Text>
-              </View>
+              {[
+                { label: "Sure", value: stats.suraCount, color: theme.brand.cyan },
+                { label: "Ayet", value: stats.ayahCount, color: theme.success },
+                { label: "Sohbet", value: stats.aiCount, color: theme.warning },
+              ].map((item, idx) => (
+                <React.Fragment key={item.label}>
+                  {idx > 0 && <View style={{ width: 1, backgroundColor: theme.ui.level2 }} />}
+                  <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 10, flex: 1 }}>
+                    <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 11, marginTop: 4 }}>
+                      {item.label}
+                    </Text>
+                    <Text allowFontScaling={false} style={{ color: item.color, fontSize: 18, fontWeight: "bold" }}>
+                      {item.value}
+                    </Text>
+                  </View>
+                </React.Fragment>
+              ))}
             </View>
           </TouchableOpacity>
         </View>
 
+        {/* Çıkış Yap */}
         <View style={{ alignItems: "center" }}>
           <TouchableOpacity
-            style={styles.logoutBtn}
+            style={{
+              width: "90%",
+              alignItems: "center",
+              justifyContent: "center",
+              flexDirection: "row",
+              gap: 15,
+              paddingVertical: 12,
+              paddingHorizontal: 20,
+              borderRadius: 20,
+              backgroundColor: theme.ui.level2,
+              borderWidth: 1,
+              borderColor: theme.ui.level4,
+            }}
             onPress={handleLogout}
             activeOpacity={0.7}
           >
-            <IconSymbol
-              family="AntDesign"
-              name="logout"
-              size={24}
-              color="#94a3b8b0"
-            />
-            <Text
-              style={{ color: "#ff3a3a", fontSize: 16, fontWeight: "bold" }}
-            >
+            <IconSymbol family="AntDesign" name="logout" size={24} color={`${theme.text.level4}`} />
+            <Text allowFontScaling={false} style={{ color: theme.error, fontSize: 16, fontWeight: "bold" }}>
               Çıkış Yap
             </Text>
           </TouchableOpacity>
@@ -407,55 +280,3 @@ const ProfilScreen = () => {
 };
 
 export default ProfilScreen;
-
-const styles = StyleSheet.create({
-  header: {
-    width: "100%",
-    height: 200,
-    paddingTop: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    backgroundColor: "#1e293bc7",
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-    shadowColor: "#000",
-    shadowOpacity: 1,
-    shadowRadius: 3.84,
-    elevation: 10,
-    marginBottom: 20,
-  },
-  avatarCircle: {
-    justifyContent: "center",
-    alignItems: "center",
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#7495e2",
-  },
-  headerContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-    width: "100%",
-    paddingVertical: 15,
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#7495e2",
-    textAlign: "center",
-  },
-  logoutBtn: {
-    width: "90%",
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "row",
-    gap: 15,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 20,
-    backgroundColor: "#1e293b",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-});

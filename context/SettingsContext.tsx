@@ -1,10 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { ThemeType } from "@/theme/Theme";
 
 // ------------------ TİPLER ------------------
 interface SettingsState {
   calculationMethod: number;
-  theme: "light" | "dark";
+  theme: ThemeType;
   isFirstLaunch: boolean;
   language: "tr" | "ar" | "en";
   selectionHadiths: boolean;
@@ -21,7 +22,7 @@ interface SettingsContextType {
 
 const DEFAULT_SETTINGS_STATE: SettingsState = {
   calculationMethod: 13,
-  theme: "dark",
+  theme: "blue",
   isFirstLaunch: true,
   language: "tr",
   selectionHadiths: true,
@@ -54,7 +55,7 @@ export const SettingsProvider = ({
           const parsed = JSON.parse(storedSettings);
           setSettingsState({
             calculationMethod: parsed.calculationMethod ?? 13,
-            theme: parsed.theme || "dark",
+            theme: (parsed.theme as ThemeType) ?? "blue",
             isFirstLaunch: parsed.isFirstLaunch ?? true,
             language: parsed.language || "tr",
             selectionHadiths: parsed.selectionHadiths ?? true,

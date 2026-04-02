@@ -1,10 +1,12 @@
-import IconSymbol from "@/components/IconSymbol";
+import { useTheme } from "@/hooks/useTheme";
 import { useSettings } from "@/context/SettingsContext";
+import IconSymbol from "@/components/IconSymbol";
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import dailyHadiths from "./json/dailyHadiths.json";
 
 const Hadiths = () => {
+  const theme = useTheme();
   const { settingsState: settings } = useSettings();
   const selectionHadiths = settings.selectionHadiths;
 
@@ -19,200 +21,133 @@ const Hadiths = () => {
   const dayOfYear = getDayOfYear();
   const [currentId, setCurrentId] = useState(dayOfYear);
 
-  // Ayar değiştiğinde veya ilk açılışta ID'yi belirle
   useEffect(() => {
     if (selectionHadiths) {
       setCurrentId(dayOfYear);
     } else {
-      // Rastgele bir ID (1 ile toplam sayı arasında)
       setCurrentId(Math.floor(Math.random() * dailyHadiths.length) + 1);
     }
   }, [selectionHadiths]);
 
-  // Seçili ID'ye göre hadisi bul, bulunamazsa ilkini göster (Hata önleyici)
-  const hadith =
-    dailyHadiths.find((item) => item.id === currentId) || dailyHadiths[0];
+  const hadith = dailyHadiths.find((item) => item.id === currentId) || dailyHadiths[0];
 
   return (
     <View style={{ width: "100%", paddingHorizontal: 15 }}>
       <View
         style={{
-          backgroundColor: "#1e293b",
+          backgroundColor: theme.ui.level2,
           paddingVertical: 10,
           paddingHorizontal: 15,
           borderRadius: 20,
           gap: 10,
           borderWidth: 1,
-          borderColor: "#334155",
-          shadowColor: "#000",
-          shadowOffset: {
-            width: 0,
-            height: 2,
-          },
-          shadowOpacity: 0.25,
-          shadowRadius: 3.84,
+          borderColor: theme.ui.level4,
           elevation: 5,
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "flex-start",
-            alignItems: "flex-end",
-          }}
-        >
-          <Text style={{ color: "#FBBF24", fontWeight: "bold", fontSize: 36 }}>
+        {/* Hadis Numarası + Başlık */}
+        <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "flex-end" }}>
+          <Text allowFontScaling={false} style={{ color: theme.brand.gold, fontWeight: "bold", fontSize: 36 }}>
             {hadith?.id}
           </Text>
-          <Text
-            style={{ color: "#ffffffff", fontWeight: "700", paddingBottom: 5 }}
-          >
-            {selectionHadiths ? ". Günün Hadisi" : " Hadis Numarası"}
+          <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "700", paddingBottom: 5, fontSize: 16 }}>
+            {selectionHadiths ? ". Günün Hadisi" : " . Hadis"}
           </Text>
         </View>
+
+        {/* Kategori Rozeti */}
         <View
           style={{
             position: "absolute",
             right: 10,
             top: 10,
-            backgroundColor: "#00f7ff41",
-
+            backgroundColor: `${theme.brand.cyan}26`,
             paddingHorizontal: 5,
             borderRadius: 20,
-            borderColor: "#00f7ffff",
+            borderColor: theme.brand.cyan,
             borderWidth: 1,
-            shadowColor: "#00f7ffff",
-            shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 1,
-            shadowRadius: 10,
             elevation: 20,
           }}
         >
-          <Text style={{ color: "#00f7ffff", fontWeight: "bold" }}>
+          <Text allowFontScaling={false} style={{ color: theme.brand.cyan, fontWeight: "bold", fontSize: 12 }}>
             {hadith?.category}
           </Text>
         </View>
-        <Text style={{ color: "#41ffc0c5", fontWeight: "bold" }}>
+
+        {/* Hadis Metni */}
+        <Text allowFontScaling={false} style={{ color: theme.brand.emerald, fontWeight: "bold", fontSize: 14 }}>
           "{hadith?.hadith_text}"
         </Text>
 
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginVertical: 5,
-          }}
-        >
-          <View style={{ width: 10, backgroundColor: "#10b981", height: 2 }} />
-
+        {/* Kaynak / Rivayet */}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginVertical: 5 }}>
+          <View style={{ width: 10, backgroundColor: theme.success, height: 2 }} />
           <View
             style={{
               flex: 1,
-              backgroundColor: "#4992ff3f",
+              backgroundColor: `${theme.secondaryAccent}26`,
               paddingHorizontal: 10,
               paddingVertical: 7,
               borderRadius: 10,
-              //borderWidth: 1,
-              borderColor: "#4992ffff",
             }}
           >
-            <Text
-              style={{
-                position: "absolute",
-                top: -7,
-                left: 10,
-                color: "#4992ffff",
-                fontSize: 12,
-              }}
-            >
+            <Text allowFontScaling={false} style={{ position: "absolute", top: -7, left: 10, color: theme.accent, fontSize: 10 }}>
               Kaynak
             </Text>
-            <Text style={styles.text}>{hadith?.source}</Text>
+            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "500" }}>
+              {hadith?.source}
+            </Text>
           </View>
-          <View style={{ width: 10, backgroundColor: "#10b981", height: 2 }} />
+          <View style={{ width: 10, backgroundColor: theme.success, height: 2 }} />
           <View
             style={{
               flex: 1,
-              backgroundColor: "#a556ff42",
+              backgroundColor: `${theme.brand.purple}26`,
               paddingHorizontal: 10,
               paddingVertical: 7,
               borderRadius: 10,
-              //borderWidth: 1,
-              borderColor: "#a556ffff",
             }}
           >
-            <Text
-              style={{
-                position: "absolute",
-                top: -7,
-                left: 10,
-                color: "#a556ffff",
-                fontSize: 12,
-              }}
-            >
+            <Text allowFontScaling={false} style={{ position: "absolute", top: -7, left: 10, color: theme.brand.purple, fontSize: 10 }}>
               Rivayet
             </Text>
-            <Text style={styles.text}>{hadith?.rumor}</Text>
+            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "500" }}>
+              {hadith?.rumor}
+            </Text>
           </View>
-          <View style={{ width: 10, backgroundColor: "#10b981", height: 2 }} />
+          <View style={{ width: 10, backgroundColor: theme.success, height: 2 }} />
         </View>
+
+        {/* Açıklama */}
         <View style={{ marginBottom: 5 }}>
-          <Text style={{ fontStyle: "italic", color: "white" }}>
+          <Text allowFontScaling={false} style={{ fontStyle: "italic", color: theme.text.level1, fontSize: 14 }}>
             {hadith?.explanation}
           </Text>
         </View>
+
+        {/* Navigasyon Butonları */}
         {!selectionHadiths && (
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 10,
-            }}
-          >
+          <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 10 }}>
             <TouchableOpacity
               onPress={() => {
-                const prevId =
-                  currentId <= 1 ? dailyHadiths.length : currentId - 1;
+                const prevId = currentId <= 1 ? dailyHadiths.length : currentId - 1;
                 setCurrentId(prevId);
               }}
             >
-              <IconSymbol
-                name="backward"
-                family="FontAwesome5"
-                size={16}
-                color="#10b981"
-              />
+              <IconSymbol name="backward" family="FontAwesome5" size={16} color={theme.success} />
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => {
-                // Karıştır (Shuffle)
-                setCurrentId(
-                  Math.floor(Math.random() * dailyHadiths.length) + 1,
-                );
-              }}
+              onPress={() => setCurrentId(Math.floor(Math.random() * dailyHadiths.length) + 1)}
             >
-              <IconSymbol
-                name="shuffle"
-                family="FontAwesome6"
-                size={16}
-                color="#10b981"
-              />
+              <IconSymbol name="shuffle" family="FontAwesome6" size={16} color={theme.success} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
-                const nextId =
-                  currentId >= dailyHadiths.length ? 1 : currentId + 1;
+                const nextId = currentId >= dailyHadiths.length ? 1 : currentId + 1;
                 setCurrentId(nextId);
               }}
             >
-              <IconSymbol
-                name="forward"
-                family="FontAwesome5"
-                size={16}
-                color="#10b981"
-              />
+              <IconSymbol name="forward" family="FontAwesome5" size={16} color={theme.success} />
             </TouchableOpacity>
           </View>
         )}
@@ -222,7 +157,3 @@ const Hadiths = () => {
 };
 
 export default Hadiths;
-
-const styles = StyleSheet.create({
-  text: { color: "white" },
-});

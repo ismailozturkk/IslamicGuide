@@ -4,6 +4,7 @@ import LottieView from "lottie-react-native";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Animated,
   Dimensions,
   FlatList,
   Keyboard,
@@ -26,6 +27,7 @@ import { useUserContent } from "@/context/UserContentContext";
 import { BlurView } from "expo-blur";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
+import { useTheme } from "@/hooks/useTheme";
 
 const { height } = Dimensions.get("window");
 
@@ -46,6 +48,7 @@ export default function AssistantSheet({
   const [loadingMessage, setLoadingMessage] = useState(false);
   const insets = useSafeAreaInsets();
   const [input, setInput] = useState("");
+  const theme = useTheme();
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -180,23 +183,24 @@ export default function AssistantSheet({
       }
     });
   };
+  const screenHeight = Dimensions.get("window").height;
 
   const markdownStyles = StyleSheet.create({
-    body: { color: "#ffffff", fontSize: 14 },
-    strong: { fontWeight: "bold", color: "#93bbec" },
+    body: { color: theme.text.level1, fontSize: 14 },
+    strong: { fontWeight: "bold", color: theme.accent },
     em: { fontStyle: "italic" },
-    heading1: { color: "#2c3e50", fontSize: 32, fontWeight: "800" },
-    heading2: { color: "#34495e", fontSize: 24 },
-    link: { color: "#1e90ff", textDecorationLine: "underline" },
+    heading1: { color: theme.text.level1, fontSize: 32, fontWeight: "800" },
+    heading2: { color: theme.text.level2, fontSize: 24 },
+    link: { color: theme.secondaryAccent, textDecorationLine: "underline" },
     bullet_list: {},
     list_item: { flexDirection: "row", alignItems: "flex-start" },
     code_block: {
-      backgroundColor: "#f4f4f4",
+      backgroundColor: theme.ui.level1,
       padding: 10,
       borderRadius: 5,
       fontFamily: "Courier",
     },
-    hr: { borderBottomColor: "#93bbec", borderBottomWidth: 2 },
+    hr: { borderBottomColor: theme.ui.level4, borderBottomWidth: 2 },
   });
 
   return (
@@ -207,7 +211,13 @@ export default function AssistantSheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <TouchableWithoutFeedback onPress={onClose}>
+      <TouchableWithoutFeedback onPress={() => {
+        if (isKeyboardVisible) {
+          Keyboard.dismiss();
+        } else {
+          onClose();
+        }
+      }}>
         <LinearGradient
           colors={["#00000000", "#000000aa", "#000000dd", "#000000ff"]}
           style={{
@@ -222,13 +232,16 @@ export default function AssistantSheet({
       </TouchableWithoutFeedback>
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1, justifyContent: "flex-end" }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0}
       >
-        <View
+        <Animated.View
           style={[
             styles.sheet,
-            { maxHeight: isKeyboardVisible ? "60%" : "90%" },
+            {
+              maxHeight: screenHeight * 0.9,
+            },
           ]}
         >
           <BlurView
@@ -273,7 +286,9 @@ export default function AssistantSheet({
                   style={{ width: 64, height: 64 }}
                   source={require("../lottie/Chatbot.json")}
                 />
-                <Text style={styles.title}>İmam Robo</Text>
+                <Text allowFontScaling={false} style={[styles.title, { color: theme.text.level1 }]}>
+                  İmam Robo
+                </Text>
               </View>
               <TouchableOpacity activeOpacity={0.8} onPress={onClose}>
                 <IconSymbol
@@ -302,7 +317,7 @@ export default function AssistantSheet({
                 <View
                   style={[
                     styles.msgRow,
-                    item.from === "user" ? styles.msgUser : styles.msgAssistant,
+                    item.from === "user" ? { backgroundColor: `${theme.accent}90`, alignSelf: "flex-end", borderBottomRightRadius: 2 } : { backgroundColor: theme.ui.level2, alignSelf: "flex-start", borderBottomLeftRadius: 2 },
                     item.text !==
                       "Merhaba! Ben imam Robo, Nasıl yardımcı olabilirim?" &&
                       item.from !== "user" && { paddingBottom: 25 },
@@ -312,14 +327,14 @@ export default function AssistantSheet({
                     <Markdown
                       style={
                         item.from === "user"
-                          ? { color: "#111" }
+                          ? { body: { color: theme.text.level1 } }
                           : markdownStyles
                       }
                     >
                       {item.text}
                     </Markdown>
                   ) : (
-                    <Text>Yükleniyor...</Text>
+                    <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>Yükleniyor...</Text>
                   )}
                   {item.from === "assistant" &&
                     item.text !==
@@ -342,7 +357,10 @@ export default function AssistantSheet({
                           style={styles.actionButton}
                         >
                           {isCopied && (
-                            <Text style={{ color: "#1eff00", fontSize: 10 }}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{ color: theme.success, fontSize: 10 }}
+                            >
                               Kopyalandı
                             </Text>
                           )}
@@ -350,7 +368,7 @@ export default function AssistantSheet({
                             family={isCopied ? "Feather" : "MaterialIcons"}
                             name={isCopied ? "check-circle" : "content-copy"}
                             size={16}
-                            color={isCopied ? "#1eff00" : "#fdfdfd9d"}
+                            color={isCopied ? theme.success : theme.text.level3}
                           />
                         </Pressable>
 
@@ -364,7 +382,7 @@ export default function AssistantSheet({
                             family="MaterialIcons"
                             name={isFav ? "favorite" : "favorite-border"}
                             size={16}
-                            color={isFav ? "#ff0000" : "#fdfdfd9d"}
+                            color={isFav ? theme.error : theme.text.level3}
                           />
                         </Pressable>
                       </View>
@@ -379,7 +397,7 @@ export default function AssistantSheet({
               loadingMessage && (
                 <View
                   style={{
-                    backgroundColor: "#2e3b55",
+                    backgroundColor: theme.ui.level2,
                     alignSelf: "flex-start",
                     borderRadius: 16,
                     borderBottomLeftRadius: 2,
@@ -402,25 +420,27 @@ export default function AssistantSheet({
               borderRadius: 25,
               paddingHorizontal: 5,
               paddingVertical: 5,
-              backgroundColor: "#0f172a",
+              backgroundColor: theme.ui.level1,
               alignItems: "center",
             }}
           >
-            <View style={styles.inputRow}>
+            <View style={[styles.inputRow, { backgroundColor: theme.ui.level2 }]}>
               <TextInput
+                allowFontScaling={false}
                 placeholder="Sorunuzu yazın..."
                 value={input}
-                placeholderTextColor={"#999"}
+                placeholderTextColor={theme.text.level4}
                 onChangeText={setInput}
                 onSubmitEditing={sendMessage}
                 returnKeyType="send"
-                style={styles.input}
+                style={[styles.input, { color: theme.text.level1 }]}
               />
               {!userContentState.isPremium &&
                 !userContentState.geminiApiKey && (
                   <Text
+                    allowFontScaling={false}
                     style={{
-                      color: "#def50b",
+                      color: theme.warning,
                       fontSize: 10,
                       marginRight: 10,
                       fontWeight: "bold",
@@ -429,17 +449,17 @@ export default function AssistantSheet({
                     Kalan: {userContentState.aiTokensLeft}
                   </Text>
                 )}
-              <TouchableOpacity onPress={sendMessage} style={styles.sendBtn}>
+              <TouchableOpacity onPress={sendMessage} style={[styles.sendBtn, { backgroundColor: theme.success }]}>
                 <IconSymbol
                   family="Ionicons"
                   name={userContentState.aiTokensLeft <= 0 ? "play" : "send"}
                   size={20}
-                  color="#ffffffff"
+                  color={theme.text.level1}
                 />
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -450,8 +470,8 @@ const styles = StyleSheet.create({
   sheet: {
     position: "absolute",
     bottom: 0,
-    right: 0,
     left: 0,
+    right: 0,
     margin: 10,
     borderRadius: 23,
     overflow: "hidden",
@@ -492,7 +512,6 @@ const styles = StyleSheet.create({
   inputRow: {
     borderRadius: 25,
     flexDirection: "row",
-    backgroundColor: "#1e293ba1",
     alignItems: "center",
   },
   input: {
@@ -500,7 +519,6 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 30,
     paddingHorizontal: 16,
-    color: "#fff",
   },
   sendBtn: {
     width: 80,

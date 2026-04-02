@@ -3,6 +3,7 @@ import { useQuran } from "@/context/QuranContext";
 import { useSettings } from "@/context/SettingsContext";
 import quranPages from "@/json/QuranByPages.json";
 import quranInfo from "@/json/QuranInfo.json";
+import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import React, { useCallback, useRef, useState } from "react";
@@ -27,6 +28,7 @@ const FullMushaf = () => {
   const { savedPage, isLoaded, setCurrentPage, currentPage, loadSavedPage } =
     useQuran();
   const { settingsState: settings } = useSettings(); // settings.language için
+  const theme = useTheme();
 
   const flatListRef = useRef<FlatList>(null);
 
@@ -127,15 +129,19 @@ const FullMushaf = () => {
 
                 return (
                   <View key={suraName} style={{ marginBottom: 15 }}>
-                    <View style={styles.surahHeaderContainer}>
-                      <View style={styles.surahHeader}>
-                        <Text style={styles.surahHeaderText}>
+                    <View style={[styles.surahHeaderContainer, { backgroundColor: theme.ui.level1 }]}>
+                      <View style={[styles.surahHeader, { backgroundColor: `${theme.ui.level3}80`, borderColor: theme.accent }]}>
+                        <Text
+                          allowFontScaling={false}
+                          style={[styles.surahHeaderText, { color: theme.accent }]}
+                        >
                           {localizedSuraName}
                         </Text>
                       </View>
                     </View>
 
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.mushafContainer,
                         { lineHeight: fontSize * 2.5 },
@@ -145,10 +151,11 @@ const FullMushaf = () => {
                         if (ayah.index === 0) {
                           return (
                             <Text
+                              allowFontScaling={false}
                               key={`bismillah-${suraName}`}
                               style={[
                                 styles.bismillahText,
-                                { fontSize: fontSize * 0.8 },
+                                { fontSize: fontSize * 0.8, color: theme.accent },
                               ]}
                             >
                               {ayah.text}
@@ -158,19 +165,24 @@ const FullMushaf = () => {
                         }
 
                         return (
-                          <Text key={`${suraName}-${ayah.index}`}>
+                          <Text
+                            allowFontScaling={false}
+                            key={`${suraName}-${ayah.index}`}
+                          >
                             <Text
+                              allowFontScaling={false}
                               style={[
                                 styles.arabicText,
-                                { fontSize: fontSize },
+                                { fontSize: fontSize, color: theme.text.level1 },
                               ]}
                             >
                               {ayah.text}
                             </Text>
                             <Text
+                              allowFontScaling={false}
                               style={[
                                 styles.ayahStop,
-                                { fontSize: fontSize * 0.75 },
+                                { fontSize: fontSize * 0.75, color: theme.warning },
                               ]}
                             >
                               {" "}
@@ -197,38 +209,38 @@ const FullMushaf = () => {
       <SafeAreaView
         style={{
           flex: 1,
-          backgroundColor: "#0F172A",
+          backgroundColor: theme.ui.level1,
           justifyContent: "center",
           alignItems: "center",
         }}
       >
-        <ActivityIndicator size="large" color="#10b981" />
+        <ActivityIndicator size="large" color={theme.accent} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       {/* HEADER */}
-      <View style={styles.header}>
+      <View style={[styles.header, { borderBottomColor: theme.ui.level3 }]}>
         <TouchableOpacity onPress={router.back}>
           <IconSymbol
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={28}
-            color="#7495e2"
+            color={theme.text.level2}
           />
         </TouchableOpacity>
 
         <View style={{ alignItems: "center" }}>
-          <Text style={styles.headerTitle}>
+          <Text allowFontScaling={false} style={[styles.headerTitle, { color: theme.accent }]}>
             {settings.language === "en"
               ? "Holy Quran"
               : settings.language === "ar"
                 ? "القرآن الكريم"
                 : "Kur'an-ı Kerim"}
           </Text>
-          <Text style={styles.headerSubtitle}>
+          <Text allowFontScaling={false} style={[styles.headerSubtitle, { color: theme.text.level4 }]}>
             {settings.language === "en"
               ? "Page"
               : settings.language === "ar"
@@ -242,52 +254,58 @@ const FullMushaf = () => {
           name="book-open-page-variant"
           family="MaterialCommunityIcons"
           size={24}
-          color="#7495e2"
+          color={theme.accent}
         />
       </View>
       {/* ALT KONTROL ÇUBUĞU */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
         <TouchableOpacity
-          style={styles.bottomBtn}
+          style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]}
           onPress={() => setFontSize((f) => Math.max(16, f - 2))}
         >
           <IconSymbol
             family="MaterialCommunityIcons"
             name="format-font-size-decrease"
             size={22}
-            color="#7495e2"
+            color={theme.text.level1}
           />
         </TouchableOpacity>
-        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "400" }}>
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.text.level1, fontSize: 20, fontWeight: "400" }}
+        >
           {fontSize}
         </Text>
         <TouchableOpacity
-          style={styles.bottomBtn}
+          style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]}
           onPress={() => setFontSize((f) => Math.min(48, f + 2))}
         >
           <IconSymbol
             family="MaterialCommunityIcons"
             name="format-font-size-increase"
             size={22}
-            color="#7495e2"
+            color={theme.text.level1}
           />
         </TouchableOpacity>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: theme.ui.level4 }]} />
 
-        <TouchableOpacity style={styles.bottomBtn} onPress={handleSaveBookmark}>
+        <TouchableOpacity style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]} onPress={handleSaveBookmark}>
           <IconSymbol
             family="Ionicons"
             name="bookmark-outline"
             size={22}
-            color="#10b981"
+            color={theme.success}
           />
         </TouchableOpacity>
-        <Text style={{ color: "#fff", fontSize: 20, fontWeight: "400" }}>
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.text.level1, fontSize: 20, fontWeight: "400" }}
+        >
           {savedPage !== null ? savedPage : "N/A"}
         </Text>
 
-        <TouchableOpacity style={styles.bottomBtn} onPress={handleGoToBookmark}>
+        <TouchableOpacity style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]} onPress={handleGoToBookmark}>
           <IconSymbol
             family="Ionicons"
             name={
@@ -300,21 +318,21 @@ const FullMushaf = () => {
                 : "bookmarks-outline"
             }
             size={22}
-            color="#10b981"
+            color={theme.success}
           />
         </TouchableOpacity>
 
-        <View style={styles.divider} />
+        <View style={[styles.divider, { backgroundColor: theme.ui.level4 }]} />
 
         <TouchableOpacity
-          style={styles.bottomBtn}
+          style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]}
           onPress={() => setIsJumpModalVisible(true)}
         >
           <IconSymbol
             family="Ionicons"
             name="search"
             size={22}
-            color="#f59e0b"
+            color={theme.warning}
           />
         </TouchableOpacity>
       </View>
@@ -349,31 +367,42 @@ const FullMushaf = () => {
         animationType="fade"
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Sayfaya Git</Text>
+          <View style={[styles.modalContent, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
+            <Text allowFontScaling={false} style={[styles.modalTitle, { color: theme.text.level1 }]}>
+              Sayfaya Git
+            </Text>
             <TextInput
-              style={styles.modalInput}
+              allowFontScaling={false}
+              style={[styles.modalInput, { backgroundColor: theme.ui.level3, color: theme.text.level1, borderColor: theme.accent }]}
               keyboardType="number-pad"
               placeholder="1 ile 604 arası..."
-              placeholderTextColor="#64748b"
+              placeholderTextColor={theme.text.level5}
               value={jumpPageInput}
               onChangeText={setJumpPageInput}
               autoFocus
             />
             <View style={styles.modalButtons}>
               <TouchableOpacity
-                style={styles.modalBtnCancel}
+                style={[styles.modalBtnCancel, { backgroundColor: `${theme.error}20`, borderColor: theme.error }]}
                 onPress={() => setIsJumpModalVisible(false)}
               >
-                <Text style={{ color: "#ef4444", fontWeight: "bold" }}>
+                <Text
+                  allowFontScaling={false}
+                  style={{ color: theme.error, fontWeight: "bold" }}
+                >
                   İptal
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.modalBtnGo}
+                style={[styles.modalBtnGo, { backgroundColor: theme.success }]}
                 onPress={handleJumpToPage}
               >
-                <Text style={{ color: "#fff", fontWeight: "bold" }}>Git</Text>
+                <Text
+                  allowFontScaling={false}
+                  style={{ color: "#fff", fontWeight: "bold" }}
+                >
+                  Git
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -394,24 +423,14 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
     marginBottom: 5,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E293B",
   },
-  headerTitle: { fontSize: 22, fontWeight: "bold", color: "#ffed93" },
-  headerSubtitle: { fontSize: 14, color: "#94A3B8" },
+  headerTitle: { fontSize: 22, fontWeight: "bold" },
+  headerSubtitle: { fontSize: 14 },
 
   pageContainer: {
     flex: 1,
-    backgroundColor: "#1e293b",
     paddingVertical: 10,
     paddingHorizontal: 15,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: "#334155",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-    elevation: 4,
   },
   mushafContainer: {
     textAlign: "justify",
@@ -420,10 +439,8 @@ const styles = StyleSheet.create({
   arabicText: {
     fontWeight: "bold",
     lineHeight: 50,
-    color: "#ffed93",
   },
   ayahStop: {
-    color: "#f59e0b",
     fontWeight: "bold",
   },
   surahHeaderContainer: {
@@ -433,22 +450,18 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   surahHeader: {
-    backgroundColor: "#03a8f44b",
     paddingVertical: 3,
     paddingHorizontal: 9,
     borderRadius: 15,
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#50c7ff",
   },
   surahHeaderText: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#50c7ff",
   },
   bismillahText: {
     fontWeight: "bold",
-    color: "#ffed93",
     textAlign: "center",
     width: "100%",
   },
@@ -460,20 +473,16 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#334155",
-    backgroundColor: "#1e293b",
     paddingVertical: 6,
     paddingHorizontal: 5,
   },
   bottomBtn: {
     padding: 5,
-    backgroundColor: "#0f172a",
     borderRadius: 12,
   },
   divider: {
     width: 1,
     height: 30,
-    backgroundColor: "#334155",
   },
 
   modalOverlay: {
@@ -484,29 +493,23 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: "80%",
-    backgroundColor: "#1e293b",
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#334155",
     alignItems: "center",
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#fff",
     marginBottom: 15,
   },
   modalInput: {
     width: "100%",
-    backgroundColor: "#0f172a",
-    color: "#fff",
     fontSize: 20,
     textAlign: "center",
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#7495e2",
     marginBottom: 20,
   },
   modalButtons: {
@@ -519,16 +522,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     alignItems: "center",
-    backgroundColor: "#ef444420",
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#ef4444",
   },
   modalBtnGo: {
     flex: 1,
     paddingVertical: 12,
     alignItems: "center",
-    backgroundColor: "#10b981",
     borderRadius: 10,
   },
 });

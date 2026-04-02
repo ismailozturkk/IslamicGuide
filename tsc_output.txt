@@ -1,0 +1,107 @@
+app/(auth)/RegisterScreen.tsx(243,39): error TS2554: Expected 0 arguments, but got 2.
+app/(tabs)/_layout.tsx(15,26): error TS7006: Parameter 'focused' implicitly has an 'any' type.
+app/(tabs)/_layout.tsx(15,35): error TS7006: Parameter 'color' implicitly has an 'any' type.
+app/(tabs)/_layout.tsx(15,42): error TS7006: Parameter 'family' implicitly has an 'any' type.
+app/(tabs)/_layout.tsx(15,50): error TS7006: Parameter 'name' implicitly has an 'any' type.
+app/(tabs)/_layout.tsx(15,56): error TS7006: Parameter 'label' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(79,22): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'SetStateAction<null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<null>'.
+app/(tabs)/ComunityScreen.tsx(86,38): error TS7006: Parameter 'userId' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(91,22): error TS2345: Argument of type 'any[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type 'any[]' is not assignable to type 'never[]'.
+    Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(94,40): error TS7006: Parameter 'userId' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(99,24): error TS2345: Argument of type 'any[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type 'any[]' is not assignable to type 'never[]'.
+    Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(116,19): error TS2345: Argument of type 'any[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type 'any[]' is not assignable to type 'never[]'.
+    Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(171,28): error TS7006: Parameter 'item' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(179,29): error TS7006: Parameter 'requestId' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(184,25): error TS2322: Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(184,43): error TS2322: Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(192,30): error TS7006: Parameter 'id' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(212,27): error TS7006: Parameter 'item' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(213,50): error TS2345: Argument of type 'any' is not assignable to parameter of type 'never'.
+app/(tabs)/ComunityScreen.tsx(226,33): error TS2322: Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(226,53): error TS2322: Type 'any' is not assignable to type 'never'.
+app/(tabs)/ComunityScreen.tsx(237,25): error TS7031: Binding element 'item' implicitly has an 'any' type.
+app/(tabs)/ComunityScreen.tsx(239,46): error TS2345: Argument of type 'any' is not assignable to parameter of type 'never'.
+app/_layout.tsx(19,15): error TS7031: Binding element 'text1' implicitly has an 'any' type.
+app/_layout.tsx(19,22): error TS7031: Binding element 'props' implicitly has an 'any' type.
+app/_layout.tsx(26,17): error TS7031: Binding element 'text1' implicitly has an 'any' type.
+app/_layout.tsx(26,24): error TS7031: Binding element 'props' implicitly has an 'any' type.
+app/_layout.tsx(33,17): error TS7031: Binding element 'text1' implicitly has an 'any' type.
+app/_layout.tsx(33,24): error TS7031: Binding element 'props' implicitly has an 'any' type.
+app/_layout.tsx(48,18): error TS2345: Argument of type 'Session | null' is not assignable to parameter of type 'SetStateAction<null>'.
+  Type 'Session' is not assignable to type 'SetStateAction<null>'.
+    Type 'Session' provides no match for the signature '(prevState: null): null'.
+app/_layout.tsx(57,20): error TS2345: Argument of type 'Session | null' is not assignable to parameter of type 'SetStateAction<null>'.
+  Type 'Session' is not assignable to type 'SetStateAction<null>'.
+    Type 'Session' provides no match for the signature '(prevState: null): null'.
+app/_layout.tsx(95,36): error TS2322: Type '{ error: ({ text1, props }: { text1: any; props: any; }) => Element; warning: ({ text1, props }: { text1: any; props: any; }) => Element; success: ({ text1, props }: { text1: any; props: any; }) => Element; }' is not assignable to type 'ToastConfig'.
+  Property 'error' is incompatible with index signature.
+    Type '({ text1, props }: { text1: any; props: any; }) => Element' is not assignable to type '(params: ToastConfigParams<any>) => ReactNode'.
+      Types of parameters '__0' and 'params' are incompatible.
+        Type 'ToastConfigParams<any>' is not assignable to type '{ text1: any; props: any; }'.
+          Property 'text1' is optional in type 'ToastConfigParams<any>' but required in type '{ text1: any; props: any; }'.
+app/BottomSheet.tsx(13,24): error TS7031: Binding element 'visible' implicitly has an 'any' type.
+app/BottomSheet.tsx(13,33): error TS7031: Binding element 'onClose' implicitly has an 'any' type.
+app/BottomSheet.tsx(13,42): error TS7031: Binding element 'children' implicitly has an 'any' type.
+app/screens/Main/IslamicInformation/IslamicInformation.tsx(469,24): error TS2339: Property 'title' does not exist on type 'never'.
+app/screens/Main/IslamicInformation/IslamicInformation.tsx(482,24): error TS2339: Property 'arabic' does not exist on type 'never'.
+app/screens/Main/IslamicInformation/IslamicInformation.tsx(493,26): error TS2339: Property 'content' does not exist on type 'never'.
+app/screens/Main/ZekatFitreScreen/ZekatFitreScreen.tsx(140,27): error TS7006: Parameter 'val' implicitly has an 'any' type.
+app/screens/PrayerTimes.tsx(224,7): error TS2322: Type 'number' is not assignable to type 'Timeout'.
+app/screens/Profile/Favorites.tsx(90,16): error TS7006: Parameter 'a' implicitly has an 'any' type.
+app/screens/Profile/Favorites.tsx(119,8): error TS2769: No overload matches this call.
+  Overload 2 of 2, '(props: FlatListProps<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>, context: any): FlatList<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>', gave the following error.
+    Type '{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }[] | { id: string; isChatbot: boolean; data: any[]; }[]' is not assignable to type 'ArrayLike<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }> | null | undefined'.
+      Type '{ id: string; isChatbot: boolean; data: any[]; }[]' is not assignable to type 'ArrayLike<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>'.
+        'number' index signatures are incompatible.
+          Property 'suraIndex' is missing in type '{ id: string; isChatbot: boolean; data: any[]; }' but required in type '{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }'.
+  Overload 2 of 2, '(props: FlatListProps<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>, context: any): FlatList<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>', gave the following error.
+    Type '({ item }: ListRenderItemInfo<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>) => Element | undefined' is not assignable to type 'ListRenderItem<{ id: any; suraIndex: any; data: any[]; isChatbot: boolean; }>'.
+      Type 'Element | undefined' is not assignable to type 'ReactElement<unknown, string | JSXElementConstructor<any>> | null'.
+        Type 'undefined' is not assignable to type 'ReactElement<unknown, string | JSXElementConstructor<any>> | null'.
+app/screens/Quran/Juz/Juz.tsx(97,18): error TS2345: Argument of type '({ translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah: string; } | { translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah?: undefined; })[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type '({ translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah: string; } | { translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah?: undefined; })[]' is not assignable to type 'never[]'.
+    Type '{ translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah: string; } | { translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah?: undefined; }' is not assignable to type 'never'.
+      Type '{ translation: any; transliteration: any; suraIndex: number; suraName: string; index: string; text: string; bismillah: string; }' is not assignable to type 'never'.
+app/screens/Quran/Juz/Juz.tsx(100,18): error TS2345: Argument of type '({ suraIndex: number; suraName: string; index: string; text: string; bismillah: string; } | { suraIndex: number; suraName: string; index: string; text: string; bismillah?: undefined; })[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type '({ suraIndex: number; suraName: string; index: string; text: string; bismillah: string; } | { suraIndex: number; suraName: string; index: string; text: string; bismillah?: undefined; })[]' is not assignable to type 'never[]'.
+    Type '{ suraIndex: number; suraName: string; index: string; text: string; bismillah: string; } | { suraIndex: number; suraName: string; index: string; text: string; bismillah?: undefined; }' is not assignable to type 'never'.
+      Type '{ suraIndex: number; suraName: string; index: string; text: string; bismillah: string; }' is not assignable to type 'never'.
+app/screens/Quran/Juz/Juz.tsx(113,25): error TS2339: Property 'index' does not exist on type 'never'.
+app/screens/Quran/Juz/Juz.tsx(127,33): error TS7006: Parameter 'ayahItem' implicitly has an 'any' type.
+app/screens/Quran/Juz/Juz.tsx(274,18): error TS7006: Parameter 'a' implicitly has an 'any' type.
+app/screens/Quran/Juz/Juz.tsx(288,45): error TS2339: Property 'suraIndex' does not exist on type 'never'.
+app/screens/Quran/Sura/Sura.tsx(96,18): error TS2345: Argument of type '({ translation: any; transliteration: any; index: string; text: string; bismillah: string; } | { translation: any; transliteration: any; index: string; text: string; bismillah?: undefined; })[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type '({ translation: any; transliteration: any; index: string; text: string; bismillah: string; } | { translation: any; transliteration: any; index: string; text: string; bismillah?: undefined; })[]' is not assignable to type 'never[]'.
+    Type '{ translation: any; transliteration: any; index: string; text: string; bismillah: string; } | { translation: any; transliteration: any; index: string; text: string; bismillah?: undefined; }' is not assignable to type 'never'.
+      Type '{ translation: any; transliteration: any; index: string; text: string; bismillah: string; }' is not assignable to type 'never'.
+app/screens/Quran/Sura/Sura.tsx(100,11): error TS18046: 'error' is of type 'unknown'.
+app/screens/Quran/Sura/Sura.tsx(102,18): error TS2345: Argument of type '({ index: string; text: string; bismillah: string; } | { index: string; text: string; bismillah?: undefined; })[]' is not assignable to parameter of type 'SetStateAction<never[]>'.
+  Type '({ index: string; text: string; bismillah: string; } | { index: string; text: string; bismillah?: undefined; })[]' is not assignable to type 'never[]'.
+    Type '{ index: string; text: string; bismillah: string; } | { index: string; text: string; bismillah?: undefined; }' is not assignable to type 'never'.
+      Type '{ index: string; text: string; bismillah: string; }' is not assignable to type 'never'.
+app/screens/Quran/Sura/Sura.tsx(114,25): error TS2339: Property 'index' does not exist on type 'never'.
+app/screens/Quran/Sura/Sura.tsx(142,43): error TS2339: Property 'index' does not exist on type 'never'.
+app/screens/Quran/Sura/Sura.tsx(146,30): error TS2339: Property 'index' does not exist on type 'never'.
+app/screens/Quran/Sura/Sura.tsx(148,13): error TS2339: Property 'translation' does not exist on type 'never'.
+app/screens/Quran/Sura/Sura.tsx(153,33): error TS7006: Parameter 'ayahItem' implicitly has an 'any' type.
+app/screens/Quran/Sura/Sura.tsx(339,18): error TS7006: Parameter 'a' implicitly has an 'any' type.
+app/screens/Quran/Sura/SuraListView.tsx(46,26): error TS7006: Parameter 'text' implicitly has an 'any' type.
+components/EsmaItem.tsx(4,21): error TS7031: Binding element 'item' implicitly has an 'any' type.
+components/EsmaItem.tsx(4,27): error TS7031: Binding element 'playAudio' implicitly has an 'any' type.
+components/SwitchToggle.tsx(4,60): error TS7031: Binding element 'onPress' implicitly has an 'any' type.
+lib/gemini.ts(5,38): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+services/SupabaseService.tsx(5,38): error TS7006: Parameter 'userId' implicitly has an 'any' type.
+services/SupabaseService.tsx(5,46): error TS7006: Parameter 'itemType' implicitly has an 'any' type.
+services/SupabaseService.tsx(5,56): error TS7006: Parameter 'itemId' implicitly has an 'any' type.
+services/SupabaseService.tsx(5,64): error TS7006: Parameter 'contentData' implicitly has an 'any' type.
+services/SupabaseService.tsx(37,39): error TS7006: Parameter 'userId' implicitly has an 'any' type.
+services/SupabaseService.tsx(57,41): error TS7006: Parameter 'userId' implicitly has an 'any' type.
+services/SupabaseService.tsx(57,49): error TS7006: Parameter 'suraIndex' implicitly has an 'any' type.

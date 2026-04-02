@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Checkbox } from "expo-checkbox";
 import { router } from "expo-router";
 import LottieView from "lottie-react-native";
+import { useTheme } from "@/hooks/useTheme";
 import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
@@ -16,6 +17,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 
 const LoginScreen = () => {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -142,7 +145,7 @@ const LoginScreen = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 as any }}>
       <View
         style={{
           flex: 1,
@@ -152,30 +155,36 @@ const LoginScreen = () => {
       >
         <RamadanPattern />
 
-        <Text style={{ color: "#3e5791", fontSize: 48, fontWeight: "bold" }}>
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.accent, fontSize: 48, fontWeight: "bold" }}
+        >
           Giriş Ekranı
         </Text>
         {isChecked && (
           <TextInput
+            allowFontScaling={false}
             style={styles.textInput}
             placeholder="Kullanıcı İsmi"
-            placeholderTextColor={"#3e5791"}
+            placeholderTextColor={theme.accent}
             value={username}
             onChangeText={setUsername}
           />
         )}
         <TextInput
+          allowFontScaling={false}
           style={styles.textInput}
           placeholder="Kullanıcı E-posta"
-          placeholderTextColor={"#3e5791"}
+          placeholderTextColor={theme.accent}
           textContentType="emailAddress"
           value={email}
           onChangeText={setEmail}
         />
         <TextInput
+          allowFontScaling={false}
           style={styles.textInput}
           placeholder="Şifre"
-          placeholderTextColor={"#3e5791"}
+          placeholderTextColor={theme.accent}
           secureTextEntry // Şifrenin görünmemesi için
           value={password}
           onChangeText={setPassword}
@@ -193,9 +202,14 @@ const LoginScreen = () => {
             style={{ margin: 8, borderRadius: 8 }}
             value={isChecked}
             onValueChange={handleCheckboxChange}
-            color={isChecked ? "#3e5791" : undefined}
+            color={isChecked ? theme.accent : undefined}
           />
-          <Text style={{ color: "#3e5791", fontSize: 16 }}>Beni hatırla</Text>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.accent, fontSize: 16 }}
+          >
+            Beni hatırla
+          </Text>
         </View>
         <TouchableOpacity
           style={[styles.button, { overflow: "hidden" }]}
@@ -213,14 +227,18 @@ const LoginScreen = () => {
             />
           ) : (
             <Text
-              style={{ color: "#3e5791", fontSize: 18, fontWeight: "bold" }}
+              allowFontScaling={false}
+              style={{ color: theme.accent, fontSize: 18, fontWeight: "bold" }}
             >
               Giriş Yap
             </Text>
           )}
         </TouchableOpacity>
         <TouchableOpacity style={styles.button} onPress={handleRegister}>
-          <Text style={{ color: "#3e5791", fontSize: 18, fontWeight: "bold" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.accent, fontSize: 18, fontWeight: "bold" }}
+          >
             Kayıt Ol
           </Text>
         </TouchableOpacity>
@@ -231,17 +249,17 @@ const LoginScreen = () => {
 
 export default LoginScreen;
 
-const styles = StyleSheet.create({
+const getStyles = (theme: any) => StyleSheet.create({
   textInput: {
     width: 300,
     borderWidth: 1,
-    borderColor: "#3e5791",
+    borderColor: theme.accent as any,
     borderRadius: 12,
     marginTop: 15,
     paddingVertical: 10,
     paddingHorizontal: 10,
-    color: "#ffffff",
-    backgroundColor: "#1d2c4e",
+    color: theme.text.level1,
+    backgroundColor: theme.ui.level3 as any,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -252,7 +270,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   button: {
-    backgroundColor: "#1d2c4e",
+    backgroundColor: theme.ui.level3 as any,
     width: 300,
     height: 40,
     justifyContent: "center",

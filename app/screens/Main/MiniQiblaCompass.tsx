@@ -1,9 +1,8 @@
 import { Feather, FontAwesome6, Octicons } from "@expo/vector-icons";
 import { Magnetometer } from "expo-sensors";
-import React, { memo, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
-  Easing,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,20 +11,17 @@ import {
 import { useWorship } from "../../../context/WorshipContext";
 
 interface MiniCompassProps {
-  size?: number; // Varsayılan 100
-  color?: string; // İkon rengi (Kıble oku)
+  size?: number;
+  color?: string;
 }
 
-// Performans için çizgileri memoize ediyoruz
 const MiniCompassTicks = memo(
   ({ size, isAligned }: { size: number; isAligned: boolean }) => {
-    // Mini pusula için 60 çizgi (her 6 derece) yeterli ve çok daha performanslıdır
     return (
       <>
         {Array.from({ length: 60 }).map((_, i) => {
           const angle = (360 / 60) * i;
           const isMajor = i % 5 === 0;
-
           return (
             <View
               key={i}
@@ -53,21 +49,22 @@ const MiniQiblaCompass = ({
 }: MiniCompassProps) => {
   const { worshipState } = useWorship();
   const [subscription, setSubscription] = useState<any>(null);
-  const [deviceHeading, setDeviceHeading] = useState(0);
 
-  // Görsel render için state
+  // ✅ deviceHeading artık ref'te tutuluyor, display için ayrı state
+  const [displayHeading, setDisplayHeading] = useState(0);
   const [isAligned, setIsAligned] = useState(false);
 
-  // --- REFS (Listener içinde güncel değerlere erişmek için) ---
-  const isAlignedRef = useRef(false); // Hizalama durumunu ref ile takip et
-  const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0); // Kıble açısını ref ile takip et
-  // Animasyon değerleri
+  const isAlignedRef = useRef(false);
+  const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0);
   const compassAnim = useRef(new Animated.Value(0)).current;
   const smoothedAngle = useRef(0);
   const lastTargetValue = useRef(0);
   const headingRef = useRef(0);
+  const animationRef = useRef<any>(null); // ✅ Animasyon referansı
 
-  // Settings değiştiğinde ref'i güncelle (Listener her zaman güncel açıyı görsün)
+  // ✅ Heading display'i throttle etmek için
+  const lastHeadingUpdateRef = useRef(0);
+
   useEffect(() => {
     qiblaAngleRef.current = worshipState.qiblaAngle || 0;
   }, [worshipState.qiblaAngle]);
@@ -78,6 +75,7 @@ const MiniQiblaCompass = ({
   }, []);
 
   const _subscribe = () => {
+    // ✅ Update interval'i biraz artır — 100ms yeterli, 50ms fazla
     Magnetometer.setUpdateInterval(100);
     setSubscription(Magnetometer.addListener(_handleMagnetometerData));
   };
@@ -88,71 +86,65 @@ const MiniQiblaCompass = ({
   };
 
   const _handleMagnetometerData = (data: any) => {
-    // 1. Ham açıyı hesapla
     let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
     angle = (360 - angle) % 360;
 
-    // --- Low-Pass Filter (Yumuşatma) ---
-    const alpha = 0.1;
+    // Low-pass filter
+    const alpha = 0.15; // ✅ Biraz artırıldı — daha responsive
     let diff = angle - smoothedAngle.current;
-
     if (diff > 180) diff -= 360;
     if (diff < -180) diff += 360;
-
     smoothedAngle.current = smoothedAngle.current + alpha * diff;
-
     if (smoothedAngle.current >= 360) smoothedAngle.current -= 360;
     if (smoothedAngle.current < 0) smoothedAngle.current += 360;
 
-    // --- HİZALAMA KONTROLÜ ---
-    // Ref'ten güncel kıble açısını al
+    // Hizalama kontrolü
     const qibla = qiblaAngleRef.current;
-
-    // Şu anki yön (smoothedAngle) ile Kıble açısı arasındaki fark
     let alignmentDiff = Math.abs(smoothedAngle.current - qibla);
-    // 360 derece döngüsü için fark düzeltmesi
     if (alignmentDiff > 180) alignmentDiff = 360 - alignmentDiff;
-
-    // Tolerans (5 derece)
     const isAlignedNow = alignmentDiff < 5;
 
-    // Ref kontrolü: Eğer durum DEĞİŞTİYSE güncelle
-    // (Burası closure sorununu çözer: ref her zaman günceldir)
     if (isAlignedNow !== isAlignedRef.current) {
       isAlignedRef.current = isAlignedNow;
-      setIsAligned(isAlignedNow); // Render tetikler
+      setIsAligned(isAlignedNow);
     }
 
-    // Performans için sadece tam sayı değiştiğinde state güncelle
-    const roundedHeading = Math.round(smoothedAngle.current);
-    if (roundedHeading !== headingRef.current) {
-      headingRef.current = roundedHeading;
-      setDeviceHeading(smoothedAngle.current);
+    // ✅ Heading display'i 200ms'de bir güncelle (animasyonu etkilemez)
+    const now = Date.now();
+    if (now - lastHeadingUpdateRef.current > 200) {
+      lastHeadingUpdateRef.current = now;
+      setDisplayHeading(smoothedAngle.current);
     }
 
-    // --- EN KISA YOL ANİMASYONU ---
+    // En kısa yol animasyonu
     let targetRotation = -smoothedAngle.current;
     let rotationDiff = targetRotation - (lastTargetValue.current % 360);
     if (rotationDiff > 180) rotationDiff -= 360;
     if (rotationDiff < -180) rotationDiff += 360;
     lastTargetValue.current += rotationDiff;
 
-    // Animasyonu güncelle
-    Animated.timing(compassAnim, {
+    // ✅ Önceki animasyonu iptal et, yenisini başlat
+    if (animationRef.current) {
+      animationRef.current.stop();
+    }
+
+    // ✅ spring yerine timing — ama stop/start ile düzgün yönetilmiş
+    animationRef.current = Animated.timing(compassAnim, {
       toValue: lastTargetValue.current,
-      duration: 100,
-      easing: Easing.linear,
-      useNativeDriver: true, // Native driver performans için true olmalı
-    }).start();
+      duration: 150, // ✅ Biraz uzatıldı — daha smooth
+      useNativeDriver: true,
+    });
+    animationRef.current.start();
   };
 
-  const handleRecalibrate = () => {
+  const handleRecalibrate = useCallback(() => {
+    if (animationRef.current) animationRef.current.stop();
     _unsubscribe();
     smoothedAngle.current = 0;
     lastTargetValue.current = 0;
     compassAnim.setValue(0);
     _subscribe();
-  };
+  }, []);
 
   const qiblaAngle = worshipState.qiblaAngle || 0;
   const hasData = worshipState.qiblaAngle !== undefined;
@@ -169,34 +161,20 @@ const MiniQiblaCompass = ({
   };
 
   const qiblaArrowStyle = {
-    transform: [{ rotate: `${worshipState.qiblaAngle}deg` }],
+    transform: [{ rotate: `${qiblaAngle}deg` }],
   };
 
-  // Çerçeve rengi: Hizalandıysa Yeşil, Veri yoksa Kırmızı, Normalse Gri
-  const borderColor = !hasData
-    ? "#ef4444"
-    : isAligned
-      ? "#2ce6a8" // Hizalandı (Yeşil)
-      : "#334155"; // Normal (Gri)
-  const backgroundColor = !hasData
-    ? "#334155"
-    : isAligned
-      ? "#2ce6a852" // Hizalandı (Yeşil)
-      : "#334155"; // Normal (Gri)
+  const borderColor = "#334155";
+  const backgroundColor = isAligned ? "#2ce6a831" : "#334155";
 
   return (
     <View style={[styles.container, { width: size, height: size }]}>
       <Animated.View
         style={[styles.compassCard, { width: size, height: size }, rotateStyle]}
       >
-        {/* Dış Çember (Rengi duruma göre değişir) */}
-        <View
-          style={[
-            styles.borderRing,
-            { backgroundColor: backgroundColor, borderColor: borderColor },
-          ]}
-        >
+        <View style={[styles.borderRing, { backgroundColor, borderColor }]}>
           <Text
+            allowFontScaling={false}
             style={[
               styles.directionText,
               { top: 3, color: isAligned ? "#2ce6a8" : "#f87171" },
@@ -205,6 +183,7 @@ const MiniQiblaCompass = ({
             N
           </Text>
           <Text
+            allowFontScaling={false}
             style={[
               styles.directionText,
               { bottom: 3, color: isAligned ? "#2ce6a8" : "#94a3b8" },
@@ -213,6 +192,7 @@ const MiniQiblaCompass = ({
             S
           </Text>
           <Text
+            allowFontScaling={false}
             style={[
               styles.directionText,
               { right: 3, color: isAligned ? "#2ce6a8" : "#94a3b8" },
@@ -221,6 +201,7 @@ const MiniQiblaCompass = ({
             E
           </Text>
           <Text
+            allowFontScaling={false}
             style={[
               styles.directionText,
               { left: 3, color: isAligned ? "#2ce6a8" : "#94a3b8" },
@@ -235,26 +216,24 @@ const MiniQiblaCompass = ({
 
           {hasData && (
             <View style={[styles.qiblaPointerContainer, qiblaArrowStyle]}>
-              <View style={{ marginTop: 0 }}>
-                <Octicons
-                  name="arrow-up"
-                  size={18}
-                  color={isAligned ? "#2ce6a8" : "#fbbf24"}
-                />
-              </View>
+              <Octicons
+                name="arrow-up"
+                size={18}
+                color={isAligned ? "#2ce6a8" : "#fbbf24"}
+              />
             </View>
           )}
         </View>
       </Animated.View>
 
       <View style={styles.fixedIndicatorContainer}>
-        {/* Hizalanınca üstteki çentiği de yeşil yapalım */}
         <FontAwesome6
           name="kaaba"
           size={14}
           color={isAligned ? "#10b981" : "#fbbf24"}
         />
       </View>
+
       <View
         style={{
           flexDirection: "row",
@@ -264,35 +243,15 @@ const MiniQiblaCompass = ({
           alignItems: "center",
         }}
       >
-        <Text
-          style={{
-            color: "white",
-            borderWidth: 1,
-            borderColor: "#334155",
-            paddingHorizontal: 6,
-            paddingVertical: 2,
-            borderRadius: 12,
-            fontSize: 12,
-          }}
-        >
-          {deviceHeading.toFixed(1)}°
+        <Text allowFontScaling={false} style={styles.headingText}>
+          {displayHeading.toFixed(1)}°
         </Text>
         <Octicons
           name="arrow-right"
           size={14}
           color={isAligned ? "#10b981" : color}
         />
-        <Text
-          style={{
-            color: "white",
-            borderWidth: 1,
-            borderColor: "#334155",
-            paddingHorizontal: 6,
-            paddingVertical: 2,
-            borderRadius: 12,
-            fontSize: 12,
-          }}
-        >
+        <Text allowFontScaling={false} style={styles.headingText}>
           {worshipState.qiblaAngle?.toFixed(1)}°
         </Text>
         <TouchableOpacity onPress={handleRecalibrate} style={{ marginLeft: 5 }}>
@@ -300,7 +259,11 @@ const MiniQiblaCompass = ({
         </TouchableOpacity>
       </View>
 
-      {!hasData && <Text style={styles.noDataText}>Veri Yok</Text>}
+      {!hasData && (
+        <Text allowFontScaling={false} style={styles.noDataText}>
+          Veri Yok
+        </Text>
+      )}
     </View>
   );
 };
@@ -357,14 +320,14 @@ const styles = StyleSheet.create({
     zIndex: 10,
     alignItems: "center",
   },
-  fixedIndicator: {
-    width: 4,
-    height: 12,
-    borderRadius: 2,
-    shadowColor: "#fff",
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-    elevation: 5,
+  headingText: {
+    color: "white",
+    borderWidth: 1,
+    borderColor: "#334155",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 12,
+    fontSize: 12,
   },
   noDataText: {
     position: "absolute",

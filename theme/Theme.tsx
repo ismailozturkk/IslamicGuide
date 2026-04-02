@@ -1,4 +1,4 @@
-export type ThemeType = "blue" | "black" | "green";
+export type ThemeType = "blue" | "black" | "green" | "gold" | "purple";
 
 export interface ThemePalette {
   ui: {
@@ -16,15 +16,15 @@ export interface ThemePalette {
     level5: string; // Çok silik metinler / İpucu metni
   };
   brand: {
-    cyan: string; // Sureler, Dil Rozeti, Esma Sayıları (#00f7ffff)
-    emerald: string; // Namaz Vakitleri, İlerleme Çubuğu (#41ffc0c5)
-    gold: string; // Arapça Metinler, Seri, Altın Vurgular (#ffc232)
-    purple: string; // Abdest, Kıble, Pusula Vurguları (#aca2ffff)
-    red: string; // Kur'an Rehberi, Hata/Çıkış Vurguları (#ff5e5eff)
-    green: string; // Hz. Muhammed'in Hayatı, Başarı (#68ff54ff)
+    cyan: string;   // Sureler, Dil Rozeti, Esma Sayıları
+    emerald: string; // Namaz Vakitleri, İlerleme Çubuğu
+    gold: string;   // Arapça Metinler, Seri, Altın Vurgular
+    purple: string; // Abdest, Kıble, Pusula Vurguları
+    red: string;    // Kur'an Rehberi, Hata/Çıkış Vurguları
+    green: string;  // Hz. Muhammed'in Hayatı, Başarı
   };
-  glass: string; // Kartlar için yarı saydam arka plan
-  accent: string; // Ana vurgu rengi (Butonlar, ikonlar)
+  glass: string;        // Kartlar için yarı saydam arka plan
+  accent: string;       // Ana vurgu rengi (Butonlar, ikonlar)
   secondaryAccent: string; // İkincil vurgu rengi
   error: string;
   success: string;
@@ -32,6 +32,7 @@ export interface ThemePalette {
 }
 
 export const Themes: Record<ThemeType, ThemePalette> = {
+  // ── 1. MAVİ — Varsayılan koyu lacivert tema ──────────────────────────────
   blue: {
     ui: {
       level1: "#0F172A", // Slate 900
@@ -62,6 +63,8 @@ export const Themes: Record<ThemeType, ThemePalette> = {
     success: "#10B981",
     warning: "#F59E0B",
   },
+
+  // ── 2. GECEYARİSİ — Saf siyah OLED tema ─────────────────────────────────
   black: {
     ui: {
       level1: "#000000", // Saf Siyah (OLED)
@@ -86,12 +89,14 @@ export const Themes: Record<ThemeType, ThemePalette> = {
       green: "#4ADE80",
     },
     glass: "rgba(255, 255, 255, 0.05)",
-    accent: "#EAB308", // Altın Sarısı (Yellow 500)
+    accent: "#EAB308",       // Altın Sarısı (Yellow 500)
     secondaryAccent: "#CA8A04", // Dark Gold
     error: "#DC2626",
     success: "#16A34A",
     warning: "#EA580C",
   },
+
+  // ── 3. ZÜMRÜT — İslami yeşil tema ────────────────────────────────────────
   green: {
     ui: {
       level1: "#022C22", // Emerald 950
@@ -116,21 +121,83 @@ export const Themes: Record<ThemeType, ThemePalette> = {
       green: "#BBF7D0",
     },
     glass: "rgba(255, 255, 255, 0.1)",
-    accent: "#F59E0B", // Kehribar (Amber 500) - Yeşil ile çok uyumlu
+    accent: "#F59E0B",       // Kehribar (Amber 500)
     secondaryAccent: "#D97706", // Dark Amber
     error: "#991B1B",
+    success: "#059669",
+    warning: "#B45309",
+  },
+
+  // ── 4. ALTIN — Çöl Altını / Geleneksel İslami tema ───────────────────────
+  gold: {
+    ui: {
+      level1: "#1A1200", // Çok koyu kehribar
+      level2: "#271C00", // Koyu amber
+      level3: "#3B2A00", // Orta amber koyu
+      level4: "#5C4100", // Amber 900
+      level5: "#78580A", // Amber 800
+    },
+    text: {
+      level1: "#FFFBEB", // Amber 50
+      level2: "#FEF3C7", // Amber 100
+      level3: "#FDE68A", // Amber 200
+      level4: "#FCD34D", // Amber 300
+      level5: "#FBBF24", // Amber 400
+    },
+    brand: {
+      cyan: "#7DD3FC",   // Sky 300
+      emerald: "#6EE7B7", // Emerald 300
+      gold: "#F59E0B",   // Amber 500
+      purple: "#C4B5FD", // Violet 300
+      red: "#FCA5A5",    // Red 300
+      green: "#86EFAC",  // Green 300
+    },
+    glass: "rgba(245, 158, 11, 0.12)",
+    accent: "#F59E0B",       // Amber 500
+    secondaryAccent: "#D97706", // Amber 600
+    error: "#991B1B",
+    success: "#065F46",
+    warning: "#92400E",
+  },
+
+  // ── 5. MİSTİK MOR — Derin mor / gece teması ──────────────────────────────
+  purple: {
+    ui: {
+      level1: "#0D0720", // Çok koyu mor
+      level2: "#150D35", // Violet 950
+      level3: "#1E1250", // Violet 900
+      level4: "#2D1B69", // Violet 800
+      level5: "#3D2595", // Violet 700
+    },
+    text: {
+      level1: "#FAF5FF", // Violet 50
+      level2: "#F3E8FF", // Violet 100
+      level3: "#E9D5FF", // Violet 200
+      level4: "#D8B4FE", // Violet 300
+      level5: "#C084FC", // Violet 400
+    },
+    brand: {
+      cyan: "#67E8F9",   // Cyan 300
+      emerald: "#6EE7B7", // Emerald 300
+      gold: "#FDE68A",   // Amber 200
+      purple: "#A78BFA", // Violet 400
+      red: "#FCA5A5",    // Red 300
+      green: "#86EFAC",  // Green 300
+    },
+    glass: "rgba(167, 139, 250, 0.12)",
+    accent: "#A78BFA",       // Violet 400
+    secondaryAccent: "#7C3AED", // Violet 600
+    error: "#B91C1C",
     success: "#059669",
     warning: "#B45309",
   },
 };
 
 /**
- * Kullanım Örneği:
- *
- * const { settings } = useAppConfig();
- * const theme = Themes[settings.theme || 'blue'];
- *
- * <View style={{ backgroundColor: theme.ui.level1 }}>
- *   <Text style={{ color: theme.text.level1 }}>Başlık</Text>
- * </View>
+ * Kullanım:
+ *   import { useTheme } from "@/hooks/useTheme";
+ *   const theme = useTheme();
+ *   <View style={{ backgroundColor: theme.ui.level1 }}>
+ *     <Text style={{ color: theme.text.level1 }}>Başlık</Text>
+ *   </View>
  */

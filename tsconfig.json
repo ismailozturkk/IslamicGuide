@@ -11,7 +11,8 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    "database/supabase.js",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-, "database/supabase.js"  ]
+  ]
 }

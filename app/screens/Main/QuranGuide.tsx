@@ -1,5 +1,6 @@
 import IconSymbol from "@/components/IconSymbol";
 import { router } from "expo-router";
+import { useTheme } from "@/hooks/useTheme";
 import React from "react";
 import {
   FlatList,
@@ -11,9 +12,10 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import QuranProvision from "../QuranProvision.json";
 const QuranGuide = () => {
+  const theme = useTheme();
   const veri = QuranProvision;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 as any }}>
       <View
         style={{
           flexDirection: "row",
@@ -28,14 +30,20 @@ const QuranGuide = () => {
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={24}
-            color="#ffffffff"
+            color={theme.accent}
           />
         </TouchableOpacity>
         <View style={{ justifyContent: "center", alignItems: "center" }}>
-          <Text style={{ fontSize: 36, fontWeight: "bold", color: "white" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ fontSize: 36, fontWeight: "bold", color: theme.text.level1 }}
+          >
             Kur'an Rehberi
           </Text>
-          <Text style={{ fontSize: 14, fontWeight: "500", color: "white" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ fontSize: 14, fontWeight: "500", color: theme.text.level1 }}
+          >
             Ayetler
           </Text>
         </View>
@@ -43,7 +51,7 @@ const QuranGuide = () => {
           family="FontAwesome6"
           name="scale-balanced"
           size={24}
-          color="#ff5e5eff"
+          color={theme.accent}
         />
       </View>
       <FlatList
@@ -59,9 +67,9 @@ const QuranGuide = () => {
               paddingVertical: 10,
               borderRadius: 15,
 
-              backgroundColor: "#1e293b",
+              backgroundColor: theme.ui.level2 as any,
               borderWidth: 1,
-              borderColor: "#334155",
+              borderColor: theme.ui.level3 as any,
               shadowColor: "#000",
               shadowOffset: {
                 width: 0,
@@ -80,24 +88,29 @@ const QuranGuide = () => {
                 top: 0,
                 paddingVertical: 3,
                 paddingHorizontal: 6,
-                backgroundColor: "#113A3A",
+                backgroundColor: `${theme.success}33` as any,
                 borderRadius: 15,
               }}
             >
               <Text
+                allowFontScaling={false}
                 style={{
-                  color: "#34D399",
+                  color: theme.success,
                 }}
               >
                 {item.reference}
               </Text>
             </View>
             <Text
-              style={{ color: "#34D399", fontWeight: "bold", fontSize: 16 }}
+              allowFontScaling={false}
+              style={{ color: theme.success, fontWeight: "bold", fontSize: 16 }}
             >
               {item.topic}
             </Text>
-            <Text style={{ color: "white", fontStyle: "italic" }}>
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level1, fontStyle: "italic" }}
+            >
               "{item.note}"
             </Text>
           </View>

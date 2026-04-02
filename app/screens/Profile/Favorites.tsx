@@ -16,13 +16,15 @@ import { router } from "expo-router";
 import Markdown from "react-native-markdown-display";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUserContent } from "../../../context/UserContentContext";
+import { useTheme } from "@/hooks/useTheme";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const Favorites = () => {
   const suraList = quranInfo?.sura || [];
   const { favorites, setFavorites } = useUserContent();
-  const [catagories, setCatagories] = useState("ayah");
+  const [catagories, setCatagories] = useState<string>("ayah");
+  const theme = useTheme();
 
   const [expandedSuras, setExpandedSuras] = useState<string[]>([]);
 
@@ -76,8 +78,8 @@ const Favorites = () => {
     return [];
   }, [favorites, catagories]);
 
-  const handleRemoveFavoriteAyah = (suraIndex, ayahContent) => {
-    setFavorites((prevFavorites) => {
+  const handleRemoveFavoriteAyah = (suraIndex: any, ayahContent: any) => {
+    setFavorites((prevFavorites: any[]) => {
       return prevFavorites
         .map((fav) => {
           if (
@@ -85,7 +87,7 @@ const Favorites = () => {
             String(fav.item_id) === String(suraIndex)
           ) {
             const newContent = fav.content.filter(
-              (a) => String(a.ayahIndex) !== String(ayahContent.ayahIndex),
+              (a: any) => String(a.ayahIndex) !== String(ayahContent.ayahIndex),
             );
             return { ...fav, content: newContent };
           }
@@ -98,8 +100,8 @@ const Favorites = () => {
     });
   };
 
-  const handleRemoveFavoriteChatbot = (item) => {
-    setFavorites((prev) => prev.filter((fav) => fav.id !== item.id));
+  const handleRemoveFavoriteChatbot = (item: any) => {
+    setFavorites((prev: any[]) => prev.filter((fav) => fav.id !== item.id));
   };
 
   const toggleSura = (suraIndex: string) => {
@@ -111,12 +113,12 @@ const Favorites = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
 
       <FlatList
-        data={displayData}
-        keyExtractor={(item) => item.id.toString()}
+        data={displayData as any[]}
+        keyExtractor={(item) => (item as any).id.toString()}
         contentContainerStyle={{ paddingBottom: 40 }}
         ListHeaderComponent={
           <View>
@@ -133,11 +135,12 @@ const Favorites = () => {
                   family="MaterialCommunityIcons"
                   name="keyboard-backspace"
                   size={28}
-                  color="#7495e2"
+                  color={theme.text.level2}
                 />
               </TouchableOpacity>
               <Text
-                style={{ color: "#7495e2", fontSize: 38, fontWeight: "bold" }}
+                allowFontScaling={false}
+                style={{ color: theme.accent, fontSize: 38, fontWeight: "bold" }}
               >
                 Favoriler
               </Text>
@@ -145,48 +148,63 @@ const Favorites = () => {
                 family="Ionicons"
                 name="heart"
                 size={24}
-                color="#7495e2"
+                color={theme.accent}
               />
             </View>
 
             <View style={styles.statsContainer}>
-              <View style={styles.statBox}>
+              <View style={[styles.statBox, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
                 <IconSymbol
                   family="MaterialCommunityIcons"
                   name="book-open-page-variant"
                   size={26}
-                  color="#50c7ff"
+                  color={theme.accent}
                 />
-                <Text style={[styles.statValue, { color: "#50c7ff" }]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.statValue, { color: theme.accent }]}
+                >
                   {stats.suraCount}
                 </Text>
-                <Text style={styles.statLabel}>Farklı Sure</Text>
+                <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level4 }]}>
+                  Farklı Sure
+                </Text>
               </View>
 
-              <View style={styles.statBox}>
+              <View style={[styles.statBox, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
                 <IconSymbol
                   family="Ionicons"
                   name="list-circle"
                   size={28}
-                  color="#10b981"
+                  color={theme.success}
                 />
-                <Text style={[styles.statValue, { color: "#10b981" }]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.statValue, { color: theme.success }]}
+                >
                   {stats.ayahCount}
                 </Text>
-                <Text style={styles.statLabel}>Toplam Ayet</Text>
+                <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level4 }]}>
+                  Toplam Ayet
+                </Text>
               </View>
 
-              <View style={styles.statBox}>
+              <View style={[styles.statBox, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
                 <IconSymbol
                   family="Ionicons"
                   name="chatbubbles"
                   size={26}
-                  color="#f59e0b"
+                  color={theme.warning}
                 />
-                <Text style={[styles.statValue, { color: "#f59e0b" }]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.statValue, { color: theme.warning }]}
+                >
                   {stats.aiCount}
                 </Text>
-                <Text style={styles.statLabel}>Sohbet</Text>
+                <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level4 }]}>
+                  Sohbet
+                </Text>
               </View>
             </View>
 
@@ -201,8 +219,9 @@ const Favorites = () => {
             >
               <TouchableOpacity onPress={() => setCatagories("ayah")}>
                 <Text
+                  allowFontScaling={false}
                   style={{
-                    color: catagories === "ayah" ? "#FFD600" : "#7495e2",
+                    color: catagories === "ayah" ? theme.accent : theme.text.level2,
                     fontWeight: catagories === "ayah" ? "bold" : "normal",
                     fontSize: 16,
                   }}
@@ -212,8 +231,9 @@ const Favorites = () => {
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setCatagories("chatbot")}>
                 <Text
+                  allowFontScaling={false}
                   style={{
-                    color: catagories === "chatbot" ? "#FFD600" : "#7495e2",
+                    color: catagories === "chatbot" ? theme.accent : theme.text.level2,
                     fontWeight: catagories === "chatbot" ? "bold" : "normal",
                     fontSize: 16,
                   }}
@@ -230,14 +250,17 @@ const Favorites = () => {
               family="Ionicons"
               name="heart-dislike-outline"
               size={60}
-              color="#334155"
+              color={theme.ui.level3}
             />
-            <Text style={{ color: "#94A3B8", marginTop: 15, fontSize: 16 }}>
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level3, marginTop: 15, fontSize: 16 }}
+            >
               Henüz bu kategoride favori içeriğiniz yok.
             </Text>
           </View>
         }
-        renderItem={({ item }) => {
+        renderItem={({ item }: any) => {
           if (item.isChatbot) {
             return (
               <FlatList
@@ -248,7 +271,7 @@ const Favorites = () => {
                 snapToInterval={SCREEN_WIDTH * 0.85 + 16}
                 decelerationRate="fast"
                 contentContainerStyle={{ paddingLeft: 16, paddingRight: 8 }}
-                renderItem={({ item: chatItem }) => {
+                renderItem={({ item: chatItem }: any) => {
                   const content = chatItem.content;
                   return (
                     <View
@@ -259,6 +282,8 @@ const Favorites = () => {
                           marginRight: 16,
                           marginBottom: 15,
                           maxHeight: SCREEN_HEIGHT * 0.6,
+                          backgroundColor: theme.ui.level2,
+                          borderColor: theme.ui.level3,
                         },
                       ]}
                     >
@@ -266,11 +291,12 @@ const Favorites = () => {
                         <View
                           style={[
                             styles.badge,
-                            { backgroundColor: "#10b9814b" },
+                            { backgroundColor: `${theme.success}33` },
                           ]}
                         >
                           <Text
-                            style={[styles.badgeText, { color: "#10b981" }]}
+                            allowFontScaling={false}
+                            style={[styles.badgeText, { color: theme.success }]}
                           >
                             Yapay Zeka
                           </Text>
@@ -294,23 +320,25 @@ const Favorites = () => {
                         {content?.question && (
                           <View
                             style={{
-                              backgroundColor: "#0F172A",
+                              backgroundColor: theme.ui.level1,
                               padding: 12,
                               borderRadius: 10,
                               marginBottom: 12,
                               borderLeftWidth: 3,
-                              borderColor: "#f59e0b",
+                              borderColor: theme.warning,
                             }}
                           >
                             <Text
+                              allowFontScaling={false}
                               style={{
-                                color: "#94A3B8",
+                                color: theme.text.level3,
                                 fontStyle: "italic",
                                 fontSize: 13,
                               }}
                             >
                               <Text
-                                style={{ color: "#f59e0b", fontWeight: "bold" }}
+                                allowFontScaling={false}
+                                style={{ color: theme.warning, fontWeight: "bold" }}
                               >
                                 Soru:{" "}
                               </Text>
@@ -319,7 +347,14 @@ const Favorites = () => {
                           </View>
                         )}
 
-                        <Markdown style={markdownStyles}>
+                        <Markdown style={{
+                          body: { color: theme.text.level1, fontSize: 15, lineHeight: 24 },
+                          heading1: { color: theme.accent, marginTop: 10, marginBottom: 5 },
+                          heading2: { color: theme.accent, marginTop: 10, marginBottom: 5 },
+                          strong: { color: theme.accent, fontWeight: "bold" },
+                          code_inline: { backgroundColor: theme.ui.level1, color: theme.accent, padding: 4, borderRadius: 5 },
+                          paragraph: { marginBottom: 10 },
+                        }}>
                           {content?.text}
                         </Markdown>
                       </ScrollView>
@@ -331,22 +366,31 @@ const Favorites = () => {
           }
 
           if (!item.isChatbot && catagories === "ayah") {
-            const isExpanded = expandedSuras.includes(String(item.suraIndex));
-            const ayahNumbersStr = item.data.map((a) => a.ayahIndex).join(", ");
+            const isExpanded = expandedSuras.includes(String((item as any).suraIndex));
+            const ayahNumbersStr = (item as any).data.map((a: any) => a.ayahIndex).join(", ");
 
             return (
               <View style={{ marginBottom: 15 }}>
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => toggleSura(String(item.suraIndex))}
-                  style={[styles.accordionHeader, { marginHorizontal: 16 }]}
+                  style={[
+                    styles.accordionHeader,
+                    { marginHorizontal: 16, backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 },
+                  ]}
                 >
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.accordionTitle}>
-                      {suraList[item.suraIndex - 1]?.turkishName}
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.accordionTitle, { color: theme.accent }]}
+                    >
+                      {suraList[(item as any).suraIndex - 1]?.turkishName}
                     </Text>
-                    <Text style={styles.accordionSubTitle}>
-                      {item.data.length} Ayet Favorilendi (Ayetler:{" "}
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.accordionSubTitle, { color: theme.success }]}
+                    >
+                      {(item as any).data.length} Ayet Favorilendi (Ayetler:{" "}
                       {ayahNumbersStr})
                     </Text>
                   </View>
@@ -354,7 +398,7 @@ const Favorites = () => {
                     family="Ionicons"
                     name={isExpanded ? "chevron-up" : "chevron-down"}
                     size={24}
-                    color="#7495e2"
+                    color={theme.accent}
                   />
                 </TouchableOpacity>
 
@@ -362,9 +406,9 @@ const Favorites = () => {
                   <FlatList
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    data={item.data}
-                    keyExtractor={(contentObj) =>
-                      `${item.suraIndex}-${contentObj.ayahIndex}`
+                    data={(item as any).data}
+                    keyExtractor={(contentObj: any) =>
+                      `${(item as any).suraIndex}-${contentObj.ayahIndex}`
                     }
                     snapToInterval={SCREEN_WIDTH * 0.85 + 16}
                     decelerationRate="fast"
@@ -373,7 +417,7 @@ const Favorites = () => {
                       paddingLeft: 16,
                       paddingRight: 8,
                     }}
-                    renderItem={({ item: content }) => (
+                    renderItem={({ item: content }: any) => (
                       <TouchableOpacity
                         activeOpacity={0.9}
                         onPress={() => {
@@ -389,12 +433,17 @@ const Favorites = () => {
                             {
                               width: SCREEN_WIDTH * 0.85,
                               marginRight: 16,
+                              backgroundColor: theme.ui.level2,
+                              borderColor: theme.ui.level3,
                             },
                           ]}
                         >
                           <View style={styles.cardHeader}>
-                            <View style={styles.badge}>
-                              <Text style={styles.badgeText}>
+                            <View style={[styles.badge, { backgroundColor: `${theme.ui.level4}80` }]}>
+                              <Text
+                                allowFontScaling={false}
+                                style={[styles.badgeText, { color: theme.text.level1 }]}
+                              >
                                 {content?.suraIndex}. Sure, {content?.ayahIndex}
                                 . Ayet
                               </Text>
@@ -402,7 +451,7 @@ const Favorites = () => {
                             <TouchableOpacity
                               onPress={() =>
                                 handleRemoveFavoriteAyah(
-                                  item.suraIndex,
+                                  (item as any).suraIndex,
                                   content,
                                 )
                               }
@@ -411,15 +460,21 @@ const Favorites = () => {
                                 family="Ionicons"
                                 name="heart"
                                 size={24}
-                                color="#ef4444"
+                                color={theme.error}
                               />
                             </TouchableOpacity>
                           </View>
-                          <Text style={styles.arabicText}>
+                          <Text
+                            allowFontScaling={false}
+                            style={[styles.arabicText, { color: theme.text.level1 }]}
+                          >
                             {content?.arabicText}
                           </Text>
                           {content?.translation && (
-                            <Text style={styles.translationText}>
+                            <Text
+                              allowFontScaling={false}
+                              style={[styles.translationText, { color: theme.text.level3 }]}
+                            >
                               {content.translation}
                             </Text>
                           )}
@@ -431,6 +486,7 @@ const Favorites = () => {
               </View>
             );
           }
+          return null;
         }}
       />
     </SafeAreaView>
@@ -439,39 +495,21 @@ const Favorites = () => {
 
 export default Favorites;
 
-const markdownStyles = StyleSheet.create({
-  body: { color: "#F8FAFC", fontSize: 15, lineHeight: 24 },
-  heading1: { color: "#7495e2", marginTop: 10, marginBottom: 5 },
-  heading2: { color: "#7495e2", marginTop: 10, marginBottom: 5 },
-  strong: { color: "#FFD600", fontWeight: "bold" },
-  code_inline: {
-    backgroundColor: "#0F172A",
-    color: "#38bdf8",
-    padding: 4,
-    borderRadius: 5,
-  },
-  paragraph: { marginBottom: 10 },
-});
-
 const styles = StyleSheet.create({
   accordionHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#1e293b",
     padding: 16,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#334155",
   },
   accordionTitle: {
-    color: "#7495e2",
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 4,
   },
   accordionSubTitle: {
-    color: "#10b981",
     fontSize: 13,
     fontWeight: "600",
   },
@@ -485,11 +523,9 @@ const styles = StyleSheet.create({
   statBox: {
     flex: 1,
     alignItems: "center",
-    backgroundColor: "#1e293b",
     paddingVertical: 12,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#334155",
   },
   statValue: {
     fontSize: 22,
@@ -497,17 +533,14 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   statLabel: {
-    color: "#94A3B8",
     fontSize: 12,
     marginTop: 2,
     fontWeight: "600",
   },
   card: {
-    backgroundColor: "#1e293b",
     padding: 16,
     borderRadius: 15,
     borderWidth: 1,
-    borderColor: "#334155",
   },
   cardHeader: {
     flexDirection: "row",
@@ -516,19 +549,17 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   badge: {
-    backgroundColor: "#03a8f44b",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
   },
-  badgeText: { color: "#03A9F4", fontSize: 14, fontWeight: "bold" },
+  badgeText: { fontSize: 14, fontWeight: "bold" },
   arabicText: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#ffed93",
     textAlign: "right",
     lineHeight: 40,
     marginBottom: 10,
   },
-  translationText: { fontSize: 15, color: "#94A3B8", lineHeight: 22 },
+  translationText: { fontSize: 15, lineHeight: 22 },
 });

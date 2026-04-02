@@ -3,6 +3,7 @@ import { useQuran } from "@/context/QuranContext";
 import { useUserContent } from "@/context/UserContentContext";
 import quran from "@/json/Quran.json";
 import quranInfo from "@/json/QuranInfo.json";
+import { useTheme } from "@/hooks/useTheme";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -39,6 +40,8 @@ const Sura = () => {
   const [ayahs, setAyahs] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const theme = useTheme();
 
   const flatListRef = useRef<FlatList>(null);
 
@@ -208,14 +211,14 @@ const Sura = () => {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#FFD600" />
+      <View style={[styles.center, { backgroundColor: theme.ui.level1 }]}>
+        <ActivityIndicator size="large" color={theme.accent} />
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0F172A" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <FlatList
         ref={flatListRef}
         onScrollToIndexFailed={(info) => {
@@ -249,14 +252,15 @@ const Sura = () => {
                   family="MaterialCommunityIcons"
                   name="keyboard-backspace"
                   size={28}
-                  color="#7495e2"
+                  color={theme.text.level2}
                 />
               </TouchableOpacity>
               <Text
+                allowFontScaling={false}
                 style={{
                   fontSize: 24,
                   fontWeight: "bold",
-                  color: "#fff",
+                  color: theme.text.level1,
                   textAlign: "center",
                 }}
               >
@@ -266,7 +270,7 @@ const Sura = () => {
                 name="book-open"
                 family="MaterialCommunityIcons"
                 size={20}
-                color="#7495e2"
+                color={theme.text.level3}
               />
             </View>
             <View
@@ -275,7 +279,7 @@ const Sura = () => {
                 alignItems: "center",
                 justifyContent: "flex-start",
                 gap: 5,
-                backgroundColor: "#1e293b",
+                backgroundColor: theme.ui.level2,
                 paddingHorizontal: 10,
                 borderRadius: 25,
                 width: "100%",
@@ -291,15 +295,16 @@ const Sura = () => {
                 family="Ionicons"
                 name="search-outline"
                 size={18}
-                color="#7495e2"
+                color={theme.text.level2}
               />
               <TextInput
+                allowFontScaling={false}
                 placeholder="Ayet numaraları (- ile çoklu arama) ile veya kelime ile ara..."
-                placeholderTextColor={"#7495e262"}
+                placeholderTextColor={theme.text.level4}
                 value={searchQuery}
                 onChangeText={(text) => setSearchQuery(text)}
                 style={{
-                  color: "#7495e2",
+                  color: theme.text.level1,
                   fontSize: 14,
                   fontWeight: "bold",
                   width: "95%",
@@ -315,11 +320,11 @@ const Sura = () => {
                 alignItems: "center",
                 padding: 15,
                 borderBottomWidth: 1,
-                borderBottomColor: "#1E293B",
+                borderBottomColor: theme.ui.level3,
                 borderStyle: "dashed",
               }}
             >
-              <Text style={styles.bismillahText}>
+              <Text allowFontScaling={false} style={[styles.bismillahText, { color: theme.accent }]}>
                 {localSuraItem?.aya[0]?.bismillah}
               </Text>
             </View>
@@ -348,14 +353,14 @@ const Sura = () => {
           const isSajdah = SAJDAH_AYAHS.includes(`${index}-${item.index}`);
 
           return (
-            <View style={styles.suraItem}>
+            <View style={[styles.suraItem, { borderBottomColor: theme.ui.level3 }]}>
               <View style={styles.textContainer}>
                 {isSajdah && (
                   <View
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
-                      backgroundColor: "#f59e0b33",
+                      backgroundColor: `${theme.warning}33`,
                       paddingHorizontal: 10,
                       paddingVertical: 5,
                       borderRadius: 12,
@@ -367,11 +372,12 @@ const Sura = () => {
                       family="MaterialCommunityIcons"
                       name="hands-pray"
                       size={16}
-                      color="#f59e0b"
+                      color={theme.warning}
                     />
                     <Text
+                      allowFontScaling={false}
                       style={{
-                        color: "#f59e0b",
+                        color: theme.warning,
                         fontSize: 12,
                         fontWeight: "bold",
                         marginLeft: 6,
@@ -391,8 +397,10 @@ const Sura = () => {
                     gap: 10,
                   }}
                 >
-                  <View style={styles.indexCircle}>
-                    <Text style={styles.suraIndex}>{item.index}</Text>
+                  <View style={[styles.indexCircle, { backgroundColor: theme.ui.level2 }]}>
+                    <Text allowFontScaling={false} style={[styles.suraIndex, { color: theme.text.level1 }]}>
+                      {item.index}
+                    </Text>
 
                     {/* YENİ: AYET EZBERLENDİ BUTONU */}
                     <TouchableOpacity
@@ -408,7 +416,7 @@ const Sura = () => {
                             : "checkbox-blank-circle-outline"
                         }
                         size={22}
-                        color={isAyahMemorized ? "#10b981" : "#64748B"}
+                        color={isAyahMemorized ? theme.success : theme.text.level4}
                       />
                     </TouchableOpacity>
 
@@ -419,7 +427,7 @@ const Sura = () => {
                         family="Ionicons"
                         name={isFav ? "heart" : "heart-outline"}
                         size={22}
-                        color={isFav ? "#ef4444" : "#64748B"}
+                        color={isFav ? theme.error : theme.text.level4}
                       />
                     </TouchableOpacity>
 
@@ -437,21 +445,28 @@ const Sura = () => {
                         family="Ionicons"
                         name={isBookmarked ? "bookmark" : "bookmark-outline"}
                         size={22}
-                        color={isBookmarked ? "#03a8f4" : "#64748B"}
+                        color={isBookmarked ? theme.accent : theme.text.level4}
                       />
                     </TouchableOpacity>
                   </View>
                   <View style={{ width: "90%" }}>
-                    <Text style={styles.arabicText}>{item.text}</Text>
+                    <Text allowFontScaling={false} style={[styles.arabicText, { color: theme.text.level1 }]}>
+                      {item.text}
+                    </Text>
                   </View>
                 </View>
                 {item.transliteration && (
-                  <Text style={styles.transliterationText}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.transliterationText, { color: theme.success }]}
+                  >
                     {item.transliteration}
                   </Text>
                 )}
                 {item.translation && (
-                  <Text style={styles.translationText}>{item.translation}</Text>
+                  <Text allowFontScaling={false} style={[styles.translationText, { color: theme.text.level3 }]}>
+                    {item.translation}
+                  </Text>
                 )}
               </View>
             </View>
@@ -459,7 +474,10 @@ const Sura = () => {
         }}
         ListEmptyComponent={
           <View style={{ padding: 20, alignItems: "center" }}>
-            <Text style={{ color: "#94A3B8", fontSize: 16 }}>
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level4, fontSize: 16 }}
+            >
               Arama sonucu bulunamadı.
             </Text>
           </View>
@@ -476,25 +494,21 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#0F172A",
   },
   bismillahText: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#ffed93",
     textAlign: "center",
   },
   suraItem: {
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#1E293B",
     borderStyle: "dashed",
   },
   indexCircle: {
     width: 35,
     paddingVertical: 10,
     borderRadius: 15,
-    backgroundColor: "#1E293B",
     paddingHorizontal: 4,
     justifyContent: "center",
     alignItems: "center",
@@ -503,7 +517,6 @@ const styles = StyleSheet.create({
   },
   suraIndex: {
     fontSize: 14,
-    color: "#7495e2",
     fontWeight: "bold",
   },
   textContainer: {
@@ -513,18 +526,15 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "bold",
     textAlign: "right",
-    color: "#ffed93",
   },
   translationText: {
     fontSize: 15,
-    color: "#94A3B8",
     textAlign: "left",
     marginTop: 6,
     lineHeight: 22,
   },
   transliterationText: {
     fontSize: 16,
-    color: "#34D399",
     textAlign: "left",
     marginTop: 6,
     fontStyle: "italic",

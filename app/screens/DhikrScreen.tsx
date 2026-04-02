@@ -1,9 +1,9 @@
+import { useTheme } from "@/hooks/useTheme";
 import React, { useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
   FlatList,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -14,6 +14,7 @@ const { width } = Dimensions.get("window");
 const COLORS = ["#2E86C1", "#dddf67ff", "#28B463", "#a761c5ff", "#D35400"];
 
 export default function DhikrScreen() {
+  const theme = useTheme();
   const [count, setCount] = useState(0);
   const [colorIndex, setColorIndex] = useState(0);
   const [dhikrSelect, setDhikrSelect] = useState({
@@ -74,7 +75,7 @@ export default function DhikrScreen() {
 
   return (
     <View style={styles.container}>
-      {/* <Text style={[styles.title, { color: "#28B463" }]}>1</Text> */}
+      {/* <Text allowFontScaling={false}  style={[styles.title, { color: "#28B463" }]}>1</Text> */}
       <View style={{ height: 20, zIndex: 1 }}>
         <FlatList
           data={[
@@ -94,7 +95,7 @@ export default function DhikrScreen() {
             <TouchableOpacity
               activeOpacity={0.9}
               style={{
-                backgroundColor: "#333e50ff",
+                backgroundColor: theme.ui.level3,
                 paddingVertical: 2,
                 paddingHorizontal: 6,
                 borderRadius: 10,
@@ -104,9 +105,10 @@ export default function DhikrScreen() {
               }}
             >
               <Text
+                allowFontScaling={false}
                 style={{
                   fontSize: 12,
-                  color: dhikrSelect.id === index ? currentColor : "white",
+                  color: dhikrSelect.id === index ? currentColor : theme.text.level1,
                 }}
               >
                 {item.name}
@@ -159,7 +161,7 @@ export default function DhikrScreen() {
               styles.circle,
               styles.mainButton,
               {
-                backgroundColor: "#0F172A",
+                backgroundColor: theme.ui.level1,
                 transform: [{ scale: scaleAnim }],
                 shadowColor: currentColor,
                 shadowOffset: { width: 0, height: 10 },
@@ -179,81 +181,39 @@ export default function DhikrScreen() {
               style={{ position: "absolute", zIndex: 1 }}
             />
             <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-              <Text style={styles.countText}>{count}</Text>
-              <Text style={styles.subText}>
+              <Text allowFontScaling={false} style={styles.countText}>
+                {count}
+              </Text>
+              <Text allowFontScaling={false} style={styles.subText}>
                 {dhikrSelect.id === 3 ? "/100" : "/33"}
               </Text>
             </View>
           </Animated.View>
         </TouchableOpacity>
       </View>
-      <Text style={styles.subText}>Uzun Bas Sıfırla</Text>
+      <Text allowFontScaling={false} style={styles.subText}>
+        Uzun Bas Sıfırla
+      </Text>
       {/* <TouchableOpacity
         onPress={() => {
           setCount(0);
           setColorIndex(0);
         }}
       >
-        <Text style={[styles.resetText, { color: "#28B463" }]}>Sıfırla</Text>
+        <Text allowFontScaling={false}  style={[styles.resetText, { color: "#28B463" }]}>Sıfırla</Text>
       </TouchableOpacity> */}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    height: "100%",
-    justifyContent: "center",
-    alignItems: "center",
-    //overflow: "hidden",
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  centerContainer: {
-    flex: 1,
-    width: "100%",
-    height: "100%",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  circle: {
-    width: 130,
-    height: 130,
-    borderRadius: 75,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  touchableArea: {
-    // Butonun tıklama alanını garantiye almak için zIndex ekledik
-    zIndex: 10,
-    elevation: 10,
-  },
-  mainButton: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    // Android için elevation şarttır
-    elevation: 10,
-  },
-  ripple: {
-    position: "absolute",
-    zIndex: 0, // En altta kalsın
-  },
-  countText: {
-    fontSize: 64,
-    color: "#FFF",
-    fontWeight: "bold",
-  },
-  subText: {
-    fontSize: 10,
-    color: "#EEE",
-  },
-  resetText: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
-});
+const styles = {
+  container: { width: "100%" as const, height: "100%" as const, justifyContent: "center" as const, alignItems: "center" as const },
+  centerContainer: { flex: 1, width: "100%" as const, height: "100%" as const, justifyContent: "center" as const, alignItems: "center" as const },
+  circle: { width: 130, height: 130, borderRadius: 75, justifyContent: "center" as const, alignItems: "center" as const },
+  touchableArea: { zIndex: 10, elevation: 10 },
+  mainButton: { shadowColor: "#000", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 10 },
+  ripple: { position: "absolute" as const, zIndex: 0 },
+  countText: { fontSize: 64, color: "#FFF", fontWeight: "bold" as const },
+  subText: { fontSize: 10, color: "#EEE" },
+};
+

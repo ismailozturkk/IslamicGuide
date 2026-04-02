@@ -2,12 +2,14 @@ import React, { useMemo } from "react";
 import { Dimensions, StyleSheet, Text, View } from "react-native";
 import { LineChart } from "react-native-chart-kit";
 import { useWorship } from "../../../context/WorshipContext";
+import { useTheme } from "@/hooks/useTheme";
 
 const screenWidth = Dimensions.get("window").width;
 
 const StatsScreen = () => {
   const { worshipState } = useWorship();
   const history = worshipState.worshipHistory || {};
+  const theme = useTheme();
 
   // --- VERİ İŞLEME MANTIĞI ---
   // Son 7 günün verilerini hesapla
@@ -47,7 +49,9 @@ const StatsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.headerTitle}>İbadet İstatistikleri</Text>
+      <Text allowFontScaling={false} style={[styles.headerTitle, { color: theme.text.level1 }]}>
+        İbadet İstatistikleri
+      </Text>
 
       {/* --- 1. GRAFİK KARTI --- */}
       <View style={styles.chartCard}>
@@ -64,17 +68,16 @@ const StatsScreen = () => {
           fromZero={true}
           segments={5} // 0-5 arası olduğu için 5 çizgi olsun
           chartConfig={{
-            //backgroundColor: "#1e293b",
-            backgroundGradientFrom: "#111b2b",
-            backgroundGradientTo: "#1e293b",
+            backgroundGradientFrom: theme.ui.level1,
+            backgroundGradientTo: theme.ui.level2,
             decimalPlaces: 0, // Ondalık sayı gösterme
-            color: (opacity = 1) => `rgba(65, 255, 192, ${opacity})`, // Sizin Teal renginiz
-            labelColor: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
+            color: (opacity = 1) => theme.accent, // Tema brand rengi
+            labelColor: (opacity = 1) => theme.text.level2,
             style: { borderRadius: 16 },
             propsForDots: {
               r: "4",
               strokeWidth: "2",
-              stroke: "#0f172a",
+              stroke: theme.ui.level1,
             },
           }}
           bezier // Çizgileri yumuşatır (kıvrımlı yapar)
@@ -86,25 +89,38 @@ const StatsScreen = () => {
 
       {/* --- 2. ÖZET KARTLARI --- */}
       <View style={styles.statsRow}>
-        <View style={[styles.statBox, { flexDirection: "row", padding: 5 }]}>
-          <View style={styles.statBox}>
-            <Text style={styles.statNumber}>{totalPrayers}</Text>
-            <Text style={styles.statLabel}>Kılınan</Text>
+        <View style={[styles.statBox, { flexDirection: "row", padding: 5, backgroundColor: theme.ui.level2 }]}>
+          <View style={[styles.statBox, { backgroundColor: theme.ui.level2 }]}>
+            <Text allowFontScaling={false} style={[styles.statNumber, { color: theme.accent }]}>
+              {totalPrayers}
+            </Text>
+            <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level3 }]}>
+              Kılınan
+            </Text>
           </View>
-          <View style={styles.statBox}>
-            <Text style={styles.statNumber}>{todayCount} / 5</Text>
-            <Text style={styles.statLabel}>Bugün</Text>
+          <View style={[styles.statBox, { backgroundColor: theme.ui.level2 }]}>
+            <Text allowFontScaling={false} style={[styles.statNumber, { color: theme.accent }]}>
+              {todayCount} / 5
+            </Text>
+            <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level3 }]}>
+              Bugün
+            </Text>
           </View>
         </View>
 
         <View
           style={[
             styles.statBox,
-            { paddingHorizontal: 15, paddingVertical: 5 },
+            { paddingHorizontal: 15, paddingVertical: 5, backgroundColor: theme.ui.level2 },
           ]}
         >
-          <Text style={styles.cardTitle}>Motivasyon Notu</Text>
-          <Text style={{ color: "#94a3b8", fontSize: 12 }}>
+          <Text allowFontScaling={false} style={[styles.cardTitle, { color: theme.text.level1 }]}>
+            Motivasyon Notu
+          </Text>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level3, fontSize: 12 }}
+          >
             "Amellerin en sevimlisi, az da olsa devamlı olanıdır." (Hadis-i
             Şerif)
           </Text>
@@ -123,7 +139,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "white",
     marginBottom: 5,
     marginTop: 10,
     textAlign: "center",
@@ -135,7 +150,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   cardTitle: {
-    color: "white",
     fontSize: 16,
     fontWeight: "600",
     alignSelf: "flex-start",
@@ -148,7 +162,6 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: "#1e293b",
     borderRadius: 20,
     alignItems: "center",
     justifyContent: "center",
@@ -156,10 +169,8 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#41ffc0c5", // Sizin accent renginiz
   },
   statLabel: {
-    color: "#b6c1cd",
     fontSize: 12,
     textAlign: "center",
   },

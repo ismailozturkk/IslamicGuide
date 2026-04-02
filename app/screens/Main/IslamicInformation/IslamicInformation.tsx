@@ -1,6 +1,7 @@
 import IconSymbol from "@/components/IconSymbol";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
+import { useTheme } from "@/hooks/useTheme";
 import React, { useState } from "react";
 import {
   Animated,
@@ -15,6 +16,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import hanefi from "./json/hanefi.json";
 const NamazContent = () => {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   const [selectedTab, setSelectedTab] = useState(0);
   const [showDetail, setShowDetail] = useState(0);
   return (
@@ -31,14 +34,14 @@ const NamazContent = () => {
         <TouchableOpacity
           style={{
             flex: 1,
-            backgroundColor: selectedTab === 0 ? "#41ffc03b" : "#2c3d57ff",
+            backgroundColor: selectedTab === 0 ? "#41ffc03b" : theme.ui.level2,
             padding: 10,
             borderRadius: 10,
             alignItems: "center",
             justifyContent: "center",
             borderWidth: 1,
-            borderColor: selectedTab === 0 ? "#41ffc0c5" : "#2c3d57ff",
-            shadowColor: selectedTab === 0 ? "#41ffc0c5" : "#2c3d57ff",
+            borderColor: selectedTab === 0 ? theme.success : theme.ui.level2,
+            shadowColor: selectedTab === 0 ? theme.success : theme.ui.level2,
             shadowOffset: {
               width: 0,
               height: 2,
@@ -51,7 +54,8 @@ const NamazContent = () => {
           onPress={() => setSelectedTab(0)}
         >
           <Text
-            style={{ color: selectedTab === 0 ? "#41ffc0c5" : "#ffffffff" }}
+            allowFontScaling={false}
+            style={{ color: selectedTab === 0 ? theme.success : theme.text.level1 }}
           >
             Vakit Namazları
           </Text>
@@ -59,14 +63,14 @@ const NamazContent = () => {
         <TouchableOpacity
           style={{
             flex: 1,
-            backgroundColor: selectedTab === 1 ? "#5e4322ff" : "#2c3d57ff",
+            backgroundColor: selectedTab === 1 ? theme.ui.level4 : theme.ui.level2,
             padding: 10,
             borderRadius: 10,
             alignItems: "center",
             justifyContent: "center",
             borderWidth: 1,
-            borderColor: selectedTab === 1 ? "#f3af55ff" : "#2c3d57ff",
-            shadowColor: selectedTab === 1 ? "#f3af55ff" : "#2c3d57ff",
+            borderColor: selectedTab === 1 ? theme.warning : theme.ui.level2,
+            shadowColor: selectedTab === 1 ? theme.warning : theme.ui.level2,
             shadowOffset: {
               width: 0,
               height: 2,
@@ -79,7 +83,8 @@ const NamazContent = () => {
           onPress={() => setSelectedTab(1)}
         >
           <Text
-            style={{ color: selectedTab === 1 ? "#f3af55ff" : "#ffffffff" }}
+            allowFontScaling={false}
+            style={{ color: selectedTab === 1 ? theme.warning : theme.text.level1 }}
           >
             Özel Namazlar
           </Text>
@@ -101,7 +106,7 @@ const NamazContent = () => {
                       alignItems: "center",
                       justifyContent: "space-between",
                       padding: 10,
-                      backgroundColor: "#2c3d57ff",
+                      backgroundColor: theme.ui.level2,
                       marginVertical: 5,
                       borderRadius: 10,
                       borderWidth: 1,
@@ -135,9 +140,14 @@ const NamazContent = () => {
                                 : "moon"
                       }
                       size={16}
-                      color="#41ffc0c5"
+                      color={theme.success}
                     />
-                    <Text style={{ color: "#ffffffff" }}>{item.title}</Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{ color: theme.text.level1 }}
+                    >
+                      {item.title}
+                    </Text>
 
                     <IconSymbol
                       family="Feather"
@@ -145,7 +155,7 @@ const NamazContent = () => {
                         item.id === showDetail ? "chevron-up" : "chevron-down"
                       }
                       size={16}
-                      color="#41ffc0c5"
+                      color={theme.success}
                     />
                   </TouchableOpacity>
                   {item.id === showDetail && (
@@ -171,10 +181,16 @@ const NamazContent = () => {
                               paddingHorizontal: 10,
                             }}
                           >
-                            <Text style={{ color: "#A7F3D0" }}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{ color: "#A7F3D0" }}
+                            >
                               {detail.type}
                             </Text>
-                            <Text style={{ color: "#A7F3D0" }}>
+                            <Text
+                              allowFontScaling={false}
+                              style={{ color: "#A7F3D0", fontSize: 12 }}
+                            >
                               {detail.rakahs.length} Rekat
                             </Text>
                           </View>
@@ -201,8 +217,10 @@ const NamazContent = () => {
                                 }}
                               >
                                 <Text
+                                  allowFontScaling={false}
                                   style={{
                                     color: "#000000ff",
+                                    fontSize: 12,
                                   }}
                                 >
                                   {rakah.rakah}. Rekat
@@ -219,7 +237,10 @@ const NamazContent = () => {
                                     borderRadius: 10,
                                   }}
                                 >
-                                  <Text style={{ color: "#A7F3D0" }}>
+                                  <Text
+                                    allowFontScaling={false}
+                                    style={{ color: "#A7F3D0" }}
+                                  >
                                     {step}
                                   </Text>
                                 </View>
@@ -237,7 +258,7 @@ const NamazContent = () => {
         )}
         {selectedTab === 1 && (
           <View>
-            <Text>Özel Namazlar İçeriği</Text>
+            <Text allowFontScaling={false}>Özel Namazlar İçeriği</Text>
           </View>
         )}
       </View>
@@ -368,7 +389,9 @@ const DATA = [
 ];
 const { width, height } = Dimensions.get("window");
 const SurelerContent = () => {
-  const [ayetItem, setAyetItem] = useState(null);
+  const theme = useTheme();
+  const styles = getStyles(theme);
+  const [ayetItem, setAyetItem] = useState<any>(null);
   const renderItem = ({ item, index }: any) => {
     return (
       <Animated.View style={[styles.card]}>
@@ -376,11 +399,21 @@ const SurelerContent = () => {
           style={[styles.button]}
           onPress={() => setAyetItem(item)}
         >
-          <Text style={[styles.textTitle]}>{item.title}</Text>
-          <Text style={[styles.textContentArabic]} numberOfLines={2}>
+          <Text allowFontScaling={false} style={[styles.textTitle]}>
+            {item.title}
+          </Text>
+          <Text
+            allowFontScaling={false}
+            style={[styles.textContentArabic]}
+            numberOfLines={2}
+          >
             {item.arabic}
           </Text>
-          <Text style={[styles.textContent]} numberOfLines={2}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.textContent]}
+            numberOfLines={2}
+          >
             {item.content}
           </Text>
         </TouchableOpacity>
@@ -425,6 +458,7 @@ const SurelerContent = () => {
             style={StyleSheet.absoluteFill}
           />
           <Text
+            allowFontScaling={false}
             style={{
               color: "#aaccff",
               textAlign: "center",
@@ -435,6 +469,7 @@ const SurelerContent = () => {
             {ayetItem?.title}
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
               color: "#ffc232",
               textAlign: "center",
@@ -447,8 +482,9 @@ const SurelerContent = () => {
             {ayetItem?.arabic}
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
-              color: "#fff",
+              color: theme.text.level1,
               textAlign: "center",
               fontSize: 24,
               fontStyle: "italic",
@@ -463,6 +499,8 @@ const SurelerContent = () => {
 };
 
 const AbdestContent = () => {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   const abdest = [
     {
       id: "1",
@@ -546,15 +584,22 @@ const AbdestContent = () => {
             borderColor: "#3a4b6eff",
           }}
         >
-          <Text style={{ color: "#fff", marginBottom: 10 }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, marginBottom: 10 }}
+          >
             {abdest[0].tur}
           </Text>
-          <Text style={{ color: "#fff", marginBottom: 10, width: "100%" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, marginBottom: 10, width: "100%" }}
+          >
             {abdest[0].aciklama}
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
-              color: "#fff",
+              color: theme.text.level1,
               marginBottom: 10,
               width: "100%",
               backgroundColor: "rgb(38, 53, 77)",
@@ -566,9 +611,10 @@ const AbdestContent = () => {
           </Text>
           {abdest[0].uygulama.adimlar.map((step, index) => (
             <Text
+              allowFontScaling={false}
               key={index}
               style={{
-                color: "#fff",
+                color: theme.text.level1,
                 width: "100%",
                 backgroundColor: "#0000005b",
                 padding: 5,
@@ -581,8 +627,9 @@ const AbdestContent = () => {
           ))}
           {abdest[0].ozellikler.map((feature, index) => (
             <Text
+              allowFontScaling={false}
               key={index}
-              style={{ color: "#fff", width: "100%", marginTop: 10 }}
+              style={{ color: theme.text.level1, width: "100%", marginTop: 10 }}
             >
               {feature}
             </Text>
@@ -601,15 +648,22 @@ const AbdestContent = () => {
             borderColor: "#3a4b6eff",
           }}
         >
-          <Text style={{ color: "#fff", marginBottom: 10 }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, marginBottom: 10 }}
+          >
             {abdest[1].tur}
           </Text>
-          <Text style={{ color: "#fff", marginBottom: 10, width: "100%" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, marginBottom: 10, width: "100%" }}
+          >
             {abdest[1].aciklama}
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
-              color: "#fff",
+              color: theme.text.level1,
               marginBottom: 10,
               width: "100%",
               backgroundColor: "rgb(38, 53, 77)",
@@ -621,9 +675,10 @@ const AbdestContent = () => {
           </Text>
           {abdest[1].uygulama.adimlar.map((step, index) => (
             <Text
+              allowFontScaling={false}
               key={index}
               style={{
-                color: "#fff",
+                color: theme.text.level1,
                 width: "100%",
                 backgroundColor: "#0000005b",
                 padding: 5,
@@ -636,8 +691,9 @@ const AbdestContent = () => {
           ))}
           {abdest[1].ozellikler.map((feature, index) => (
             <Text
+              allowFontScaling={false}
               key={index}
-              style={{ color: "#fff", width: "100%", marginTop: 10 }}
+              style={{ color: theme.text.level1, width: "100%", marginTop: 10 }}
             >
               {feature}
             </Text>
@@ -655,15 +711,22 @@ const AbdestContent = () => {
             borderColor: "#3a4b6eff",
           }}
         >
-          <Text style={{ color: "#fff", marginBottom: 10 }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, marginBottom: 10 }}
+          >
             {abdest[2].tur}
           </Text>
-          <Text style={{ color: "#fff", marginBottom: 10, width: "100%" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, marginBottom: 10, width: "100%" }}
+          >
             {abdest[2].aciklama}
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
-              color: "#fff",
+              color: theme.text.level1,
               marginBottom: 10,
               width: "100%",
               backgroundColor: "rgb(38, 53, 77)",
@@ -675,9 +738,10 @@ const AbdestContent = () => {
           </Text>
           {abdest[2].uygulama.adimlar.map((step, index) => (
             <Text
+              allowFontScaling={false}
               key={index}
               style={{
-                color: "#fff",
+                color: theme.text.level1,
                 width: "100%",
                 backgroundColor: "#0000005b",
                 padding: 5,
@@ -690,8 +754,9 @@ const AbdestContent = () => {
           ))}
           {abdest[2].ozellikler.map((feature, index) => (
             <Text
+              allowFontScaling={false}
               key={index}
-              style={{ color: "#fff", width: "100%", marginTop: 10 }}
+              style={{ color: theme.text.level1, width: "100%", marginTop: 10 }}
             >
               {feature}
             </Text>
@@ -703,10 +768,12 @@ const AbdestContent = () => {
 };
 
 const IslamicInformation = () => {
+  const theme = useTheme();
+  const styles = getStyles(theme);
   const [category, setCategory] = useState(0);
   return (
     <SafeAreaView
-      style={{ flex: 1, paddingHorizontal: 15, backgroundColor: "#0F172A" }}
+      style={{ flex: 1, paddingHorizontal: 15, backgroundColor: theme.ui.level1 }}
     >
       <View
         style={{
@@ -722,14 +789,20 @@ const IslamicInformation = () => {
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={24}
-            color="#ffffffff"
+            color={theme.text.level1}
           />
         </TouchableOpacity>
         <View>
-          <Text style={{ color: "#fff", fontSize: 24, fontWeight: "bold" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, fontSize: 24, fontWeight: "bold" }}
+          >
             İslami Bilgiler
           </Text>
-          <Text style={{ color: "#fff", fontSize: 14, fontWeight: "500" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.text.level1, fontSize: 14, fontWeight: "500" }}
+          >
             Namaz, Sure Ve Abdest
           </Text>
         </View>
@@ -746,7 +819,7 @@ const IslamicInformation = () => {
           flexDirection: "row",
           alignItems: "center",
           gap: 5,
-          backgroundColor: "#2c3d57ff",
+          backgroundColor: theme.ui.level2,
           padding: 5,
           borderRadius: 15,
           marginBottom: 10,
@@ -772,9 +845,12 @@ const IslamicInformation = () => {
             family="FontAwesome5"
             name="pray"
             size={14}
-            color={category === 0 ? "#7cec6dff" : "#ffffffff"}
+            color={category === 0 ? "#7cec6dff" : theme.text.level1}
           />
-          <Text style={{ color: category === 0 ? "#7cec6dff" : "#ffffffff" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: category === 0 ? "#7cec6dff" : theme.text.level1 }}
+          >
             Namaz
           </Text>
         </TouchableOpacity>
@@ -799,9 +875,12 @@ const IslamicInformation = () => {
             family="Entypo"
             name="open-book"
             size={14}
-            color={category === 1 ? "#00f7ffff" : "#ffffffff"}
+            color={category === 1 ? "#00f7ffff" : theme.text.level1}
           />
-          <Text style={{ color: category === 1 ? "#00f7ffff" : "#ffffffff" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: category === 1 ? "#00f7ffff" : theme.text.level1 }}
+          >
             Sureler
           </Text>
         </TouchableOpacity>
@@ -826,9 +905,12 @@ const IslamicInformation = () => {
             family="FontAwesome5"
             name="hand-holding-water"
             size={14}
-            color={category === 2 ? "#aca2ffff" : "#ffffffff"}
+            color={category === 2 ? "#aca2ffff" : theme.text.level1}
           />
-          <Text style={{ color: category === 2 ? "#aca2ffff" : "#ffffffff" }}>
+          <Text
+            allowFontScaling={false}
+            style={{ color: category === 2 ? "#aca2ffff" : theme.text.level1 }}
+          >
             Abdest
           </Text>
         </TouchableOpacity>
@@ -844,7 +926,7 @@ const IslamicInformation = () => {
 
 export default IslamicInformation;
 
-const styles = StyleSheet.create({
+const getStyles = (theme: any) => StyleSheet.create({
   gridContainer: {
     paddingVertical: 10,
     paddingBottom: 50,
@@ -862,7 +944,7 @@ const styles = StyleSheet.create({
     height: 150,
     margin: 10,
     borderRadius: 16,
-    backgroundColor: "#1e293b",
+    backgroundColor: theme.ui.level2,
     overflow: "hidden",
   },
   button: {
@@ -880,12 +962,12 @@ const styles = StyleSheet.create({
     borderColor: "#3a4b6eff",
   },
   textTitle: {
-    color: "#fff",
+    color: theme.text.level1,
     fontSize: 18,
     fontWeight: "bold",
   },
   textContent: {
-    color: "#fff",
+    color: theme.text.level1,
     fontSize: 14,
     fontWeight: "500",
     textAlign: "center",

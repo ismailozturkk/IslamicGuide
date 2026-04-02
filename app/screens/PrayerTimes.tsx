@@ -1,11 +1,22 @@
 import IconSymbol from "@/components/IconSymbol";
 import PrayerTimeSkeleton from "@/module/PrayerTimeSkeleton";
+import { useTheme } from "@/hooks/useTheme";
+import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import * as Progress from "react-native-progress";
 import { useSettings } from "../../context/SettingsContext";
 import { useWorship } from "../../context/WorshipContext";
-// --- TİP TANIMLAMALARI ---
+
+// --- TİP TANIMLAMALARI VE PRAYER_MAPPING (AYNI KALACAK) ---
 interface PrayerTimesData {
   Fajr: string;
   Sunrise: string;
@@ -30,7 +41,6 @@ interface DateData {
   };
 }
 
-// --- ICON MAP ---
 const PRAYER_MAPPING = [
   {
     key: "Fajr",
@@ -71,12 +81,14 @@ const PRAYER_MAPPING = [
 ];
 
 const PrayerTimes = () => {
+  const theme = useTheme();
   const {
     worshipState,
     loading: worshipLoading,
     loadPrayerTimes,
+    refreshLocation,
   } = useWorship();
-  const { settingsState, loading: settingsLoading } = useSettings(); // settingsState'i kullanmak için
+  const { settingsState, loading: settingsLoading } = useSettings();
 
   const times: PrayerTimesData | null = worshipState.prayerTimes;
   const date: DateData | null = worshipState.prayerDate;
@@ -90,12 +102,14 @@ const PrayerTimes = () => {
   const [timeLeft, setTimeLeft] = useState("00:00:00");
   const [progress, setProgress] = useState(0);
 
+  // --- YENİ: Manuel Yenileme State'i ---
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
   const timeValueRef = useRef(timeValue);
   useEffect(() => {
     timeValueRef.current = timeValue;
   }, [timeValue]);
 
-  // --- HANGİ VAKİTTEYİZ? ---
   const getCurrentPeriod = (
     currentTimes: PrayerTimesData,
   ): TimeValue | null => {
@@ -116,7 +130,6 @@ const PrayerTimes = () => {
         next: "Sunrise",
         nextTime: currentTimes.Sunrise,
       };
-
     if (
       formatliSaat >= currentTimes.Sunrise &&
       formatliSaat < currentTimes.Dhuhr
@@ -126,17 +139,14 @@ const PrayerTimes = () => {
         next: "Dhuhr",
         nextTime: currentTimes.Dhuhr,
       };
-
     if (formatliSaat >= currentTimes.Dhuhr && formatliSaat < currentTimes.Asr)
       return { current: "Dhuhr", next: "Asr", nextTime: currentTimes.Asr };
-
     if (formatliSaat >= currentTimes.Asr && formatliSaat < currentTimes.Maghrib)
       return {
         current: "Asr",
         next: "Maghrib",
         nextTime: currentTimes.Maghrib,
       };
-
     if (
       formatliSaat >= currentTimes.Maghrib &&
       formatliSaat < currentTimes.Isha
@@ -146,11 +156,9 @@ const PrayerTimes = () => {
     return { current: "Isha", next: "Fajr", nextTime: currentTimes.Fajr };
   };
 
-  // --- Geri Sayım ---
   const calculateTimeLeft = (targetTimeStr: string) => {
     const now = new Date();
     const [h, m] = targetTimeStr.split(":").map(Number);
-
     let target = new Date();
     target.setHours(h, m, 0, 0);
 
@@ -170,16 +178,13 @@ const PrayerTimes = () => {
       .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  // --- Progress ---
   const calculateProgress = (start: string, end: string) => {
     const now = new Date();
-
     const [sh, sm] = start.split(":").map(Number);
     const [eh, em] = end.split(":").map(Number);
 
     let s = new Date();
     s.setHours(sh, sm, 0, 0);
-
     let e = new Date();
     e.setHours(eh, em, 0, 0);
 
@@ -187,35 +192,52 @@ const PrayerTimes = () => {
 
     const total = e.getTime() - s.getTime();
     const passed = now.getTime() - s.getTime();
-
     return Math.min(Math.max(passed / total, 0), 1);
   };
 
-  // --- TIMER ---
+  // --- YENİ: Manuel Yenileme Fonksiyonu ---
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await refreshLocation(settingsState.calculationMethod);
+    } catch (error) {
+      Alert.alert(
+        "Hata",
+        "Vakitler güncellenemedi. İnternet bağlantınızı kontrol edin.",
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   useEffect(() => {
     if (!worshipLoading && !times) {
-      // Eğer yükleme bitmiş ve namaz vakitleri hala null ise, yüklemeyi dene
       loadPrayerTimes().catch((error) => {
         console.error("Namaz vakitleri yüklenemedi:", error);
-        Alert.alert("Hata", "Namaz vakitleri yüklenirken bir sorun oluştu.");
       });
     }
 
     let timer: NodeJS.Timeout;
     if (times) {
       const initial = getCurrentPeriod(times);
-      if (initial) {
-        setTimeValue(initial);
-      }
+      if (initial) setTimeValue(initial);
 
       timer = setInterval(() => {
-        const newPeriod = getCurrentPeriod(times);
+        const todayStr = new Date().toDateString();
+        if (
+          worshipState.lastFetchDate &&
+          worshipState.lastFetchDate !== todayStr
+        ) {
+          loadPrayerTimes();
+          clearInterval(timer);
+          return;
+        }
 
+        const newPeriod = getCurrentPeriod(times);
         if (newPeriod) {
           if (newPeriod.current !== timeValueRef.current.current) {
             setTimeValue(newPeriod);
           }
-
           setTimeLeft(calculateTimeLeft(newPeriod.nextTime));
           setProgress(
             calculateProgress(times[newPeriod.current], newPeriod.nextTime),
@@ -227,23 +249,21 @@ const PrayerTimes = () => {
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [times, worshipLoading, loadPrayerTimes]);
+  }, [times, worshipLoading, loadPrayerTimes, worshipState.lastFetchDate]);
 
-  // --- UI ---
   if (worshipLoading || settingsLoading) return <PrayerTimeSkeleton />;
-
   if (!timeValue.current) return null;
 
   return (
     <View>
-      <View style={styles.container}>
+      <View style={[styles.container, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}>
         <View style={{ marginBottom: 10 }}>
           <Progress.Bar
             progress={progress}
             width={null}
             height={5}
-            color="#41ffc0c5"
-            unfilledColor="#475569"
+            color={theme.brand.emerald}
+            unfilledColor={theme.ui.level5}
             borderColor="transparent"
             borderRadius={5}
             animated
@@ -251,49 +271,42 @@ const PrayerTimes = () => {
           />
         </View>
 
-        {/* HEADER */}
         <View style={styles.header}>
           <View>
             <View
               style={{
                 flexDirection: "row",
-                justifyContent: "space-around",
                 alignItems: "center",
                 marginBottom: 5,
                 gap: 5,
               }}
             >
-              <Text style={styles.headerLabel}>ŞU AN</Text>
-              <View
-                style={{
-                  alignItems: "center",
-                  backgroundColor: "#41ffc034",
-                  paddingVertical: 1,
-                  paddingHorizontal: 3,
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: "#41ffc0c5",
-                }}
-              >
-                <Text style={{ color: "#41ffc0c5", fontSize: 10 }}>
+              <Text allowFontScaling={false} style={styles.headerLabel}>
+                ŞU AN
+              </Text>
+              <View style={styles.badgeView}>
+                <Text allowFontScaling={false} style={styles.badgeTextLight}>
                   {date?.readable}
                 </Text>
               </View>
-              <View
-                style={{
-                  alignItems: "center",
-                  backgroundColor: "#41ffc034",
-                  paddingVertical: 1,
-                  paddingHorizontal: 3,
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: "#41ffc0c5",
-                }}
-              >
-                <Text style={{ color: "white", fontSize: 10 }}>
+              <View style={styles.badgeView}>
+                <Text allowFontScaling={false} style={styles.badgeTextWhite}>
                   {date?.hijri.date}
                 </Text>
               </View>
+
+              {/* --- YENİ: YENİLEME BUTONU --- */}
+              <TouchableOpacity
+                onPress={handleRefresh}
+                disabled={isRefreshing}
+                style={styles.refreshBtn}
+              >
+                {isRefreshing ? (
+                  <ActivityIndicator size="small" color={theme.brand.emerald} />
+                ) : (
+                  <Ionicons name="refresh" size={14} color={theme.text.level5} />
+                )}
+              </TouchableOpacity>
             </View>
 
             <View
@@ -309,24 +322,25 @@ const PrayerTimes = () => {
                     ?.icon ?? "help") as any
                 }
                 size={20}
-                color="#41ffc0c5"
+                color={theme.brand.emerald}
               />
-              <Text style={styles.currentPrayerTitle}>
+              <Text allowFontScaling={false} style={styles.currentPrayerTitle}>
                 {PRAYER_MAPPING.find((x) => x.key === timeValue.current)?.label}
               </Text>
             </View>
           </View>
 
           <View style={{ alignItems: "flex-end" }}>
-            <Text style={styles.headerLabel}>
+            <Text allowFontScaling={false} style={styles.headerLabel}>
               {PRAYER_MAPPING.find((x) => x.key === timeValue.next)?.label} -
               KALAN SÜRE
             </Text>
-            <Text style={styles.countdown}>{timeLeft}</Text>
+            <Text allowFontScaling={false} style={styles.countdown}>
+              {timeLeft}
+            </Text>
           </View>
         </View>
 
-        {/* TIMELINE */}
         <View style={styles.timelineWrapper}>
           <View style={styles.timelineLine} />
 
@@ -356,20 +370,22 @@ const PrayerTimes = () => {
                         size={item.size as 20}
                         color={
                           isCurrent
-                            ? "#ffffff"
+                            ? theme.text.level1
                             : isNext
-                              ? "#41ffc0c5"
-                              : "#64748b"
+                              ? theme.brand.emerald
+                              : theme.text.level5
                         }
                       />
                     </View>
 
                     <Text
+                      allowFontScaling={false}
                       style={[styles.label, isCurrent && styles.activeText]}
                     >
                       {item.label}
                     </Text>
                     <Text
+                      allowFontScaling={false}
                       style={[
                         styles.timeText,
                         isCurrent && styles.activeTimeText,
@@ -389,27 +405,12 @@ const PrayerTimes = () => {
 
 export default PrayerTimes;
 
-// --- STYLES (AYNEN KORUNDU) ---
+// --- STYLES ---
 const styles = StyleSheet.create({
-  centerContainer: {
-    height: 200,
-    overflow: "hidden",
-    backgroundColor: "#1e293b",
-    borderRadius: 40,
-    marginHorizontal: 10,
-    borderWidth: 1,
-    borderColor: "#334155",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 10,
-    paddingTop: 0,
-  },
   container: {
     height: 200,
     overflow: "hidden",
-    backgroundColor: "#1e293b",
+    backgroundColor: "#1e293b", // overridden inline with theme
     borderRadius: 40,
     marginHorizontal: 10,
     borderWidth: 1,
@@ -429,11 +430,33 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   headerLabel: {
-    color: "#64748b",
+    color: "#64748b", // overridden by theme.text.level5 at runtime
     fontSize: 10,
     fontWeight: "600",
     letterSpacing: 1,
   },
+  badgeView: {
+    alignItems: "center",
+    backgroundColor: "#41ffc034",
+    paddingVertical: 1,
+    paddingHorizontal: 3,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#41ffc0c5",
+  },
+  badgeTextLight: { color: "#41ffc0c5", fontSize: 10 },
+  badgeTextWhite: { color: "white", fontSize: 10 },
+
+  // --- YENİ: Yenileme Butonu Stili ---
+  refreshBtn: {
+    marginLeft: 4,
+    padding: 4,
+    borderRadius: 12,
+    backgroundColor: "rgba(100, 116, 139, 0.1)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
   currentPrayerTitle: { color: "#fff", fontSize: 24, fontWeight: "bold" },
   countdown: {
     color: "#41ffc0c5",
@@ -458,9 +481,9 @@ const styles = StyleSheet.create({
   scrollContent: { alignItems: "center", paddingHorizontal: 10 },
   itemContainer: {
     alignItems: "center",
-    marginHorizontal: 15,
+    marginHorizontal: 5,
     zIndex: 1,
-    width: 30,
+    width: "19%",
   },
   iconCircle: {
     width: 36,
@@ -501,5 +524,5 @@ const styles = StyleSheet.create({
   },
   timeText: { fontSize: 12, color: "#41ffc0c5" },
   activeTimeText: { fontSize: 12, color: "#fff", fontWeight: "bold" },
-  activeText: { fontSize: 10, color: "#fff", fontWeight: "bold" },
+  activeText: { fontSize: 12, color: "#fff", fontWeight: "bold" },
 });
