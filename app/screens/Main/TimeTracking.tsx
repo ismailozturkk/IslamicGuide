@@ -94,8 +94,12 @@ const TABS = ["Günlük", "Haftalık", "Aylık", "Yıllık"] as const;
 type Tab = (typeof TABS)[number];
 
 function dateKey(d: Date) {
-  return d.toISOString().split("T")[0];
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
+
 function getWeekStart(base: Date): Date {
   const d = new Date(base);
   const day = d.getDay();

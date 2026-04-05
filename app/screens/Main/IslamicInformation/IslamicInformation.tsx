@@ -1,10 +1,9 @@
 import IconSymbol from "@/components/IconSymbol";
+import { useTheme } from "@/hooks/useTheme";
 import { BlurView } from "expo-blur";
 import { router } from "expo-router";
-import { useTheme } from "@/hooks/useTheme";
 import React, { useState } from "react";
 import {
-  Animated,
   Dimensions,
   FlatList,
   ScrollView,
@@ -15,256 +14,222 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import hanefi from "./json/hanefi.json";
+
+const { width } = Dimensions.get("window");
+
+// ─── Vakit ikon haritası ─────────────────────────────────
+const VAKIT_ICONS: Record<number, { family: string; name: string }> = {
+  1: { family: "Feather", name: "sunrise" },
+  2: { family: "MaterialCommunityIcons", name: "white-balance-sunny" },
+  3: { family: "MaterialCommunityIcons", name: "weather-sunset" },
+  4: { family: "Feather", name: "sunset" },
+  5: { family: "Ionicons", name: "moon" },
+};
+
+// ─── NamazContent ────────────────────────────────────────
 const NamazContent = () => {
   const theme = useTheme();
-  const styles = getStyles(theme);
   const [selectedTab, setSelectedTab] = useState(0);
   const [showDetail, setShowDetail] = useState(0);
+
   return (
-    <View>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-around",
-          alignItems: "center",
-          gap: 10,
-          marginBottom: 5,
-        }}
-      >
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            backgroundColor: selectedTab === 0 ? "#41ffc03b" : theme.ui.level2,
-            padding: 10,
-            borderRadius: 10,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-            borderColor: selectedTab === 0 ? theme.success : theme.ui.level2,
-            shadowColor: selectedTab === 0 ? theme.success : theme.ui.level2,
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-
-            elevation: 20,
-          }}
-          onPress={() => setSelectedTab(0)}
-        >
-          <Text
-            allowFontScaling={false}
-            style={{ color: selectedTab === 0 ? theme.success : theme.text.level1 }}
+    <View style={{ flex: 1 }}>
+      {/* Alt sekme: Vakit / Özel */}
+      <View style={[styles.subTabRow, { backgroundColor: theme.ui.level2 }]}>
+        {["Vakit Namazları", "Özel Namazlar"].map((lbl, i) => (
+          <TouchableOpacity
+            key={i}
+            onPress={() => setSelectedTab(i)}
+            style={[
+              styles.subTab,
+              selectedTab === i && {
+                backgroundColor: theme.ui.level3,
+                borderColor: theme.accent,
+                borderWidth: 1,
+              },
+            ]}
           >
-            Vakit Namazları
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            backgroundColor: selectedTab === 1 ? theme.ui.level4 : theme.ui.level2,
-            padding: 10,
-            borderRadius: 10,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-            borderColor: selectedTab === 1 ? theme.warning : theme.ui.level2,
-            shadowColor: selectedTab === 1 ? theme.warning : theme.ui.level2,
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-
-            elevation: 20,
-          }}
-          onPress={() => setSelectedTab(1)}
-        >
-          <Text
-            allowFontScaling={false}
-            style={{ color: selectedTab === 1 ? theme.warning : theme.text.level1 }}
-          >
-            Özel Namazlar
-          </Text>
-        </TouchableOpacity>
+            <Text
+              allowFontScaling={false}
+              style={[
+                styles.subTabText,
+                { color: selectedTab === i ? theme.accent : theme.text.level4 },
+              ]}
+            >
+              {lbl}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
-      <View>
-        {selectedTab === 0 && (
-          <View>
-            <FlatList
-              data={hanefi.hanefi}
-              keyExtractor={(item) => item.id.toString()}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 120 }}
-              renderItem={({ item }) => (
-                <View>
-                  <TouchableOpacity
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: 10,
-                      backgroundColor: theme.ui.level2,
-                      marginVertical: 5,
-                      borderRadius: 10,
-                      borderWidth: 1,
-                      borderColor: "#3a4b6eff",
-                    }}
-                    onPress={() =>
-                      setShowDetail(item.id === showDetail ? 0 : item.id)
-                    }
+
+      {selectedTab === 0 && (
+        <FlatList
+          data={hanefi.hanefi}
+          keyExtractor={(item) => item.id.toString()}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 120, gap: 8 }}
+          renderItem={({ item }) => {
+            const icon = VAKIT_ICONS[item.id] || {
+              family: "Ionicons",
+              name: "ellipse",
+            };
+            const isOpen = item.id === showDetail;
+            return (
+              <View
+                style={[
+                  styles.namazCard,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level3,
+                  },
+                ]}
+              >
+                {/* Başlık satırı */}
+                <TouchableOpacity
+                  style={styles.namazCardHeader}
+                  onPress={() => setShowDetail(isOpen ? 0 : item.id)}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={[
+                      styles.namazIconWrap,
+                      { backgroundColor: `${theme.success}18` },
+                    ]}
                   >
                     <IconSymbol
-                      family={
-                        item.id === 1
-                          ? "Feather"
-                          : item.id === 2
-                            ? "MaterialCommunityIcons"
-                            : item.id === 3
-                              ? "MaterialCommunityIcons"
-                              : item.id === 4
-                                ? "Feather"
-                                : "Ionicons"
-                      }
-                      name={
-                        item.id === 1
-                          ? "sunrise"
-                          : item.id === 2
-                            ? "white-balance-sunny"
-                            : item.id === 3
-                              ? "weather-sunset"
-                              : item.id === 4
-                                ? "sunset"
-                                : "moon"
-                      }
-                      size={16}
+                      family={icon.family as any}
+                      name={icon.name as any}
+                      size={18}
                       color={theme.success}
                     />
-                    <Text
-                      allowFontScaling={false}
-                      style={{ color: theme.text.level1 }}
-                    >
-                      {item.title}
-                    </Text>
+                  </View>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.namazTitle, { color: theme.text.level1 }]}
+                  >
+                    {item.title}
+                  </Text>
+                  <IconSymbol
+                    family="Ionicons"
+                    name={isOpen ? "chevron-up" : "chevron-down"}
+                    size={16}
+                    color={theme.text.level4}
+                  />
+                </TouchableOpacity>
 
-                    <IconSymbol
-                      family="Feather"
-                      name={
-                        item.id === showDetail ? "chevron-up" : "chevron-down"
-                      }
-                      size={16}
-                      color={theme.success}
-                    />
-                  </TouchableOpacity>
-                  {item.id === showDetail && (
-                    <View style={{}}>
-                      {item.details.map((detail) => (
+                {/* Detay */}
+                {isOpen && (
+                  <View style={styles.namazDetails}>
+                    {item.details.map((detail: any) => (
+                      <View
+                        key={detail.type}
+                        style={[
+                          styles.detailBlock,
+                          { borderColor: `${theme.success}44` },
+                        ]}
+                      >
+                        {/* Tür başlığı */}
                         <View
-                          key={detail.type}
-                          style={{
-                            marginBottom: 5,
-                            backgroundColor: "#065f465b",
-                            borderRadius: 25,
-                            paddingVertical: 5,
-                            borderWidth: 1,
-                            borderColor: "#A7F3D0",
-                            gap: 5,
-                          }}
+                          style={[
+                            styles.detailHeader,
+                            { backgroundColor: `${theme.success}18` },
+                          ]}
                         >
-                          <View
-                            style={{
-                              flexDirection: "row",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              paddingHorizontal: 10,
-                            }}
+                          <Text
+                            allowFontScaling={false}
+                            style={[
+                              styles.detailType,
+                              { color: theme.success },
+                            ]}
                           >
-                            <Text
-                              allowFontScaling={false}
-                              style={{ color: "#A7F3D0" }}
-                            >
-                              {detail.type}
-                            </Text>
-                            <Text
-                              allowFontScaling={false}
-                              style={{ color: "#A7F3D0", fontSize: 12 }}
-                            >
-                              {detail.rakahs.length} Rekat
-                            </Text>
-                          </View>
-                          {detail.rakahs.map((rakah) => (
+                            {detail.type}
+                          </Text>
+                          <Text
+                            allowFontScaling={false}
+                            style={[
+                              styles.detailRakatCount,
+                              { color: theme.success },
+                            ]}
+                          >
+                            {detail.rakahs.length} Rekat
+                          </Text>
+                        </View>
+
+                        {/* Rekatlar */}
+                        {detail.rakahs.map((rakah: any) => (
+                          <View key={rakah.rakah} style={styles.rakatWrap}>
                             <View
-                              key={rakah.rakah}
-                              style={{
-                                gap: 5,
-                                //backgroundColor: "#A7F3D0",
-                                paddingVertical: 5,
-                                paddingHorizontal: 10,
-                                borderRadius: 10,
-                              }}
+                              style={[
+                                styles.rakatBadge,
+                                { backgroundColor: theme.accent },
+                              ]}
                             >
-                              <View
-                                style={{
-                                  width: 60,
-                                  borderRadius: 10,
-                                  justifyContent: "center",
-                                  alignItems: "center",
-                                  paddingHorizontal: 5,
-                                  paddingVertical: 2,
-                                  backgroundColor: "#A7F3D0",
-                                }}
+                              <Text
+                                allowFontScaling={false}
+                                style={styles.rakatBadgeText}
                               >
+                                {rakah.rakah}. Rekat
+                              </Text>
+                            </View>
+                            {rakah.steps.map((step: string) => (
+                              <View
+                                key={step}
+                                style={[
+                                  styles.stepRow,
+                                  { backgroundColor: `${theme.ui.level3}` },
+                                ]}
+                              >
+                                <View
+                                  style={[
+                                    styles.stepDot,
+                                    { backgroundColor: theme.success },
+                                  ]}
+                                />
                                 <Text
                                   allowFontScaling={false}
-                                  style={{
-                                    color: "#000000ff",
-                                    fontSize: 12,
-                                  }}
+                                  style={[
+                                    styles.stepText,
+                                    { color: theme.text.level3 },
+                                  ]}
                                 >
-                                  {rakah.rakah}. Rekat
+                                  {step}
                                 </Text>
                               </View>
-                              {rakah.steps.map((step) => (
-                                <View
-                                  key={step}
-                                  style={{
-                                    gap: 5,
-                                    backgroundColor: "#065f465b",
-                                    paddingVertical: 5,
-                                    paddingHorizontal: 10,
-                                    borderRadius: 10,
-                                  }}
-                                >
-                                  <Text
-                                    allowFontScaling={false}
-                                    style={{ color: "#A7F3D0" }}
-                                  >
-                                    {step}
-                                  </Text>
-                                </View>
-                              ))}
-                            </View>
-                          ))}
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </View>
-              )}
-            />
-          </View>
-        )}
-        {selectedTab === 1 && (
-          <View>
-            <Text allowFontScaling={false}>Özel Namazlar İçeriği</Text>
-          </View>
-        )}
-      </View>
+                            ))}
+                          </View>
+                        ))}
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+            );
+          }}
+        />
+      )}
+
+      {selectedTab === 1 && (
+        <View style={styles.emptyPlaceholder}>
+          <IconSymbol
+            family="Ionicons"
+            name="construct-outline"
+            size={40}
+            color={theme.text.level5}
+          />
+          <Text
+            allowFontScaling={false}
+            style={[styles.emptyText, { color: theme.text.level5 }]}
+          >
+            Yakında eklenecek
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
+
+// ─── Sure verileri ───────────────────────────────────────
+
 const DATA = [
   {
     id: "1",
@@ -387,535 +352,458 @@ const DATA = [
       "İnnâ enzelnâhü fî leyletil-kadr. Ve mâ edrâke mâ leyletül-kadr. Leyletül-kadri hayrun min elfi şehr. Tenezzelül-melâiketü verrûhu fîhâ bi-izni Rabbihim min külli emr. Selâmün hiye hattâ matla'il-fecr.",
   },
 ];
-const { width, height } = Dimensions.get("window");
+
+// ─── SurelerContent ──────────────────────────────────────
 const SurelerContent = () => {
   const theme = useTheme();
-  const styles = getStyles(theme);
-  const [ayetItem, setAyetItem] = useState<any>(null);
-  const renderItem = ({ item, index }: any) => {
-    return (
-      <Animated.View style={[styles.card]}>
-        <TouchableOpacity
-          style={[styles.button]}
-          onPress={() => setAyetItem(item)}
-        >
-          <Text allowFontScaling={false} style={[styles.textTitle]}>
-            {item.title}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[styles.textContentArabic]}
-            numberOfLines={2}
-          >
-            {item.arabic}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[styles.textContent]}
-            numberOfLines={2}
-          >
-            {item.content}
-          </Text>
-        </TouchableOpacity>
-      </Animated.View>
-    );
-  };
+  const [selected, setSelected] = useState<any>(null);
+
   return (
-    <View
-      style={{
-        flex: 1,
-      }}
-    >
+    <View style={{ flex: 1 }}>
       <FlatList
         data={DATA}
-        numColumns={1}
         keyExtractor={(item) => item.id}
-        renderItem={renderItem}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.gridContainer}
+        contentContainerStyle={{ paddingBottom: 120, gap: 8 }}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setSelected(item)}
+            style={[
+              styles.sureCard,
+              {
+                backgroundColor: theme.ui.level2,
+                borderColor: theme.ui.level3,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.sureNumBadge,
+                { backgroundColor: `${theme.accent}18` },
+              ]}
+            >
+              <Text
+                allowFontScaling={false}
+                style={[styles.sureNum, { color: theme.accent }]}
+              >
+                {item.id}
+              </Text>
+            </View>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text
+                allowFontScaling={false}
+                style={[styles.sureTitle, { color: theme.text.level1 }]}
+              >
+                {item.title}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.sureArabicPreview, { color: theme.warning }]}
+                numberOfLines={1}
+              >
+                {item.arabic}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.sureLatin, { color: theme.text.level4 }]}
+                numberOfLines={1}
+              >
+                {item.content}
+              </Text>
+            </View>
+            <IconSymbol
+              family="Ionicons"
+              name="chevron-forward"
+              size={16}
+              color={theme.text.level5}
+            />
+          </TouchableOpacity>
+        )}
       />
-      {ayetItem && (
+
+      {/* Modal: Detay */}
+      {selected && (
         <TouchableOpacity
           activeOpacity={1}
-          onPress={() => setAyetItem(null)}
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            top: 0,
-            backgroundColor: "rgba(0, 0, 0, 0)",
-            justifyContent: "center",
-            alignItems: "center",
-            padding: 20,
-            gap: 10,
-          }}
+          onPress={() => setSelected(null)}
+          style={StyleSheet.absoluteFillObject}
         >
           <BlurView
             tint="dark"
-            intensity={50}
-            experimentalBlurMethod="dimezisBlurView"
+            intensity={55}
             style={StyleSheet.absoluteFill}
           />
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: "#aaccff",
-              textAlign: "center",
-              fontSize: 24,
-              fontWeight: "bold",
-            }}
-          >
-            {ayetItem?.title}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: "#ffc232",
-              textAlign: "center",
-              fontSize: 24,
-              backgroundColor: "#0000005b",
-              padding: 10,
-              borderRadius: 20,
-            }}
-          >
-            {ayetItem?.arabic}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: theme.text.level1,
-              textAlign: "center",
-              fontSize: 24,
-              fontStyle: "italic",
-            }}
-          >
-            " {ayetItem?.content} "
-          </Text>
+          <View style={styles.modalContent}>
+            <View
+              style={[
+                styles.modalInner,
+                {
+                  backgroundColor: theme.ui.level2,
+                  borderColor: theme.ui.level3,
+                },
+              ]}
+            >
+              {/* Başlık */}
+              <Text
+                allowFontScaling={false}
+                style={[styles.modalTitle, { color: theme.accent }]}
+              >
+                {selected.title}
+              </Text>
+              {/* Arapça */}
+              <View
+                style={[
+                  styles.arabicBox,
+                  {
+                    backgroundColor: `${theme.warning}12`,
+                    borderColor: `${theme.warning}44`,
+                  },
+                ]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.arabicText, { color: theme.warning }]}
+                >
+                  {selected.arabic}
+                </Text>
+              </View>
+              {/* Latin */}
+              <Text
+                allowFontScaling={false}
+                style={[styles.latinText, { color: theme.text.level3 }]}
+              >
+                {selected.content}
+              </Text>
+
+              <TouchableOpacity
+                onPress={() => setSelected(null)}
+                style={[styles.closeBtn, { backgroundColor: theme.ui.level3 }]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.closeBtnText, { color: theme.text.level2 }]}
+                >
+                  Kapat
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </TouchableOpacity>
       )}
     </View>
   );
 };
 
+// ─── Abdest verisi ───────────────────────────────────────
+const ABDEST_DATA = [
+  {
+    id: "1",
+    tur: "Namaz Abdesti (Vudu)",
+    icon: "water-outline",
+    iconFamily: "Ionicons",
+    color: "#4fc3f7",
+    aciklama:
+      "Belirli azaları usulüne uygun olarak yıkamak ve bazılarını meshetmekten ibaret olan manevi temizliktir.",
+    niyet: "Niyet ettim Allah rızası için abdest almaya.",
+    adimlar: [
+      "Eûzü-Besmele çekilir ve eller bileklere kadar 3 kez yıkanır.",
+      "Sağ el ile ağza 3 kez su verilip çalkalanır (Mazmaza).",
+      "Sağ el ile burna 3 kez su çekilir, sol el ile temizlenir (İstinşak).",
+      "Yüzün tamamı (alın çatısından çene altına kadar) 3 kez yıkanır.",
+      "Önce sağ, sonra sol kol dirseklerle beraber 3 kez yıkanır.",
+      "Sağ el ıslatılarak başın dörtte biri meshedilir.",
+      "Kulaklar ve boyun uygun parmaklarla meshedilir.",
+      "Önce sağ, sonra sol ayak topuklarla beraber yıkanır.",
+    ],
+    ozellikler: [
+      "Su israfından kaçınmak sünnetir.",
+      "Abdest sırasında Kıble'ye dönmek faziletlidir.",
+      "Sonunda Kelime-i Şehadet getirmek tavsiye edilir.",
+    ],
+  },
+  {
+    id: "2",
+    tur: "Gusül Abdesti (Boy Abdesti)",
+    icon: "shower-outline",
+    iconFamily: "Ionicons",
+    color: "#81c784",
+    aciklama: "Tüm vücudun iğne ucu kadar kuru yer kalmadan yıkanmasıdır.",
+    niyet: "Niyet ettim Allah rızası için gusül abdesti almaya.",
+    adimlar: [
+      "Eller yıkanır ve vücutta varsa kirlilikler temizlenir.",
+      "Ağza bolca su verilip boğaza kadar çalkalanır (3 kez).",
+      "Burna geniz sızlayacak şekilde su çekilip temizlenir (3 kez).",
+      "Önce başa, sonra sağ ve sol omuza su dökülerek tüm vücut yıkanır.",
+      "Suyun ulaşmadığı hiçbir nokta kalmamalıdır.",
+    ],
+    ozellikler: [
+      "Cuma ve Bayram namazları öncesi gusül almak sünnettir.",
+      "Gusül alırken konuşmamak ve avret yerlerini örtmek edeptendir.",
+    ],
+  },
+  {
+    id: "3",
+    tur: "Teyemmüm",
+    icon: "leaf-outline",
+    iconFamily: "Ionicons",
+    color: "#ffb74d",
+    aciklama:
+      "Su bulunmadığında veya kullanılamadığında toprakla yapılan sembolik temizliktir.",
+    niyet: "Niyet ettim Allah rızası için teyemmüm almaya.",
+    adimlar: [
+      "Eller temiz toprağa veya toprak cinsinden bir maddeye vurulur.",
+      "Avuç içleriyle yüzün tamamı bir kez meshedilir.",
+      "Eller tekrar toprağa vurulur ve fazla toz silkelenir.",
+      "Sol el ile sağ kol, sağ el ile sol kol dirseklere kadar meshedilir.",
+    ],
+    ozellikler: [
+      "İslam'ın kolaylık dini olduğunun en büyük kanıtıdır.",
+      "Su bulunduğu anda teyemmüm bozulur.",
+    ],
+  },
+];
+
+// ─── AbdestContent ───────────────────────────────────────
 const AbdestContent = () => {
   const theme = useTheme();
-  const styles = getStyles(theme);
-  const abdest = [
-    {
-      id: "1",
-      tur: "Namaz Abdesti (Vudu)",
-      aciklama:
-        "Belirli azaları usulüne uygun olarak yıkamak ve bazılarını meshetmekten ibaret olan manevi temizliktir.",
-      uygulama: {
-        niyet: "Niyet ettim Allah rızası için abdest almaya.",
-        adimlar: [
-          "Eûzü-Besmele çekilir ve eller bileklere kadar 3 kez yıkanır.",
-          "Sağ el ile ağza 3 kez su verilip çalkalanır (Mazmaza).",
-          "Sağ el ile burna 3 kez su çekilir, sol el ile temizlenir (İstinşak).",
-          "Yüzün tamamı (alın çatısından çene altına kadar) 3 kez yıkanır.",
-          "Önce sağ, sonra sol kol dirseklerle beraber 3 kez yıkanır.",
-          "Sağ el ıslatılarak başın dörtte biri meshedilir.",
-          "Kulaklar ve boyun uygun parmaklarla meshedilir.",
-          "Önce sağ, sonra sol ayak topuklarla beraber yıkanır.",
-        ],
-      },
-      ozellikler: [
-        "Su israfından kaçınmak sünnetir.",
-        "Abdest sırasında Kıble'ye dönmek faziletlidir.",
-        "Sonunda Kelime-i Şehadet getirmek tavsiye edilir.",
-      ],
-    },
-    {
-      id: "2",
-      tur: "Gusül Abdesti (Boy Abdesti)",
-      aciklama:
-        "Hükmî kirlilikten arınmak amacıyla tüm vücudun iğne ucu kadar kuru yer kalmadan yıkanmasıdır.",
-      uygulama: {
-        niyet: "Niyet ettim Allah rızası için gusül abdesti almaya.",
-        adimlar: [
-          "Eller yıkanır ve vücutta varsa kirlilikler temizlenir.",
-          "Ağza bolca su verilip boğaza kadar çalkalanır (3 kez).",
-          "Burna geniz sızlayacak şekilde su çekilip temizlenir (3 kez).",
-          "Önce başa, sonra sağ ve sol omuza su dökülerek tüm vücut yıkanır.",
-          "Vücutta suyun ulaşmadığı hiçbir nokta (göbek deliği, küpe deliği vb.) kalmamalıdır.",
-        ],
-      },
-      ozellikler: [
-        "Cuma ve Bayram namazları öncesi gusül almak sünnettir.",
-        "Gusül alırken konuşmamak ve avret yerlerini örtmek edeptendir.",
-        "Oruçlu olmayanların ağız ve burun temizliğini mübalağalı (gargara) yapması sünnettir.",
-      ],
-    },
-    {
-      id: "3",
-      tur: "Teyemmüm",
-      aciklama:
-        "Su bulunmadığında veya kullanılamadığında toprakla yapılan sembolik temizliktir.",
-      uygulama: {
-        niyet:
-          "Niyet ettim Allah rızası için teyemmüm almaya (veya namaz kılmaya).",
-        adimlar: [
-          "Eller temiz toprağa veya toprak cinsinden bir maddeye vurulur.",
-          "Avuç içleriyle yüzün tamamı bir kez meshedilir.",
-          "Eller tekrar toprağa vurulur ve fazla toz silkelenir.",
-          "Sol el ile sağ kol, sağ el ile sol kol dirseklere kadar meshedilir.",
-        ],
-      },
-      ozellikler: [
-        "İslam'ın kolaylık dini olduğunun en büyük kanıtıdır.",
-        "Su bulunduğu anda veya kullanım engeli kalktığında teyemmüm bozulur.",
-        "Teyemmümü bozan durumlar, normal abdesti bozan durumlarla aynıdır.",
-      ],
-    },
-  ];
-  return (
-    <View style={{ flex: 1, gap: 10 }}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <TouchableOpacity
-          style={{
-            padding: 10,
-            backgroundColor: "#142136",
-            borderRadius: 30,
-            marginBottom: 10,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-            borderColor: "#3a4b6eff",
-          }}
-        >
-          <Text
-            allowFontScaling={false}
-            style={{ color: theme.text.level1, marginBottom: 10 }}
-          >
-            {abdest[0].tur}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{ color: theme.text.level1, marginBottom: 10, width: "100%" }}
-          >
-            {abdest[0].aciklama}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: theme.text.level1,
-              marginBottom: 10,
-              width: "100%",
-              backgroundColor: "rgb(38, 53, 77)",
-              padding: 5,
-              borderRadius: 10,
-            }}
-          >
-            "{abdest[0].uygulama.niyet}""
-          </Text>
-          {abdest[0].uygulama.adimlar.map((step, index) => (
-            <Text
-              allowFontScaling={false}
-              key={index}
-              style={{
-                color: theme.text.level1,
-                width: "100%",
-                backgroundColor: "#0000005b",
-                padding: 5,
-                marginBottom: 5,
-                borderRadius: 10,
-              }}
-            >
-              {index + 1}-) {step}
-            </Text>
-          ))}
-          {abdest[0].ozellikler.map((feature, index) => (
-            <Text
-              allowFontScaling={false}
-              key={index}
-              style={{ color: theme.text.level1, width: "100%", marginTop: 10 }}
-            >
-              {feature}
-            </Text>
-          ))}
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            padding: 10,
-            backgroundColor: "#142136",
-            borderRadius: 30,
-            marginBottom: 10,
+  const [openId, setOpenId] = useState<string | null>("1");
 
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-            borderColor: "#3a4b6eff",
-          }}
-        >
-          <Text
-            allowFontScaling={false}
-            style={{ color: theme.text.level1, marginBottom: 10 }}
+  return (
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ gap: 10, paddingBottom: 120 }}
+    >
+      {ABDEST_DATA.map((item) => {
+        const isOpen = openId === item.id;
+        return (
+          <View
+            key={item.id}
+            style={[
+              styles.abdestCard,
+              {
+                backgroundColor: theme.ui.level2,
+                borderColor: theme.ui.level3,
+              },
+            ]}
           >
-            {abdest[1].tur}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{ color: theme.text.level1, marginBottom: 10, width: "100%" }}
-          >
-            {abdest[1].aciklama}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: theme.text.level1,
-              marginBottom: 10,
-              width: "100%",
-              backgroundColor: "rgb(38, 53, 77)",
-              padding: 5,
-              borderRadius: 10,
-            }}
-          >
-            "{abdest[1].uygulama.niyet}""
-          </Text>
-          {abdest[1].uygulama.adimlar.map((step, index) => (
-            <Text
-              allowFontScaling={false}
-              key={index}
-              style={{
-                color: theme.text.level1,
-                width: "100%",
-                backgroundColor: "#0000005b",
-                padding: 5,
-                marginBottom: 5,
-                borderRadius: 10,
-              }}
+            {/* Başlık */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => setOpenId(isOpen ? null : item.id)}
+              style={styles.abdestHeader}
             >
-              {index + 1}-) {step}
-            </Text>
-          ))}
-          {abdest[1].ozellikler.map((feature, index) => (
-            <Text
-              allowFontScaling={false}
-              key={index}
-              style={{ color: theme.text.level1, width: "100%", marginTop: 10 }}
-            >
-              {feature}
-            </Text>
-          ))}
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            padding: 10,
-            backgroundColor: "#142136",
-            marginBottom: 40,
-            borderRadius: 30,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-            borderColor: "#3a4b6eff",
-          }}
-        >
-          <Text
-            allowFontScaling={false}
-            style={{ color: theme.text.level1, marginBottom: 10 }}
-          >
-            {abdest[2].tur}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{ color: theme.text.level1, marginBottom: 10, width: "100%" }}
-          >
-            {abdest[2].aciklama}
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={{
-              color: theme.text.level1,
-              marginBottom: 10,
-              width: "100%",
-              backgroundColor: "rgb(38, 53, 77)",
-              padding: 5,
-              borderRadius: 10,
-            }}
-          >
-            "{abdest[2].uygulama.niyet}""
-          </Text>
-          {abdest[2].uygulama.adimlar.map((step, index) => (
-            <Text
-              allowFontScaling={false}
-              key={index}
-              style={{
-                color: theme.text.level1,
-                width: "100%",
-                backgroundColor: "#0000005b",
-                padding: 5,
-                marginBottom: 5,
-                borderRadius: 10,
-              }}
-            >
-              {index + 1}-) {step}
-            </Text>
-          ))}
-          {abdest[2].ozellikler.map((feature, index) => (
-            <Text
-              allowFontScaling={false}
-              key={index}
-              style={{ color: theme.text.level1, width: "100%", marginTop: 10 }}
-            >
-              {feature}
-            </Text>
-          ))}
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+              <View
+                style={[
+                  styles.abdestIconWrap,
+                  { backgroundColor: `${item.color}18` },
+                ]}
+              >
+                <IconSymbol
+                  family={item.iconFamily as any}
+                  name={item.icon as any}
+                  size={20}
+                  color={item.color}
+                />
+              </View>
+              <Text
+                allowFontScaling={false}
+                style={[styles.abdestTitle, { color: theme.text.level1 }]}
+              >
+                {item.tur}
+              </Text>
+              <IconSymbol
+                family="Ionicons"
+                name={isOpen ? "chevron-up" : "chevron-down"}
+                size={16}
+                color={theme.text.level4}
+              />
+            </TouchableOpacity>
+
+            {isOpen && (
+              <View style={styles.abdestBody}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.abdestAciklama, { color: theme.text.level4 }]}
+                >
+                  {item.aciklama}
+                </Text>
+
+                {/* Niyet */}
+                <View
+                  style={[
+                    styles.niyetBox,
+                    {
+                      backgroundColor: `${item.color}12`,
+                      borderLeftColor: item.color,
+                    },
+                  ]}
+                >
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.niyetLabel, { color: item.color }]}
+                  >
+                    Niyet
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.niyetText, { color: theme.text.level3 }]}
+                  >
+                    "{item.niyet}"
+                  </Text>
+                </View>
+
+                {/* Adımlar */}
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.sectionLabel, { color: theme.text.level5 }]}
+                >
+                  ADIMLAR
+                </Text>
+                {item.adimlar.map((step, idx) => (
+                  <View
+                    key={idx}
+                    style={[
+                      styles.stepRow,
+                      { backgroundColor: theme.ui.level3 },
+                    ]}
+                  >
+                    <View
+                      style={[styles.stepNum, { backgroundColor: item.color }]}
+                    >
+                      <Text allowFontScaling={false} style={styles.stepNumText}>
+                        {idx + 1}
+                      </Text>
+                    </View>
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.stepText, { color: theme.text.level3 }]}
+                    >
+                      {step}
+                    </Text>
+                  </View>
+                ))}
+
+                {/* Özellikler */}
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.sectionLabel, { color: theme.text.level5 }]}
+                >
+                  BİLGİ
+                </Text>
+                {item.ozellikler.map((f, idx) => (
+                  <View key={idx} style={styles.featureRow}>
+                    <IconSymbol
+                      family="Ionicons"
+                      name="checkmark-circle"
+                      size={14}
+                      color={item.color}
+                    />
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.featureText, { color: theme.text.level4 }]}
+                    >
+                      {f}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        );
+      })}
+    </ScrollView>
   );
 };
 
+// ─── Ana Ekran ───────────────────────────────────────────
+const CATEGORIES = [
+  { label: "Namaz", icon: "pray", family: "FontAwesome5" },
+  {
+    label: "Sureler",
+    icon: "book-open-variant",
+    family: "MaterialCommunityIcons",
+  },
+  { label: "Abdest", icon: "water-outline", family: "Ionicons" },
+];
+
 const IslamicInformation = () => {
   const theme = useTheme();
-  const styles = getStyles(theme);
   const [category, setCategory] = useState(0);
+
   return (
-    <SafeAreaView
-      style={{ flex: 1, paddingHorizontal: 15, backgroundColor: theme.ui.level1 }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          marginVertical: 10,
-          justifyContent: "space-between",
-        }}
-      >
-        <TouchableOpacity onPress={router.back}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={router.back} style={styles.backBtn}>
           <IconSymbol
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={24}
-            color={theme.text.level1}
+            color={theme.text.level3}
           />
         </TouchableOpacity>
-        <View>
+        <View style={{ flex: 1, marginLeft: 12 }}>
           <Text
             allowFontScaling={false}
-            style={{ color: theme.text.level1, fontSize: 24, fontWeight: "bold" }}
+            style={[styles.headerTitle, { color: theme.text.level1 }]}
           >
             İslami Bilgiler
           </Text>
           <Text
             allowFontScaling={false}
-            style={{ color: theme.text.level1, fontSize: 14, fontWeight: "500" }}
+            style={[styles.headerSub, { color: theme.text.level5 }]}
           >
-            Namaz, Sure Ve Abdest
+            Namaz · Sure · Abdest
           </Text>
         </View>
-
         <IconSymbol
           family="FontAwesome5"
           name="graduation-cap"
-          size={24}
-          color="#84b5ffff"
+          size={22}
+          color={theme.accent}
         />
       </View>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 5,
-          backgroundColor: theme.ui.level2,
-          padding: 5,
-          borderRadius: 15,
-          marginBottom: 10,
-        }}
-      >
-        <TouchableOpacity
-          style={{
-            flex: 1,
-            paddingVertical: 10,
-            paddingHorizontal: 15,
-            backgroundColor: "#4a6691ff",
-            borderRadius: 10,
-            gap: 5,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          onPress={() => {
-            setCategory(0);
-          }}
-        >
-          <IconSymbol
-            family="FontAwesome5"
-            name="pray"
-            size={14}
-            color={category === 0 ? "#7cec6dff" : theme.text.level1}
-          />
-          <Text
-            allowFontScaling={false}
-            style={{ color: category === 0 ? "#7cec6dff" : theme.text.level1 }}
-          >
-            Namaz
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            flex: 1,
 
-            paddingVertical: 10,
-            paddingHorizontal: 15,
-            backgroundColor: "#4a6691ff",
-            borderRadius: 10,
-            gap: 5,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          onPress={() => {
-            setCategory(1);
-          }}
-        >
-          <IconSymbol
-            family="Entypo"
-            name="open-book"
-            size={14}
-            color={category === 1 ? "#00f7ffff" : theme.text.level1}
-          />
-          <Text
-            allowFontScaling={false}
-            style={{ color: category === 1 ? "#00f7ffff" : theme.text.level1 }}
-          >
-            Sureler
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={{
-            flex: 1,
-
-            paddingVertical: 10,
-            paddingHorizontal: 15,
-            backgroundColor: "#4a6691ff",
-            borderRadius: 10,
-            gap: 5,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-          onPress={() => {
-            setCategory(2);
-          }}
-        >
-          <IconSymbol
-            family="FontAwesome5"
-            name="hand-holding-water"
-            size={14}
-            color={category === 2 ? "#aca2ffff" : theme.text.level1}
-          />
-          <Text
-            allowFontScaling={false}
-            style={{ color: category === 2 ? "#aca2ffff" : theme.text.level1 }}
-          >
-            Abdest
-          </Text>
-        </TouchableOpacity>
+      {/* Kategori sekmeler */}
+      <View style={[styles.catRow, { backgroundColor: theme.ui.level2 }]}>
+        {CATEGORIES.map((c, i) => {
+          const active = category === i;
+          return (
+            <TouchableOpacity
+              key={i}
+              onPress={() => setCategory(i)}
+              style={[
+                styles.catBtn,
+                active && { backgroundColor: theme.ui.level3 },
+              ]}
+              activeOpacity={0.8}
+            >
+              <IconSymbol
+                family={c.family as any}
+                name={c.icon as any}
+                size={16}
+                color={active ? theme.accent : theme.text.level4}
+              />
+              <Text
+                allowFontScaling={false}
+                style={[
+                  styles.catLabel,
+                  {
+                    color: active ? theme.accent : theme.text.level4,
+                    fontWeight: active ? "700" : "500",
+                  },
+                ]}
+              >
+                {c.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
-      <View style={{ flex: 1 }}>
+
+      {/* İçerik */}
+      <View style={{ flex: 1, paddingHorizontal: 14, paddingTop: 10 }}>
         {category === 0 && <NamazContent />}
         {category === 1 && <SurelerContent />}
         {category === 2 && <AbdestContent />}
@@ -926,62 +814,199 @@ const IslamicInformation = () => {
 
 export default IslamicInformation;
 
-const getStyles = (theme: any) => StyleSheet.create({
-  gridContainer: {
-    paddingVertical: 10,
-    paddingBottom: 50,
-    justifyContent: "center",
-  },
-  card: {
-    margin: 5,
-    borderRadius: 12,
+const styles = StyleSheet.create({
+  // Header
+  header: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  card1: {
-    width: width / 2 - 20,
-    height: 150,
-    margin: 10,
-    borderRadius: 16,
-    backgroundColor: theme.ui.level2,
-    overflow: "hidden",
+  backBtn: { padding: 4 },
+  headerTitle: { fontSize: 18, fontWeight: "700" },
+  headerSub: { fontSize: 11, marginTop: 1 },
+
+  // Kategori sekmesi
+  catRow: {
+    flexDirection: "row",
+    marginHorizontal: 14,
+    borderRadius: 14,
+    padding: 4,
+    gap: 4,
+    marginBottom: 4,
   },
-  button: {
+  catBtn: {
     flex: 1,
-    paddingVertical: 6,
-    paddingHorizontal: 6,
-    width: "100%",
-    borderRadius: 12,
-    gap: 5,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    //backgroundColor: "#576d91",
-    backgroundColor: "#142136",
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  catLabel: { fontSize: 13 },
+
+  // Alt sekme (Namaz)
+  subTabRow: {
+    flexDirection: "row",
+    borderRadius: 12,
+    padding: 3,
+    gap: 3,
+    marginBottom: 10,
+  },
+  subTab: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 7,
+    borderRadius: 9,
+  },
+  subTabText: { fontSize: 12, fontWeight: "600" },
+
+  // Namaz kartı
+  namazCard: { borderRadius: 14, borderWidth: 1, overflow: "hidden" },
+  namazCardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 13,
+    gap: 10,
+  },
+  namazIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  namazTitle: { flex: 1, fontSize: 15, fontWeight: "600" },
+  namazDetails: { paddingHorizontal: 12, paddingBottom: 12, gap: 10 },
+  detailBlock: { borderRadius: 12, borderWidth: 1, overflow: "hidden" },
+  detailHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  detailType: { fontSize: 13, fontWeight: "700" },
+  detailRakatCount: { fontSize: 11, fontWeight: "500" },
+  rakatWrap: { paddingHorizontal: 10, paddingVertical: 8, gap: 5 },
+  rakatBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 8,
+    marginBottom: 4,
+  },
+  rakatBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  stepRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    padding: 8,
+    borderRadius: 8,
+  },
+  stepDot: { width: 6, height: 6, borderRadius: 3, marginTop: 6 },
+  stepText: { flex: 1, fontSize: 13, lineHeight: 19 },
+
+  // Sure kart
+  sureCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#3a4b6eff",
+    gap: 10,
   },
-  textTitle: {
-    color: theme.text.level1,
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  textContent: {
-    color: theme.text.level1,
-    fontSize: 14,
-    fontWeight: "500",
-    textAlign: "center",
-    backgroundColor: "#00144175",
-    padding: 5,
+  sureNumBadge: {
+    width: 36,
+    height: 36,
     borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  textContentArabic: {
-    color: "#ffc232",
+  sureNum: { fontSize: 13, fontWeight: "700" },
+  sureTitle: { fontSize: 14, fontWeight: "700" },
+  sureArabicPreview: { fontSize: 13 },
+  sureLatin: { fontSize: 11 },
+
+  // Modal
+  modalContent: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  modalInner: {
+    width: "100%",
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 20,
+    gap: 14,
+  },
+  modalTitle: { fontSize: 22, fontWeight: "800", textAlign: "center" },
+  arabicBox: { borderRadius: 12, borderWidth: 1, padding: 14 },
+  arabicText: { fontSize: 20, textAlign: "center", lineHeight: 34 },
+  latinText: {
     fontSize: 14,
-    fontWeight: "500",
+    lineHeight: 22,
     textAlign: "center",
-    backgroundColor: "#0000005b",
-    padding: 5,
-    borderRadius: 10,
+    fontStyle: "italic",
   },
+  closeBtn: {
+    alignSelf: "center",
+    paddingHorizontal: 24,
+    paddingVertical: 9,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  closeBtnText: { fontSize: 14, fontWeight: "600" },
+
+  // Abdest
+  abdestCard: { borderRadius: 14, borderWidth: 1, overflow: "hidden" },
+  abdestHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 13,
+    gap: 10,
+  },
+  abdestIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  abdestTitle: { flex: 1, fontSize: 15, fontWeight: "600" },
+  abdestBody: { paddingHorizontal: 14, paddingBottom: 14, gap: 10 },
+  abdestAciklama: { fontSize: 13, lineHeight: 20 },
+  niyetBox: { borderLeftWidth: 3, borderRadius: 10, padding: 10, gap: 4 },
+  niyetLabel: { fontSize: 10, fontWeight: "700", letterSpacing: 0.8 },
+  niyetText: { fontSize: 13, lineHeight: 19, fontStyle: "italic" },
+  sectionLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    marginBottom: -4,
+  },
+  stepNum: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  stepNumText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  featureRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  featureText: { flex: 1, fontSize: 13, lineHeight: 19 },
+
+  // Boş
+  emptyPlaceholder: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    marginTop: 60,
+  },
+  emptyText: { fontSize: 14 },
 });

@@ -1,7 +1,7 @@
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
-import { useTheme } from "@/hooks/useTheme";
 import { useSettings } from "@/context/SettingsContext";
+import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React from "react";
 import {
@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import DhikrScreen from "../screens/DhikrScreen";
 import EsmaUlHusna from "../screens/EsmaUlHusna";
 import Hadiths from "../screens/Hadiths/Hadiths";
+import IslamicCalendarButton from "../screens/Main/IslamicCalendar/IslamicCalendarButton";
 import MiniQiblaCompass from "../screens/Main/MiniQiblaCompass";
 import TimeTracking from "../screens/Main/TimeTracking";
 import PrayerTimes from "../screens/PrayerTimes";
@@ -50,13 +51,21 @@ const MainScreen = () => {
             >
               <Text
                 allowFontScaling={false}
-                style={{ fontSize: 36, fontWeight: "bold", color: theme.text.level1 }}
+                style={{
+                  fontSize: 36,
+                  fontWeight: "bold",
+                  color: theme.text.level1,
+                }}
               >
                 Selâmün
               </Text>
               <Text
                 allowFontScaling={false}
-                style={{ fontSize: 24, fontWeight: "500", color: theme.text.level5 }}
+                style={{
+                  fontSize: 24,
+                  fontWeight: "500",
+                  color: theme.text.level5,
+                }}
               >
                 Aleyküm
               </Text>
@@ -84,24 +93,71 @@ const MainScreen = () => {
           </View>
 
           {/* Namaz Vakitleri */}
-          <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "bold", marginBottom: 10 }}>
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
               Namaz Vakitleri
             </Text>
           </View>
           <PrayerTimes />
 
           {/* Vakit Takibi */}
-          <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "bold", marginBottom: 10 }}>
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
               Namaz Vakit Takibi
             </Text>
           </View>
           <TimeTracking />
-
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
+              Takvim
+            </Text>
+          </View>
+          <View style={{ width: "100%", alignItems: "center" }}>
+            <IslamicCalendarButton />
+          </View>
           {/* Hızlı Menü */}
-          <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "bold", marginBottom: 10 }}>
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
               Hızlı menü
             </Text>
           </View>
@@ -117,43 +173,148 @@ const MainScreen = () => {
             <View style={{ width: "50%", gap: 5 }}>
               {/* Hz. Muhammed */}
               <TouchableOpacity
-                style={[styles.MainTouch, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}
-                onPress={() => router.push("../screens/Main/HzMuhammetLife/HzMuhammetLife")}
+                style={[
+                  styles.MainTouch,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
+                onPress={() =>
+                  router.push("../screens/Main/HzMuhammetLife/HzMuhammetLife")
+                }
               >
-                <View style={[{ backgroundColor: `${theme.brand.green}1F`, shadowColor: theme.brand.green }, styles.button]}>
-                  <IconSymbol family="FontAwesome6" name="newspaper" size={24} color={theme.brand.green} />
+                <View
+                  style={[
+                    {
+                      backgroundColor: `${theme.brand.green}1F`,
+                      shadowColor: theme.brand.green,
+                    },
+                    styles.button,
+                  ]}
+                >
+                  <IconSymbol
+                    family="FontAwesome6"
+                    name="newspaper"
+                    size={24}
+                    color={theme.brand.green}
+                  />
                 </View>
                 <View style={{ width: "60%" }}>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>Hz Muhammet (s.a.v) 'in Hayatı</Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 12 }}>Siyer ve Sünnetler</Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level1,
+                      fontSize: 13,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Hz Muhammet (s.a.v) 'in Hayatı
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ color: theme.text.level5, fontSize: 12 }}
+                  >
+                    Siyer ve Sünnetler
+                  </Text>
                 </View>
               </TouchableOpacity>
 
               {/* Kur'an Rehberi */}
               <TouchableOpacity
-                style={[styles.MainTouch, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}
+                style={[
+                  styles.MainTouch,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
                 onPress={() => router.push("../screens/Main/QuranGuide")}
               >
-                <View style={[{ backgroundColor: `${theme.brand.red}1F`, shadowColor: theme.brand.red }, styles.button]}>
-                  <IconSymbol family="FontAwesome6" name="scale-balanced" size={24} color={theme.brand.red} />
+                <View
+                  style={[
+                    {
+                      backgroundColor: `${theme.brand.red}1F`,
+                      shadowColor: theme.brand.red,
+                    },
+                    styles.button,
+                  ]}
+                >
+                  <IconSymbol
+                    family="FontAwesome6"
+                    name="scale-balanced"
+                    size={24}
+                    color={theme.brand.red}
+                  />
                 </View>
                 <View style={{ width: "60%" }}>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>Kur'an Rehberi</Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 12 }}>Konulu Ayetler</Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level1,
+                      fontSize: 13,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Kur'an Rehberi
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ color: theme.text.level5, fontSize: 12 }}
+                  >
+                    Konulu Ayetler
+                  </Text>
                 </View>
               </TouchableOpacity>
 
               {/* İslami Bilgiler */}
               <TouchableOpacity
-                style={[styles.MainTouch, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}
-                onPress={() => router.push("../screens/Main/IslamicInformation/IslamicInformation")}
+                style={[
+                  styles.MainTouch,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
+                onPress={() =>
+                  router.push(
+                    "../screens/Main/IslamicInformation/IslamicInformation",
+                  )
+                }
               >
-                <View style={[{ backgroundColor: `${theme.secondaryAccent}26`, shadowColor: theme.secondaryAccent }, styles.button]}>
-                  <IconSymbol family="FontAwesome6" name="graduation-cap" size={24} color={theme.accent} />
+                <View
+                  style={[
+                    {
+                      backgroundColor: `${theme.secondaryAccent}26`,
+                      shadowColor: theme.secondaryAccent,
+                    },
+                    styles.button,
+                  ]}
+                >
+                  <IconSymbol
+                    family="FontAwesome6"
+                    name="graduation-cap"
+                    size={24}
+                    color={theme.accent}
+                  />
                 </View>
                 <View style={{ width: "60%" }}>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>İslami Bilgiler</Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 12 }}>Namaz, Abdest...</Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level1,
+                      fontSize: 13,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    İslami Bilgiler
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ color: theme.text.level5, fontSize: 12 }}
+                  >
+                    Namaz, Abdest...
+                  </Text>
                 </View>
               </TouchableOpacity>
             </View>
@@ -163,19 +324,60 @@ const MainScreen = () => {
               <TouchableOpacity
                 style={[
                   styles.MainTouch,
-                  { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4, flexDirection: "column", paddingVertical: 15, height: 230, justifyContent: "space-between" },
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                    flexDirection: "column",
+                    paddingVertical: 15,
+                    height: 230,
+                    justifyContent: "space-between",
+                  },
                 ]}
                 onPress={() => router.push("../screens/Main/QiblaCompass")}
               >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <View style={[{ backgroundColor: `${theme.brand.purple}26`, shadowColor: theme.brand.purple }, styles.button]}>
-                    <IconSymbol family="FontAwesome6" name="compass" size={24} color={theme.brand.purple} />
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
+                >
+                  <View
+                    style={[
+                      {
+                        backgroundColor: `${theme.brand.purple}26`,
+                        shadowColor: theme.brand.purple,
+                      },
+                      styles.button,
+                    ]}
+                  >
+                    <IconSymbol
+                      family="FontAwesome6"
+                      name="compass"
+                      size={24}
+                      color={theme.brand.purple}
+                    />
                   </View>
                   <View style={{ width: "60%" }}>
-                    <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>Kıble</Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.text.level1,
+                        fontSize: 13,
+                        fontWeight: "bold",
+                      }}
+                    >
+                      Kıble
+                    </Text>
                   </View>
                 </View>
-                <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
                   <MiniQiblaCompass size={90} color={theme.brand.emerald} />
                 </View>
               </TouchableOpacity>
@@ -183,8 +385,18 @@ const MainScreen = () => {
           </View>
 
           {/* Zikir */}
-          <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "bold", marginBottom: 10 }}>
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
               Zikir
             </Text>
           </View>
@@ -215,59 +427,186 @@ const MainScreen = () => {
             <View style={{ width: "50%", gap: 5 }}>
               {/* Huzur Veren Ayetler */}
               <TouchableOpacity
-                style={[styles.MainTouch, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}
-                onPress={() => router.push("../screens/Main/FloatingCard/FloatingCard")}
+                style={[
+                  styles.MainTouch,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
+                onPress={() =>
+                  router.push("../screens/Main/FloatingCard/FloatingCard")
+                }
               >
-                <View style={[{ backgroundColor: `${theme.accent}26`, shadowColor: theme.accent }, styles.button]}>
-                  <IconSymbol family="FontAwesome6" name="newspaper" size={24} color={theme.accent} />
+                <View
+                  style={[
+                    {
+                      backgroundColor: `${theme.accent}26`,
+                      shadowColor: theme.accent,
+                    },
+                    styles.button,
+                  ]}
+                >
+                  <IconSymbol
+                    family="FontAwesome6"
+                    name="newspaper"
+                    size={24}
+                    color={theme.accent}
+                  />
                 </View>
                 <View style={{ width: "60%" }}>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>Huzur Veren Ayetler</Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 12 }}>Allah'a Güven</Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level1,
+                      fontSize: 13,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Huzur Veren Ayetler
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ color: theme.text.level5, fontSize: 12 }}
+                  >
+                    Allah'a Güven
+                  </Text>
                 </View>
               </TouchableOpacity>
 
               {/* Zekat ve Fitre */}
               <TouchableOpacity
-                style={[styles.MainTouch, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}
-                onPress={() => router.push("../screens/Main/ZekatFitreScreen/ZekatFitreScreen")}
+                style={[
+                  styles.MainTouch,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
+                onPress={() =>
+                  router.push(
+                    "../screens/Main/ZekatFitreScreen/ZekatFitreScreen",
+                  )
+                }
               >
-                <View style={[{ backgroundColor: `${theme.brand.gold}26`, shadowColor: theme.brand.gold }, styles.button]}>
-                  <IconSymbol family="AntDesign" name="calculator" size={24} color={theme.brand.gold} />
+                <View
+                  style={[
+                    {
+                      backgroundColor: `${theme.brand.gold}26`,
+                      shadowColor: theme.brand.gold,
+                    },
+                    styles.button,
+                  ]}
+                >
+                  <IconSymbol
+                    family="AntDesign"
+                    name="calculator"
+                    size={24}
+                    color={theme.brand.gold}
+                  />
                 </View>
                 <View style={{ width: "60%" }}>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>Zekat ve Fitre</Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 12 }}>Hesaplayıcı</Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level1,
+                      fontSize: 13,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Zekat ve Fitre
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ color: theme.text.level5, fontSize: 12 }}
+                  >
+                    Hesaplayıcı
+                  </Text>
                 </View>
               </TouchableOpacity>
 
               {/* Camiler */}
               <TouchableOpacity
-                style={[styles.MainTouch, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}
-                onPress={() => router.push("../screens/Main/MosqueFinder/MosqueFinder")}
+                style={[
+                  styles.MainTouch,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
+                onPress={() =>
+                  router.push("../screens/Main/MosqueFinder/MosqueFinder")
+                }
               >
-                <View style={[{ backgroundColor: `${theme.brand.emerald}26`, shadowColor: theme.brand.emerald }, styles.button]}>
-                  <IconSymbol family="FontAwesome5" name="mosque" size={24} color={theme.brand.emerald} />
+                <View
+                  style={[
+                    {
+                      backgroundColor: `${theme.brand.emerald}26`,
+                      shadowColor: theme.brand.emerald,
+                    },
+                    styles.button,
+                  ]}
+                >
+                  <IconSymbol
+                    family="FontAwesome5"
+                    name="mosque"
+                    size={24}
+                    color={theme.brand.emerald}
+                  />
                 </View>
                 <View style={{ width: "60%" }}>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 13, fontWeight: "bold" }}>Camiler</Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 12 }}>en yakın camiler</Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level1,
+                      fontSize: 13,
+                      fontWeight: "bold",
+                    }}
+                  >
+                    Camiler
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{ color: theme.text.level5, fontSize: 12 }}
+                  >
+                    en yakın camiler
+                  </Text>
                 </View>
               </TouchableOpacity>
             </View>
           </View>
 
           {/* Hadis */}
-          <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "bold", marginBottom: 10 }}>
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
               Hadis
             </Text>
           </View>
           <Hadiths />
 
           {/* Esma-ül Hüsna */}
-          <View style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}>
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 12, fontWeight: "bold", marginBottom: 10 }}>
+          <View
+            style={{ alignSelf: "flex-start", marginLeft: 20, marginTop: 10 }}
+          >
+            <Text
+              allowFontScaling={false}
+              style={{
+                color: theme.text.level1,
+                fontSize: 12,
+                fontWeight: "bold",
+                marginBottom: 10,
+              }}
+            >
               Esma-ül Hüsna
             </Text>
           </View>

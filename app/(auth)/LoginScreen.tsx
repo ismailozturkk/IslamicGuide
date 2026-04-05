@@ -1,10 +1,10 @@
 import RamadanPattern from "@/components/RamadanPattern";
 import { supabase } from "@/database/supabase";
+import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Checkbox } from "expo-checkbox";
 import { router } from "expo-router";
 import LottieView from "lottie-react-native";
-import { useTheme } from "@/hooks/useTheme";
 import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
@@ -94,7 +94,6 @@ const LoginScreen = () => {
     }
 
     setLoading(true);
-
     // 2. Giriş İşlemi
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email,
@@ -249,42 +248,43 @@ const LoginScreen = () => {
 
 export default LoginScreen;
 
-const getStyles = (theme: any) => StyleSheet.create({
-  textInput: {
-    width: 300,
-    borderWidth: 1,
-    borderColor: theme.accent as any,
-    borderRadius: 12,
-    marginTop: 15,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    color: theme.text.level1,
-    backgroundColor: theme.ui.level3 as any,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
+const getStyles = (theme: any) =>
+  StyleSheet.create({
+    textInput: {
+      width: 300,
+      borderWidth: 1,
+      borderColor: theme.accent as any,
+      borderRadius: 12,
+      marginTop: 15,
+      paddingVertical: 10,
+      paddingHorizontal: 10,
+      color: theme.text.level1,
+      backgroundColor: theme.ui.level3 as any,
+      shadowColor: "#000",
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      elevation: 5,
     },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  button: {
-    backgroundColor: theme.ui.level3 as any,
-    width: 300,
-    height: 40,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 10,
-    borderRadius: 12,
-    marginTop: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
+    button: {
+      backgroundColor: theme.ui.level3 as any,
+      width: 300,
+      height: 40,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 10,
+      borderRadius: 12,
+      marginTop: 10,
+      shadowColor: "#000",
+      shadowOffset: {
+        width: 0,
+        height: 2,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      elevation: 5,
     },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-});
+  });

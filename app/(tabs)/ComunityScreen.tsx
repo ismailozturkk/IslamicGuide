@@ -1,7 +1,7 @@
 import RamadanPattern from "@/components/RamadanPattern";
 import { useSettings } from "@/context/SettingsContext";
-import { useTheme } from "@/hooks/useTheme";
 import { supabase } from "@/database/supabase";
+import { useTheme } from "@/hooks/useTheme";
 import { Entypo, FontAwesome5, Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import React, { useEffect, useState } from "react";
@@ -22,6 +22,7 @@ import Toast from "react-native-toast-message"; // Eklendi
 
 const CATEGORIES = [
   "Genel",
+  "Şehitler",
   "Hastalık & Şifa",
   "Sınav & Başarı",
   "İş & Rızık",
@@ -264,12 +265,18 @@ const ComunityScreen = () => {
             >
               {isOwner ? "Senin İsteğin" : "Bir Kardeşin"}
             </Text>
-            <Text allowFontScaling={false} style={[styles.categoryBadgeText, { color: theme.text.level3 }]}>
+            <Text
+              allowFontScaling={false}
+              style={[styles.categoryBadgeText, { color: theme.text.level3 }]}
+            >
               {item.category || "Genel"}
             </Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Text allowFontScaling={false} style={[styles.timeText, { color: theme.text.level4 }]}>
+            <Text
+              allowFontScaling={false}
+              style={[styles.timeText, { color: theme.text.level4 }]}
+            >
               {date}
             </Text>
             {!isOwner && (
@@ -277,13 +284,20 @@ const ComunityScreen = () => {
                 onPress={() => showReportMenu(item)}
                 style={{ padding: 4 }}
               >
-                <Entypo name="dots-three-vertical" size={16} color={theme.text.level4} />
+                <Entypo
+                  name="dots-three-vertical"
+                  size={16}
+                  color={theme.text.level4}
+                />
               </TouchableOpacity>
             )}
           </View>
         </View>
 
-        <Text allowFontScaling={false} style={[styles.cardText, { color: theme.text.level1 }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.cardText, { color: theme.text.level1 }]}
+        >
           {item.content}
         </Text>
 
@@ -294,7 +308,12 @@ const ComunityScreen = () => {
             justifyContent: "space-between",
           }}
         >
-          <View style={[styles.progressContainer, { backgroundColor: theme.ui.level1 }]}>
+          <View
+            style={[
+              styles.progressContainer,
+              { backgroundColor: theme.ui.level1 },
+            ]}
+          >
             <View
               style={[
                 styles.progressBar,
@@ -304,7 +323,10 @@ const ComunityScreen = () => {
                   : { backgroundColor: theme.accent },
               ]}
             />
-            <Text allowFontScaling={false} style={[styles.progressText, { color: theme.text.level3 }]}>
+            <Text
+              allowFontScaling={false}
+              style={[styles.progressText, { color: theme.text.level3 }]}
+            >
               {item.prayer_count} / {item.target_count} Dua
             </Text>
           </View>
@@ -327,7 +349,11 @@ const ComunityScreen = () => {
               </View>
             ) : (
               <TouchableOpacity
-                style={[styles.prayBtn, { backgroundColor: theme.success }, hasPrayed && { backgroundColor: theme.ui.level3 }]}
+                style={[
+                  styles.prayBtn,
+                  { backgroundColor: theme.success },
+                  hasPrayed && { backgroundColor: theme.ui.level3 },
+                ]}
                 onPress={() => !hasPrayed && handlePray(item.id)}
                 disabled={hasPrayed}
               >
@@ -355,10 +381,16 @@ const ComunityScreen = () => {
       <RamadanPattern opacity={0.1} />
 
       <View style={styles.header}>
-        <Text allowFontScaling={false} style={[styles.headerTitle, { color: theme.text.level1 }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.headerTitle, { color: theme.text.level1 }]}
+        >
           Dua Topluluğu
         </Text>
-        <Text allowFontScaling={false} style={[styles.headerSubtitle, { color: theme.text.level3 }]}>
+        <Text
+          allowFontScaling={false}
+          style={[styles.headerSubtitle, { color: theme.text.level3 }]}
+        >
           "Bir Müslümanın, din kardeşine gıyabında yaptığı dua kabul olunur. O
           dua ettikçe melek: 'Âmin, aynısı sana da verilsin' der." (Müslim,
           Zikir, 87)
@@ -385,7 +417,9 @@ const ComunityScreen = () => {
                 style={[
                   styles.categoryOption,
                   { backgroundColor: theme.ui.level1 },
-                  selectedCategory === cat && { backgroundColor: theme.success },
+                  selectedCategory === cat && {
+                    backgroundColor: theme.success,
+                  },
                 ]}
                 onPress={() => setSelectedCategory(cat)}
               >
@@ -517,8 +551,14 @@ const ComunityScreen = () => {
               key={cat}
               style={[
                 styles.filterChip,
-                { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 },
-                filterCategory === cat && { backgroundColor: theme.accent, borderColor: theme.accent },
+                {
+                  backgroundColor: theme.ui.level2,
+                  borderColor: theme.ui.level3,
+                },
+                filterCategory === cat && {
+                  backgroundColor: theme.accent,
+                  borderColor: theme.accent,
+                },
               ]}
               onPress={() => setFilterCategory(cat)}
             >
@@ -554,27 +594,48 @@ const ComunityScreen = () => {
         onRequestClose={() => setModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.ui.level2 }]}>
-            <View style={[styles.modalIconContainer, { backgroundColor: theme.ui.level1 }]}>
+          <View
+            style={[styles.modalContent, { backgroundColor: theme.ui.level2 }]}
+          >
+            <View
+              style={[
+                styles.modalIconContainer,
+                { backgroundColor: theme.ui.level1 },
+              ]}
+            >
               <Ionicons
                 name={modalConfig.type === "delete" ? "trash" : "warning"}
                 size={32}
-                color={modalConfig.type === "delete" ? theme.error : theme.warning}
+                color={
+                  modalConfig.type === "delete" ? theme.error : theme.warning
+                }
               />
             </View>
-            <Text allowFontScaling={false} style={[styles.modalTitle, { color: theme.text.level1 }]}>
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalTitle, { color: theme.text.level1 }]}
+            >
               {modalConfig.title}
             </Text>
-            <Text allowFontScaling={false} style={[styles.modalMessage, { color: theme.text.level3 }]}>
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalMessage, { color: theme.text.level3 }]}
+            >
               {modalConfig.message}
             </Text>
 
             <View style={styles.modalButtons}>
               <TouchableOpacity
-                style={[styles.modalCancelBtn, { backgroundColor: theme.ui.level3 }]}
+                style={[
+                  styles.modalCancelBtn,
+                  { backgroundColor: theme.ui.level3 },
+                ]}
                 onPress={() => setModalVisible(false)}
               >
-                <Text allowFontScaling={false} style={[styles.modalCancelText, { color: theme.text.level1 }]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.modalCancelText, { color: theme.text.level1 }]}
+                >
                   İptal
                 </Text>
               </TouchableOpacity>
@@ -583,7 +644,9 @@ const ComunityScreen = () => {
                   styles.modalConfirmBtn,
                   {
                     backgroundColor:
-                      modalConfig.type === "delete" ? theme.error : theme.warning,
+                      modalConfig.type === "delete"
+                        ? theme.error
+                        : theme.warning,
                   },
                 ]}
                 onPress={modalConfig.onConfirm}

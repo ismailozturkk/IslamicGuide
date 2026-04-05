@@ -5,13 +5,17 @@ import "react-native-reanimated";
 
 import { AppProviders } from "@/context/AppProviders";
 import { supabase } from "@/database/supabase";
-// TextInput import edildi
 import { StyleSheet, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
+import AnimatedSplashScreen from "./AnimatedSplashScreen";
 
 export default function RootLayout() {
   const [session, setSession] = useState(null);
   const [initialized, setInitialized] = useState(false);
+
+  // 🌟 EKSİK OLAN KISIM EKLENDİ
+  const [splashDone, setSplashDone] = useState(false);
+
   const segments = useSegments();
   const router = useRouter();
 
@@ -40,7 +44,6 @@ export default function RootLayout() {
   };
 
   useEffect(() => {
-    // Mevcut oturumu en başta bir kez kontrol et (ÖNEMLİ)
     const initializeAuth = async () => {
       const {
         data: { session: currentSession },
@@ -53,47 +56,57 @@ export default function RootLayout() {
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, newSession) => {
-        console.log("Auth Event:", event); // Hangi olayın tetiklendiğini gör (SIGNED_OUT vb.)
-        setSession(newSession);
+        if (event === "SIGNED_OUT") {
+          setSession(null);
+        } else {
+          setSession(newSession);
+        }
         setInitialized(true);
       },
     );
 
     return () => authListener.subscription.unsubscribe();
   }, []);
-
   useEffect(() => {
+    // 🌟 DEĞİŞTİ: Artık animasyonun (splashDone) bitmesini BEKLEMİYORUZ.
+    // Oturum (initialized) kontrolü biter bitmez arkada yönlendirme anında gerçekleşiyor.
     if (!initialized) return;
 
     const rootSegment = segments[0];
-
-    // ÖNEMLİ: rootSegment undefined veya null ise ana dizindeyiz demektir
     const isAuthGroup = rootSegment === "(auth)";
 
     if (!session && !isAuthGroup) {
-      // Oturum yok ve dışarıdaysa -> Giriş ekranına
-      console.log("Yönlendiriliyor: Login");
       router.replace("/(auth)/LoginScreen");
     } else if (session && (isAuthGroup || !rootSegment)) {
-      // Oturum VAR ve YA auth içindeyse YA DA uygulama yeni açılmış segmentler boşsa -> Ana ekrana
-      console.log("Yönlendiriliyor: MainScreen");
       router.replace("/(tabs)/MainScreen");
     }
-  }, [session, initialized, segments]);
+  }, [session, initialized, segments]); // 🌟 splashDone buradan kaldırıldı
 
   return (
     <AppProviders>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: "transparent" },
-        }}
-      >
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-      <Toast visibilityTime={5000} config={toastConfig} position="top" />
-      <StatusBar style="light" />
+      {/* 🌟 YENİ: Kapsayıcı View eklendi */}
+      <View style={{ flex: 1 }}>
+        {/* ALT KATMAN: Ana Uygulama (Arka planda sessizce yüklenir ve yönlenir) */}
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: "transparent" },
+          }}
+        >
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
+
+        {/* ÜST KATMAN: Animasyon bitene kadar her şeyin üstünü örter */}
+        {!splashDone && (
+          <View style={[StyleSheet.absoluteFill, { zIndex: 9999 }]}>
+            <AnimatedSplashScreen onFinish={() => setSplashDone(true)} />
+          </View>
+        )}
+
+        <Toast visibilityTime={5000} config={toastConfig} position="top" />
+        <StatusBar style="light" />
+      </View>
     </AppProviders>
   );
 }

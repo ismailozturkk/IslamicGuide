@@ -6,11 +6,13 @@ import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
 import React, { useState } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabLayout() {
   const theme = useTheme();
   const [assistantOpen, setAssistantOpen] = useState(false);
-
+  // YENİ: Cihazın güvenli boşluklarını al
+  const insets = useSafeAreaInsets();
   // İkon ve yazıyı yatayda düzenleyen yardımcı fonksiyon
   const renderTabIcon = (focused, color, family, name, label) => (
     <View
@@ -72,7 +74,7 @@ export default function TabLayout() {
           ),
           tabBarStyle: {
             position: "absolute",
-            bottom: 40,
+            bottom: insets.bottom > 0 ? insets.bottom + 10 : 30,
             left: 20,
             right: 20,
             height: 60,

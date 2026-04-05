@@ -24,10 +24,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import IconSymbol from "./IconSymbol";
 
 import { useUserContent } from "@/context/UserContentContext";
+import { useTheme } from "@/hooks/useTheme";
 import { BlurView } from "expo-blur";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
-import { useTheme } from "@/hooks/useTheme";
 
 const { height } = Dimensions.get("window");
 
@@ -211,13 +211,15 @@ export default function AssistantSheet({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <TouchableWithoutFeedback onPress={() => {
-        if (isKeyboardVisible) {
-          Keyboard.dismiss();
-        } else {
-          onClose();
-        }
-      }}>
+      <TouchableWithoutFeedback
+        onPress={() => {
+          if (isKeyboardVisible) {
+            Keyboard.dismiss();
+          } else {
+            onClose();
+          }
+        }}
+      >
         <LinearGradient
           colors={["#00000000", "#000000aa", "#000000dd", "#000000ff"]}
           style={{
@@ -233,17 +235,25 @@ export default function AssistantSheet({
 
       <KeyboardAvoidingView
         style={{ flex: 1, justifyContent: "flex-end" }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0}
+        // Android'de Modal içinde çalışması için "padding" veya "height" ekleyin:
+        behavior={Platform.OS === "ios" ? "padding" : "padding"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 60 : 0} // Android'de 0 yetmezse burayı 20-30 yapabilirsiniz
       >
         <Animated.View
           style={[
             styles.sheet,
             {
               maxHeight: screenHeight * 0.9,
+
+              marginBottom: isKeyboardVisible
+                ? 10
+                : insets.bottom > 0
+                  ? insets.bottom + 10
+                  : 10,
             },
           ]}
         >
+          {/* İçerik aynen kalıyor */}
           <BlurView
             tint="dark"
             experimentalBlurMethod="dimezisBlurView"
@@ -286,7 +296,10 @@ export default function AssistantSheet({
                   style={{ width: 64, height: 64 }}
                   source={require("../lottie/Chatbot.json")}
                 />
-                <Text allowFontScaling={false} style={[styles.title, { color: theme.text.level1 }]}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.title, { color: theme.text.level1 }]}
+                >
                   İmam Robo
                 </Text>
               </View>
@@ -317,7 +330,17 @@ export default function AssistantSheet({
                 <View
                   style={[
                     styles.msgRow,
-                    item.from === "user" ? { backgroundColor: `${theme.accent}90`, alignSelf: "flex-end", borderBottomRightRadius: 2 } : { backgroundColor: theme.ui.level2, alignSelf: "flex-start", borderBottomLeftRadius: 2 },
+                    item.from === "user"
+                      ? {
+                          backgroundColor: `${theme.accent}90`,
+                          alignSelf: "flex-end",
+                          borderBottomRightRadius: 2,
+                        }
+                      : {
+                          backgroundColor: theme.ui.level2,
+                          alignSelf: "flex-start",
+                          borderBottomLeftRadius: 2,
+                        },
                     item.text !==
                       "Merhaba! Ben imam Robo, Nasıl yardımcı olabilirim?" &&
                       item.from !== "user" && { paddingBottom: 25 },
@@ -334,7 +357,12 @@ export default function AssistantSheet({
                       {item.text}
                     </Markdown>
                   ) : (
-                    <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>Yükleniyor...</Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{ color: theme.text.level3 }}
+                    >
+                      Yükleniyor...
+                    </Text>
                   )}
                   {item.from === "assistant" &&
                     item.text !==
@@ -424,7 +452,9 @@ export default function AssistantSheet({
               alignItems: "center",
             }}
           >
-            <View style={[styles.inputRow, { backgroundColor: theme.ui.level2 }]}>
+            <View
+              style={[styles.inputRow, { backgroundColor: theme.ui.level2 }]}
+            >
               <TextInput
                 allowFontScaling={false}
                 placeholder="Sorunuzu yazın..."
@@ -449,7 +479,10 @@ export default function AssistantSheet({
                     Kalan: {userContentState.aiTokensLeft}
                   </Text>
                 )}
-              <TouchableOpacity onPress={sendMessage} style={[styles.sendBtn, { backgroundColor: theme.success }]}>
+              <TouchableOpacity
+                onPress={sendMessage}
+                style={[styles.sendBtn, { backgroundColor: theme.success }]}
+              >
                 <IconSymbol
                   family="Ionicons"
                   name={userContentState.aiTokensLeft <= 0 ? "play" : "send"}
@@ -468,10 +501,10 @@ export default function AssistantSheet({
 // Stillerin geri kalanı aynı
 const styles = StyleSheet.create({
   sheet: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
+    // position: "absolute",  <-- BUNLARI SİLİN
+    // bottom: 0,             <-- BUNLARI SİLİN
+    // left: 0,               <-- BUNLARI SİLİN
+    // right: 0,              <-- BUNLARI SİLİN
     margin: 10,
     borderRadius: 23,
     overflow: "hidden",

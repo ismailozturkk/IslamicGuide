@@ -16,15 +16,16 @@ export interface ThemePalette {
     level5: string; // Çok silik metinler / İpucu metni
   };
   brand: {
-    cyan: string;   // Sureler, Dil Rozeti, Esma Sayıları
+    cyan: string; // Sureler, Dil Rozeti, Esma Sayıları
     emerald: string; // Namaz Vakitleri, İlerleme Çubuğu
-    gold: string;   // Arapça Metinler, Seri, Altın Vurgular
+    gold: string; // Arapça Metinler, Seri, Altın Vurgular
+    goldLight: string; // Arapça Metinler, Seri, Altın Vurgular
     purple: string; // Abdest, Kıble, Pusula Vurguları
-    red: string;    // Kur'an Rehberi, Hata/Çıkış Vurguları
-    green: string;  // Hz. Muhammed'in Hayatı, Başarı
+    red: string; // Kur'an Rehberi, Hata/Çıkış Vurguları
+    green: string; // Hz. Muhammed'in Hayatı, Başarı
   };
-  glass: string;        // Kartlar için yarı saydam arka plan
-  accent: string;       // Ana vurgu rengi (Butonlar, ikonlar)
+  glass: string; // Kartlar için yarı saydam arka plan
+  accent: string; // Ana vurgu rengi (Butonlar, ikonlar)
   secondaryAccent: string; // İkincil vurgu rengi
   error: string;
   success: string;
@@ -52,6 +53,7 @@ export const Themes: Record<ThemeType, ThemePalette> = {
       cyan: "#00f7ffff",
       emerald: "#41ffc0c5",
       gold: "#ffc232",
+      goldLight: "#E8D5A0",
       purple: "#aca2ffff",
       red: "#ff5e5eff",
       green: "#68ff54ff",
@@ -64,132 +66,136 @@ export const Themes: Record<ThemeType, ThemePalette> = {
     warning: "#F59E0B",
   },
 
-  // ── 2. GECEYARİSİ — Saf siyah OLED tema ─────────────────────────────────
+  // ── 2. GECEYARİSİ — Yumuşatılmış Siyah / Koyu Gri Tema ─────────────────
   black: {
     ui: {
-      level1: "#000000", // Saf Siyah (OLED)
-      level2: "#0A0A0A", // Neutral 950
-      level3: "#171717", // Neutral 900
-      level4: "#262626", // Neutral 800
-      level5: "#404040", // Neutral 700
+      level1: "#09090B", // Çok Koyu Gri (Zinc 950 - Göz yormayan siyah)
+      level2: "#18181B", // Zinc 900 (Kartlar için yumuşak zemin)
+      level3: "#27272A", // Zinc 800
+      level4: "#3F3F46", // Zinc 700
+      level5: "#52525B", // Zinc 600
     },
     text: {
-      level1: "#FFFFFF",
-      level2: "#FAFAFA", // Neutral 50
-      level3: "#E5E5E5", // Neutral 200
-      level4: "#A3A3A3", // Neutral 400
-      level5: "#737373", // Neutral 500
+      level1: "#F4F4F5", // Kırık beyaz (Zinc 50)
+      level2: "#E4E4E7", // Zinc 200
+      level3: "#A1A1AA", // Zinc 400 (Yumuşak gri)
+      level4: "#71717A", // Zinc 500
+      level5: "#52525B", // Zinc 600
     },
     brand: {
-      cyan: "#22D3EE",
-      emerald: "#34D399",
-      gold: "#FBBF24",
-      purple: "#A78BFA",
-      red: "#F87171",
-      green: "#4ADE80",
+      cyan: "#38BDF8", // Sky 400
+      emerald: "#34D399", // Emerald 400
+      gold: "#FBBF24", // Amber 400
+      goldLight: "#E8D5A0",
+      purple: "#A78BFA", // Violet 400
+      red: "#F87171", // Red 400
+      green: "#4ADE80", // Green 400
     },
-    glass: "rgba(255, 255, 255, 0.05)",
-    accent: "#EAB308",       // Altın Sarısı (Yellow 500)
-    secondaryAccent: "#CA8A04", // Dark Gold
-    error: "#DC2626",
-    success: "#16A34A",
-    warning: "#EA580C",
+    glass: "rgba(255, 255, 255, 0.04)",
+    accent: "#EAB308", // Soft Sarı (Yellow 500)
+    secondaryAccent: "#CA8A04", // Yellow 600
+    error: "#EF4444",
+    success: "#10B981",
+    warning: "#F59E0B",
   },
 
-  // ── 3. ZÜMRÜT — İslami yeşil tema ────────────────────────────────────────
+  // ── 3. ZÜMRÜT — Göz Yormayan Pastel Yeşil Tema ─────────────────────────
   green: {
     ui: {
-      level1: "#022C22", // Emerald 950
-      level2: "#064E3B", // Emerald 900
-      level3: "#065F46", // Emerald 800
-      level4: "#047857", // Emerald 700
-      level5: "#059669", // Emerald 600
+      level1: "#0B1210", // Çok derin ve silik çam yeşili (Slate green)
+      level2: "#141F1A", // Kartlar (Çok düşük kontrast)
+      level3: "#1C2B25", // Alt Yüzeyler
+      level4: "#283D33", // Kenarlıklar
+      level5: "#365244", // Pasif Öğeler
     },
     text: {
-      level1: "#F0FDF4", // Emerald 50
-      level2: "#DCFCE7", // Emerald 100
-      level3: "#BBF7D0", // Emerald 200
-      level4: "#86EFAC", // Emerald 300
-      level5: "#4ADE80", // Emerald 400
+      level1: "#F1F8F5", // Nane beyazı
+      level2: "#E0ECE6", // Ana metin
+      level3: "#C4DED1", // Yardımcı metin
+      level4: "#A2CCB6", // İkincil
+      level5: "#7FAD96", // İpucu
     },
     brand: {
-      cyan: "#67E8F9",
+      cyan: "#5EEAD4", // Teal 300
+      emerald: "#6EE7B7",
+      gold: "#FDE68A",
+      goldLight: "#E8D5A0",
+      purple: "#C4B5FD",
+      red: "#FCA5A5",
+      green: "#6EE7B7",
+    },
+    glass: "rgba(162, 204, 182, 0.06)",
+    accent: "#DEB872", // Çok soft kumsal altını
+    secondaryAccent: "#B89656",
+    error: "#F87171",
+    success: "#34D399",
+    warning: "#FBBF24",
+  },
+
+  // ── 4. ALTIN — Yumuşatılmış Sıcak Kum / Çöl Gecesi Teması ──────────────
+  gold: {
+    ui: {
+      level1: "#151310", // Çok koyu taupe / kahve-gri
+      level2: "#201D18", // Yumuşatılmış kartlar
+      level3: "#2F2A22", // Giriş alanları
+      level4: "#413A30", // Kenarlıklar
+      level5: "#554D40", // Pasif öğeler
+    },
+    text: {
+      level1: "#F9F6F0", // Sıcak mat beyaz
+      level2: "#E8E2D6", // Ana metin (Kirli krem)
+      level3: "#CFBC9D", // Yardımcı metin
+      level4: "#B19973", // İkincil metin
+      level5: "#8E7855", // İpucu
+    },
+    brand: {
+      cyan: "#7DD3FC",
+      emerald: "#6EE7B7",
+      gold: "#FCD34D",
+      goldLight: "#E8D5A0",
+      purple: "#C4B5FD",
+      red: "#FCA5A5",
+      green: "#86EFAC",
+    },
+    glass: "rgba(207, 188, 157, 0.05)",
+    accent: "#CEAC75", // Çok pastel, soft altın rengi
+    secondaryAccent: "#A6885A",
+    error: "#F87171",
+    success: "#34D399",
+    warning: "#FBBF24",
+  },
+
+  // ── 5. MİSTİK MOR — Kadife ve Derin Gece Teması ────────────────────────
+  purple: {
+    ui: {
+      level1: "#0F0E17", // Çok silik koyu mor-gri
+      level2: "#1A1825", // Kartlar (Kadife moru)
+      level3: "#272338", // Yüzeyler
+      level4: "#383151", // Kenarlıklar
+      level5: "#4B426A", // Pasif öğeler
+    },
+    text: {
+      level1: "#F6F5FA", // Hafif lila beyazı
+      level2: "#E9E6F2", // Ana metin
+      level3: "#D1CAE6", // Yardımcı metin
+      level4: "#B2A7D4", // İkincil metin
+      level5: "#9284BB", // Silik
+    },
+    brand: {
+      cyan: "#A5F3FC",
       emerald: "#A7F3D0",
       gold: "#FDE68A",
-      purple: "#DDD6FE",
+      goldLight: "#E8D5A0",
+      purple: "#C4B5FD",
       red: "#FECACA",
       green: "#BBF7D0",
     },
-    glass: "rgba(255, 255, 255, 0.1)",
-    accent: "#F59E0B",       // Kehribar (Amber 500)
-    secondaryAccent: "#D97706", // Dark Amber
-    error: "#991B1B",
-    success: "#059669",
-    warning: "#B45309",
-  },
-
-  // ── 4. ALTIN — Çöl Altını / Geleneksel İslami tema ───────────────────────
-  gold: {
-    ui: {
-      level1: "#1A1200", // Çok koyu kehribar
-      level2: "#271C00", // Koyu amber
-      level3: "#3B2A00", // Orta amber koyu
-      level4: "#5C4100", // Amber 900
-      level5: "#78580A", // Amber 800
-    },
-    text: {
-      level1: "#FFFBEB", // Amber 50
-      level2: "#FEF3C7", // Amber 100
-      level3: "#FDE68A", // Amber 200
-      level4: "#FCD34D", // Amber 300
-      level5: "#FBBF24", // Amber 400
-    },
-    brand: {
-      cyan: "#7DD3FC",   // Sky 300
-      emerald: "#6EE7B7", // Emerald 300
-      gold: "#F59E0B",   // Amber 500
-      purple: "#C4B5FD", // Violet 300
-      red: "#FCA5A5",    // Red 300
-      green: "#86EFAC",  // Green 300
-    },
-    glass: "rgba(245, 158, 11, 0.12)",
-    accent: "#F59E0B",       // Amber 500
-    secondaryAccent: "#D97706", // Amber 600
-    error: "#991B1B",
-    success: "#065F46",
-    warning: "#92400E",
-  },
-
-  // ── 5. MİSTİK MOR — Derin mor / gece teması ──────────────────────────────
-  purple: {
-    ui: {
-      level1: "#0D0720", // Çok koyu mor
-      level2: "#150D35", // Violet 950
-      level3: "#1E1250", // Violet 900
-      level4: "#2D1B69", // Violet 800
-      level5: "#3D2595", // Violet 700
-    },
-    text: {
-      level1: "#FAF5FF", // Violet 50
-      level2: "#F3E8FF", // Violet 100
-      level3: "#E9D5FF", // Violet 200
-      level4: "#D8B4FE", // Violet 300
-      level5: "#C084FC", // Violet 400
-    },
-    brand: {
-      cyan: "#67E8F9",   // Cyan 300
-      emerald: "#6EE7B7", // Emerald 300
-      gold: "#FDE68A",   // Amber 200
-      purple: "#A78BFA", // Violet 400
-      red: "#FCA5A5",    // Red 300
-      green: "#86EFAC",  // Green 300
-    },
-    glass: "rgba(167, 139, 250, 0.12)",
-    accent: "#A78BFA",       // Violet 400
-    secondaryAccent: "#7C3AED", // Violet 600
-    error: "#B91C1C",
-    success: "#059669",
-    warning: "#B45309",
+    glass: "rgba(178, 167, 212, 0.06)",
+    accent: "#A898D9", // Soft lavanta / pastel mor
+    secondaryAccent: "#8475B0",
+    error: "#F87171",
+    success: "#34D399",
+    warning: "#FBBF24",
   },
 };
 

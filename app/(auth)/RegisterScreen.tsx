@@ -1,6 +1,7 @@
+import AgePickerModal from "@/components/AgePickerModal";
 import RamadanPattern from "@/components/RamadanPattern";
-import { router } from "expo-router";
 import { useTheme } from "@/hooks/useTheme";
+import { router } from "expo-router";
 import React, { useState } from "react";
 import {
   StyleSheet,
@@ -11,7 +12,28 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
-import { supabase } from "../../database/supabase"; // Oluşturduğumuz dosya
+import { supabase } from "../../database/supabase";
+
+const MONTHS = [
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık",
+];
+
+interface DateValue {
+  day: number;
+  month: number;
+  year: number;
+}
 
 const RegisterScreen = () => {
   const theme = useTheme();
@@ -19,65 +41,76 @@ const RegisterScreen = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+
+  const today = new Date();
+  const [birthDate, setBirthDate] = useState<DateValue>({
+    day: today.getDate(),
+    month: today.getMonth() + 1,
+    year: today.getFullYear() - 18,
+  });
+  const [agePickerVisible, setAgePickerVisible] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const birthDateLabel = `${String(birthDate.day).padStart(2, "0")} ${MONTHS[birthDate.month - 1]} ${birthDate.year}`;
+
   const handleSignUp = async () => {
-    // Parametreleri buradan almamıza gerek yok, state'ten okuyoruz
-    // 1. Alanların boş olup olmadığını kontrol et
     if (!email || !password || !displayName) {
-      Toast.show({
-        type: "warning",
-        text1: `Lütfen tüm alanları doldurun.`,
-      });
+      Toast.show({ type: "warning", text1: "Lütfen tüm alanları doldurun." });
       return;
     }
-
-    // 2. Şifre eşleşmesini kontrol et (Supabase'e gitmeden önce!)
     if (password !== confirmPassword) {
-      Toast.show({
-        type: "warning",
-        text1: `Şifreler eşleşmiyor.`,
-      });
+      Toast.show({ type: "warning", text1: "Şifreler eşleşmiyor." });
       return;
     }
 
-    setLoading(true); // Yükleniyor durumunu başlat
+    setLoading(true);
 
-    // 3. Her şey tamamsa Supabase'e gönder
-    const { data, error } = await supabase.auth.signUp({
-      email: email,
-      password: password,
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
       options: {
         data: {
-          display_name: displayName, // Key ismini 'display_name' (snake_case) yapmak standarttır
+          display_name: displayName,
+          birth_day: birthDate.day,
+          birth_month: birthDate.month,
+          birth_year: birthDate.year,
         },
       },
     });
 
     if (error) {
-      Toast.show({
-        type: "warning",
-        text1: `Kayıt Hatası ${error.message}`,
-      });
+      Toast.show({ type: "warning", text1: `Kayıt Hatası: ${error.message}` });
     } else {
-      // Kayıt başarılı
       Toast.show({
         type: "success",
-        text1: `Kayıt oluşturuldu! Giriş yapabilirsiniz.`,
+        text1: "Kayıt oluşturuldu! Giriş yapabilirsiniz.",
       });
       router.replace("/(auth)/LoginScreen");
     }
 
     setLoading(false);
   };
+
+  const inputStyle = {
+    width: 300,
+    borderWidth: 1,
+    borderColor: theme.accent as any,
+    borderRadius: 12,
+    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    color: theme.text.level1,
+    backgroundColor: theme.ui.level3 as any,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 as any }}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <RamadanPattern />
         <Text
           allowFontScaling={false}
@@ -86,117 +119,106 @@ const RegisterScreen = () => {
           Kayıt Ekranı
         </Text>
 
+        {/* Kullanıcı İsmi */}
         <TextInput
           allowFontScaling={false}
-          style={{
-            width: 300,
-            borderWidth: 1,
-            borderColor: theme.accent as any,
-            borderRadius: 12,
-            marginTop: 20,
-            paddingVertical: 10,
-            paddingHorizontal: 10,
-            color: theme.text.level1,
-            backgroundColor: theme.ui.level3 as any,
-            shadowColor: "#000",
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
-          }}
+          style={inputStyle}
           placeholder="Kullanıcı İsmi"
           placeholderTextColor={theme.accent}
           value={displayName}
           onChangeText={setDisplayName}
         />
+
+        {/* E-posta */}
         <TextInput
           allowFontScaling={false}
-          style={{
-            width: 300,
-            borderWidth: 1,
-            borderColor: theme.accent as any,
-            borderRadius: 12,
-            marginTop: 20,
-            paddingVertical: 10,
-            paddingHorizontal: 10,
-            color: theme.text.level1,
-            backgroundColor: theme.ui.level3 as any,
-            shadowColor: "#000",
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
-          }}
+          style={inputStyle}
           placeholder="Kullanıcı E-posta"
           placeholderTextColor={theme.accent}
           value={email}
           onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
         />
+
+        {/* Doğum Tarihi Seçici */}
+        <TouchableOpacity
+          style={[
+            inputStyle,
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingVertical: 12,
+              paddingHorizontal: 14,
+            },
+          ]}
+          onPress={() => setAgePickerVisible(true)}
+          activeOpacity={0.8}
+        >
+          <Text
+            allowFontScaling={false}
+            style={{ color: theme.accent, fontSize: 15 }}
+          >
+            Doğum Tarihi
+          </Text>
+          <Text
+            allowFontScaling={false}
+            style={{
+              color: theme.text.level1,
+              fontSize: 15,
+              fontWeight: "700",
+              letterSpacing: -0.3,
+            }}
+          >
+            {birthDateLabel}
+          </Text>
+        </TouchableOpacity>
+
+        <AgePickerModal
+          visible={agePickerVisible}
+          value={birthDate}
+          onConfirm={(date) => {
+            setBirthDate(date);
+            setAgePickerVisible(false);
+          }}
+          onClose={() => setAgePickerVisible(false)}
+          theme={theme}
+        />
+
+        {/* Şifre */}
         <TextInput
           allowFontScaling={false}
-          style={{
-            width: 300,
-            borderWidth: 1,
-            borderColor: theme.accent as any,
-            borderRadius: 12,
-            marginTop: 20,
-            paddingVertical: 10,
-            paddingHorizontal: 10,
-            color: theme.text.level1,
-            backgroundColor: theme.ui.level3 as any,
-            shadowColor: "#000",
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
-          }}
+          style={inputStyle}
           placeholder="Şifre"
           placeholderTextColor={theme.accent}
-          secureTextEntry // Şifrenin görünmemesi için
+          secureTextEntry
           value={password}
           onChangeText={setPassword}
         />
+
+        {/* Şifre Tekrar */}
         <TextInput
           allowFontScaling={false}
-          style={{
-            width: 300,
-            borderWidth: 1,
-            borderColor:
-              confirmPassword === ""
-                ? theme.accent // Alan boşsa varsayılan mavi tonu
-                : confirmPassword === password
-                  ? theme.success as any // Eşleşiyorsa yeşil
-                  : theme.error as any, // Yanlışsa/Eşleşmiyorsa kırmızı
-            borderRadius: 12,
-            marginTop: 20,
-            paddingVertical: 10,
-            paddingHorizontal: 10,
-            color: theme.text.level1,
-            backgroundColor: theme.ui.level3 as any,
-            shadowColor: "#000",
-            shadowOffset: {
-              width: 0,
-              height: 2,
+          style={[
+            inputStyle,
+            {
+              borderColor:
+                confirmPassword === ""
+                  ? (theme.accent as any)
+                  : confirmPassword === password
+                    ? (theme.success as any)
+                    : (theme.error as any),
             },
-            shadowOpacity: 0.25,
-            shadowRadius: 3.84,
-            elevation: 5,
-          }}
+          ]}
           placeholder="Şifre Tekrar"
           placeholderTextColor={theme.accent}
-          secureTextEntry // Şifrenin görünmemesi için
+          secureTextEntry
           value={confirmPassword}
           onChangeText={setConfirmPassword}
         />
+
+        {/* Giriş Yap'a Git */}
         <TouchableOpacity
           style={{
             backgroundColor: theme.ui.level3 as any,
@@ -207,10 +229,7 @@ const RegisterScreen = () => {
             borderRadius: 12,
             marginTop: 20,
             shadowColor: "#000",
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
+            shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.25,
             shadowRadius: 3.84,
             elevation: 5,
@@ -224,6 +243,8 @@ const RegisterScreen = () => {
             Giriş Yap Ekranına Git
           </Text>
         </TouchableOpacity>
+
+        {/* Kayıt Ol */}
         <TouchableOpacity
           style={{
             backgroundColor: theme.ui.level3 as any,
@@ -234,21 +255,19 @@ const RegisterScreen = () => {
             borderRadius: 12,
             marginTop: 20,
             shadowColor: "#000",
-            shadowOffset: {
-              width: 0,
-              height: 2,
-            },
+            shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.25,
             shadowRadius: 3.84,
             elevation: 5,
           }}
-          onPress={() => handleSignUp()}
+          onPress={handleSignUp}
+          disabled={loading}
         >
           <Text
             allowFontScaling={false}
             style={{ color: theme.accent, fontSize: 18, fontWeight: "bold" }}
           >
-            Kayıt Ol
+            {loading ? "Kaydediliyor..." : "Kayıt Ol"}
           </Text>
         </TouchableOpacity>
       </View>

@@ -1,0 +1,483 @@
+{
+  "alphabet": [
+    {
+      "id": 1,
+      "name": "Elif",
+      "type": "ince",
+      "forms": {
+        "isolated": "أ",
+        "initial": "أـ",
+        "medial": "ـأـ",
+        "final": "ـأ"
+      },
+      "vowels": {
+        "fetha": {
+          "char": "أَ",
+          "sound": "E",
+          "audio": "sounds/fetha_elif.mp3"
+        },
+        "kesra": {
+          "char": "إِ",
+          "sound": "İ",
+          "audio": "sounds/kesra_elif.mp3"
+        },
+        "damma": {
+          "char": "أُ",
+          "sound": "Ü",
+          "audio": "sounds/damma_elif.mp3"
+        }
+      },
+      "audio": "sounds/elif.mp3"
+    },
+    {
+      "id": 2,
+      "name": "Be",
+      "type": "ince",
+      "forms": {
+        "isolated": "ب",
+        "initial": "بـ",
+        "medial": "ـبـ",
+        "final": "ـب"
+      },
+      "vowels": {
+        "fetha": {
+          "char": "بَ",
+          "sound": "Be",
+          "audio": "sounds/fetha_be.mp3"
+        },
+        "kesra": {
+          "char": "بِ",
+          "sound": "Bi",
+          "audio": "sounds/kesra_be.mp3"
+        },
+        "damma": { "char": "بُ", "sound": "Bü", "audio": "sounds/damma_be.mp3" }
+      },
+      "audio": "sounds/be.mp3"
+    },
+    {
+      "id": 3,
+      "name": "Te",
+      "type": "ince",
+      "forms": {
+        "isolated": "ت",
+        "initial": "تـ",
+        "medial": "ـتـ",
+        "final": "ـت"
+      },
+      "vowels": {
+        "fetha": {
+          "char": "تَ",
+          "sound": "Te",
+          "audio": "sounds/fetha_te.mp3"
+        },
+        "kesra": {
+          "char": "تِ",
+          "sound": "Ti",
+          "audio": "sounds/kesra_te.mp3"
+        },
+        "damma": { "char": "تُ", "sound": "Tü", "audio": "sounds/damma_te.mp3" }
+      },
+      "audio": "sounds/te.mp3"
+    },
+    {
+      "id": 4,
+      "name": "Se",
+      "type": "ince_peltek",
+      "forms": {
+        "isolated": "ث",
+        "initial": "ثـ",
+        "medial": "ـثـ",
+        "final": "ـث"
+      },
+      "vowels": {
+        "fetha": { "char": "ثَ", "sound": "Se" },
+        "kesra": { "char": "ثِ", "sound": "Si" }
+      },
+      "audio": "sounds/se.mp3"
+    },
+    {
+      "id": 5,
+      "name": "Cim",
+      "type": "ince",
+      "forms": {
+        "isolated": "ج",
+        "initial": "جـ",
+        "medial": "ـجـ",
+        "final": "ـج"
+      },
+      "vowels": {
+        "fetha": { "char": "جَ", "sound": "Ce" },
+        "kesra": { "char": "جِ", "sound": "Ci" }
+      },
+      "audio": "sounds/cim.mp3"
+    },
+    {
+      "id": 6,
+      "name": "Ha",
+      "type": "ince_keskin",
+      "forms": {
+        "isolated": "ح",
+        "initial": "حـ",
+        "medial": "ـحـ",
+        "final": "ـح"
+      },
+      "vowels": {
+        "fetha": { "char": "حَ", "sound": "Ha" },
+        "kesra": { "char": "حِ", "sound": "Hi" }
+      },
+      "audio": "sounds/ha_keskin.mp3"
+    },
+    {
+      "id": 7,
+      "name": "Hı",
+      "type": "kalin",
+      "forms": {
+        "isolated": "خ",
+        "initial": "خـ",
+        "medial": "ـخـ",
+        "final": "ـخ"
+      },
+      "vowels": {
+        "fetha": { "char": "خَ", "sound": "Ha" },
+        "kesra": { "char": "خِ", "sound": "Hı" }
+      },
+      "audio": "sounds/hi_kalin.mp3"
+    },
+    {
+      "id": 8,
+      "name": "Dal",
+      "type": "ince",
+      "forms": {
+        "isolated": "د",
+        "initial": "دـ",
+        "medial": "ـدـ",
+        "final": "ـد"
+      },
+      "vowels": {
+        "fetha": { "char": "دَ", "sound": "De" },
+        "kesra": { "char": "دِ", "sound": "Di" }
+      },
+      "audio": "sounds/dal.mp3"
+    },
+    {
+      "id": 9,
+      "name": "Zel",
+      "type": "ince_peltek",
+      "forms": {
+        "isolated": "ذ",
+        "initial": "ذـ",
+        "medial": "ـذـ",
+        "final": "ـذ"
+      },
+      "vowels": {
+        "fetha": { "char": "ذَ", "sound": "Ze" },
+        "kesra": { "char": "ذِ", "sound": "Zi" }
+      },
+      "audio": "sounds/zel.mp3"
+    },
+    {
+      "id": 10,
+      "name": "Ra",
+      "type": "ozel",
+      "forms": {
+        "isolated": "ر",
+        "initial": "رـ",
+        "medial": "ـرـ",
+        "final": "ـر"
+      },
+      "vowels": {
+        "fetha": { "char": "رَ", "sound": "Ra" },
+        "kesra": { "char": "رِ", "sound": "Ri" }
+      },
+      "audio": "sounds/ra.mp3"
+    },
+    {
+      "id": 11,
+      "name": "Ze",
+      "type": "ince_keskin",
+      "forms": {
+        "isolated": "ز",
+        "initial": "زـ",
+        "medial": "ـزـ",
+        "final": "ـز"
+      },
+      "vowels": {
+        "fetha": { "char": "زَ", "sound": "Ze" },
+        "kesra": { "char": "زِ", "sound": "Zi" }
+      },
+      "audio": "sounds/ze.mp3"
+    },
+    {
+      "id": 12,
+      "name": "Sin",
+      "type": "ince",
+      "forms": {
+        "isolated": "س",
+        "initial": "سـ",
+        "medial": "ـسـ",
+        "final": "ـس"
+      },
+      "vowels": {
+        "fetha": { "char": "سَ", "sound": "Se" },
+        "kesra": { "char": "سِ", "sound": "Si" }
+      },
+      "audio": "sounds/sin.mp3"
+    },
+    {
+      "id": 13,
+      "name": "Şın",
+      "type": "ince",
+      "forms": {
+        "isolated": "ش",
+        "initial": "شـ",
+        "medial": "ـشـ",
+        "final": "ـش"
+      },
+      "vowels": {
+        "fetha": { "char": "شَ", "sound": "Şe" },
+        "kesra": { "char": "شِ", "sound": "Şi" }
+      },
+      "audio": "sounds/sin.mp3"
+    },
+    {
+      "id": 14,
+      "name": "Sad",
+      "type": "kalin",
+      "forms": {
+        "isolated": "ص",
+        "initial": "صـ",
+        "medial": "ـصـ",
+        "final": "ـص"
+      },
+      "vowels": {
+        "fetha": { "char": "صَ", "sound": "Sa" },
+        "kesra": { "char": "صِ", "sound": "Sı" }
+      },
+      "audio": "sounds/sad.mp3"
+    },
+    {
+      "id": 15,
+      "name": "Dad",
+      "type": "kalin",
+      "forms": {
+        "isolated": "ض",
+        "initial": "ضـ",
+        "medial": "ـضـ",
+        "final": "ـض"
+      },
+      "vowels": {
+        "fetha": { "char": "ضَ", "sound": "Da" },
+        "kesra": { "char": "ضِ", "sound": "Dı" }
+      },
+      "audio": "sounds/dad.mp3"
+    },
+    {
+      "id": 16,
+      "name": "Tı",
+      "type": "kalin",
+      "forms": {
+        "isolated": "ط",
+        "initial": "طـ",
+        "medial": "ـطـ",
+        "final": "ـط"
+      },
+      "vowels": {
+        "fetha": { "char": "طَ", "sound": "Ta" },
+        "kesra": { "char": "طِ", "sound": "Tı" }
+      },
+      "audio": "sounds/ti.mp3"
+    },
+    {
+      "id": 17,
+      "name": "Zı",
+      "type": "kalin_peltek",
+      "forms": {
+        "isolated": "ظ",
+        "initial": "ظـ",
+        "medial": "ـظـ",
+        "final": "ـظ"
+      },
+      "vowels": {
+        "fetha": { "char": "ظَ", "sound": "Za" },
+        "kesra": { "char": "ظِ", "sound": "Zı" }
+      },
+      "audio": "sounds/zi.mp3"
+    },
+    {
+      "id": 18,
+      "name": "Ayın",
+      "type": "kalin_bogaz",
+      "forms": {
+        "isolated": "ع",
+        "initial": "عـ",
+        "medial": "ـعـ",
+        "final": "ـع"
+      },
+      "vowels": {
+        "fetha": { "char": "عَ", "sound": "A" },
+        "kesra": { "char": "عِ", "sound": "İ" }
+      },
+      "audio": "sounds/ayin.mp3"
+    },
+    {
+      "id": 19,
+      "name": "Ğayın",
+      "type": "kalin",
+      "forms": {
+        "isolated": "غ",
+        "initial": "غـ",
+        "medial": "ـغـ",
+        "final": "ـغ"
+      },
+      "vowels": {
+        "fetha": { "char": "غَ", "sound": "Ga" },
+        "kesra": { "char": "غِ", "sound": "Gı" }
+      },
+      "audio": "sounds/gayin.mp3"
+    },
+    {
+      "id": 20,
+      "name": "Fe",
+      "type": "ince",
+      "forms": {
+        "isolated": "ف",
+        "initial": "فـ",
+        "medial": "ـفـ",
+        "final": "ـف"
+      },
+      "vowels": {
+        "fetha": { "char": "فَ", "sound": "Fe" },
+        "kesra": { "char": "فِ", "sound": "Fi" }
+      },
+      "audio": "sounds/fe.mp3"
+    },
+    {
+      "id": 21,
+      "name": "Kaf",
+      "type": "kalin",
+      "forms": {
+        "isolated": "ق",
+        "initial": "قـ",
+        "medial": "ـقـ",
+        "final": "ـق"
+      },
+      "vowels": {
+        "fetha": { "char": "قَ", "sound": "Ka" },
+        "kesra": { "char": "قِ", "sound": "Kı" }
+      },
+      "audio": "sounds/kaf.mp3"
+    },
+    {
+      "id": 22,
+      "name": "Kef",
+      "type": "ince",
+      "forms": {
+        "isolated": "ك",
+        "initial": "كـ",
+        "medial": "ـكـ",
+        "final": "ـك"
+      },
+      "vowels": {
+        "fetha": { "char": "كَ", "sound": "Ke" },
+        "kesra": { "char": "كِ", "sound": "Ki" }
+      },
+      "audio": "sounds/kef.mp3"
+    },
+    {
+      "id": 23,
+      "name": "Lam",
+      "type": "ince",
+      "forms": {
+        "isolated": "ل",
+        "initial": "لـ",
+        "medial": "ـلـ",
+        "final": "ـل"
+      },
+      "vowels": {
+        "fetha": { "char": "لَ", "sound": "Le" },
+        "kesra": { "char": "لِ", "sound": "Li" }
+      },
+      "audio": "sounds/lam.mp3"
+    },
+    {
+      "id": 24,
+      "name": "Mim",
+      "type": "ince",
+      "forms": {
+        "isolated": "م",
+        "initial": "مـ",
+        "medial": "ـمـ",
+        "final": "ـم"
+      },
+      "vowels": {
+        "fetha": { "char": "مَ", "sound": "Me" },
+        "kesra": { "char": "مِ", "sound": "Mi" }
+      },
+      "audio": "sounds/mim.mp3"
+    },
+    {
+      "id": 25,
+      "name": "Nun",
+      "type": "ince",
+      "forms": {
+        "isolated": "ن",
+        "initial": "نـ",
+        "medial": "ـنـ",
+        "final": "ـن"
+      },
+      "vowels": {
+        "fetha": { "char": "نَ", "sound": "Ne" },
+        "kesra": { "char": "نِ", "sound": "Ni" }
+      },
+      "audio": "sounds/nun.mp3"
+    },
+    {
+      "id": 26,
+      "name": "Vav",
+      "type": "ince",
+      "forms": {
+        "isolated": "و",
+        "initial": "وـ",
+        "medial": "ـوـ",
+        "final": "ـو"
+      },
+      "vowels": {
+        "fetha": { "char": "و️َ", "sound": "Ve" },
+        "kesra": { "char": "و️ِ", "sound": "Vi" }
+      },
+      "audio": "sounds/vav.mp3"
+    },
+    {
+      "id": 27,
+      "name": "He",
+      "type": "ince",
+      "forms": {
+        "isolated": "ه",
+        "initial": "هـ",
+        "medial": "ـهـ",
+        "final": "ـه"
+      },
+      "vowels": {
+        "fetha": { "char": "هَ", "sound": "He" },
+        "kesra": { "char": "هِ", "sound": "Hi" }
+      },
+      "audio": "sounds/he.mp3"
+    },
+    {
+      "id": 28,
+      "name": "Ye",
+      "type": "ince",
+      "forms": {
+        "isolated": "ي",
+        "initial": "يـ",
+        "medial": "ـيـ",
+        "final": "ـي"
+      },
+      "vowels": {
+        "fetha": { "char": "يَ", "sound": "Ye" },
+        "kesra": { "char": "يِ", "sound": "Yi" }
+      },
+      "audio": "sounds/ye.mp3"
+    }
+  ]
+}

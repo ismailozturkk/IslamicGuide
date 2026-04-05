@@ -1,6 +1,9 @@
+import { useTheme } from "@/hooks/useTheme";
+import { ThemeType, Themes } from "@/theme/Theme";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -8,13 +11,14 @@ import {
 } from "react-native";
 import { useSettings } from "../../context/SettingsContext";
 import { useWorship } from "../../context/WorshipContext"; // Esmaul Husna ve namaz vakitlerini yüklemek için
-import { useTheme } from "@/hooks/useTheme";
-import { ThemeType, Themes } from "@/theme/Theme";
 
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import SwitchToggle from "@/components/SwitchToggle";
+import { supabase } from "@/database/supabase";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as MailComposer from "expo-mail-composer";
+import { router } from "expo-router";
 import { FlatList } from "react-native";
 import Toast from "react-native-toast-message";
 import methodsData from "../json/methodsData.json";
@@ -41,6 +45,24 @@ const SettingScreen = () => {
   const [locationRefreshing, setLocationRefreshing] = useState(false);
 
   const selectionHadiths = settings.selectionHadiths; // Bu zaten useSettings'ten geliyor
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error("Çıkış hatası:", error.message);
+        // Supabase tarafında token geçersiz hatası dönerse yerelde silmeyi garantiye alıyoruz
+        await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      }
+    } catch (e) {
+      console.error("Logout error:", e);
+    } finally {
+      // AsyncStorage verisini manuel olarak temizleyerek cihazda kayıtlı kalmasını önlüyoruz
+      await AsyncStorage.removeItem("sb-rocqhchktqbuiizlutum-auth-token").catch(
+        () => {},
+      );
+      router.replace("/(auth)/LoginScreen");
+    }
+  };
 
   const setSelectionHadiths = async () => {
     await updateSetting("selectionHadiths", !selectionHadiths);
@@ -52,7 +74,9 @@ const SettingScreen = () => {
   useEffect(() => {
     const loadMethods = () => {
       try {
-        const dataArray: MethodData[] = Object.values(methodsData) as MethodData[];
+        const dataArray: MethodData[] = Object.values(
+          methodsData,
+        ) as MethodData[];
         dataArray.sort((a, b) => a.id - b.id);
         setMethods(dataArray);
       } catch (error) {
@@ -104,7 +128,11 @@ const SettingScreen = () => {
         Ayarlar
       </Text>
 
-      <View style={{ width: "90%", gap: 10, flex: 1 }}>
+      <ScrollView
+        style={{ width: "90%" }}
+        contentContainerStyle={{ gap: 10, paddingBottom: 100 }}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Dil Ayarı */}
         <View style={styles.sectionContainer}>
           <View
@@ -112,7 +140,7 @@ const SettingScreen = () => {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: 120,
+              gap: 100,
             }}
           >
             <View
@@ -226,7 +254,121 @@ const SettingScreen = () => {
             />
           )}
         </View>
+        <View style={styles.sectionContainer}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+              marginBottom: 14,
+            }}
+          >
+            <IconSymbol
+              name="theme-light-dark"
+              family="MaterialCommunityIcons"
+              size={20}
+              color={theme.accent}
+            />
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.text.level1, fontWeight: "600" }}
+            >
+              Tema Ayarı
+            </Text>
+          </View>
 
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={[
+              {
+                key: "blue" as ThemeType,
+                label: "Mavi",
+                swatches: ["#0F172A", "#1E293B", "#84B5FF"],
+              },
+              {
+                key: "black" as ThemeType,
+                label: "Gece",
+                swatches: ["#000000", "#171717", "#EAB308"],
+              },
+              {
+                key: "purple" as ThemeType,
+                label: "Mistik",
+                swatches: ["#0D0720", "#1E1250", "#A78BFA"],
+              },
+              {
+                key: "green" as ThemeType,
+                label: "Zümrüt",
+                swatches: ["#022C22", "#064E3B", "#F59E0B"],
+              },
+              {
+                key: "gold" as ThemeType,
+                label: "Altın",
+                swatches: ["#1A1200", "#3B2A00", "#F59E0B"],
+              },
+            ]}
+            keyExtractor={(item) => item.key}
+            contentContainerStyle={{ gap: 8, paddingRight: 4 }}
+            renderItem={({ item: { key, label, swatches } }) => {
+              const isSelected = settings.theme === key;
+              return (
+                <TouchableOpacity
+                  onPress={() => updateSetting("theme", key)}
+                  activeOpacity={0.75}
+                  style={[
+                    styles.themeCardStyle,
+                    { width: 80 },
+                    isSelected && {
+                      borderColor: Themes[key].accent,
+                      borderWidth: 2,
+                    },
+                  ]}
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      borderRadius: 6,
+                      overflow: "hidden",
+                      marginBottom: 6,
+                      height: 32,
+                    }}
+                  >
+                    {swatches.map((color, i) => (
+                      <View
+                        key={i}
+                        style={{ flex: 1, backgroundColor: color }}
+                      />
+                    ))}
+                  </View>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: isSelected ? Themes[key].accent : "#94a3b8",
+                      fontSize: 10,
+                      fontWeight: isSelected ? "700" : "400",
+                      textAlign: "center",
+                    }}
+                  >
+                    {label}
+                  </Text>
+                  {isSelected && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: 4,
+                        right: 4,
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: Themes[key].accent,
+                      }}
+                    />
+                  )}
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </View>
         {/* Hadis Ayarı */}
         <View style={[styles.sectionContainer, styles.rowContainer]}>
           <IconSymbol
@@ -261,97 +403,38 @@ const SettingScreen = () => {
             }}
           >
             <IconSymbol
-              name="support-agent"
+              name="library-books"
               family="MaterialIcons"
               size={24}
               color={theme.accent}
             />
 
             <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>
-              Bize ulaşın
+              Meal Kaynağını seçin ( çok yakında ...)
             </Text>
           </TouchableOpacity>
         </View>
+        {/* Bildirim, Tema ve Konum Ayarları */}
         <View style={styles.sectionContainer}>
-          <View
+          <TouchableOpacity
+            onPress={handleEmail}
             style={{
               flexDirection: "row",
               alignItems: "center",
               gap: 10,
-              marginBottom: 14,
             }}
           >
             <IconSymbol
-              name="theme-light-dark"
-              family="MaterialCommunityIcons"
-              size={20}
+              name="multitrack-audio"
+              family="MaterialIcons"
+              size={24}
               color={theme.accent}
             />
-            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "600" }}>
-              Tema Ayarı
-            </Text>
-          </View>
 
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={[
-              { key: "blue" as ThemeType, label: "Mavi", swatches: ["#0F172A", "#1E293B", "#84B5FF"] },
-              { key: "black" as ThemeType, label: "Gece", swatches: ["#000000", "#171717", "#EAB308"] },
-              { key: "green" as ThemeType, label: "Zümrüt", swatches: ["#022C22", "#064E3B", "#F59E0B"] },
-              { key: "gold" as ThemeType, label: "Altın", swatches: ["#1A1200", "#3B2A00", "#F59E0B"] },
-              { key: "purple" as ThemeType, label: "Mistik", swatches: ["#0D0720", "#1E1250", "#A78BFA"] },
-            ]}
-            keyExtractor={(item) => item.key}
-            contentContainerStyle={{ gap: 8, paddingRight: 4 }}
-            renderItem={({ item: { key, label, swatches } }) => {
-              const isSelected = settings.theme === key;
-              return (
-                <TouchableOpacity
-                  onPress={() => updateSetting("theme", key)}
-                  activeOpacity={0.75}
-                  style={[
-                    styles.themeCardStyle,
-                    { width: 80 },
-                    isSelected && {
-                      borderColor: Themes[key].accent,
-                      borderWidth: 2,
-                    },
-                  ]}
-                >
-                  <View style={{ flexDirection: "row", borderRadius: 6, overflow: "hidden", marginBottom: 6, height: 32 }}>
-                    {swatches.map((color, i) => (
-                      <View key={i} style={{ flex: 1, backgroundColor: color }} />
-                    ))}
-                  </View>
-                  <Text
-                    allowFontScaling={false}
-                    style={{
-                      color: isSelected ? Themes[key].accent : "#94a3b8",
-                      fontSize: 10,
-                      fontWeight: isSelected ? "700" : "400",
-                      textAlign: "center",
-                    }}
-                  >
-                    {label}
-                  </Text>
-                  {isSelected && (
-                    <View
-                      style={{
-                        position: "absolute",
-                        top: 4,
-                        right: 4,
-                        width: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: Themes[key].accent,
-                      }}
-                    />
-                  )}
-                </TouchableOpacity>
-              );
-            }}
-          />
+            <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>
+              Kur'an-ı ses Kaynağını seçin ( çok yakında ...)
+            </Text>
+          </TouchableOpacity>
         </View>
         <TouchableOpacity
           style={styles.sectionContainer}
@@ -393,10 +476,16 @@ const SettingScreen = () => {
                 color={theme.accent}
               />
               <View>
-                <Text allowFontScaling={false} style={{ color: theme.text.level1 }}>
+                <Text
+                  allowFontScaling={false}
+                  style={{ color: theme.text.level1 }}
+                >
                   Konumu Güncelle
                 </Text>
-                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12 }}>
+                <Text
+                  allowFontScaling={false}
+                  style={{ color: theme.text.level3, fontSize: 12 }}
+                >
                   Namaz, kıble ve cami verilerini yenile
                 </Text>
               </View>
@@ -413,81 +502,137 @@ const SettingScreen = () => {
             )}
           </View>
         </TouchableOpacity>
-      </View>
+
+        <View style={styles.sectionContainer}>
+          <TouchableOpacity
+            onPress={handleEmail}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10,
+            }}
+          >
+            <IconSymbol
+              name="support-agent"
+              family="MaterialIcons"
+              size={24}
+              color={theme.accent}
+            />
+
+            <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>
+              Bize ulaşın
+            </Text>
+          </TouchableOpacity>
+        </View>
+        {/* Çıkış Yap */}
+        <View style={{ alignItems: "center" }}>
+          <TouchableOpacity
+            style={{
+              width: "100%",
+              alignItems: "center",
+              justifyContent: "center",
+              flexDirection: "row",
+              gap: 15,
+              paddingVertical: 12,
+              paddingHorizontal: 20,
+              borderRadius: 20,
+              backgroundColor: theme.ui.level2,
+              borderWidth: 1,
+              borderColor: theme.ui.level3 as any,
+            }}
+            onPress={handleLogout}
+            activeOpacity={0.7}
+          >
+            <IconSymbol
+              family="AntDesign"
+              name="logout"
+              size={24}
+              color={`${theme.text.level4}`}
+            />
+            <Text
+              allowFontScaling={false}
+              style={{ color: theme.error, fontSize: 16, fontWeight: "bold" }}
+            >
+              Çıkış Yap
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
     </View>
   );
 };
 
 export default SettingScreen;
 
-const getStyles = (theme: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 20,
-    backgroundColor: theme.ui.level1 as any,
-    paddingTop: 50,
-  },
-  title: {
-    color: theme.text.level1,
-    fontSize: 32,
-    fontWeight: "bold",
-  },
-  sectionContainer: {
-    paddingVertical: 15,
-    paddingHorizontal: 10,
-    width: "100%",
-    backgroundColor: theme.ui.level2 as any,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: theme.ui.level3 as any,
-    justifyContent: "center",
-  },
-  sectionTitle: {
-    color: theme.text.level3,
-    fontWeight: "600",
-    marginBottom: 5,
-  },
-  listContent: {
-    paddingHorizontal: 10,
-  },
-  card: {
-    backgroundColor: theme.ui.level3 as any,
-    marginRight: 10,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: theme.ui.level4 as any,
-  },
-  selectedCard: {
-    borderColor: theme.success as any,
-    backgroundColor: theme.ui.level2 as any,
-    borderWidth: 2,
-  },
-  methodName: {
-    color: theme.text.level1,
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  methodParams: {
-    color: theme.text.level3,
-    fontSize: 10,
-  },
-  rowContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  themeCardStyle: {
-    flex: 1,
-    backgroundColor: theme.ui.level1 as any,
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: theme.ui.level3 as any,
-    position: "relative",
-    overflow: "hidden",
-  },
-});
+const getStyles = (theme: any) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 20,
+      backgroundColor: theme.ui.level1 as any,
+      paddingTop: 50,
+    },
+    title: {
+      color: theme.text.level1,
+      fontSize: 32,
+      fontWeight: "bold",
+    },
+    sectionContainer: {
+      paddingVertical: 15,
+      paddingHorizontal: 10,
+      width: "100%",
+      backgroundColor: theme.ui.level2 as any,
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: theme.ui.level3 as any,
+      justifyContent: "center",
+    },
+    sectionTitle: {
+      color: theme.text.level3,
+      fontWeight: "600",
+      marginBottom: 5,
+    },
+    listContent: {
+      paddingHorizontal: 10,
+    },
+    card: {
+      backgroundColor: theme.ui.level3 as any,
+      marginRight: 10,
+      borderRadius: 8,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderWidth: 1,
+      borderColor: theme.ui.level4 as any,
+    },
+    selectedCard: {
+      borderColor: theme.success as any,
+      backgroundColor: theme.ui.level2 as any,
+      borderWidth: 2,
+    },
+    methodName: {
+      color: theme.text.level1,
+      fontSize: 13,
+      fontWeight: "600",
+    },
+    methodParams: {
+      color: theme.text.level3,
+      fontSize: 10,
+    },
+    rowContainer: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    themeCardStyle: {
+      flex: 1,
+      backgroundColor: theme.ui.level1 as any,
+      borderRadius: 12,
+      padding: 10,
+      borderWidth: 1,
+      borderColor: theme.ui.level3 as any,
+      position: "relative",
+      overflow: "hidden",
+    },
+  });

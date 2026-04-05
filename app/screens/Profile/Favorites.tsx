@@ -1,5 +1,8 @@
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
+import { useTheme } from "@/hooks/useTheme";
+import quranInfo from "@/json/QuranInfo.json";
+import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
   Dimensions,
@@ -10,484 +13,656 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-
-import quranInfo from "@/json/QuranInfo.json";
-import { router } from "expo-router";
 import Markdown from "react-native-markdown-display";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUserContent } from "../../../context/UserContentContext";
-import { useTheme } from "@/hooks/useTheme";
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const { width: SW, height: SH } = Dimensions.get("window");
+
+type Tab = "ayah" | "chatbot";
 
 const Favorites = () => {
   const suraList = quranInfo?.sura || [];
   const { favorites, setFavorites } = useUserContent();
-  const [catagories, setCatagories] = useState<string>("ayah");
+  const [tab, setTab] = useState<Tab>("ayah");
   const theme = useTheme();
-
   const [expandedSuras, setExpandedSuras] = useState<string[]>([]);
 
-  // İstatistikleri Hesaplama
+  // ── İstatistikler ──────────────────────────────────────
   const stats = useMemo(() => {
-    let suraCount = 0;
-    let ayahCount = 0;
-    let aiCount = 0;
-
+    let suraCount = 0,
+      ayahCount = 0,
+      aiCount = 0;
     (favorites || []).forEach((fav) => {
       if (fav.item_type === "ayah_group" && Array.isArray(fav.content)) {
-        suraCount += 1;
+        suraCount++;
         ayahCount += fav.content.length;
       } else if (fav.item_type === "chatbot") {
-        aiCount += 1;
+        aiCount++;
       }
     });
-
     return { suraCount, ayahCount, aiCount };
   }, [favorites]);
 
+  // ── Görüntülenecek Veri ────────────────────────────────
   const displayData = useMemo(() => {
-    if (catagories === "chatbot") {
+    if (tab === "chatbot") {
       const chatbotFavs =
-        favorites?.filter((fav) => fav.item_type === "chatbot") || [];
+        favorites?.filter((f) => f.item_type === "chatbot") || [];
       return chatbotFavs.length > 0
         ? [{ id: "chatbot-group", isChatbot: true, data: chatbotFavs }]
         : [];
     }
+    return (favorites || [])
+      .filter((f) => f.item_type === "ayah_group" && Array.isArray(f.content))
+      .map((fav) => ({
+        id: fav.id,
+        suraIndex: fav.item_id,
+        data: [...fav.content].sort(
+          (a, b) => Number(a.ayahIndex) - Number(b.ayahIndex),
+        ),
+        isChatbot: false,
+      }))
+      .sort((a, b) => Number(a.suraIndex) - Number(b.suraIndex));
+  }, [favorites, tab]);
 
-    if (catagories === "ayah") {
-      return (favorites || [])
-        .filter(
-          (fav) => fav.item_type === "ayah_group" && Array.isArray(fav.content),
+  // ── Silme İşlemleri ────────────────────────────────────
+  const removeAyah = (suraIndex: any, ayahContent: any) => {
+    setFavorites((prev: any[]) =>
+      prev
+        .map((fav) =>
+          fav.item_type === "ayah_group" &&
+          String(fav.item_id) === String(suraIndex)
+            ? {
+                ...fav,
+                content: fav.content.filter(
+                  (a: any) =>
+                    String(a.ayahIndex) !== String(ayahContent.ayahIndex),
+                ),
+              }
+            : fav,
         )
-        .map((fav) => {
-          const sortedData = [...fav.content].sort(
-            (a, b) => Number(a.ayahIndex) - Number(b.ayahIndex),
-          );
-
-          return {
-            id: fav.id,
-            suraIndex: fav.item_id,
-            data: sortedData,
-            isChatbot: false,
-          };
-        })
-        .sort((a, b) => Number(a.suraIndex) - Number(b.suraIndex));
-    }
-
-    return [];
-  }, [favorites, catagories]);
-
-  const handleRemoveFavoriteAyah = (suraIndex: any, ayahContent: any) => {
-    setFavorites((prevFavorites: any[]) => {
-      return prevFavorites
-        .map((fav) => {
-          if (
-            fav.item_type === "ayah_group" &&
-            String(fav.item_id) === String(suraIndex)
-          ) {
-            const newContent = fav.content.filter(
-              (a: any) => String(a.ayahIndex) !== String(ayahContent.ayahIndex),
-            );
-            return { ...fav, content: newContent };
-          }
-          return fav;
-        })
         .filter(
           (fav) =>
             !(fav.item_type === "ayah_group" && fav.content.length === 0),
-        );
+        ),
+    );
+  };
+
+  const removeChatbot = (item: any) => {
+    setFavorites((prev: any[]) => prev.filter((f) => f.id !== item.id));
+  };
+
+  const toggleSura = (id: string) => {
+    setExpandedSuras((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  // ── Ayet çoklu seçim ──────────────────────────────────
+  const [expandedAyahs, setExpandedAyahs] = useState<Record<string, string[]>>(
+    {},
+  );
+
+  const toggleAyah = (suraIndex: string, ayahIndex: string) => {
+    setExpandedAyahs((prev) => {
+      const current = prev[suraIndex] || [];
+      return {
+        ...prev,
+        [suraIndex]: current.includes(ayahIndex)
+          ? current.filter((a) => a !== ayahIndex)
+          : [...current, ayahIndex],
+      };
     });
   };
 
-  const handleRemoveFavoriteChatbot = (item: any) => {
-    setFavorites((prev: any[]) => prev.filter((fav) => fav.id !== item.id));
+  const toggleAllAyahs = (suraIndex: string, allAyahs: any[]) => {
+    setExpandedAyahs((prev) => {
+      const current = prev[suraIndex] || [];
+      const allOpen = allAyahs.every((a) =>
+        current.includes(String(a.ayahIndex)),
+      );
+      return {
+        ...prev,
+        [suraIndex]: allOpen ? [] : allAyahs.map((a) => String(a.ayahIndex)),
+      };
+    });
   };
 
-  const toggleSura = (suraIndex: string) => {
-    setExpandedSuras((prev) =>
-      prev.includes(suraIndex)
-        ? prev.filter((id) => id !== suraIndex)
-        : [...prev, suraIndex],
-    );
+  // ── Header ─────────────────────────────────────────────
+  const ListHeader = (
+    <View>
+      {/* Üst bar */}
+      <View style={styles.topBar}>
+        <TouchableOpacity onPress={router.back} style={styles.backBtn}>
+          <IconSymbol
+            family="MaterialCommunityIcons"
+            name="keyboard-backspace"
+            size={24}
+            color={theme.text.level3}
+          />
+        </TouchableOpacity>
+        <Text
+          allowFontScaling={false}
+          style={[styles.pageTitle, { color: theme.text.level1 }]}
+        >
+          Favoriler
+        </Text>
+        <IconSymbol
+          family="Ionicons"
+          name="heart"
+          size={20}
+          color={theme.accent}
+        />
+      </View>
+
+      {/* İstatistik kartları */}
+      <View style={styles.statsRow}>
+        {[
+          {
+            icon: "book-open-page-variant",
+            family: "MaterialCommunityIcons",
+            label: "Sure",
+            value: stats.suraCount,
+            color: theme.accent,
+          },
+          {
+            icon: "list-circle",
+            family: "Ionicons",
+            label: "Ayet",
+            value: stats.ayahCount,
+            color: theme.success,
+          },
+          {
+            icon: "chatbubbles",
+            family: "Ionicons",
+            label: "Sohbet",
+            value: stats.aiCount,
+            color: theme.warning,
+          },
+        ].map((s, idx) => (
+          <View
+            key={idx}
+            style={[
+              styles.statCard,
+              {
+                backgroundColor: theme.ui.level2,
+                borderColor: theme.ui.level3,
+              },
+            ]}
+          >
+            <Text
+              allowFontScaling={false}
+              style={[styles.statLbl, { color: theme.text.level5 }]}
+            >
+              {s.label}
+            </Text>
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+            >
+              <Text
+                allowFontScaling={false}
+                style={[styles.statVal, { color: s.color }]}
+              >
+                {s.value}
+              </Text>
+
+              <IconSymbol
+                family={s.family as any}
+                name={s.icon as any}
+                size={18}
+                color={s.color}
+              />
+            </View>
+          </View>
+        ))}
+      </View>
+
+      {/* Sekme seçici */}
+      <View
+        style={[
+          styles.tabBar,
+          { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 },
+        ]}
+      >
+        {(
+          [
+            {
+              key: "ayah",
+              label: "Ayetler",
+              icon: "book-open-variant",
+              family: "MaterialCommunityIcons",
+            },
+            {
+              key: "chatbot",
+              label: "Yapay Zeka",
+              icon: "chatbubbles",
+              family: "Ionicons",
+            },
+          ] as const
+        ).map((t) => (
+          <TouchableOpacity
+            key={t.key}
+            style={[
+              styles.tabBtn,
+              tab === t.key && { backgroundColor: theme.ui.level3 },
+            ]}
+            onPress={() => setTab(t.key)}
+            activeOpacity={0.7}
+          >
+            <IconSymbol
+              family={t.family as any}
+              name={t.icon as any}
+              size={15}
+              color={tab === t.key ? theme.accent : theme.text.level4}
+            />
+            <Text
+              allowFontScaling={false}
+              style={[
+                styles.tabLabel,
+                {
+                  color: tab === t.key ? theme.accent : theme.text.level4,
+                  fontWeight: tab === t.key ? "700" : "500",
+                },
+              ]}
+            >
+              {t.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+
+  // ── Boş Durum ──────────────────────────────────────────
+  const EmptyView = (
+    <View style={styles.emptyBox}>
+      <IconSymbol
+        family="Ionicons"
+        name="heart-dislike-outline"
+        size={52}
+        color={theme.ui.level4}
+      />
+      <Text
+        allowFontScaling={false}
+        style={[styles.emptyText, { color: theme.text.level5 }]}
+      >
+        Bu kategoride henüz favori yok.
+      </Text>
+    </View>
+  );
+
+  // ── Öğe Render ─────────────────────────────────────────
+  const renderItem = ({ item }: any) => {
+    // ── Chatbot kartları (yatay scroll) ──
+    if (item.isChatbot) {
+      return (
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={item.data}
+          keyExtractor={(ci) => ci.id.toString()}
+          snapToInterval={SW * 0.9 + 12}
+          decelerationRate="fast"
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            gap: 12,
+          }}
+          renderItem={({ item: ci }: any) => (
+            <View
+              style={[
+                styles.chatCard,
+                {
+                  width: SW * 0.9,
+                  backgroundColor: theme.ui.level2,
+                  borderColor: theme.ui.level3,
+                },
+              ]}
+            >
+              {/* Kart başlığı */}
+              <View style={styles.chatCardHeaderRow}>
+                <View
+                  style={[
+                    styles.badge,
+                    { backgroundColor: `${theme.success}22` },
+                  ]}
+                >
+                  <IconSymbol
+                    family="Ionicons"
+                    name="sparkles"
+                    size={12}
+                    color={theme.success}
+                  />
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.badgeText, { color: theme.success }]}
+                  >
+                    İmam Robo
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => removeChatbot(ci)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <IconSymbol
+                    family="Ionicons"
+                    name="heart"
+                    size={20}
+                    color={theme.error}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                nestedScrollEnabled
+                showsVerticalScrollIndicator={false}
+                style={{ maxHeight: SH * 0.65 }}
+              >
+                {/* Soru */}
+                {ci.content?.question && (
+                  <View
+                    style={[
+                      styles.questionBox,
+                      {
+                        backgroundColor: theme.ui.level3,
+                        borderLeftColor: theme.warning,
+                      },
+                    ]}
+                  >
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.questionLabel, { color: theme.warning }]}
+                    >
+                      Soru
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={[
+                        styles.questionText,
+                        { color: theme.text.level3 },
+                      ]}
+                    >
+                      {ci.content.question}
+                    </Text>
+                  </View>
+                )}
+                {/* Cevap */}
+                <Markdown
+                  style={{
+                    body: {
+                      color: theme.text.level2,
+                      fontSize: 14,
+                      lineHeight: 22,
+                    },
+                    heading1: {
+                      color: theme.accent,
+                      marginTop: 8,
+                      marginBottom: 4,
+                      fontSize: 16,
+                    },
+                    heading2: {
+                      color: theme.accent,
+                      marginTop: 8,
+                      marginBottom: 4,
+                      fontSize: 15,
+                    },
+                    strong: { color: theme.accent, fontWeight: "bold" },
+                    code_inline: {
+                      backgroundColor: theme.ui.level3,
+                      color: theme.accent,
+                      padding: 3,
+                      borderRadius: 4,
+                    },
+                    paragraph: { marginBottom: 8 },
+                  }}
+                >
+                  {ci.content?.text}
+                </Markdown>
+              </ScrollView>
+            </View>
+          )}
+        />
+      );
+    }
+
+    // ── Ayet accordion ──
+    if (!item.isChatbot && tab === "ayah") {
+      const suraKey = String(item.suraIndex);
+      const isExpanded = expandedSuras.includes(suraKey);
+      const sura = suraList[item.suraIndex - 1];
+      const openAyahs = expandedAyahs[suraKey] || [];
+      const allOpen = item.data.every((a: any) =>
+        openAyahs.includes(String(a.ayahIndex)),
+      );
+
+      return (
+        <View style={styles.accordionWrap}>
+          <View
+            style={[
+              {
+                backgroundColor: theme.ui.level3,
+                borderRadius: 20,
+                overflow: "hidden",
+              },
+            ]}
+          >
+            {/* ── Sura başlık + ayet chip'leri ── */}
+            <View
+              style={[
+                styles.accordionHeader,
+                {
+                  backgroundColor: theme.ui.level2,
+                  borderColor: theme.ui.level3,
+                },
+              ]}
+            >
+              {/* Sol: numara badge + isim */}
+              <View
+                style={[
+                  styles.suraNumBadge,
+                  { backgroundColor: `${theme.accent}18` },
+                ]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.suraNumText, { color: theme.accent }]}
+                >
+                  {item.suraIndex}
+                </Text>
+              </View>
+
+              <View style={{ flex: 1, marginLeft: 10 }}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.suraName, { color: theme.text.level1 }]}
+                >
+                  {sura?.turkishName}
+                </Text>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.suraSubtitle, { color: theme.text.level5 }]}
+                >
+                  {item.data.length} ayet favorilendi
+                </Text>
+              </View>
+
+              {/* Tümünü aç/kapat */}
+              <TouchableOpacity
+                onPress={() => toggleAllAyahs(suraKey, item.data)}
+                style={[
+                  styles.toggleAllBtn,
+                  {
+                    backgroundColor: allOpen
+                      ? `${theme.accent}22`
+                      : theme.ui.level3,
+                  },
+                ]}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              >
+                <IconSymbol
+                  family="Ionicons"
+                  name={allOpen ? "contract" : "expand"}
+                  size={14}
+                  color={allOpen ? theme.accent : theme.text.level4}
+                />
+                <Text
+                  allowFontScaling={false}
+                  style={[
+                    styles.toggleAllText,
+                    { color: allOpen ? theme.accent : theme.text.level4 },
+                  ]}
+                >
+                  {allOpen ? "Kapat" : "Tümü"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* ── Ayet numarası chip'leri (yatay scroll) ── */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipRow}
+            >
+              {item.data.map((a: any) => {
+                const ayahKey = String(a.ayahIndex);
+                const isOpen = openAyahs.includes(ayahKey);
+                return (
+                  <TouchableOpacity
+                    key={ayahKey}
+                    activeOpacity={0.7}
+                    onPress={() => toggleAyah(suraKey, ayahKey)}
+                    style={[
+                      styles.ayahChip,
+                      isOpen
+                        ? { backgroundColor: theme.accent }
+                        : {
+                            backgroundColor: theme.ui.level5,
+                            borderColor: theme.ui.level5,
+                          },
+                    ]}
+                  >
+                    <Text
+                      allowFontScaling={false}
+                      style={[
+                        styles.ayahChipText,
+                        { color: isOpen ? "#fff" : theme.text.level3 },
+                      ]}
+                    >
+                      {a.ayahIndex}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+          {/* ── Açık ayet kartları (dikey) ── */}
+          {openAyahs.length > 0 && (
+            <View style={styles.ayahCardsWrap}>
+              {item.data
+                .filter((a: any) => openAyahs.includes(String(a.ayahIndex)))
+                .map((c: any) => (
+                  <View
+                    key={c.ayahIndex}
+                    style={[
+                      styles.ayahCard,
+                      {
+                        backgroundColor: theme.ui.level2,
+                        borderColor: theme.ui.level3,
+                      },
+                    ]}
+                  >
+                    {/* Kart başlık */}
+                    <View style={styles.ayahCardHeader}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          router.push({
+                            pathname: "../Quran/Sura/Sura",
+                            params: { index: c?.suraIndex?.toString() },
+                          })
+                        }
+                        style={[
+                          styles.badge,
+                          { backgroundColor: `${theme.accent}18` },
+                        ]}
+                      >
+                        <IconSymbol
+                          family="Ionicons"
+                          name="book-outline"
+                          size={11}
+                          color={theme.accent}
+                        />
+                        <Text
+                          allowFontScaling={false}
+                          style={[styles.badgeText, { color: theme.accent }]}
+                        >
+                          {c?.suraIndex}. Sure · {c?.ayahIndex}. Ayet
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => removeAyah(item.suraIndex, c)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <IconSymbol
+                          family="Ionicons"
+                          name="heart"
+                          size={16}
+                          color={theme.error}
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    {/* Arapça */}
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.arabicText, { color: theme.text.level1 }]}
+                    >
+                      {c?.arabicText}
+                    </Text>
+
+                    {/* Meal */}
+                    {c?.translation && (
+                      <View
+                        style={[
+                          styles.translationBox,
+                          { borderTopColor: theme.ui.level3 },
+                        ]}
+                      >
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.translationText,
+                            { color: theme.text.level4 },
+                          ]}
+                        >
+                          {c.translation}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                ))}
+            </View>
+          )}
+        </View>
+      );
+    }
+
+    return null;
   };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
-      <RamadanPattern opacity={0.3} />
-
+      <RamadanPattern opacity={0.25} />
       <FlatList
         data={displayData as any[]}
         keyExtractor={(item) => (item as any).id.toString()}
-        contentContainerStyle={{ paddingBottom: 40 }}
-        ListHeaderComponent={
-          <View>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-around",
-                alignItems: "center",
-                marginBottom: 20,
-              }}
-            >
-              <TouchableOpacity onPress={router.back}>
-                <IconSymbol
-                  family="MaterialCommunityIcons"
-                  name="keyboard-backspace"
-                  size={28}
-                  color={theme.text.level2}
-                />
-              </TouchableOpacity>
-              <Text
-                allowFontScaling={false}
-                style={{ color: theme.accent, fontSize: 38, fontWeight: "bold" }}
-              >
-                Favoriler
-              </Text>
-              <IconSymbol
-                family="Ionicons"
-                name="heart"
-                size={24}
-                color={theme.accent}
-              />
-            </View>
-
-            <View style={styles.statsContainer}>
-              <View style={[styles.statBox, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
-                <IconSymbol
-                  family="MaterialCommunityIcons"
-                  name="book-open-page-variant"
-                  size={26}
-                  color={theme.accent}
-                />
-                <Text
-                  allowFontScaling={false}
-                  style={[styles.statValue, { color: theme.accent }]}
-                >
-                  {stats.suraCount}
-                </Text>
-                <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level4 }]}>
-                  Farklı Sure
-                </Text>
-              </View>
-
-              <View style={[styles.statBox, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
-                <IconSymbol
-                  family="Ionicons"
-                  name="list-circle"
-                  size={28}
-                  color={theme.success}
-                />
-                <Text
-                  allowFontScaling={false}
-                  style={[styles.statValue, { color: theme.success }]}
-                >
-                  {stats.ayahCount}
-                </Text>
-                <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level4 }]}>
-                  Toplam Ayet
-                </Text>
-              </View>
-
-              <View style={[styles.statBox, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
-                <IconSymbol
-                  family="Ionicons"
-                  name="chatbubbles"
-                  size={26}
-                  color={theme.warning}
-                />
-                <Text
-                  allowFontScaling={false}
-                  style={[styles.statValue, { color: theme.warning }]}
-                >
-                  {stats.aiCount}
-                </Text>
-                <Text allowFontScaling={false} style={[styles.statLabel, { color: theme.text.level4 }]}>
-                  Sohbet
-                </Text>
-              </View>
-            </View>
-
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "center",
-                paddingBottom: 15,
-                gap: 20,
-              }}
-            >
-              <TouchableOpacity onPress={() => setCatagories("ayah")}>
-                <Text
-                  allowFontScaling={false}
-                  style={{
-                    color: catagories === "ayah" ? theme.accent : theme.text.level2,
-                    fontWeight: catagories === "ayah" ? "bold" : "normal",
-                    fontSize: 16,
-                  }}
-                >
-                  Ayetler
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setCatagories("chatbot")}>
-                <Text
-                  allowFontScaling={false}
-                  style={{
-                    color: catagories === "chatbot" ? theme.accent : theme.text.level2,
-                    fontWeight: catagories === "chatbot" ? "bold" : "normal",
-                    fontSize: 16,
-                  }}
-                >
-                  Yapay Zeka
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        }
-        ListEmptyComponent={
-          <View style={{ alignItems: "center", marginTop: 50 }}>
-            <IconSymbol
-              family="Ionicons"
-              name="heart-dislike-outline"
-              size={60}
-              color={theme.ui.level3}
-            />
-            <Text
-              allowFontScaling={false}
-              style={{ color: theme.text.level3, marginTop: 15, fontSize: 16 }}
-            >
-              Henüz bu kategoride favori içeriğiniz yok.
-            </Text>
-          </View>
-        }
-        renderItem={({ item }: any) => {
-          if (item.isChatbot) {
-            return (
-              <FlatList
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                data={item.data}
-                keyExtractor={(chatItem) => chatItem.id.toString()}
-                snapToInterval={SCREEN_WIDTH * 0.85 + 16}
-                decelerationRate="fast"
-                contentContainerStyle={{ paddingLeft: 16, paddingRight: 8 }}
-                renderItem={({ item: chatItem }: any) => {
-                  const content = chatItem.content;
-                  return (
-                    <View
-                      style={[
-                        styles.card,
-                        {
-                          width: SCREEN_WIDTH * 0.85,
-                          marginRight: 16,
-                          marginBottom: 15,
-                          maxHeight: SCREEN_HEIGHT * 0.6,
-                          backgroundColor: theme.ui.level2,
-                          borderColor: theme.ui.level3,
-                        },
-                      ]}
-                    >
-                      <View style={styles.cardHeader}>
-                        <View
-                          style={[
-                            styles.badge,
-                            { backgroundColor: `${theme.success}33` },
-                          ]}
-                        >
-                          <Text
-                            allowFontScaling={false}
-                            style={[styles.badgeText, { color: theme.success }]}
-                          >
-                            Yapay Zeka
-                          </Text>
-                        </View>
-                        <TouchableOpacity
-                          onPress={() => handleRemoveFavoriteChatbot(chatItem)}
-                        >
-                          <IconSymbol
-                            family="Ionicons"
-                            name="heart"
-                            size={24}
-                            color="#ef4444"
-                          />
-                        </TouchableOpacity>
-                      </View>
-
-                      <ScrollView
-                        nestedScrollEnabled
-                        showsVerticalScrollIndicator={true}
-                      >
-                        {content?.question && (
-                          <View
-                            style={{
-                              backgroundColor: theme.ui.level1,
-                              padding: 12,
-                              borderRadius: 10,
-                              marginBottom: 12,
-                              borderLeftWidth: 3,
-                              borderColor: theme.warning,
-                            }}
-                          >
-                            <Text
-                              allowFontScaling={false}
-                              style={{
-                                color: theme.text.level3,
-                                fontStyle: "italic",
-                                fontSize: 13,
-                              }}
-                            >
-                              <Text
-                                allowFontScaling={false}
-                                style={{ color: theme.warning, fontWeight: "bold" }}
-                              >
-                                Soru:{" "}
-                              </Text>
-                              {content.question}
-                            </Text>
-                          </View>
-                        )}
-
-                        <Markdown style={{
-                          body: { color: theme.text.level1, fontSize: 15, lineHeight: 24 },
-                          heading1: { color: theme.accent, marginTop: 10, marginBottom: 5 },
-                          heading2: { color: theme.accent, marginTop: 10, marginBottom: 5 },
-                          strong: { color: theme.accent, fontWeight: "bold" },
-                          code_inline: { backgroundColor: theme.ui.level1, color: theme.accent, padding: 4, borderRadius: 5 },
-                          paragraph: { marginBottom: 10 },
-                        }}>
-                          {content?.text}
-                        </Markdown>
-                      </ScrollView>
-                    </View>
-                  );
-                }}
-              />
-            );
-          }
-
-          if (!item.isChatbot && catagories === "ayah") {
-            const isExpanded = expandedSuras.includes(String((item as any).suraIndex));
-            const ayahNumbersStr = (item as any).data.map((a: any) => a.ayahIndex).join(", ");
-
-            return (
-              <View style={{ marginBottom: 15 }}>
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={() => toggleSura(String(item.suraIndex))}
-                  style={[
-                    styles.accordionHeader,
-                    { marginHorizontal: 16, backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 },
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      allowFontScaling={false}
-                      style={[styles.accordionTitle, { color: theme.accent }]}
-                    >
-                      {suraList[(item as any).suraIndex - 1]?.turkishName}
-                    </Text>
-                    <Text
-                      allowFontScaling={false}
-                      style={[styles.accordionSubTitle, { color: theme.success }]}
-                    >
-                      {(item as any).data.length} Ayet Favorilendi (Ayetler:{" "}
-                      {ayahNumbersStr})
-                    </Text>
-                  </View>
-                  <IconSymbol
-                    family="Ionicons"
-                    name={isExpanded ? "chevron-up" : "chevron-down"}
-                    size={24}
-                    color={theme.accent}
-                  />
-                </TouchableOpacity>
-
-                {isExpanded && (
-                  <FlatList
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    data={(item as any).data}
-                    keyExtractor={(contentObj: any) =>
-                      `${(item as any).suraIndex}-${contentObj.ayahIndex}`
-                    }
-                    snapToInterval={SCREEN_WIDTH * 0.85 + 16}
-                    decelerationRate="fast"
-                    contentContainerStyle={{
-                      paddingTop: 15,
-                      paddingLeft: 16,
-                      paddingRight: 8,
-                    }}
-                    renderItem={({ item: content }: any) => (
-                      <TouchableOpacity
-                        activeOpacity={0.9}
-                        onPress={() => {
-                          router.push({
-                            pathname: "../Quran/Sura/Sura",
-                            params: { index: content?.suraIndex.toString() },
-                          });
-                        }}
-                      >
-                        <View
-                          style={[
-                            styles.card,
-                            {
-                              width: SCREEN_WIDTH * 0.85,
-                              marginRight: 16,
-                              backgroundColor: theme.ui.level2,
-                              borderColor: theme.ui.level3,
-                            },
-                          ]}
-                        >
-                          <View style={styles.cardHeader}>
-                            <View style={[styles.badge, { backgroundColor: `${theme.ui.level4}80` }]}>
-                              <Text
-                                allowFontScaling={false}
-                                style={[styles.badgeText, { color: theme.text.level1 }]}
-                              >
-                                {content?.suraIndex}. Sure, {content?.ayahIndex}
-                                . Ayet
-                              </Text>
-                            </View>
-                            <TouchableOpacity
-                              onPress={() =>
-                                handleRemoveFavoriteAyah(
-                                  (item as any).suraIndex,
-                                  content,
-                                )
-                              }
-                            >
-                              <IconSymbol
-                                family="Ionicons"
-                                name="heart"
-                                size={24}
-                                color={theme.error}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                          <Text
-                            allowFontScaling={false}
-                            style={[styles.arabicText, { color: theme.text.level1 }]}
-                          >
-                            {content?.arabicText}
-                          </Text>
-                          {content?.translation && (
-                            <Text
-                              allowFontScaling={false}
-                              style={[styles.translationText, { color: theme.text.level3 }]}
-                            >
-                              {content.translation}
-                            </Text>
-                          )}
-                        </View>
-                      </TouchableOpacity>
-                    )}
-                  />
-                )}
-              </View>
-            );
-          }
-          return null;
-        }}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={ListHeader}
+        ListEmptyComponent={EmptyView}
+        renderItem={renderItem}
+        removeClippedSubviews
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={5}
       />
     </SafeAreaView>
   );
@@ -496,70 +671,178 @@ const Favorites = () => {
 export default Favorites;
 
 const styles = StyleSheet.create({
+  listContent: { paddingBottom: 50 },
+
+  // Üst bar
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 18,
+  },
+  backBtn: { padding: 4 },
+  pageTitle: { fontSize: 20, fontWeight: "700", letterSpacing: 0.3 },
+
+  // İstatistikler
+  statsRow: {
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    gap: 8,
+    marginBottom: 14,
+  },
+  statCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flex: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 3,
+  },
+  statVal: { fontSize: 18, fontWeight: "800" },
+  statLbl: { fontSize: 10, fontWeight: "500" },
+
+  // Sekme
+  tabBar: {
+    flexDirection: "row",
+    marginHorizontal: 16,
+    marginBottom: 14,
+    borderRadius: 13,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+  },
+  tabBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  tabLabel: { fontSize: 13 },
+
+  // Accordion (ayetler)
+  accordionWrap: { marginBottom: 10, marginHorizontal: 16 },
   accordionHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
-    borderRadius: 15,
+    padding: 13,
+    borderRadius: 20,
     borderWidth: 1,
   },
-  accordionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 4,
-  },
-  accordionSubTitle: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  statsContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    marginBottom: 20,
-    gap: 10,
-  },
-  statBox: {
-    flex: 1,
+  suraNumBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: "center",
-    paddingVertical: 12,
-    borderRadius: 15,
+    justifyContent: "center",
+  },
+  suraNumText: { fontSize: 14, fontWeight: "700" },
+  suraName: { fontSize: 15, fontWeight: "700" },
+  suraSubtitle: { fontSize: 11, marginTop: 1 },
+  suraSubtitle2: { fontSize: 12, marginTop: 1 },
+  countPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  countPillText: { fontSize: 12, fontWeight: "700" },
+
+  // Ayet kartı
+  ayahCard: {
+    padding: 14,
+    borderRadius: 14,
     borderWidth: 1,
   },
-  statValue: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginTop: 6,
-  },
-  statLabel: {
-    fontSize: 12,
-    marginTop: 2,
-    fontWeight: "600",
-  },
-  card: {
-    padding: 16,
-    borderRadius: 15,
-    borderWidth: 1,
-  },
-  cardHeader: {
+  ayahCardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 12,
   },
-  badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  badgeText: { fontSize: 14, fontWeight: "bold" },
   arabicText: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "bold",
     textAlign: "right",
-    lineHeight: 40,
+    lineHeight: 38,
     marginBottom: 10,
   },
-  translationText: { fontSize: 15, lineHeight: 22 },
+  translationBox: {
+    borderTopWidth: 1,
+    paddingTop: 10,
+    marginTop: 2,
+  },
+  translationText: { fontSize: 13, lineHeight: 20 },
+
+  // Chatbot kartı
+  chatCard: {
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  chatCardHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  questionBox: {
+    borderRadius: 10,
+    borderLeftWidth: 2,
+    padding: 10,
+  },
+  questionLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+    marginBottom: 4,
+  },
+  questionText: { fontSize: 13, lineHeight: 19 },
+
+  // Ortak
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  badgeText: { fontSize: 12, fontWeight: "700" },
+
+  // Tümünü aç/kapat butonu
+  toggleAllBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  toggleAllText: { fontSize: 11, fontWeight: "600" },
+
+  // Ayet chip satırı
+  chipRow: {
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    alignItems: "center",
+  },
+  ayahChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  ayahChipText: { fontSize: 13, fontWeight: "700" },
+
+  // Açık ayet kartları wrapper
+  ayahCardsWrap: { gap: 8, marginTop: 6 },
+
+  // Boş durum
+  emptyBox: { alignItems: "center", marginTop: 60, gap: 12 },
+  emptyText: { fontSize: 14, textAlign: "center" },
 });
