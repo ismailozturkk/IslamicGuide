@@ -1,19 +1,16 @@
-import { useTheme } from "@/hooks/useTheme";
 import { useWorship } from "@/context/WorshipContext";
+import { useTheme } from "@/hooks/useTheme";
 import React, { useRef } from "react";
-import {
-  Animated,
-  FlatList,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+import { Animated, FlatList, Pressable, Text, View } from "react-native";
 
 // Animasyonlu Kart Bileşeni — theme prop ile
 const EsmaCard = ({ item, theme }: { item: any; theme: any }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const onPressIn = () => {
-    Animated.spring(scaleAnim, { toValue: 0.94, useNativeDriver: true }).start();
+    Animated.spring(scaleAnim, {
+      toValue: 0.94,
+      useNativeDriver: true,
+    }).start();
   };
   const onPressOut = () => {
     Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
@@ -47,8 +44,8 @@ const EsmaCard = ({ item, theme }: { item: any; theme: any }) => {
         <View
           style={{
             position: "absolute",
-            top: 5,
-            right: 10,
+            top: 6,
+            left: 6,
             borderRadius: 15,
             borderColor: `${theme.brand.cyan}8A`,
             borderWidth: 1,
@@ -59,20 +56,47 @@ const EsmaCard = ({ item, theme }: { item: any; theme: any }) => {
             backgroundColor: `${theme.brand.cyan}23`,
           }}
         >
-          <Text allowFontScaling={false} style={{ color: theme.brand.cyan, fontSize: 12, fontWeight: "bold", textAlign: "center" }}>
+          <Text
+            allowFontScaling={false}
+            style={{
+              color: theme.brand.cyan,
+              fontSize: 12,
+              fontWeight: "bold",
+              textAlign: "center",
+            }}
+          >
             {item.number}
           </Text>
         </View>
         {/* Arapça İsim */}
-        <Text allowFontScaling={false} style={{ fontSize: 36, color: theme.brand.gold, textAlign: "center" }}>
+        <Text
+          allowFontScaling={false}
+          style={{ fontSize: 36, color: theme.brand.gold, textAlign: "center" }}
+        >
           {item.name}
         </Text>
         {/* Transliterasyon */}
-        <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 16, fontWeight: "bold", textAlign: "center" }}>
+        <Text
+          allowFontScaling={false}
+          style={{
+            color: theme.text.level1,
+            fontSize: 16,
+            fontWeight: "bold",
+            textAlign: "center",
+          }}
+        >
           {item.transliteration}
         </Text>
         {/* Anlam */}
-        <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, textAlign: "center", lineHeight: 18 }}>
+        <Text
+          allowFontScaling={false}
+          style={{
+            color: theme.text.level3,
+            fontSize: 12,
+            textAlign: "center",
+            lineHeight: 18,
+          }}
+        >
           {item.meaning}
         </Text>
       </Pressable>

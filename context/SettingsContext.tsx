@@ -7,8 +7,11 @@ interface SettingsState {
   calculationMethod: number;
   theme: ThemeType;
   isFirstLaunch: boolean;
-  language: "tr" | "ar" | "en";
+  language: "tr" | "en" | "ar" | "id" | "ur" | "bn" | "fa" | "fr";
   selectionHadiths: boolean;
+  showKazaNamaz: boolean;
+  kazaFarzAge: number;
+  showRamadanPattern: boolean;
 }
 
 interface SettingsContextType {
@@ -26,6 +29,9 @@ const DEFAULT_SETTINGS_STATE: SettingsState = {
   isFirstLaunch: true,
   language: "tr",
   selectionHadiths: true,
+  showKazaNamaz: false,
+  kazaFarzAge: 15,
+  showRamadanPattern: true,
 };
 
 // ------------------ CONTEXT ------------------
@@ -59,6 +65,9 @@ export const SettingsProvider = ({
             isFirstLaunch: parsed.isFirstLaunch ?? true,
             language: parsed.language || "tr",
             selectionHadiths: parsed.selectionHadiths ?? true,
+            showKazaNamaz: parsed.showKazaNamaz ?? false,
+            kazaFarzAge: parsed.kazaFarzAge ?? 15,
+            showRamadanPattern: parsed.showRamadanPattern ?? true,
           });
         }
       } catch (e) {

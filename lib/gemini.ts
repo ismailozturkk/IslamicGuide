@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
+const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY || "";
 
 const genAI = new GoogleGenerativeAI(apiKey);
 
@@ -42,6 +42,7 @@ export const askImamRobo = async (userMessage: string): Promise<string> => {
     if (
       error?.status === 429 ||
       error?.message?.includes("429") ||
+      error?.message?.includes("503") ||
       error?.message?.includes("quota")
     ) {
       console.warn("⚠️ Flash model limiti doldu! Lite modeline geçiliyor...");

@@ -1,17 +1,23 @@
+import { AppProviders } from "@/context/AppProviders";
+import { supabase } from "@/database/supabase";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import "react-native-reanimated";
-
-import { AppProviders } from "@/context/AppProviders";
-import { supabase } from "@/database/supabase";
 import { StyleSheet, Text, View } from "react-native";
+import "react-native-reanimated";
 import Toast from "react-native-toast-message";
 import AnimatedSplashScreen from "./AnimatedSplashScreen";
 
 export default function RootLayout() {
   const [session, setSession] = useState(null);
   const [initialized, setInitialized] = useState(false);
+
+  // useEffect(() => {
+  //   // Uygulama açıldığında kalıcı namaz vakti bildirimini başlat.
+  //   // Vakitler AsyncStorage'da varsa anında gösterir,
+  //   // yoksa WorshipContext vakit yükledikten sonraki refreshPrayerNotification çağrısıyla güncellenir.
+  //   startPrayerNotification();
+  // }, []);
 
   // 🌟 EKSİK OLAN KISIM EKLENDİ
   const [splashDone, setSplashDone] = useState(false);

@@ -1,9 +1,11 @@
+import { useSettings } from "@/context/SettingsContext";
 import React, { useMemo } from "react";
-import { Dimensions, Image, StyleSheet, View } from "react-native";
+import { Dimensions, Image, View } from "react-native";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 const RamadanPattern = ({ opacity = 0.5 }) => {
+  const { settingsState } = useSettings();
   const patternImages = [
     require("../assets/ramadanPattern/1.png"),
     require("../assets/ramadanPattern/2.png"),
@@ -87,7 +89,8 @@ const RamadanPattern = ({ opacity = 0.5 }) => {
     require("../assets/ramadanPattern/80.png"),
     require("../assets/ramadanPattern/81.png"),
   ];
-  const opacityValue = opacity; // Varsayılan opaklık değeri
+
+  const opacityValue = opacity;
 
   // Izgara (Grid) mantığı ile öğeleri dağıtıyoruz (Üst üste binmeyi önlemek ve boşlukları doldurmak için)
   const items = useMemo(() => {
@@ -115,6 +118,8 @@ const RamadanPattern = ({ opacity = 0.5 }) => {
     // Diziyi karıştırıyoruz ki görsel sıralama tamamen rastgele görünsün
     return generatedItems.sort(() => Math.random() - 0.5);
   }, []);
+
+  if (!settingsState.showRamadanPattern) return null;
 
   return (
     <View
@@ -171,5 +176,3 @@ const RamadanPattern = ({ opacity = 0.5 }) => {
 };
 
 export default RamadanPattern;
-
-const styles = StyleSheet.create({});

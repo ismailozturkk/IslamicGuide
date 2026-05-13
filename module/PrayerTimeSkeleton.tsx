@@ -1,139 +1,78 @@
 import Skeleton from "@/components/Skeleton";
 import React from "react";
-import { View } from "react-native";
+import { Dimensions, View } from "react-native";
+
+const { width: SCREEN_W } = Dimensions.get("window");
+const rs = (n: number) => Math.round((SCREEN_W / 390) * n);
 
 const PrayerTimeSkeleton = () => {
   return (
     <Skeleton
-      height={200}
-      radius={40}
+      height={rs(200)}
+      radius={rs(40)}
       shimmer={false}
       style={{
-        marginHorizontal: 15,
+        marginHorizontal: rs(15),
         overflow: "hidden",
         justifyContent: "space-between",
       }}
     >
-      <Skeleton width="100%" height={10} style={{ marginBottom: 10 }} />
+      <Skeleton width="100%" height={rs(10)} style={{ marginBottom: rs(10) }} />
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
-          paddingHorizontal: 20,
-          marginBottom: 10,
+          paddingHorizontal: rs(20),
+          marginBottom: rs(10),
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 5,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Skeleton width={30} height={10} />
-          <Skeleton width={30} height={10} />
-          <Skeleton width={30} height={10} />
+        <View style={{ flexDirection: "row", gap: 5, justifyContent: "center", alignItems: "center" }}>
+          <Skeleton width={rs(30)} height={rs(10)} />
+          <Skeleton width={rs(30)} height={rs(10)} />
+          <Skeleton width={rs(30)} height={rs(10)} />
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 5,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Skeleton width={50} height={10} />
-          <Skeleton width={50} height={10} />
+        <View style={{ flexDirection: "row", gap: 5, justifyContent: "center", alignItems: "center" }}>
+          <Skeleton width={rs(50)} height={rs(10)} />
+          <Skeleton width={rs(50)} height={rs(10)} />
         </View>
       </View>
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
-          paddingHorizontal: 20,
-          marginBottom: 20,
+          paddingHorizontal: rs(20),
+          marginBottom: rs(20),
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 5,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Skeleton width={30} height={30} style={{}} radius={15} />
-          <Skeleton width={80} height={30} style={{}} radius={15} />
+        <View style={{ flexDirection: "row", gap: 5, justifyContent: "center", alignItems: "center" }}>
+          <Skeleton width={rs(30)} height={rs(30)} radius={rs(15)} />
+          <Skeleton width={rs(80)} height={rs(30)} radius={rs(15)} />
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            gap: 5,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Skeleton width={30} height={30} style={{}} radius={12} />
-          <Skeleton width={30} height={30} style={{}} radius={12} />
-          <Skeleton width={30} height={30} style={{}} radius={12} />
+        <View style={{ flexDirection: "row", gap: 5, justifyContent: "center", alignItems: "center" }}>
+          <Skeleton width={rs(30)} height={rs(30)} radius={rs(12)} />
+          <Skeleton width={rs(30)} height={rs(30)} radius={rs(12)} />
+          <Skeleton width={rs(30)} height={rs(30)} radius={rs(12)} />
         </View>
       </View>
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
-          paddingHorizontal: 20,
-          marginBottom: 30,
+          paddingHorizontal: rs(20),
+          marginBottom: rs(30),
         }}
       >
-        <View
-          style={{ gap: 5, justifyContent: "center", alignItems: "center" }}
-        >
-          <Skeleton width={35} height={35} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-        </View>
-        <View
-          style={{ gap: 5, justifyContent: "center", alignItems: "center" }}
-        >
-          <Skeleton width={35} height={35} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-        </View>
-        <View
-          style={{ gap: 5, justifyContent: "center", alignItems: "center" }}
-        >
-          <Skeleton width={35} height={35} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-        </View>
-        <View
-          style={{ gap: 5, justifyContent: "center", alignItems: "center" }}
-        >
-          <Skeleton width={35} height={35} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-        </View>
-        <View
-          style={{ gap: 5, justifyContent: "center", alignItems: "center" }}
-        >
-          <Skeleton width={35} height={35} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-        </View>
-        <View
-          style={{ gap: 5, justifyContent: "center", alignItems: "center" }}
-        >
-          <Skeleton width={35} height={35} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-          <Skeleton width={30} height={10} style={{}} radius={50} />
-        </View>
-
+        {[...Array(6)].map((_, i) => (
+          <View key={i} style={{ gap: 5, justifyContent: "center", alignItems: "center" }}>
+            <Skeleton width={rs(35)} height={rs(35)} radius={50} />
+            <Skeleton width={rs(30)} height={rs(10)} radius={50} />
+            <Skeleton width={rs(30)} height={rs(10)} radius={50} />
+          </View>
+        ))}
         <Skeleton
           width="100%"
-          height={10}
-          style={{ position: "absolute", top: 13, left: 20 }}
+          height={rs(10)}
+          style={{ position: "absolute", top: rs(13), left: rs(20) }}
           radius={10}
         />
       </View>

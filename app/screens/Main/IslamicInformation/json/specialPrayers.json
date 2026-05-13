@@ -1,0 +1,533 @@
+[
+  {
+    "id": 1,
+    "title": "Kurban Bayramı Namazı",
+    "info": "Allah'a yakınlaşmak ve kurban ibadetinin şükrünü eda etmek amacıyla cemaatle kılınan vacip bir namazdır. Namazdan sonra teşrik tekbirleri getirilir ve kurban kesim ibadeti başlar.",
+    "details": [
+      {
+        "type": "Vacip",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Kurban Bayramı namazını kılmaya, uydum hazır olan imama.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Zevâid Tekbirleri (1. Rekât): İmamla birlikte 3 defa 'Allahu Ekber' denir. (İlk ikisinde eller yana salınır, üçüncüde bağlanır).",
+              "İmamın okuduğu Fatiha ve zamm-ı sure dinlenir.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır. İmamın okuduğu Fatiha ve zamm-ı sure dinlenir.",
+              "Zevâid Tekbirleri (2. Rekât): Rükuya gitmeden önce imamla birlikte 3 defa 'Allahu Ekber' denir ve eller yana salınır.",
+              "Dördüncü tekbirde eller kaldırılmadan doğrudan rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Ramazan Bayramı Namazı",
+    "info": "Ramazan ayında tutulan bir aylık oruç ibadetinin tamamlanmasının şükrü olarak yılda bir kez cemaatle kılınan vacip bir namazdır. Müslümanların manevi birliğini simgeler.",
+    "details": [
+      {
+        "type": "Vacip",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Ramazan Bayramı namazını kılmaya, uydum hazır olan imama.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Zevâid Tekbirleri (1. Rekât): İmamla birlikte 3 defa 'Allahu Ekber' denir. (İlk ikisinde eller yana salınır, üçüncüde bağlanır).",
+              "İmamın okuduğu Fatiha ve zamm-ı sure dinlenir.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır. İmamın okuduğu Fatiha ve zamm-ı sure dinlenir.",
+              "Zevâid Tekbirleri (2. Rekât): Rükuya gitmeden önce imamla birlikte 3 defa 'Allahu Ekber' denir ve eller yana salınır.",
+              "Dördüncü tekbirde eller kaldırılmadan doğrudan rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Teheccüd Namazı",
+    "info": "Yatsı namazından sonra bir miktar uyuyup gecenin ilerleyen saatlerinde uyanılarak kılınan nafile bir gece namazıdır. 2 ile 12 rekat arasında kılınabilir. Bu modelde 2 rekatlık temel kılınış şekli yer almaktadır.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için teheccüd namazını kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Cenaze Namazı",
+    "info": "Rüku ve secdesi olmayan, sadece ayakta (kıyamda) kılınan ve Müslümanlar üzerine farz-ı kifaye olan bir namazdır. Dört tekbirden oluşur.",
+    "details": [
+      {
+        "type": "Farz-ı Kifaye",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için namaza, meyyit (veya meyyite) için duaya, er kişi (veya hatun kişi) niyetine, uydum hazır olan imama.'",
+              "1. Tekbir (İftitah Tekbiri): İmam açıktan, cemaat içinden 'Allahu Ekber' der. Eller kulak hizasına kaldırılıp bağlanır.",
+              "Sübhaneke duası, 've celle senâüke' kısmı da eklenerek içinden okunur.",
+              "2. Tekbir: Eller kaldırılmadan (bağlıyken) 'Allahu Ekber' denir.",
+              "Salli ve Barik duaları ('Allahümme Salli' ve 'Allahümme Barik') içinden okunur.",
+              "3. Tekbir: Eller kaldırılmadan 'Allahu Ekber' denir.",
+              "Cenaze duası okunur. (Cenaze duasını bilmeyenler dua niyetiyle Fatiha Suresi'ni veya Rabbena dualarını okuyabilirler).",
+              "4. Tekbir: Eller kaldırılmadan 'Allahu Ekber' denir.",
+              "Selam verilir: Önce sağa, sonra sola 'Es selâmu aleyküm ve rahmet'ullah' denir. (Selam verilirken eller yana salınır)."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Teravih Namazı",
+    "info": "Ramazan ayına mahsus, yatsı namazının farzı ile vitir namazı arasında kılınan sünnet-i müekkede bir namazdır. Genellikle 20 rekat olarak kılınır. Bu modelde 4 rekatta bir selam verilerek kılınan şekli yer almaktadır.",
+    "details": [
+      {
+        "type": "Sünnet",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Teravih namazını kılmaya' (Cemaatle kılınıyorsa 'uydum imama' eklenir).",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İlk oturuş yapılır: Tahiyyat okunur, ardından 'Allahümme Salli' ve 'Allahümme Barik' duaları okunur.",
+              "Üçüncü rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 3,
+            "steps": [
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Dördüncü rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 4,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Son oturuş yapılır: Tahiyyat, Salli, Barik ve Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Tövbe Namazı",
+    "info": "Bir günah işlendiğinde veya genel olarak hatalardan arınmak istenildiğinde, Allah'tan af ve mağfiret dilemek amacıyla kılınan 2 rekatlık nafile bir namazdır. Namaz sonrası samimi bir kalp ile istiğfar edilir.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Tövbe namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Tesbih Namazı",
+    "info": "Ömründe en az bir kez kılınması tavsiye edilen, günahların bağışlanmasına vesile olan 4 rekatlık nafile bir namazdır. Her rekatında 75 defa 'Sübhanallahi velhamdülillahi ve lâ ilâhe illallahu vallahu ekber' tesbihi okunur.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Tesbih namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "15 defa Tesbih okunur: 'Sübhanallahi velhamdülillahi ve lâ ilâhe illallahu vallahu ekber'.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "10 defa Tesbih okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 3 kez 'Sübhane Rabbiyel-Azim' denir, ardından 10 defa Tesbih okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir ve ayaktayken 10 defa Tesbih okunur.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "Celse oturuşu yapılır (iki secde arası), otururken 10 defa Tesbih okunur.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, 15 defa Tesbih okunur.",
+              "Besmele çekilir, Fatiha + bir sure okunur.",
+              "10 defa Tesbih okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-Azim' denir, ardından 10 defa Tesbih okunur.",
+              "Rükudan kalkılır: Ayaktayken 10 defa Tesbih okunur.",
+              "Secdeye gidilir: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "Celse oturuşu yapılır, otururken 10 defa Tesbih okunur.",
+              "İkinci secde yapılır: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "İlk oturuş yapılır: Tahiyyat, Salli ve Barik duaları okunur.",
+              "Üçüncü rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 3,
+            "steps": [
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "15 defa Tesbih okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "10 defa Tesbih okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-Azim' denir, ardından 10 defa Tesbih okunur.",
+              "Rükudan kalkılır: Ayaktayken 10 defa Tesbih okunur.",
+              "Secdeye gidilir: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "Celse oturuşu yapılır, otururken 10 defa Tesbih okunur.",
+              "İkinci secde yapılır: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "Dördüncü rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 4,
+            "steps": [
+              "Kıyamda eller bağlanır, 15 defa Tesbih okunur.",
+              "Besmele çekilir, Fatiha + bir sure okunur.",
+              "10 defa Tesbih okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-Azim' denir, ardından 10 defa Tesbih okunur.",
+              "Rükudan kalkılır: Ayaktayken 10 defa Tesbih okunur.",
+              "Secdeye gidilir: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "Celse oturuşu yapılır, otururken 10 defa Tesbih okunur.",
+              "İkinci secde yapılır: 'Allahu Ekber', 3 kez 'Sübhane Rabbiyel-A’lâ' denir, ardından 10 defa Tesbih okunur.",
+              "Son oturuş yapılır: Tahiyyat, Salli, Barik ve Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "title": "İstihare Namazı",
+    "info": "Mübah olan bir işin veya kararın kendisi için hayırlı olup olmadığını anlamak, Allah'tan rehberlik dilemek amacıyla kılınan 2 rekatlık nafile bir namazdır. Namaz bitiminde İstihare duası okunarak Allah'a yönelinir.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için İstihare namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure (tavsiye edilen: Kâfirun suresi) okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure (tavsiye edilen: İhlas suresi) okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Hacet Namazı",
+    "info": "Dünyevi veya uhrevi bir dileği olan kişinin, bu isteğinin hayırlısıyla gerçekleşmesi için Allah'a yönelip yardım dilediği nafile bir namazdır. Namaz tamamlandıktan sonra Hacet Duası okunarak istekler Allah'a arz edilir.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Hacet namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure (örneğin 3 defa Âyet-el Kürsî) okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure (örneğin İhlas, Felak ve Nas sureleri peş peşe) okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    "id": 11,
+    "title": "Tahiyyetü'l-Mescid Namazı",
+    "info": "Bir mescide (camiye) girildiğinde, mescidin asıl sahibi olan Allah'a hürmet ve selam amacıyla oturmadan önce kılınan 2 rekatlık nafile bir namazdır.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Tahiyyetü'l-Mescid namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "Yolculuk Namazı",
+    "info": "Bir sefere (yolculuğa) çıkarken evde veya yolculuktan dönüldüğünde evde/camide kılınması tavsiye edilen, yolculuğun selametle geçmesi için kılınan 2 rekatlık nafile namazdır.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Yolculuk namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Abdest / Şükür Namazı (Sübha Namazı)",
+    "info": "Abdest alındıktan sonra, abdest organlarının üzerindeki ıslaklık henüz kurumadan (mekruh vakitler dışında) kılınan 2 rekatlık nafile ve şükür mahiyetinde bir namazdır.",
+    "details": [
+      {
+        "type": "Nafile",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Niyet edilir: 'Niyet ettim Allah rızası için Abdest Şükür namazı kılmaya.'",
+              "İftitah tekbiri: 'Allahu Ekber'.",
+              "Kıyamda eller bağlanır, Sübhaneke okunur.",
+              "Eûzü Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükudan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "İkinci rekâta kalkılır: 'Allahu Ekber'."
+            ]
+          },
+          {
+            "rakah": 2,
+            "steps": [
+              "Kıyamda eller bağlanır, Besmele çekilir, Fatiha + bir sure okunur.",
+              "Rükuya gidilir: 'Allahu Ekber', rükuya varınca 'Sübhane Rabbiyel-Azim' 3 kez okunur.",
+              "Rükadan kalkılır: 'Semi'Allahu limen hamideh – Rabbena lekel hamd' denir.",
+              "Secdeye gidilir: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Celse oturuşu yapılır.",
+              "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
+              "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
+              "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

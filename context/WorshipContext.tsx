@@ -1,8 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { createContext, useContext, useEffect, useState } from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import localAsmaulHusna from "@/json/AsmaulHusna.json";
+import { refreshPrayerNotification } from "@/services/NotificationService";
+import { supabase } from "@/database/supabase";
 
 async function fetchPrayerTimes(lat: number, lng: number, method = 13) {
   const url = `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=${method}`;
@@ -12,6 +14,24 @@ async function fetchPrayerTimes(lat: number, lng: number, method = 13) {
   return data.data;
 }
 
+
+const OPENCAGE_API_KEY = "0a7692af344a41c1a57280515cd6a3ab";
+
+async function fetchLocationName(lat: number, lng: number): Promise<string | null> {
+  try {
+    const url = `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${OPENCAGE_API_KEY}&language=tr&no_annotations=1&min_confidence=1&limit=1`;
+    const resp = await fetch(url);
+    const data = await resp.json();
+    if (!data?.results?.length) return null;
+    const c = data.results[0].components;
+    const state = c.state || c.province || "";
+    const district = c.state_district || c.county || c.city_district || c.suburb || "";
+    if (state && district) return `${state}, ${district}`;
+    return state || district || null;
+  } catch {
+    return null;
+  }
+}
 
 async function fetchQiblaAngle(lat: number, lng: number) {
   try {
@@ -54,6 +74,7 @@ interface WorshipState {
   qiblaAngle?: number;
   lastKnownLocation?: { lat: number; lng: number };
   lastFetchDate?: string;
+  locationName?: string | null;
 }
 
 interface WorshipContextType {
@@ -81,6 +102,7 @@ const DEFAULT_WORSHIP_STATE: WorshipState = {
   qiblaAngle: undefined,
   lastKnownLocation: undefined,
   lastFetchDate: undefined,
+  locationName: null,
 };
 
 const WorshipContext = createContext<WorshipContextType>({
@@ -106,6 +128,20 @@ export const WorshipProvider = ({
     DEFAULT_WORSHIP_STATE,
   );
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string>("anonymous");
+
+  // userId'yi Supabase'den al
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setUserId(data.user?.id || "anonymous");
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUserId(session?.user?.id || "anonymous");
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const historyKey = () => `worship_history_${userId}`;
 
   // Günlük kontrol
   useEffect(() => {
@@ -148,19 +184,24 @@ export const WorshipProvider = ({
     const loadWorshipData = async () => {
       try {
         const storedSettings = await AsyncStorage.getItem("app_settings");
+        // worshipHistory'yi kendi key'inden yükle
+        const storedHistory = await AsyncStorage.getItem(historyKey());
+        const parsedHistory: WorshipHistory = storedHistory ? JSON.parse(storedHistory) : {};
+
         if (storedSettings) {
           const parsed = JSON.parse(storedSettings);
           setWorshipState({
             prayerTimes: parsed.prayerTimes || null,
             prayerDate: parsed.prayerDate || null,
-            worshipHistory: parsed.worshipHistory || {},
+            worshipHistory: parsedHistory,
             asmaulHusna: localAsmaulHusna,
             qiblaAngle: parsed.qiblaAngle,
             lastKnownLocation: parsed.lastKnownLocation,
             lastFetchDate: parsed.lastFetchDate,
+            locationName: parsed.locationName ?? null,
           });
         } else {
-          setWorshipState((prev) => ({ ...prev, asmaulHusna: localAsmaulHusna }));
+          setWorshipState((prev) => ({ ...prev, asmaulHusna: localAsmaulHusna, worshipHistory: parsedHistory }));
         }
       } catch (e) {
         console.error("İbadet verileri yüklenemedi:", e);
@@ -170,14 +211,22 @@ export const WorshipProvider = ({
       }
     };
     loadWorshipData();
-  }, []);
+  }, [userId]);
 
   const updateWorshipState = async (updates: Partial<WorshipState>) => {
     setWorshipState((prev) => {
       const newState = { ...prev, ...updates };
+
+      // worshipHistory'yi ayrı key'e kaydet
+      if (updates.worshipHistory !== undefined) {
+        AsyncStorage.setItem(historyKey(), JSON.stringify(newState.worshipHistory));
+      }
+
+      // Diğer alanları app_settings'e kaydet (worshipHistory hariç)
+      const { worshipHistory: _wh, asmaulHusna: _ah, ...settingsFields } = newState;
       AsyncStorage.getItem("app_settings").then((stored) => {
         const currentSettings = stored ? JSON.parse(stored) : {};
-        const mergedSettings = { ...currentSettings, ...newState };
+        const mergedSettings = { ...currentSettings, ...settingsFields };
         AsyncStorage.setItem("app_settings", JSON.stringify(mergedSettings));
       });
       return newState;
@@ -254,15 +303,23 @@ export const WorshipProvider = ({
         longitude = loc.coords.longitude;
       }
       const fetched = await fetchPrayerTimes(latitude, longitude, method);
-      const qibla = await fetchQiblaAngle(latitude, longitude);
+      const [qibla, locationName] = await Promise.all([
+        fetchQiblaAngle(latitude, longitude),
+        fetchLocationName(latitude, longitude),
+      ]);
       const updates: Partial<WorshipState> = {
         prayerTimes: fetched.timings,
         prayerDate: fetched.date,
         lastKnownLocation: { lat: latitude, lng: longitude },
         lastFetchDate: new Date().toDateString(),
+        locationName,
       };
       if (qibla !== undefined) updates.qiblaAngle = qibla;
       await updateWorshipState(updates);
+      // Kalıcı bildirimi yeni vakitlerle güncelle
+      if (Platform.OS === "android") {
+        refreshPrayerNotification().catch(() => {});
+      }
     } catch (e) {
       console.log("Namaz vakitleri yüklenemedi:", e);
     }

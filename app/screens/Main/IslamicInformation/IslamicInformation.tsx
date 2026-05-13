@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import hanefi from "./json/hanefi.json";
+import prayerSurahData from "./json/prayerSurah.json";
+import specialPrayers from "./json/specialPrayers.json";
 
 const { width } = Dimensions.get("window");
 
@@ -24,6 +26,203 @@ const VAKIT_ICONS: Record<number, { family: string; name: string }> = {
   3: { family: "MaterialCommunityIcons", name: "weather-sunset" },
   4: { family: "Feather", name: "sunset" },
   5: { family: "Ionicons", name: "moon" },
+};
+
+// ─── Özel namaz ikon/renk haritası ──────────────────────
+const SPECIAL_META: Record<number, { icon: string; color: string }> = {
+  1:  { icon: "star-outline",         color: "#81c784" }, // Kurban Bayramı
+  2:  { icon: "star-outline",         color: "#f4c430" }, // Ramazan Bayramı
+  3:  { icon: "moon-outline",         color: "#9575cd" }, // Teheccüd
+  4:  { icon: "people-outline",       color: "#78909c" }, // Cenaze
+  6:  { icon: "moon-outline",         color: "#7986cb" }, // Teravih
+  7:  { icon: "heart-outline",        color: "#e57373" }, // Tövbe
+  8:  { icon: "sync-outline",         color: "#26c6da" }, // Tesbih
+  9:  { icon: "help-circle-outline",  color: "#ffa726" }, // İstihare
+  10: { icon: "flag-outline",         color: "#66bb6a" }, // Hacet
+  11: { icon: "home-outline",         color: "#42a5f5" }, // Tahiyyetü'l-Mescid
+  12: { icon: "navigate-outline",     color: "#ff7043" }, // Yolculuk
+  13: { icon: "water-outline",        color: "#29b6f6" }, // Abdest/Şükür
+};
+
+// ─── SpecialNamazContent ─────────────────────────────────
+const SpecialNamazContent = () => {
+  const theme = useTheme();
+  const [showDetail, setShowDetail] = useState(0);
+
+  return (
+    <FlatList
+      data={specialPrayers}
+      keyExtractor={(item) => item.id.toString()}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: 120, gap: 8 }}
+      renderItem={({ item }) => {
+        const meta = SPECIAL_META[item.id] ?? {
+          icon: "ellipse",
+          color: "#78909c",
+        };
+        const isOpen = item.id === showDetail;
+        return (
+          <View
+            style={[
+              styles.namazCard,
+              {
+                backgroundColor: theme.ui.level2,
+                borderColor: theme.ui.level3,
+              },
+            ]}
+          >
+            <TouchableOpacity
+              style={styles.namazCardHeader}
+              onPress={() => setShowDetail(isOpen ? 0 : item.id)}
+              activeOpacity={0.8}
+            >
+              <View
+                style={[
+                  styles.namazIconWrap,
+                  { backgroundColor: `${meta.color}18` },
+                ]}
+              >
+                <IconSymbol
+                  family="Ionicons"
+                  name={meta.icon as any}
+                  size={18}
+                  color={meta.color}
+                />
+              </View>
+              <Text
+                allowFontScaling={false}
+                style={[styles.namazTitle, { color: theme.text.level1 }]}
+              >
+                {item.title}
+              </Text>
+              <IconSymbol
+                family="Ionicons"
+                name={isOpen ? "chevron-up" : "chevron-down"}
+                size={16}
+                color={theme.text.level4}
+              />
+            </TouchableOpacity>
+
+            {isOpen && (
+              <View style={styles.namazDetails}>
+                {/* Bilgi */}
+                {item.info && (
+                  <View
+                    style={[
+                      styles.detailBlock,
+                      { borderColor: `${meta.color}44` },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.detailHeader,
+                        { backgroundColor: `${meta.color}18` },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.detailType, { color: meta.color }]}
+                      >
+                        Hakkında
+                      </Text>
+                    </View>
+                    <View style={{ padding: 10 }}>
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.stepText,
+                          { color: theme.text.level3, lineHeight: 20 },
+                        ]}
+                      >
+                        {item.info}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
+                {/* Detaylar */}
+                {item.details.map((detail: any) => (
+                  <View
+                    key={detail.type}
+                    style={[
+                      styles.detailBlock,
+                      { borderColor: `${meta.color}44` },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.detailHeader,
+                        { backgroundColor: `${meta.color}18` },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.detailType, { color: meta.color }]}
+                      >
+                        {detail.type}
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.detailRakatCount,
+                          { color: meta.color },
+                        ]}
+                      >
+                        {detail.rakahs.length} Rekat
+                      </Text>
+                    </View>
+
+                    {detail.rakahs.map((rakah: any) => (
+                      <View key={rakah.rakah} style={styles.rakatWrap}>
+                        <View
+                          style={[
+                            styles.rakatBadge,
+                            { backgroundColor: meta.color },
+                          ]}
+                        >
+                          <Text
+                            allowFontScaling={false}
+                            style={styles.rakatBadgeText}
+                          >
+                            {rakah.rakah}. Rekat
+                          </Text>
+                        </View>
+                        {rakah.steps.map((step: string) => (
+                          <View
+                            key={step}
+                            style={[
+                              styles.stepRow,
+                              { backgroundColor: `${theme.ui.level3}` },
+                            ]}
+                          >
+                            <View
+                              style={[
+                                styles.stepDot,
+                                { backgroundColor: meta.color },
+                              ]}
+                            />
+                            <Text
+                              allowFontScaling={false}
+                              style={[
+                                styles.stepText,
+                                { color: theme.text.level3 },
+                              ]}
+                            >
+                              {step}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        );
+      }}
+    />
+  );
 };
 
 // ─── NamazContent ────────────────────────────────────────
@@ -120,6 +319,42 @@ const NamazContent = () => {
                 {/* Detay */}
                 {isOpen && (
                   <View style={styles.namazDetails}>
+                    {(item as any).info && (
+                      <View
+                        style={[
+                          styles.detailBlock,
+                          { borderColor: `${theme.success}44` },
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.detailHeader,
+                            { backgroundColor: `${theme.success}18` },
+                          ]}
+                        >
+                          <Text
+                            allowFontScaling={false}
+                            style={[
+                              styles.detailType,
+                              { color: theme.success },
+                            ]}
+                          >
+                            Hakkında
+                          </Text>
+                        </View>
+                        <View style={{ padding: 10 }}>
+                          <Text
+                            allowFontScaling={false}
+                            style={[
+                              styles.stepText,
+                              { color: theme.text.level3, lineHeight: 20 },
+                            ]}
+                          >
+                            {(item as any).info}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
                     {item.details.map((detail: any) => (
                       <View
                         key={detail.type}
@@ -208,150 +443,10 @@ const NamazContent = () => {
         />
       )}
 
-      {selectedTab === 1 && (
-        <View style={styles.emptyPlaceholder}>
-          <IconSymbol
-            family="Ionicons"
-            name="construct-outline"
-            size={40}
-            color={theme.text.level5}
-          />
-          <Text
-            allowFontScaling={false}
-            style={[styles.emptyText, { color: theme.text.level5 }]}
-          >
-            Yakında eklenecek
-          </Text>
-        </View>
-      )}
+      {selectedTab === 1 && <SpecialNamazContent />}
     </View>
   );
 };
-
-// ─── Sure verileri ───────────────────────────────────────
-
-const DATA = [
-  {
-    id: "1",
-    title: "Fil Suresi",
-    arabic:
-      "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ ﴿١﴾ أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ ﴿٢﴾ وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ ﴿٣﴾ تَرْمِيهِم بِحِجَارَةٍ مِّن سِجِّيلٍ ﴿٤﴾ فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُولٍ ﴿٥﴾",
-    content:
-      "Elem tera keyfe fe'ale Rabbüke bi-ashâbil-fîl. Elem yec'al keydehüm fî tadlîl. Ve ersele aleyhim tayran ebâbîl. Termîhim bi-hicâratin min siccîl. Fe-ce'alehüm ke-asfin me'kûl.",
-  },
-  {
-    id: "2",
-    title: "Kureyş Suresi",
-    arabic:
-      "لِإِيلافِ قُرَيْشٍ ﴿١﴾ إِيلافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ ﴿٢﴾ فَلْيَعْبُدُوا رَبَّ هَذَا الْبَيْتِ ﴿٣﴾ الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ ﴿٤﴾",
-    content:
-      "Li îlafi Kureyş. Îlafihim rihleteş-şitâi ves-sayf. Felya'büdû Rabbe hâzel-beyt. Ellezî at'amehüm min cû'in ve âmenehüm min havf.",
-  },
-  {
-    id: "3",
-    title: "Maun Suresi",
-    arabic:
-      "أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ ﴿١﴾ فَذَلِكَ الَّذِي يَدُعُّ الْيَتِيمَ ﴿٢﴾ وَلَا يَحُضُّ عَلَى طَعَامِ الْمِسْكِينِ ﴿٣﴾ فَوَيْلٌ لِّلْمُصَلِّينَ ﴿٤﴾ الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ ﴿٥﴾ الَّذِينَ هُمْ يُرَاءُونَ ﴿٦﴾ وَيَمْنَعُونَ الْمَاعُونَ ﴿٧﴾",
-    content:
-      "Eraeytellezî yükezzibü bid-dîn. Fezâlikellezî yedü'ul-yetîm. Ve lâ yehuddu alâ ta'âmil-miskîn. Fe-veylün lil-musallîn. Ellezîne hüm an salâtihim sâhûn. Ellezîne hüm yurâûn. Ve yemne'ûnel-mâûn.",
-  },
-  {
-    id: "4",
-    title: "Kevser Suresi",
-    arabic:
-      "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴿١﴾ فَصَلِّ لِرَبِّكَ وَانْحَرْ ﴿٢﴾ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ ﴿٣﴾",
-    content:
-      "İnnâ a'taynâkel-kevser. Fesalli li-Rabbike venhar. İnne şâni'eke hüvel-ebter.",
-  },
-  {
-    id: "5",
-    title: "Kafirun Suresi",
-    arabic:
-      "قُلْ يَا أَيُّهَا الْكَافِرُونَ ﴿١﴾ لَا أَعْبُدُ مَا تَعْبُدُونَ ﴿٢﴾ وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٣﴾ وَلَا أَنَا عَابِدٌ مَّا عَبَدتُّمْ ﴿٤﴾ وَلَا أَنتُمْ عَابِدُونَ مَا أَعْبُدُ ﴿٥﴾ لَكُمْ دِينُكُمْ وَلِيَ دِينِ ﴿٦﴾",
-    content:
-      "Kul yâ eyyühel-kâfirûn. Lâ a'büdü mâ ta'büdûn. Ve lâ entüm âbidûne mâ a'büd. Ve lâ ene âbidün mâ abedtüm. Ve lâ entüm âbidûne mâ a'büd. Leküm dînüküm veliye dîn.",
-  },
-  {
-    id: "6",
-    title: "Nasr Suresi",
-    arabic:
-      "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ ﴿١﴾ وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا ﴿٢﴾ فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا ﴿٣﴾",
-    content:
-      "İzâ câe nasrullâhi vel-feth. Ve raeyten-nâse yedhulûne fî dînillâhi efvâcâ. Fesebbih bi-hamdi Rabbike vestiğfirh. İnnehû kâne tevvâbâ.",
-  },
-  {
-    id: "7",
-    title: "Tebbet Suresi",
-    arabic:
-      "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ ﴿١﴾ مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ ﴿٢﴾ سَيَصْلَى نَارًا ذَاتَ لَهَبٍ ﴿٣﴾ وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ ﴿٤﴾ فِي جِيدِهَا حَبْلٌ مِّن مَّسَدٍ ﴿٥﴾",
-    content:
-      "Tebbet yedâ ebî Lehebin ve tebb. Mâ ağnâ anhü mâlühû ve mâ keseb. Seyaslâ nâren zâte leheb. Vemraetühû hammâletel-hatab. Fî cîdihâ hablün min mesed.",
-  },
-  {
-    id: "8",
-    title: "İhlas Suresi",
-    arabic:
-      "قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾",
-    content:
-      "Kul hüvallâhü ehad. Allâhüssamed. Lem yelid ve lem yûled. Ve lem yekün lehû küfüven ehad.",
-  },
-  {
-    id: "9",
-    title: "Felak Suresi",
-    arabic:
-      "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبِ ﴿٣﴾ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾",
-    content:
-      "Kul e'ûzü bi-Rabbil-felak. Min şerri mâ halak. Ve min şerri ğâsikin izâ vekab. Ve min şerrin-neffâsâti fil-ukad. Ve min şerri hâsidin izâ hased.",
-  },
-  {
-    id: "10",
-    title: "Nas Suresi",
-    arabic:
-      "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَهِ النَّاسِ ﴿٣﴾ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾",
-    content:
-      "Kul e'ûzü bi-Rabbinnâs. Melikinnâs. İlâhinnâs. Min şerril-vesvâsil-hannâs. Ellezî yüvesvisü fî sudûrinnâs. Minel-cinneti vennâs.",
-  },
-  {
-    id: "11",
-    title: "Ayetel Kürsi",
-    arabic:
-      "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
-    content:
-      "Allâhü lâ ilâhe illâ hüvel-hayyül-kayyûm. Lâ te'huzühû sinetün ve lâ nevm. Lehû mâ fis-semâvâti ve mâ fil-ard. Men zellezî yeşfe'u indehû illâ bi-iznih. Ya'lemü mâ beyne eydîhim ve mâ halfehüm. Ve lâ yuhîtûne bi-şey'in min ilmihî illâ bimâ şâ'. Vesi'a kürsiyyühüs-semâvâti vel-ard. Ve lâ yeûdühû hifzuhümâ ve hüvel-aliyyül-azîm.",
-  },
-  {
-    id: "12",
-    title: "Asr Suresi",
-    arabic:
-      "وَالْعَصْرِ ﴿١﴾ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ﴿٢﴾ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ ﴿٣﴾",
-    content:
-      "Vel-asr. İnnel-insâne lefî husr. İllellezîne âmenû ve amilus-sâlihâti ve tevâsav bil-hakkı ve tevâsav bis-sabr.",
-  },
-  {
-    id: "13",
-    title: "İnşirah Suresi",
-    arabic:
-      "أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ﴿١﴾ وَوَضَعْنَا عَنكَ وِزْرَكَ ﴿٢﴾ الَّذِي أَنقَضَ ظَهْرَكَ ﴿٣﴾ وَرَفَعْنَا لَكَ ذِكْرَكَ ﴿٤﴾ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾ فَإِذَا فَرَغْتَ فَانصَبْ ﴿٧﴾ وَإِلَى رَبِّكَ فَارْغَب ﴿٨﴾",
-    content:
-      "Elem neşrah leke sadrak. Ve vada'nâ anke vizrak. Ellezî enkada zahrak. Ve rafa'nâ leke zikrak. Fe-inne meal-usri yusrâ. İnne meal-usri yusrâ. Fe-izâ ferağte fensab. Ve ilâ Rabbike ferğab.",
-  },
-  {
-    id: "14",
-    title: "Tin Suresi",
-    arabic:
-      "وَالتِّينِ وَالزَّيْتُونِ ﴿١﴾ وَطُورِ سِينِينَ ﴿٢﴾ وَهَذَا الْبَلَدِ الْأَمِينِ ﴿٣﴾ لَقَدْ خَلَقْنَا الْإِنسَانَ فِي أَحْسَنِ تَقْوِيمٍ ﴿٤﴾ ثُمَّ رَدَدْنَاهُ أَسْفَلَ سَافِلِينَ ﴿٥﴾ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ ﴿٦﴾ فَمَا يُكَذِّبُكَ بَعْدُ بِالدِّينِ ﴿٧﴾ أَلَيْسَ اللَّهُ بِأَحْكَمِ الْحَاكِمِينَ ﴿٨﴾",
-    content:
-      "Vettîni vezzeytûn. Ve tûri sînîn. Ve hâzel-beledil-emîn. Lekad halaknel-insâne fî ahseni takvîm. Sümme radednâhü esfele sâfilîn. İllellezîne âmenû ve amilus-sâlihâti felehüm ecrun ğayru memnûn. Femâ yükezzibüke ba'dü bid-dîn. Eleysallâhü bi-ahkemil-hâkimîn.",
-  },
-  {
-    id: "15",
-    title: "Kadir Suresi",
-    arabic:
-      "إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ ﴿١﴾ وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ ﴿٢﴾ لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ ﴿٣﴾ تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ ﴿٤﴾ سَلَامٌ هِيَ حَتَّى مَطْلَعِ الْفَجْرِ ﴿٥﴾",
-    content:
-      "İnnâ enzelnâhü fî leyletil-kadr. Ve mâ edrâke mâ leyletül-kadr. Leyletül-kadri hayrun min elfi şehr. Tenezzelül-melâiketü verrûhu fîhâ bi-izni Rabbihim min külli emr. Selâmün hiye hattâ matla'il-fecr.",
-  },
-];
 
 // ─── SurelerContent ──────────────────────────────────────
 const SurelerContent = () => {
@@ -361,7 +456,7 @@ const SurelerContent = () => {
   return (
     <View style={{ flex: 1 }}>
       <FlatList
-        data={DATA}
+        data={prayerSurahData}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 120, gap: 8 }}

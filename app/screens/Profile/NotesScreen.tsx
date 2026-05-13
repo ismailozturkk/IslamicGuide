@@ -2,8 +2,11 @@ import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { supabase } from "@/database/supabase";
 import { router } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import AddReminderModal from "@/components/AddReminderModal";
+import { useReminders } from "@/context/RemindersContext";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -38,11 +41,13 @@ interface Note {
   createdAt: number;
   updatedAt: number;
   color: string;
+  dueDate?: string; // "YYYY-MM-DD" — Hatırlatıcı tarihi (todo için)
+  reminderId?: string; // RemindersContext'teki id ile bağlantı
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = "@islamic_guide_notes";
+const BASE_STORAGE_KEY = "@islamic_guide_notes";
 const NOTE_COLORS = [
   "#6366F1",
   "#10B981",
@@ -53,16 +58,32 @@ const NOTE_COLORS = [
 ];
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
+async function getUserId(): Promise<string> {
+  try {
+    const { data } = await supabase.auth.getUser();
+    return data.user?.id || "anonymous";
+  } catch {
+    return "anonymous";
+  }
+}
+
+async function getStorageKey(): Promise<string> {
+  const userId = await getUserId();
+  return `${BASE_STORAGE_KEY}_${userId}`;
+}
+
 async function loadNotes(): Promise<Note[]> {
   try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    const key = await getStorageKey();
+    const raw = await AsyncStorage.getItem(key);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 async function saveNotes(notes: Note[]): Promise<void> {
-  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  const key = await getStorageKey();
+  await AsyncStorage.setItem(key, JSON.stringify(notes));
 }
 
 // ─── Delete Confirm Modal ─────────────────────────────────────────────────────
@@ -204,7 +225,7 @@ const NoteCard: React.FC<NoteCardProps> = ({
       {/* Sol renk çubuğu */}
       <View style={[styles.cardBar, { backgroundColor: note.color }]} />
 
-      {/* İçerik alanı — paddingLeft eklendi, bar'a yapışmaması için */}
+      {/* İçerik alanı */}
       <View style={styles.cardBody}>
         {/* Başlık + silme ikonu */}
         <View style={styles.cardHeader}>
@@ -228,6 +249,18 @@ const NoteCard: React.FC<NoteCardProps> = ({
             />
           </TouchableOpacity>
         </View>
+
+        {/* dueDate badge */}
+        {note.dueDate && (
+          <View style={[styles.dueDateBadge, { backgroundColor: note.color + "22" }]}>
+            <IconSymbol family="Ionicons" name="calendar-outline" size={11} color={note.color} />
+            <Text allowFontScaling={false} style={[styles.dueDateText, { color: note.color }]}>
+              {new Date(note.dueDate + "T12:00:00").toLocaleDateString("tr-TR", {
+                day: "numeric", month: "short",
+              })}
+            </Text>
+          </View>
+        )}
 
         {note.type === "note" ? (
           <Text
@@ -338,7 +371,20 @@ const EditModal: React.FC<EditModalProps> = ({
   const [color, setColor] = useState(NOTE_COLORS[0]);
   const [type, setType] = useState<NoteType>(defaultType);
   const [newTodoText, setNewTodoText] = useState("");
+  const [dueDate, setDueDate] = useState<string | undefined>(undefined);
+  const [reminderModalVisible, setReminderModalVisible] = useState(false);
   const todoInputRef = useRef<TextInput>(null);
+  const { addReminder, removeReminder } = useReminders();
+
+  // ─── Tarih yardımcıları ─────────────────────────────────────────────────────
+  const todayStr = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const MONTHS_TR = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+  const dateLabel = dueDate
+    ? (() => { const d = new Date(dueDate + "T12:00:00"); return `${d.getDate()} ${MONTHS_TR[d.getMonth()]}`; })()
+    : "Tarih Seç";
 
   useEffect(() => {
     if (visible) {
@@ -348,12 +394,14 @@ const EditModal: React.FC<EditModalProps> = ({
         setTodos(initialNote.todos.map((t) => ({ ...t })));
         setColor(initialNote.color);
         setType(initialNote.type);
+        setDueDate(initialNote.dueDate);
       } else {
         setTitle("");
         setContent("");
         setTodos([]);
         setColor(NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)]);
         setType(defaultType);
+        setDueDate(undefined);
       }
       setNewTodoText("");
     }
@@ -377,10 +425,10 @@ const EditModal: React.FC<EditModalProps> = ({
   const deleteTodo = (id: string) =>
     setTodos((prev) => prev.filter((t) => t.id !== id));
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const now = Date.now();
     const note: Note = initialNote
-      ? { ...initialNote, title, content, todos, color, type, updatedAt: now }
+      ? { ...initialNote, title, content, todos, color, type, updatedAt: now, dueDate }
       : {
           id: uid(),
           type,
@@ -390,7 +438,25 @@ const EditModal: React.FC<EditModalProps> = ({
           color,
           createdAt: now,
           updatedAt: now,
+          dueDate,
         };
+
+    // dueDate değiştiyse eski reminder'i kaldır
+    if (initialNote?.reminderId) {
+      await removeReminder(initialNote.reminderId);
+    }
+    // Yeni dueDate varsa reminder ekle
+    if (dueDate) {
+      const r = await addReminder({
+        title: title || "Yapılacak",
+        date: dueDate,
+        color,
+        type: "todo",
+        noteId: note.id,
+      });
+      note.reminderId = r.id;
+    }
+
     onSave(note);
   };
 
@@ -476,6 +542,32 @@ const EditModal: React.FC<EditModalProps> = ({
             value={title}
             onChangeText={setTitle}
           />
+
+          {/* dueDate seçici — sadece todo tipinde göster */}
+          {type === "todo" && (
+            <TouchableOpacity
+              onPress={() => setReminderModalVisible(true)}
+              style={[
+                styles.dueDatePicker,
+                { backgroundColor: dueDate ? color + "22" : theme.ui.level3, borderColor: dueDate ? color : theme.ui.level4 },
+              ]}
+            >
+              <IconSymbol
+                family="Ionicons"
+                name="calendar-outline"
+                size={16}
+                color={dueDate ? color : theme.text.level4}
+              />
+              <Text allowFontScaling={false} style={{ color: dueDate ? color : theme.text.level4, fontSize: 13, fontWeight: "600", flex: 1 }}>
+                {dateLabel}
+              </Text>
+              {dueDate && (
+                <TouchableOpacity onPress={() => setDueDate(undefined)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <IconSymbol family="Ionicons" name="close-circle" size={16} color={theme.text.level4} />
+                </TouchableOpacity>
+              )}
+            </TouchableOpacity>
+          )}
 
           {type === "note" ? (
             /* ── Normal Not ── */
@@ -649,6 +741,21 @@ const EditModal: React.FC<EditModalProps> = ({
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      {/* Hatırlatıcı Tarih Modalı */}
+      <AddReminderModal
+        visible={reminderModalVisible}
+        initialDate={dueDate || todayStr}
+        initialTitle={title}
+        initialColor={color}
+        onClose={() => setReminderModalVisible(false)}
+        onSaved={() => setReminderModalVisible(false)}
+        onDateSelected={(d) => {
+          setDueDate(d);
+          setReminderModalVisible(false);
+        }}
+        theme={theme}
+      />
     </Modal>
   );
 };
@@ -1108,4 +1215,27 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   deleteConfirmText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+
+  // dueDate stilleri
+  dueDateBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    alignSelf: "flex-start",
+    marginBottom: 4,
+  },
+  dueDateText: { fontSize: 11, fontWeight: "700" },
+  dueDatePicker: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 10,
+  },
 });

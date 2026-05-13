@@ -14,7 +14,13 @@ export default function TabLayout() {
   // YENİ: Cihazın güvenli boşluklarını al
   const insets = useSafeAreaInsets();
   // İkon ve yazıyı yatayda düzenleyen yardımcı fonksiyon
-  const renderTabIcon = (focused, color, family, name, label) => (
+  const renderTabIcon = (
+    focused: boolean,
+    color: string,
+    family: string,
+    name: string,
+    _label: string,
+  ) => (
     <View
       style={{
         height: 50, // Boyutu biraz artırdık ki daha ferah dursun
@@ -25,9 +31,9 @@ export default function TabLayout() {
     >
       {/* Aktif olduğunda ikon boyutunu da hafif büyütebiliriz */}
       <IconSymbol
-        family={family}
-        name={name}
-        size={focused ? 24 : 24}
+        family={family as any}
+        name={name as any}
+        size={24}
         color={color}
       />
 
@@ -74,23 +80,21 @@ export default function TabLayout() {
           ),
           tabBarStyle: {
             position: "absolute",
-            bottom: insets.bottom > 0 ? insets.bottom + 10 : 30,
+            bottom: insets.bottom > 0 ? insets.bottom + 8 : 24,
             left: 20,
             right: 20,
             height: 60,
-            paddingTop: 10,
-            paddingBottom: 10,
-            paddingHorizontal: 25,
-            marginHorizontal: 15,
-            //marginHorizontal: 20, // left ve right 20 verdiğimiz için buna gerek yok, çakışma yapar
+            paddingTop: 8,
+            paddingBottom: 8,
+            paddingHorizontal: 6,
             justifyContent: "center",
             alignItems: "center",
-            borderRadius: 40,
+            borderRadius: 36,
             borderTopWidth: 0,
             borderBottomWidth: 0,
             borderLeftWidth: 0,
             borderRightWidth: 0,
-            elevation: 0, // Android'de siyah arka plan hatasını önlemek için
+            elevation: 0,
           },
         }}
       >
@@ -117,13 +121,20 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="ComunityScreen"
+          name="ToolsScreen"
           options={{
-            title: "Topluluk",
+            title: "Araçlar",
             tabBarIcon: ({ color, focused }) =>
-              renderTabIcon(focused, color, "AntDesign", "comment", "Topluluk"),
+              renderTabIcon(
+                focused,
+                color,
+                "Ionicons",
+                "grid-outline",
+                "Araçlar",
+              ),
           }}
         />
+
         <Tabs.Screen
           name="SettingScreen"
           options={{

@@ -16,7 +16,9 @@ import {
 } from "react-native";
 import StatsScreen from "../screens/Profile/StatsScreen";
 
+import { useSettings } from "@/context/SettingsContext";
 import { useUserContent } from "@/context/UserContentContext";
+import { useWorship } from "@/context/WorshipContext";
 import { supabase } from "@/database/supabase";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
@@ -53,10 +55,15 @@ const ProfilScreen = () => {
     userContentState,
   } = useUserContent();
 
+  const { settingsState: settings } = useSettings();
+  const { worshipState } = useWorship();
   const [syncing, setSyncing] = useState(false);
+
+  const [gender, setGender] = useState<string | null>(null);
 
   // Edit state
   const [editMode, setEditMode] = useState(false);
+  const [editGender, setEditGender] = useState<"erkek" | "kadın" | null>(null);
   const [editName, setEditName] = useState("");
   const [editBirthDate, setEditBirthDate] = useState<DateValue>({
     day: 1,
@@ -88,6 +95,7 @@ const ProfilScreen = () => {
           year: new Date().getFullYear() - meta.age,
         });
       }
+      if (meta?.gender) setGender(meta.gender);
     });
   }, []);
 
@@ -106,6 +114,7 @@ const ProfilScreen = () => {
         year: new Date().getFullYear() - 18,
       },
     );
+    setEditGender((gender as "erkek" | "kadın" | null) ?? null);
     setNewPassword("");
     setConfirmPassword("");
     setShowPasswordEdit(false);
@@ -138,6 +147,7 @@ const ProfilScreen = () => {
         birth_day: editBirthDate.day,
         birth_month: editBirthDate.month,
         birth_year: editBirthDate.year,
+        gender: editGender,
       },
     };
     if (showPasswordEdit) updates.password = newPassword;
@@ -149,10 +159,41 @@ const ProfilScreen = () => {
       Toast.show({ type: "error", text1: "Hata", text2: error.message });
     } else {
       setCurrentBirthDate(editBirthDate);
+      if (editGender) setGender(editGender);
       setEditMode(false);
       Toast.show({ type: "success", text1: "Profil güncellendi ✓" });
     }
   };
+
+  const kazaStats = useMemo(() => {
+    if (!settings.showKazaNamaz || !currentBirthDate) return null;
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const toKey = (d: Date) =>
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+    const farzStart = new Date(
+      currentBirthDate.year + settings.kazaFarzAge,
+      currentBirthDate.month - 1,
+      currentBirthDate.day,
+    );
+    farzStart.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (farzStart > today) return { kaza: 0, totalObligated: 0, totalDone: 0 };
+
+    const totalDays =
+      Math.floor((today.getTime() - farzStart.getTime()) / 86400000) + 1;
+    const totalObligated = totalDays * 5;
+    const farzStartStr = toKey(farzStart);
+    const todayStr = toKey(today);
+    let totalDone = 0;
+    Object.entries(worshipState.worshipHistory).forEach(([k, prayers]) => {
+      if (k >= farzStartStr && k <= todayStr)
+        totalDone += (prayers as number[]).length;
+    });
+    return { kaza: Math.max(0, totalObligated - totalDone), totalObligated, totalDone };
+  }, [settings.showKazaNamaz, settings.kazaFarzAge, currentBirthDate, worshipState.worshipHistory]);
 
   const stats = useMemo(() => {
     let suraCount = 0;
@@ -277,13 +318,17 @@ const ProfilScreen = () => {
               {birthDateLabel && (
                 <Text
                   allowFontScaling={false}
-                  style={{
-                    color: theme.text.level3,
-                    fontSize: 12,
-                    marginTop: 2,
-                  }}
+                  style={{ color: theme.text.level3, fontSize: 12, marginTop: 2 }}
                 >
                   🎂 {birthDateLabel}
+                </Text>
+              )}
+              {gender && (
+                <Text
+                  allowFontScaling={false}
+                  style={{ color: theme.text.level3, fontSize: 12, marginTop: 2 }}
+                >
+                  {gender === "erkek" ? "👨 Erkek" : "👩 Kadın"}
                 </Text>
               )}
             </View>
@@ -358,6 +403,37 @@ const ProfilScreen = () => {
                 value={editName}
                 onChangeText={setEditName}
               />
+
+              {/* Cinsiyet Seçimi */}
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                {(["erkek", "kadın"] as const).map((g) => (
+                  <TouchableOpacity
+                    key={g}
+                    onPress={() => setEditGender(g)}
+                    activeOpacity={0.8}
+                    style={{
+                      flex: 1,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      paddingVertical: 12,
+                      borderRadius: 14,
+                      borderWidth: 2,
+                      gap: 4,
+                      borderColor: editGender === g ? theme.accent : theme.ui.level4,
+                      backgroundColor: editGender === g ? theme.accent + "22" : theme.ui.level3,
+                    }}
+                  >
+                    <Text style={{ fontSize: 22 }}>{g === "erkek" ? "👨" : "👩"}</Text>
+                    <Text style={{
+                      color: editGender === g ? theme.accent : theme.text.level4,
+                      fontSize: 13,
+                      fontWeight: "700",
+                    }}>
+                      {g === "erkek" ? "Erkek" : "Kadın"}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
               {/* Doğum Tarihi Seçici */}
               <TouchableOpacity
@@ -635,6 +711,98 @@ const ProfilScreen = () => {
             </View>
           </TouchableOpacity>
         </View>
+
+        {/* ── Kaza Namaz Kartı ── */}
+        {kazaStats && (
+          <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
+            <View style={{
+              backgroundColor: theme.ui.level2,
+              borderRadius: 20,
+              padding: 16,
+              borderWidth: 1,
+              borderColor: theme.ui.level3,
+              elevation: 4,
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.08,
+              shadowRadius: 6,
+            }}>
+              {/* Başlık */}
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 }}>
+                <View style={{
+                  width: 38, height: 38, borderRadius: 12,
+                  backgroundColor: theme.accent + "20",
+                  alignItems: "center", justifyContent: "center",
+                }}>
+                  <IconSymbol family="FontAwesome6" name="mosque" size={18} color={theme.accent} />
+                </View>
+                <View>
+                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "800", fontSize: 15 }}>
+                    Kaza Namaz Takibi
+                  </Text>
+                  <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 11, marginTop: 1 }}>
+                    {settings.kazaFarzAge} yaşından itibaren hesaplanıyor
+                  </Text>
+                </View>
+              </View>
+
+              {/* Büyük sayı */}
+              <View style={{ alignItems: "center", marginBottom: 14 }}>
+                <Text allowFontScaling={false} style={{
+                  color: kazaStats.kaza === 0 ? theme.success : theme.error,
+                  fontSize: 52, fontWeight: "900", letterSpacing: -2,
+                }}>
+                  {kazaStats.kaza.toLocaleString("tr-TR")}
+                </Text>
+                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 13 }}>
+                  {kazaStats.kaza === 0 ? "kaza namazın yok 🎉" : "vakit kaza namaz"}
+                </Text>
+              </View>
+
+              {/* İlerleme çubuğu */}
+              <View style={{ marginBottom: 12 }}>
+                <View style={{
+                  height: 7, backgroundColor: theme.ui.level4,
+                  borderRadius: 4, overflow: "hidden", marginBottom: 4,
+                }}>
+                  <View style={{
+                    height: "100%", borderRadius: 4,
+                    backgroundColor: theme.success,
+                    width: `${Math.min(100, Math.round((kazaStats.totalDone / Math.max(1, kazaStats.totalObligated)) * 100))}%` as any,
+                  }} />
+                </View>
+                <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 11, textAlign: "right" }}>
+                  %{Math.round((kazaStats.totalDone / Math.max(1, kazaStats.totalObligated)) * 100)} tamamlandı
+                </Text>
+              </View>
+
+              {/* İstatistik satırı */}
+              <View style={{
+                flexDirection: "row",
+                backgroundColor: theme.ui.level1,
+                borderRadius: 12, padding: 10,
+              }}>
+                {[
+                  { label: "Toplam", value: kazaStats.totalObligated.toLocaleString("tr-TR"), color: theme.text.level3 },
+                  { label: "Kılınan", value: kazaStats.totalDone.toLocaleString("tr-TR"), color: theme.success },
+                  { label: "Kaza", value: kazaStats.kaza.toLocaleString("tr-TR"), color: kazaStats.kaza === 0 ? theme.success : theme.error },
+                ].map((item, i) => (
+                  <React.Fragment key={item.label}>
+                    {i > 0 && <View style={{ width: 1, backgroundColor: theme.ui.level3 }} />}
+                    <View style={{ flex: 1, alignItems: "center", gap: 3 }}>
+                      <Text allowFontScaling={false} style={{ color: item.color, fontSize: 14, fontWeight: "700" }}>
+                        {item.value}
+                      </Text>
+                      <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 10 }}>
+                        {item.label}
+                      </Text>
+                    </View>
+                  </React.Fragment>
+                ))}
+              </View>
+            </View>
+          </View>
+        )}
 
         {/* ── Notlarım — interaktif kart ── */}
         <NotesCard theme={theme} />

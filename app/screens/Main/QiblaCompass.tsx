@@ -302,6 +302,23 @@ const QiblaCompass = () => {
                 })()}
           </Text>
         </View>
+
+        {/* Konum chip'i */}
+        {worshipState.locationName ? (
+          <View style={styles.locationChip}>
+            <MaterialCommunityIcons name="map-marker" size={12} color="#94a3b8" />
+            <Text allowFontScaling={false} style={styles.locationChipText} numberOfLines={1}>
+              {worshipState.locationName}
+            </Text>
+          </View>
+        ) : (
+          <View style={[styles.locationChip, { opacity: 0.5 }]}>
+            <MaterialCommunityIcons name="map-marker-off-outline" size={12} color="#94a3b8" />
+            <Text allowFontScaling={false} style={styles.locationChipText}>
+              Konum alınıyor...
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.compassContainer}>
@@ -514,4 +531,22 @@ const styles = StyleSheet.create({
     borderColor: "#334155",
   },
   recalibrateText: { color: "#10b981", fontSize: 13, fontWeight: "600" },
+
+  locationChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+    backgroundColor: "#1e293b",
+    borderWidth: 1,
+    borderColor: "#334155",
+    maxWidth: 260,
+  },
+  locationChipText: {
+    color: "#94a3b8",
+    fontSize: 12,
+    fontWeight: "500",
+  },
 });

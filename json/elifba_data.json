@@ -11,23 +11,15 @@
         "final": "ـأ"
       },
       "vowels": {
-        "fetha": {
-          "char": "أَ",
-          "sound": "E",
-          "audio": "sounds/fetha_elif.mp3"
-        },
-        "kesra": {
-          "char": "إِ",
-          "sound": "İ",
-          "audio": "sounds/kesra_elif.mp3"
-        },
-        "damma": {
-          "char": "أُ",
-          "sound": "Ü",
-          "audio": "sounds/damma_elif.mp3"
-        }
+        "fetha": "أَ",
+        "kesra": "إِ",
+        "damme": "أُ",
+        "tenvin_fetha": "أً",
+        "tenvin_kesra": "إٍ",
+        "tenvin_damme": "أٌ"
       },
-      "audio": "sounds/elif.mp3"
+      "rules": { "shedde": "أَّ", "cezm": "أْ" },
+      "audio": "https://api.islamicguide.com/sounds/01_elif.mp3"
     },
     {
       "id": 2,
@@ -40,19 +32,15 @@
         "final": "ـب"
       },
       "vowels": {
-        "fetha": {
-          "char": "بَ",
-          "sound": "Be",
-          "audio": "sounds/fetha_be.mp3"
-        },
-        "kesra": {
-          "char": "بِ",
-          "sound": "Bi",
-          "audio": "sounds/kesra_be.mp3"
-        },
-        "damma": { "char": "بُ", "sound": "Bü", "audio": "sounds/damma_be.mp3" }
+        "fetha": "بَ",
+        "kesra": "بِ",
+        "damme": "بُ",
+        "tenvin_fetha": "بًا",
+        "tenvin_kesra": "بٍ",
+        "tenvin_damme": "بٌ"
       },
-      "audio": "sounds/be.mp3"
+      "rules": { "shedde": "بَّ", "cezm": "بْ" },
+      "audio": "https://api.islamicguide.com/sounds/02_be.mp3"
     },
     {
       "id": 3,
@@ -65,19 +53,15 @@
         "final": "ـت"
       },
       "vowels": {
-        "fetha": {
-          "char": "تَ",
-          "sound": "Te",
-          "audio": "sounds/fetha_te.mp3"
-        },
-        "kesra": {
-          "char": "تِ",
-          "sound": "Ti",
-          "audio": "sounds/kesra_te.mp3"
-        },
-        "damma": { "char": "تُ", "sound": "Tü", "audio": "sounds/damma_te.mp3" }
+        "fetha": "تَ",
+        "kesra": "تِ",
+        "damme": "تُ",
+        "tenvin_fetha": "تًا",
+        "tenvin_kesra": "تٍ",
+        "tenvin_damme": "تٌ"
       },
-      "audio": "sounds/te.mp3"
+      "rules": { "shedde": "تَّ", "cezm": "تْ" },
+      "audio": "https://api.islamicguide.com/sounds/03_te.mp3"
     },
     {
       "id": 4,
@@ -90,10 +74,15 @@
         "final": "ـث"
       },
       "vowels": {
-        "fetha": { "char": "ثَ", "sound": "Se" },
-        "kesra": { "char": "ثِ", "sound": "Si" }
+        "fetha": "ثَ",
+        "kesra": "ثِ",
+        "damme": "ثُ",
+        "tenvin_fetha": "ثًا",
+        "tenvin_kesra": "ثٍ",
+        "tenvin_damme": "ثٌ"
       },
-      "audio": "sounds/se.mp3"
+      "rules": { "shedde": "ثَّ", "cezm": "ثْ" },
+      "audio": "https://api.islamicguide.com/sounds/04_se.mp3"
     },
     {
       "id": 5,
@@ -106,10 +95,15 @@
         "final": "ـج"
       },
       "vowels": {
-        "fetha": { "char": "جَ", "sound": "Ce" },
-        "kesra": { "char": "جِ", "sound": "Ci" }
+        "fetha": "جَ",
+        "kesra": "جِ",
+        "damme": "جُ",
+        "tenvin_fetha": "جًا",
+        "tenvin_kesra": "جٍ",
+        "tenvin_damme": "جٌ"
       },
-      "audio": "sounds/cim.mp3"
+      "rules": { "shedde": "جَّ", "cezm": "جْ" },
+      "audio": "https://api.islamicguide.com/sounds/05_cim.mp3"
     },
     {
       "id": 6,
@@ -122,10 +116,15 @@
         "final": "ـح"
       },
       "vowels": {
-        "fetha": { "char": "حَ", "sound": "Ha" },
-        "kesra": { "char": "حِ", "sound": "Hi" }
+        "fetha": "حَ",
+        "kesra": "حِ",
+        "damme": "حُ",
+        "tenvin_fetha": "حًا",
+        "tenvin_kesra": "حٍ",
+        "tenvin_damme": "حٌ"
       },
-      "audio": "sounds/ha_keskin.mp3"
+      "rules": { "shedde": "حَّ", "cezm": "حْ" },
+      "audio": "https://api.islamicguide.com/sounds/06_ha_keskin.mp3"
     },
     {
       "id": 7,
@@ -138,10 +137,15 @@
         "final": "ـخ"
       },
       "vowels": {
-        "fetha": { "char": "خَ", "sound": "Ha" },
-        "kesra": { "char": "خِ", "sound": "Hı" }
+        "fetha": "خَ",
+        "kesra": "خِ",
+        "damme": "خُ",
+        "tenvin_fetha": "خًا",
+        "tenvin_kesra": "خٍ",
+        "tenvin_damme": "خٌ"
       },
-      "audio": "sounds/hi_kalin.mp3"
+      "rules": { "shedde": "خَّ", "cezm": "خْ" },
+      "audio": "https://api.islamicguide.com/sounds/07_hi_kalin.mp3"
     },
     {
       "id": 8,
@@ -154,10 +158,15 @@
         "final": "ـد"
       },
       "vowels": {
-        "fetha": { "char": "دَ", "sound": "De" },
-        "kesra": { "char": "دِ", "sound": "Di" }
+        "fetha": "دَ",
+        "kesra": "دِ",
+        "damme": "دُ",
+        "tenvin_fetha": "دًا",
+        "tenvin_kesra": "دٍ",
+        "tenvin_damme": "دٌ"
       },
-      "audio": "sounds/dal.mp3"
+      "rules": { "shedde": "دَّ", "cezm": "دْ" },
+      "audio": "https://api.islamicguide.com/sounds/08_dal.mp3"
     },
     {
       "id": 9,
@@ -170,10 +179,15 @@
         "final": "ـذ"
       },
       "vowels": {
-        "fetha": { "char": "ذَ", "sound": "Ze" },
-        "kesra": { "char": "ذِ", "sound": "Zi" }
+        "fetha": "ذَ",
+        "kesra": "ذِ",
+        "damme": "ذُ",
+        "tenvin_fetha": "ذًا",
+        "tenvin_kesra": "ذٍ",
+        "tenvin_damme": "ذٌ"
       },
-      "audio": "sounds/zel.mp3"
+      "rules": { "shedde": "ذَّ", "cezm": "ذْ" },
+      "audio": "https://api.islamicguide.com/sounds/09_zel.mp3"
     },
     {
       "id": 10,
@@ -186,10 +200,15 @@
         "final": "ـر"
       },
       "vowels": {
-        "fetha": { "char": "رَ", "sound": "Ra" },
-        "kesra": { "char": "رِ", "sound": "Ri" }
+        "fetha": "رَ",
+        "kesra": "رِ",
+        "damme": "رُ",
+        "tenvin_fetha": "رًا",
+        "tenvin_kesra": "رٍ",
+        "tenvin_damme": "رٌ"
       },
-      "audio": "sounds/ra.mp3"
+      "rules": { "shedde": "رَّ", "cezm": "رْ" },
+      "audio": "https://api.islamicguide.com/sounds/10_ra.mp3"
     },
     {
       "id": 11,
@@ -202,10 +221,15 @@
         "final": "ـز"
       },
       "vowels": {
-        "fetha": { "char": "زَ", "sound": "Ze" },
-        "kesra": { "char": "زِ", "sound": "Zi" }
+        "fetha": "زَ",
+        "kesra": "زِ",
+        "damme": "زُ",
+        "tenvin_fetha": "زًا",
+        "tenvin_kesra": "زٍ",
+        "tenvin_damme": "زٌ"
       },
-      "audio": "sounds/ze.mp3"
+      "rules": { "shedde": "زَّ", "cezm": "زْ" },
+      "audio": "https://api.islamicguide.com/sounds/11_ze.mp3"
     },
     {
       "id": 12,
@@ -218,10 +242,15 @@
         "final": "ـس"
       },
       "vowels": {
-        "fetha": { "char": "سَ", "sound": "Se" },
-        "kesra": { "char": "سِ", "sound": "Si" }
+        "fetha": "سَ",
+        "kesra": "سِ",
+        "damme": "سُ",
+        "tenvin_fetha": "سًا",
+        "tenvin_kesra": "سٍ",
+        "tenvin_damme": "سٌ"
       },
-      "audio": "sounds/sin.mp3"
+      "rules": { "shedde": "سَّ", "cezm": "سْ" },
+      "audio": "https://api.islamicguide.com/sounds/12_sin.mp3"
     },
     {
       "id": 13,
@@ -234,10 +263,15 @@
         "final": "ـش"
       },
       "vowels": {
-        "fetha": { "char": "شَ", "sound": "Şe" },
-        "kesra": { "char": "شِ", "sound": "Şi" }
+        "fetha": "شَ",
+        "kesra": "شِ",
+        "damme": "شُ",
+        "tenvin_fetha": "شًا",
+        "tenvin_kesra": "شٍ",
+        "tenvin_damme": "شٌ"
       },
-      "audio": "sounds/sin.mp3"
+      "rules": { "shedde": "شَّ", "cezm": "شْ" },
+      "audio": "https://api.islamicguide.com/sounds/13_sin.mp3"
     },
     {
       "id": 14,
@@ -250,10 +284,15 @@
         "final": "ـص"
       },
       "vowels": {
-        "fetha": { "char": "صَ", "sound": "Sa" },
-        "kesra": { "char": "صِ", "sound": "Sı" }
+        "fetha": "صَ",
+        "kesra": "صِ",
+        "damme": "صُ",
+        "tenvin_fetha": "صًا",
+        "tenvin_kesra": "صٍ",
+        "tenvin_damme": "صٌ"
       },
-      "audio": "sounds/sad.mp3"
+      "rules": { "shedde": "صَّ", "cezm": "صْ" },
+      "audio": "https://api.islamicguide.com/sounds/14_sad.mp3"
     },
     {
       "id": 15,
@@ -266,10 +305,15 @@
         "final": "ـض"
       },
       "vowels": {
-        "fetha": { "char": "ضَ", "sound": "Da" },
-        "kesra": { "char": "ضِ", "sound": "Dı" }
+        "fetha": "ضَ",
+        "kesra": "ضِ",
+        "damme": "ضُ",
+        "tenvin_fetha": "ضًا",
+        "tenvin_kesra": "ضٍ",
+        "tenvin_damme": "ضٌ"
       },
-      "audio": "sounds/dad.mp3"
+      "rules": { "shedde": "ضَّ", "cezm": "ضْ" },
+      "audio": "https://api.islamicguide.com/sounds/15_dad.mp3"
     },
     {
       "id": 16,
@@ -279,13 +323,18 @@
         "isolated": "ط",
         "initial": "طـ",
         "medial": "ـطـ",
-        "final": "ـط"
+        "final": "ط"
       },
       "vowels": {
-        "fetha": { "char": "طَ", "sound": "Ta" },
-        "kesra": { "char": "طِ", "sound": "Tı" }
+        "fetha": "طَ",
+        "kesra": "طِ",
+        "damme": "طُ",
+        "tenvin_fetha": "طًا",
+        "tenvin_kesra": "طٍ",
+        "tenvin_damme": "طٌ"
       },
-      "audio": "sounds/ti.mp3"
+      "rules": { "shedde": "طَّ", "cezm": "طْ" },
+      "audio": "https://api.islamicguide.com/sounds/16_ti.mp3"
     },
     {
       "id": 17,
@@ -298,10 +347,15 @@
         "final": "ـظ"
       },
       "vowels": {
-        "fetha": { "char": "ظَ", "sound": "Za" },
-        "kesra": { "char": "ظِ", "sound": "Zı" }
+        "fetha": "ظَ",
+        "kesra": "ظِ",
+        "damme": "ظُ",
+        "tenvin_fetha": "ظًا",
+        "tenvin_kesra": "ظٍ",
+        "tenvin_damme": "ظٌ"
       },
-      "audio": "sounds/zi.mp3"
+      "rules": { "shedde": "ظَّ", "cezm": "ظْ" },
+      "audio": "https://api.islamicguide.com/sounds/17_zi.mp3"
     },
     {
       "id": 18,
@@ -314,10 +368,15 @@
         "final": "ـع"
       },
       "vowels": {
-        "fetha": { "char": "عَ", "sound": "A" },
-        "kesra": { "char": "عِ", "sound": "İ" }
+        "fetha": "عَ",
+        "kesra": "عِ",
+        "damme": "عُ",
+        "tenvin_fetha": "عً",
+        "tenvin_kesra": "عٍ",
+        "tenvin_damme": "عٌ"
       },
-      "audio": "sounds/ayin.mp3"
+      "rules": { "shedde": "عَّ", "cezm": "عْ" },
+      "audio": "https://api.islamicguide.com/sounds/18_ayin.mp3"
     },
     {
       "id": 19,
@@ -330,10 +389,15 @@
         "final": "ـغ"
       },
       "vowels": {
-        "fetha": { "char": "غَ", "sound": "Ga" },
-        "kesra": { "char": "غِ", "sound": "Gı" }
+        "fetha": "غَ",
+        "kesra": "غِ",
+        "damme": "غُ",
+        "tenvin_fetha": "غًا",
+        "tenvin_kesra": "غٍ",
+        "tenvin_damme": "غٌ"
       },
-      "audio": "sounds/gayin.mp3"
+      "rules": { "shedde": "غَّ", "cezm": "غْ" },
+      "audio": "https://api.islamicguide.com/sounds/19_gayin.mp3"
     },
     {
       "id": 20,
@@ -346,10 +410,15 @@
         "final": "ـف"
       },
       "vowels": {
-        "fetha": { "char": "فَ", "sound": "Fe" },
-        "kesra": { "char": "فِ", "sound": "Fi" }
+        "fetha": "فَ",
+        "kesra": "فِ",
+        "damme": "فُ",
+        "tenvin_fetha": "فًا",
+        "tenvin_kesra": "فٍ",
+        "tenvin_damme": "فٌ"
       },
-      "audio": "sounds/fe.mp3"
+      "rules": { "shedde": "فَّ", "cezm": "فْ" },
+      "audio": "https://api.islamicguide.com/sounds/20_fe.mp3"
     },
     {
       "id": 21,
@@ -362,10 +431,15 @@
         "final": "ـق"
       },
       "vowels": {
-        "fetha": { "char": "قَ", "sound": "Ka" },
-        "kesra": { "char": "قِ", "sound": "Kı" }
+        "fetha": "قَ",
+        "kesra": "قِ",
+        "damme": "قُ",
+        "tenvin_fetha": "قًا",
+        "tenvin_kesra": "قٍ",
+        "tenvin_damme": "قٌ"
       },
-      "audio": "sounds/kaf.mp3"
+      "rules": { "shedde": "قَّ", "cezm": "قْ" },
+      "audio": "https://api.islamicguide.com/sounds/21_kaf.mp3"
     },
     {
       "id": 22,
@@ -378,10 +452,15 @@
         "final": "ـك"
       },
       "vowels": {
-        "fetha": { "char": "كَ", "sound": "Ke" },
-        "kesra": { "char": "كِ", "sound": "Ki" }
+        "fetha": "كَ",
+        "kesra": "كِ",
+        "damme": "كُ",
+        "tenvin_fetha": "كًا",
+        "tenvin_kesra": "كٍ",
+        "tenvin_damme": "كٌ"
       },
-      "audio": "sounds/kef.mp3"
+      "rules": { "shedde": "كَّ", "cezm": "كْ" },
+      "audio": "https://api.islamicguide.com/sounds/22_kef.mp3"
     },
     {
       "id": 23,
@@ -394,10 +473,15 @@
         "final": "ـل"
       },
       "vowels": {
-        "fetha": { "char": "لَ", "sound": "Le" },
-        "kesra": { "char": "لِ", "sound": "Li" }
+        "fetha": "لَ",
+        "kesra": "لِ",
+        "damme": "لُ",
+        "tenvin_fetha": "لًا",
+        "tenvin_kesra": "لٍ",
+        "tenvin_damme": "لٌ"
       },
-      "audio": "sounds/lam.mp3"
+      "rules": { "shedde": "لَّ", "cezm": "لْ" },
+      "audio": "https://api.islamicguide.com/sounds/23_lam.mp3"
     },
     {
       "id": 24,
@@ -410,10 +494,15 @@
         "final": "ـم"
       },
       "vowels": {
-        "fetha": { "char": "مَ", "sound": "Me" },
-        "kesra": { "char": "مِ", "sound": "Mi" }
+        "fetha": "مَ",
+        "kesra": "مِ",
+        "damme": "مُ",
+        "tenvin_fetha": "مًا",
+        "tenvin_kesra": "مٍ",
+        "tenvin_damme": "مٌ"
       },
-      "audio": "sounds/mim.mp3"
+      "rules": { "shedde": "مَّ", "cezm": "مْ" },
+      "audio": "https://api.islamicguide.com/sounds/24_mim.mp3"
     },
     {
       "id": 25,
@@ -426,10 +515,15 @@
         "final": "ـن"
       },
       "vowels": {
-        "fetha": { "char": "نَ", "sound": "Ne" },
-        "kesra": { "char": "نِ", "sound": "Ni" }
+        "fetha": "نَ",
+        "kesra": "نِ",
+        "damme": "نُ",
+        "tenvin_fetha": "نًا",
+        "tenvin_kesra": "نٍ",
+        "tenvin_damme": "نٌ"
       },
-      "audio": "sounds/nun.mp3"
+      "rules": { "shedde": "نَّ", "cezm": "نْ" },
+      "audio": "https://api.islamicguide.com/sounds/25_nun.mp3"
     },
     {
       "id": 26,
@@ -442,10 +536,15 @@
         "final": "ـو"
       },
       "vowels": {
-        "fetha": { "char": "و️َ", "sound": "Ve" },
-        "kesra": { "char": "و️ِ", "sound": "Vi" }
+        "fetha": "وَ",
+        "kesra": "وِ",
+        "damme": "وُ",
+        "tenvin_fetha": "وًا",
+        "tenvin_kesra": "وٍ",
+        "tenvin_damme": "وٌ"
       },
-      "audio": "sounds/vav.mp3"
+      "rules": { "shedde": "وَّ", "cezm": "وْ" },
+      "audio": "https://api.islamicguide.com/sounds/26_vav.mp3"
     },
     {
       "id": 27,
@@ -458,10 +557,15 @@
         "final": "ـه"
       },
       "vowels": {
-        "fetha": { "char": "هَ", "sound": "He" },
-        "kesra": { "char": "هِ", "sound": "Hi" }
+        "fetha": "هَ",
+        "kesra": "هِ",
+        "damme": "هُ",
+        "tenvin_fetha": "هًا",
+        "tenvin_kesra": "هٍ",
+        "tenvin_damme": "هٌ"
       },
-      "audio": "sounds/he.mp3"
+      "rules": { "shedde": "هَّ", "cezm": "هْ" },
+      "audio": "https://api.islamicguide.com/sounds/27_he.mp3"
     },
     {
       "id": 28,
@@ -474,10 +578,15 @@
         "final": "ـي"
       },
       "vowels": {
-        "fetha": { "char": "يَ", "sound": "Ye" },
-        "kesra": { "char": "يِ", "sound": "Yi" }
+        "fetha": "يَ",
+        "kesra": "يِ",
+        "damme": "يُ",
+        "tenvin_fetha": "يًا",
+        "tenvin_kesra": "يٍ",
+        "tenvin_damme": "يٌ"
       },
-      "audio": "sounds/ye.mp3"
+      "rules": { "shedde": "يَّ", "cezm": "يْ" },
+      "audio": "https://api.islamicguide.com/sounds/28_ye.mp3"
     }
   ]
 }

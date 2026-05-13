@@ -2,218 +2,263 @@ import { useTheme } from "@/hooks/useTheme";
 import React, { useRef, useState } from "react";
 import {
   Animated,
-  Dimensions,
   FlatList,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import * as Progress from "react-native-progress";
 
-const { width } = Dimensions.get("window");
-const COLORS = ["#2E86C1", "#dddf67ff", "#28B463", "#a761c5ff", "#D35400"];
+const DHIKRS = [
+  { id: 0, name: "Sübhanallah", arabic: "سُبْحَانَ اللهِ", limit: 33 },
+  { id: 1, name: "Elhamdülillah", arabic: "الحَمْدُ للهِ", limit: 33 },
+  { id: 2, name: "Allahu Ekber", arabic: "اللهُ أَكْبَرُ", limit: 33 },
+  { id: 3, name: "La ilahe illallah", arabic: "لَا إِلَهَ إِلَّا اللهُ", limit: 100 },
+];
+
+const COLORS = ["#6366F1", "#10B981", "#F59E0B", "#EC4899"];
 
 export default function DhikrScreen() {
   const theme = useTheme();
   const [count, setCount] = useState(0);
-  const [colorIndex, setColorIndex] = useState(0);
-  const [dhikrSelect, setDhikrSelect] = useState({
-    id: 0,
-    name: "Sübhanallah",
-  });
+  const [selectedId, setSelectedId] = useState(0);
 
-  // Animasyon Değerleri
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const rippleAnim = useRef(new Animated.Value(0)).current;
+  const glowAnim = useRef(new Animated.Value(0)).current;
+
+  const current = DHIKRS[selectedId];
+  const color = COLORS[selectedId];
+  const limit = current.limit;
+  const progress = Math.min(count / limit, 1);
 
   const handlePress = () => {
-    setCount((c) => c + 1);
-    if (dhikrSelect.id !== 3 && count >= 32) {
-      if (dhikrSelect.id === 0) {
-        setDhikrSelect({ id: 1, name: "Elhamdülillah" });
-      } else if (dhikrSelect.id === 1) {
-        setDhikrSelect({ id: 2, name: "Allahu Ekber" });
-      } else if (dhikrSelect.id === 2) {
-        setDhikrSelect({ id: 3, name: "La ilahe illallah" });
-      }
+    const next = count + 1;
+    if (next > limit) {
       setCount(0);
-      setColorIndex(0);
-    } else {
-      if (count >= 99) {
-        setDhikrSelect({ id: 0, name: "Sübhanallah" });
-        setCount(0);
-        setColorIndex(0);
-      }
+      return;
     }
+    setCount(next);
 
-    setColorIndex((prev) => (prev + 1) % COLORS.length);
-
-    // Buton "Tık" Animasyonu
+    // Tık animasyonu
     Animated.sequence([
-      Animated.timing(scaleAnim, {
-        toValue: 0.9,
-        duration: 50,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 3,
-        useNativeDriver: true,
-      }),
+      Animated.timing(scaleAnim, { toValue: 0.88, duration: 60, useNativeDriver: true }),
+      Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
     ]).start();
 
-    // Dalga (Ripple) Animasyonu
+    // Ripple
     rippleAnim.setValue(0);
-    Animated.timing(rippleAnim, {
-      toValue: 1,
-      duration: 600,
-      useNativeDriver: true,
-    }).start();
+    Animated.timing(rippleAnim, { toValue: 1, duration: 700, useNativeDriver: true }).start();
+
+    // Glow pulse
+    glowAnim.setValue(0);
+    Animated.timing(glowAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
   };
 
-  const currentColor = COLORS[colorIndex];
+  const handleReset = () => {
+    setCount(0);
+    rippleAnim.setValue(0);
+    glowAnim.setValue(0);
+  };
+
+  const handleSelect = (id: number) => {
+    setSelectedId(id);
+    setCount(0);
+  };
+
+  const isDone = count >= limit;
 
   return (
-    <View style={styles.container}>
-      {/* <Text allowFontScaling={false}  style={[styles.title, { color: "#28B463" }]}>1</Text> */}
-      <View style={{ height: 20, zIndex: 1 }}>
-        <FlatList
-          data={[
-            { id: 0, name: "Sübhanallah" },
-            { id: 1, name: "Elhamdülillah" },
-            { id: 2, name: "Allahu Ekber" },
-            { id: 3, name: "La ilahe illallah" },
-          ]} // 3 Adet Zikirmatik
-          keyExtractor={(item) => item.id.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            gap: 5,
-            paddingHorizontal: 10,
-          }}
-          renderItem={({ item, index }) => (
+    <View style={[styles.container, { backgroundColor: "transparent" }]}>
+      {/* ── Zikir seçici ─────────────────────────────────── */}
+      <FlatList
+        data={DHIKRS}
+        keyExtractor={(item) => item.id.toString()}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chipList}
+        renderItem={({ item }) => {
+          const isActive = item.id === selectedId;
+          return (
             <TouchableOpacity
-              activeOpacity={0.9}
-              style={{
-                backgroundColor: theme.ui.level3,
-                paddingVertical: 2,
-                paddingHorizontal: 6,
-                borderRadius: 10,
-              }}
-              onPress={() => {
-                setDhikrSelect(item);
-              }}
+              activeOpacity={0.75}
+              onPress={() => handleSelect(item.id)}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: isActive ? COLORS[item.id] + "22" : theme.ui.level3,
+                  borderColor: isActive ? COLORS[item.id] : "transparent",
+                },
+              ]}
             >
               <Text
                 allowFontScaling={false}
-                style={{
-                  fontSize: 12,
-                  color: dhikrSelect.id === index ? currentColor : theme.text.level1,
-                }}
+                style={[
+                  styles.chipText,
+                  { color: isActive ? COLORS[item.id] : theme.text.level4 },
+                ]}
               >
                 {item.name}
               </Text>
             </TouchableOpacity>
-          )}
-        />
-      </View>
+          );
+        }}
+      />
 
-      <View style={styles.centerContainer}>
-        {/* DÜZELTME BURADA: 
-           pointerEvents="none" ekleyerek bu halkanın tıklamayı engellemesini önledik.
-        */}
+      {/* ── Arapça metin ─────────────────────────────────── */}
+      <Text
+        allowFontScaling={false}
+        style={[styles.arabicText, { color: color }]}
+      >
+        {current.arabic}
+      </Text>
 
+      {/* ── Ana buton ─────────────────────────────────────── */}
+      <View style={styles.buttonArea}>
+        {/* Ripple halkası */}
         <Animated.View
           pointerEvents="none"
           style={[
-            styles.circle,
             styles.ripple,
             {
-              backgroundColor: currentColor,
-              opacity: rippleAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.6, 0],
-              }),
-              transform: [
-                {
-                  scale: rippleAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 5.5],
-                  }),
-                },
-              ],
+              backgroundColor: color,
+              opacity: rippleAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
+              transform: [{ scale: rippleAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 3.2] }) }],
             },
           ]}
         />
 
-        {/* Buton Alanı */}
+        {/* Buton */}
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={handlePress}
-          onLongPress={() => {
-            setCount(0);
-            setColorIndex(0);
-          }}
-          style={styles.touchableArea}
+          onLongPress={handleReset}
+          style={styles.touchArea}
         >
           <Animated.View
             style={[
-              styles.circle,
-              styles.mainButton,
+              styles.mainBtn,
               {
-                backgroundColor: theme.ui.level1,
+                backgroundColor: isDone ? color + "18" : theme.ui.level1,
+                borderColor: color + "55",
+                shadowColor: color,
                 transform: [{ scale: scaleAnim }],
-                shadowColor: currentColor,
-                shadowOffset: { width: 0, height: 10 },
-                shadowOpacity: 0.3,
-                shadowRadius: 10,
-                // Android için elevation şarttır
-                elevation: 30,
               },
             ]}
           >
             <Progress.Circle
-              progress={dhikrSelect.id === 3 ? count / 100 : count / 33}
+              progress={progress}
               borderWidth={0}
-              thickness={3}
-              color={currentColor}
-              size={150}
-              style={{ position: "absolute", zIndex: 1 }}
+              thickness={4}
+              color={color}
+              size={148}
+              style={styles.progressCircle}
             />
-            <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-              <Text allowFontScaling={false} style={styles.countText}>
-                {count}
+            {isDone ? (
+              <Text allowFontScaling={false} style={[styles.doneText, { color }]}>
+                ✓ Tamam
               </Text>
-              <Text allowFontScaling={false} style={styles.subText}>
-                {dhikrSelect.id === 3 ? "/100" : "/33"}
-              </Text>
-            </View>
+            ) : (
+              <>
+                <Text allowFontScaling={false} style={[styles.countText, { color: theme.text.level1 }]}>
+                  {count}
+                </Text>
+                <Text allowFontScaling={false} style={[styles.limitText, { color: color }]}>
+                  / {limit}
+                </Text>
+              </>
+            )}
           </Animated.View>
         </TouchableOpacity>
       </View>
-      <Text allowFontScaling={false} style={styles.subText}>
-        Uzun Bas Sıfırla
-      </Text>
-      {/* <TouchableOpacity
-        onPress={() => {
-          setCount(0);
-          setColorIndex(0);
-        }}
+
+      {/* ── Alt bilgi ─────────────────────────────────────── */}
+      <Text
+        allowFontScaling={false}
+        style={[styles.hintText, { color: theme.text.level5 }]}
       >
-        <Text allowFontScaling={false}  style={[styles.resetText, { color: "#28B463" }]}>Sıfırla</Text>
-      </TouchableOpacity> */}
+        {isDone ? "Yeni tur için dokun" : "Uzun bas → Sıfırla"}
+      </Text>
     </View>
   );
 }
 
-const styles = {
-  container: { width: "100%" as const, height: "100%" as const, justifyContent: "center" as const, alignItems: "center" as const },
-  centerContainer: { flex: 1, width: "100%" as const, height: "100%" as const, justifyContent: "center" as const, alignItems: "center" as const },
-  circle: { width: 130, height: 130, borderRadius: 75, justifyContent: "center" as const, alignItems: "center" as const },
-  touchableArea: { zIndex: 10, elevation: 10 },
-  mainButton: { shadowColor: "#000", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 10 },
-  ripple: { position: "absolute" as const, zIndex: 0 },
-  countText: { fontSize: 64, color: "#FFF", fontWeight: "bold" as const },
-  subText: { fontSize: 10, color: "#EEE" },
-};
-
+const styles = StyleSheet.create({
+  container: {
+    width: "100%",
+    alignItems: "center",
+    paddingVertical: 12,
+    gap: 6,
+  },
+  chipList: {
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  chipText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  arabicText: {
+    fontSize: 22,
+    fontWeight: "700",
+    marginTop: 4,
+    letterSpacing: 0.5,
+  },
+  buttonArea: {
+    width: 170,
+    height: 170,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  ripple: {
+    position: "absolute",
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+  },
+  touchArea: {
+    zIndex: 10,
+  },
+  mainBtn: {
+    width: 148,
+    height: 148,
+    borderRadius: 74,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 20,
+  },
+  progressCircle: {
+    position: "absolute",
+    zIndex: 1,
+  },
+  countText: {
+    fontSize: 52,
+    fontWeight: "800",
+    lineHeight: 56,
+  },
+  limitText: {
+    fontSize: 13,
+    fontWeight: "600",
+    marginTop: -4,
+  },
+  doneText: {
+    fontSize: 20,
+    fontWeight: "800",
+  },
+  hintText: {
+    fontSize: 10,
+    marginTop: 2,
+  },
+});

@@ -1,11 +1,12 @@
 import IconSymbol from "@/components/IconSymbol";
-import PrayerTimeSkeleton from "@/module/PrayerTimeSkeleton";
 import { useTheme } from "@/hooks/useTheme";
+import PrayerTimeSkeleton from "@/module/PrayerTimeSkeleton";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Dimensions,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,6 +16,10 @@ import {
 import * as Progress from "react-native-progress";
 import { useSettings } from "../../context/SettingsContext";
 import { useWorship } from "../../context/WorshipContext";
+
+// Responsive ölçekleme — tasarım bazı: 390px genişlik
+const { width: SCREEN_W } = Dimensions.get("window");
+const rs = (n: number) => Math.round((SCREEN_W / 390) * n);
 
 // --- TİP TANIMLAMALARI VE PRAYER_MAPPING (AYNI KALACAK) ---
 interface PrayerTimesData {
@@ -92,6 +97,14 @@ const PrayerTimes = () => {
 
   const times: PrayerTimesData | null = worshipState.prayerTimes;
   const date: DateData | null = worshipState.prayerDate;
+
+  // Cuma günü Öğle → Cuma olarak göster; lastFetchDate değişince yeniden hesapla
+  const isFriday = useMemo(
+    () => new Date().getDay() === 5,
+    [worshipState.lastFetchDate],
+  );
+  const prayerLabel = (key: string, label: string) =>
+    key === "Dhuhr" && isFriday ? "CUMA" : label;
 
   const [timeValue, setTimeValue] = useState<TimeValue>({
     current: "",
@@ -256,7 +269,12 @@ const PrayerTimes = () => {
 
   return (
     <View>
-      <View style={[styles.container, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 }]}>
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 },
+        ]}
+      >
         <View style={{ marginBottom: 10 }}>
           <Progress.Bar
             progress={progress}
@@ -302,9 +320,17 @@ const PrayerTimes = () => {
                 style={styles.refreshBtn}
               >
                 {isRefreshing ? (
-                  <ActivityIndicator size="small" color={theme.brand.emerald} />
+                  <ActivityIndicator
+                    size="small"
+                    color={theme.brand.emerald}
+                    style={{ width: 14, height: 14 }}
+                  />
                 ) : (
-                  <Ionicons name="refresh" size={14} color={theme.text.level5} />
+                  <Ionicons
+                    name="refresh"
+                    size={14}
+                    color={theme.text.level5}
+                  />
                 )}
               </TouchableOpacity>
             </View>
@@ -321,19 +347,27 @@ const PrayerTimes = () => {
                   (PRAYER_MAPPING.find((x) => x.key === timeValue.current)
                     ?.icon ?? "help") as any
                 }
-                size={20}
+                size={rs(20)}
                 color={theme.brand.emerald}
               />
               <Text allowFontScaling={false} style={styles.currentPrayerTitle}>
-                {PRAYER_MAPPING.find((x) => x.key === timeValue.current)?.label}
+                {prayerLabel(
+                  timeValue.current,
+                  PRAYER_MAPPING.find((x) => x.key === timeValue.current)
+                    ?.label ?? "",
+                )}
               </Text>
             </View>
           </View>
 
           <View style={{ alignItems: "flex-end" }}>
             <Text allowFontScaling={false} style={styles.headerLabel}>
-              {PRAYER_MAPPING.find((x) => x.key === timeValue.next)?.label} -
-              KALAN SÜRE
+              {prayerLabel(
+                timeValue.next,
+                PRAYER_MAPPING.find((x) => x.key === timeValue.next)?.label ??
+                  "",
+              )}{" "}
+              - KALAN SÜRE
             </Text>
             <Text allowFontScaling={false} style={styles.countdown}>
               {timeLeft}
@@ -367,7 +401,7 @@ const PrayerTimes = () => {
                       <IconSymbol
                         family={item.family as any}
                         name={item.icon as any}
-                        size={item.size as 20}
+                        size={rs(item.size) as 20}
                         color={
                           isCurrent
                             ? theme.text.level1
@@ -382,7 +416,7 @@ const PrayerTimes = () => {
                       allowFontScaling={false}
                       style={[styles.label, isCurrent && styles.activeText]}
                     >
-                      {item.label}
+                      {prayerLabel(item.key, item.label)}
                     </Text>
                     <Text
                       allowFontScaling={false}
@@ -408,11 +442,11 @@ export default PrayerTimes;
 // --- STYLES ---
 const styles = StyleSheet.create({
   container: {
-    height: 200,
+    height: rs(200),
     overflow: "hidden",
-    backgroundColor: "#1e293b", // overridden inline with theme
-    borderRadius: 40,
-    marginHorizontal: 10,
+    backgroundColor: "#1e293b",
+    borderRadius: rs(40),
+    marginHorizontal: rs(10),
     borderWidth: 1,
     borderColor: "#334155",
     shadowColor: "#000",
@@ -426,12 +460,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 0,
-    paddingHorizontal: 20,
-    marginTop: 10,
+    paddingHorizontal: rs(20),
+    marginTop: rs(10),
   },
   headerLabel: {
-    color: "#64748b", // overridden by theme.text.level5 at runtime
-    fontSize: 10,
+    color: "#64748b",
+    fontSize: rs(10),
     fontWeight: "600",
     letterSpacing: 1,
   },
@@ -444,10 +478,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#41ffc0c5",
   },
-  badgeTextLight: { color: "#41ffc0c5", fontSize: 10 },
-  badgeTextWhite: { color: "white", fontSize: 10 },
+  badgeTextLight: { color: "#41ffc0c5", fontSize: rs(10) },
+  badgeTextWhite: { color: "white", fontSize: rs(10) },
 
-  // --- YENİ: Yenileme Butonu Stili ---
   refreshBtn: {
     marginLeft: 4,
     padding: 4,
@@ -457,44 +490,44 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  currentPrayerTitle: { color: "#fff", fontSize: 24, fontWeight: "bold" },
+  currentPrayerTitle: { color: "#fff", fontSize: rs(24), fontWeight: "bold" },
   countdown: {
     color: "#41ffc0c5",
-    fontSize: 32,
+    fontSize: rs(32),
     fontWeight: "300",
     fontVariant: ["tabular-nums"],
   },
   timelineWrapper: {
     position: "relative",
-    height: 120,
+    height: rs(120),
     justifyContent: "center",
   },
   timelineLine: {
     position: "absolute",
-    top: 35,
-    left: 20,
-    right: 20,
-    height: 5,
+    top: rs(35),
+    left: rs(20),
+    right: rs(20),
+    height: rs(5),
     backgroundColor: "#334155",
     zIndex: 0,
   },
-  scrollContent: { alignItems: "center", paddingHorizontal: 10 },
+  scrollContent: { alignItems: "center" },
   itemContainer: {
     alignItems: "center",
-    marginHorizontal: 5,
+    marginHorizontal: rs(5),
     zIndex: 1,
     width: "19%",
   },
   iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: rs(36),
+    height: rs(36),
+    borderRadius: rs(18),
     backgroundColor: "#1e293b",
-    borderWidth: 5,
+    borderWidth: rs(5),
     borderColor: "#475569",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: rs(12),
   },
   activeIconCircle: {
     borderColor: "#10b98156",
@@ -517,12 +550,12 @@ const styles = StyleSheet.create({
     elevation: 20,
   },
   label: {
-    fontSize: 10,
+    fontSize: rs(10),
     color: "#64748b",
     fontWeight: "bold",
-    marginBottom: 4,
+    marginBottom: rs(4),
   },
-  timeText: { fontSize: 12, color: "#41ffc0c5" },
-  activeTimeText: { fontSize: 12, color: "#fff", fontWeight: "bold" },
-  activeText: { fontSize: 12, color: "#fff", fontWeight: "bold" },
+  timeText: { fontSize: rs(12), color: "#41ffc0c5" },
+  activeTimeText: { fontSize: rs(12), color: "#fff", fontWeight: "bold" },
+  activeText: { fontSize: rs(12), color: "#fff", fontWeight: "bold" },
 });

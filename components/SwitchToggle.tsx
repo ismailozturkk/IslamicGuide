@@ -1,56 +1,86 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, Text, TouchableOpacity } from "react-native";
 
-const SwitchToggle = ({ text = "", text1 = "", text2 = "", onPress }) => {
-  const [toggleSelect, setToggleSelect] = useState(true);
+interface SwitchToggleProps {
+  text?: string;
+  text1?: string;
+  text2?: string;
+  onPress?: () => void;
+  // Controlled mode
+  value?: boolean;
+  onValueChange?: (val: boolean) => void;
+}
 
-  // Topu kaydırmak için Animated Value
-  const animation = useRef(new Animated.Value(0)).current;
+const SwitchToggle = ({
+  text = "",
+  text1 = "",
+  onPress,
+  value,
+  onValueChange,
+}: SwitchToggleProps) => {
+  const isControlled = value !== undefined;
 
-  const handleToggle = () => {
-    const toValue = toggleSelect ? 1 : 0;
+  // Uncontrolled internal state (sadece value prop verilmediğinde kullanılır)
+  const [uncontrolledValue, setUncontrolledValue] = useState(true);
+  const current = isControlled ? value! : uncontrolledValue;
 
-    // Animasyon
-    Animated.timing(animation, {
-      toValue,
-      duration: 300,
-      useNativeDriver: false, // left/right için zorunlu
-    }).start();
+  const animation = useRef(new Animated.Value(current ? 1 : 0)).current;
 
-    setToggleSelect(!toggleSelect);
+  // Controlled: dış value değişince animasyonu senkronize et
+  useEffect(() => {
+    if (isControlled) {
+      Animated.timing(animation, {
+        toValue: value ? 1 : 0,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [value]);
+
+  const handlePress = () => {
+    if (isControlled) {
+      onValueChange?.(!value);
+    } else {
+      const next = !uncontrolledValue;
+      Animated.timing(animation, {
+        toValue: next ? 1 : 0,
+        duration: 250,
+        useNativeDriver: false,
+      }).start();
+      setUncontrolledValue(next);
+    }
+    onPress?.();
   };
 
-  // Küçük topun soldan-sağa animasyonu
   const circlePosition = animation.interpolate({
     inputRange: [0, 1],
-    outputRange: [28, 0], // topun yol uzunluğu (genişlik - top genişliği  -padding * 2)
+    outputRange: [28, 0],
   });
 
   return (
     <TouchableOpacity
       style={[
         styles.container,
-        { backgroundColor: toggleSelect ? "#4ade80" : "#d1d5db" },
+        { backgroundColor: current ? "#4ade80" : "#d1d5db" },
       ]}
       activeOpacity={1}
-      onPressIn={handleToggle}
-      onPress={onPress}
+      onPress={handlePress}
     >
       <Animated.View
         style={[
           styles.circle,
           {
             transform: [{ translateX: circlePosition }],
-            borderColor: toggleSelect ? "#22c55e" : "#9ca3af",
-            backgroundColor: toggleSelect ? "#ceffe1ff" : "#676b74ff",
+            borderColor: current ? "#22c55e" : "#9ca3af",
+            backgroundColor: current ? "#ceffe1ff" : "#676b74ff",
           },
         ]}
       >
         <Text
           allowFontScaling={false}
-          style={{ color: toggleSelect ? "#22c55e" : "#ffffff", fontSize: 10 }}
+          style={{ color: current ? "#22c55e" : "#ffffff", fontSize: 10 }}
         >
-          {toggleSelect ? text : text1}
+          {current ? text : text1}
         </Text>
       </Animated.View>
     </TouchableOpacity>

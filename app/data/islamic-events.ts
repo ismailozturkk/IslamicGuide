@@ -1,3 +1,6 @@
+// Expo Router bu dosyayı route olarak algılamasın diye gerekli default export.
+export default function IslamicEventsData() { return null; }
+
 // app/data/islamic-events.ts
 export type IslamicEventType =
   | "regaip"

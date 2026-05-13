@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import IconSymbol from "@/components/IconSymbol";
 import { useQuran } from "@/context/QuranContext";
 import { useUserContent } from "@/context/UserContentContext";
@@ -16,6 +17,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+interface AyahItem {
+  index: string;
+  text: string;
+  bismillah?: string;
+  translation?: string | null;
+  transliteration?: string | null;
+}
 
 // Kur'an-ı Kerim'deki 14 Tilavet Secdesi Ayeti
 const SAJDAH_AYAHS = [
@@ -36,8 +45,8 @@ const SAJDAH_AYAHS = [
 ];
 
 const Sura = () => {
-  const { index, targetAyah } = useLocalSearchParams();
-  const [ayahs, setAyahs] = useState([]);
+  const { index, targetAyah } = useLocalSearchParams<{ index: string; targetAyah?: string }>();
+  const [ayahs, setAyahs] = useState<AyahItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -63,6 +72,19 @@ const Sura = () => {
     const fetchTranslation = async () => {
       if (!localSuraItem) return;
 
+      const cacheKey = `quran_cache_${index}_${selectedLang}_${selectedLangTransliteration}`;
+
+      // 1. Cache kontrolü — varsa direkt kullan, API'ye gitme
+      try {
+        const cached = await AsyncStorage.getItem(cacheKey);
+        if (cached) {
+          setAyahs(JSON.parse(cached));
+          setLoading(false);
+          return;
+        }
+      } catch (_) {}
+
+      // 2. Cache yok → API'den çek
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
@@ -94,10 +116,13 @@ const Sura = () => {
         }));
 
         setAyahs(combinedAyahs);
+
+        // 3. Başarılı çekim → cache'e yaz (hata olursa sessizce geç)
+        AsyncStorage.setItem(cacheKey, JSON.stringify(combinedAyahs)).catch(() => {});
       } catch (error) {
         console.warn(
           "Timeout veya Hata! Yerel veriye dönülüyor:",
-          error.message,
+          error instanceof Error ? error.message : String(error),
         );
         setAyahs(localSuraItem.aya);
       } finally {
@@ -150,7 +175,7 @@ const Sura = () => {
     return matchIndex || matchTranslation;
   });
 
-  const handleToggleFavorite = (ayahItem) => {
+  const handleToggleFavorite = (ayahItem: AyahItem) => {
     const suraIndexStr = String(index);
 
     setFavorites((prevFavorites) => {
@@ -336,7 +361,7 @@ const Sura = () => {
               fav.item_type === "ayah_group" &&
               String(fav.item_id) === String(index) &&
               fav.content.some(
-                (a) => String(a.ayahIndex) === String(item.index),
+                (a: any) => String(a.ayahIndex) === String(item.index),
               ),
           );
 

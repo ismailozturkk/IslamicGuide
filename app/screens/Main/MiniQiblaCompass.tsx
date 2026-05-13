@@ -1,3 +1,4 @@
+import { useTheme } from "@/hooks/useTheme";
 import { Feather, FontAwesome6, Octicons } from "@expo/vector-icons";
 import { Magnetometer } from "expo-sensors";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -13,10 +14,14 @@ import { useWorship } from "../../../context/WorshipContext";
 interface MiniCompassProps {
   size?: number;
   color?: string;
+  compactMode?: boolean; // true: sadece pusula halkası, heading satırı gizli
 }
+
+// ─── Kadran çizgileri ─────────────────────────────────────────────────────────
 
 const MiniCompassTicks = memo(
   ({ size, isAligned }: { size: number; isAligned: boolean }) => {
+    const tickColor = isAligned ? "#34D399" : "#475569";
     return (
       <>
         {Array.from({ length: 60 }).map((_, i) => {
@@ -27,9 +32,9 @@ const MiniCompassTicks = memo(
               key={i}
               style={{
                 position: "absolute",
-                width: isMajor ? 1 : 0.5,
-                height: isMajor ? 8 : 4,
-                backgroundColor: isAligned ? "#2ce6a8" : "#94a3b8",
+                width: isMajor ? 1.5 : 0.7,
+                height: isMajor ? 9 : 5,
+                backgroundColor: isMajor ? tickColor : tickColor + "88",
                 transform: [
                   { rotate: `${angle}deg` },
                   { translateY: -(size / 2) + 2 },
@@ -43,14 +48,17 @@ const MiniCompassTicks = memo(
   },
 );
 
+// ─── Ana bileşen ──────────────────────────────────────────────────────────────
+
 const MiniQiblaCompass = ({
   size = 90,
   color = "#10b981",
+  compactMode = false,
 }: MiniCompassProps) => {
   const { worshipState } = useWorship();
-  const [subscription, setSubscription] = useState<any>(null);
+  const theme = useTheme();
 
-  // ✅ deviceHeading artık ref'te tutuluyor, display için ayrı state
+  const [subscription, setSubscription] = useState<any>(null);
   const [displayHeading, setDisplayHeading] = useState(0);
   const [isAligned, setIsAligned] = useState(false);
 
@@ -59,10 +67,7 @@ const MiniQiblaCompass = ({
   const compassAnim = useRef(new Animated.Value(0)).current;
   const smoothedAngle = useRef(0);
   const lastTargetValue = useRef(0);
-  const headingRef = useRef(0);
-  const animationRef = useRef<any>(null); // ✅ Animasyon referansı
-
-  // ✅ Heading display'i throttle etmek için
+  const animationRef = useRef<any>(null);
   const lastHeadingUpdateRef = useRef(0);
 
   useEffect(() => {
@@ -75,7 +80,6 @@ const MiniQiblaCompass = ({
   }, []);
 
   const _subscribe = () => {
-    // ✅ Update interval'i biraz artır — 100ms yeterli, 50ms fazla
     Magnetometer.setUpdateInterval(100);
     setSubscription(Magnetometer.addListener(_handleMagnetometerData));
   };
@@ -89,8 +93,7 @@ const MiniQiblaCompass = ({
     let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
     angle = (360 - angle) % 360;
 
-    // Low-pass filter
-    const alpha = 0.15; // ✅ Biraz artırıldı — daha responsive
+    const alpha = 0.15;
     let diff = angle - smoothedAngle.current;
     if (diff > 180) diff -= 360;
     if (diff < -180) diff += 360;
@@ -98,7 +101,6 @@ const MiniQiblaCompass = ({
     if (smoothedAngle.current >= 360) smoothedAngle.current -= 360;
     if (smoothedAngle.current < 0) smoothedAngle.current += 360;
 
-    // Hizalama kontrolü
     const qibla = qiblaAngleRef.current;
     let alignmentDiff = Math.abs(smoothedAngle.current - qibla);
     if (alignmentDiff > 180) alignmentDiff = 360 - alignmentDiff;
@@ -109,29 +111,23 @@ const MiniQiblaCompass = ({
       setIsAligned(isAlignedNow);
     }
 
-    // ✅ Heading display'i 200ms'de bir güncelle (animasyonu etkilemez)
     const now = Date.now();
     if (now - lastHeadingUpdateRef.current > 200) {
       lastHeadingUpdateRef.current = now;
       setDisplayHeading(smoothedAngle.current);
     }
 
-    // En kısa yol animasyonu
     let targetRotation = -smoothedAngle.current;
     let rotationDiff = targetRotation - (lastTargetValue.current % 360);
     if (rotationDiff > 180) rotationDiff -= 360;
     if (rotationDiff < -180) rotationDiff += 360;
     lastTargetValue.current += rotationDiff;
 
-    // ✅ Önceki animasyonu iptal et, yenisini başlat
-    if (animationRef.current) {
-      animationRef.current.stop();
-    }
+    if (animationRef.current) animationRef.current.stop();
 
-    // ✅ spring yerine timing — ama stop/start ile düzgün yönetilmiş
     animationRef.current = Animated.timing(compassAnim, {
       toValue: lastTargetValue.current,
-      duration: 150, // ✅ Biraz uzatıldı — daha smooth
+      duration: 150,
       useNativeDriver: true,
     });
     animationRef.current.start();
@@ -149,6 +145,17 @@ const MiniQiblaCompass = ({
   const qiblaAngle = worshipState.qiblaAngle || 0;
   const hasData = worshipState.qiblaAngle !== undefined;
 
+  // Renk paletleri
+  const emerald = "#34D399";
+  const gold = theme.brand.gold;
+  const slate = "#475569";
+  const alignedBg = "#34D39912";
+  const defaultBg = theme.ui.level2;
+  const ringColor = isAligned ? emerald : theme.ui.level4;
+  const bgColor = isAligned ? alignedBg : defaultBg;
+
+  const kaabaSize = Math.round(size * 0.18);
+
   const rotateStyle = {
     transform: [
       {
@@ -164,111 +171,248 @@ const MiniQiblaCompass = ({
     transform: [{ rotate: `${qiblaAngle}deg` }],
   };
 
-  const borderColor = "#334155";
-  const backgroundColor = isAligned ? "#2ce6a831" : "#334155";
-
   return (
-    <View style={[styles.container, { width: size, height: size }]}>
-      <Animated.View
-        style={[styles.compassCard, { width: size, height: size }, rotateStyle]}
-      >
-        <View style={[styles.borderRing, { backgroundColor, borderColor }]}>
-          <Text
-            allowFontScaling={false}
-            style={[
-              styles.directionText,
-              { top: 3, color: isAligned ? "#2ce6a8" : "#f87171" },
-            ]}
-          >
-            N
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[
-              styles.directionText,
-              { bottom: 3, color: isAligned ? "#2ce6a8" : "#94a3b8" },
-            ]}
-          >
-            S
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[
-              styles.directionText,
-              { right: 3, color: isAligned ? "#2ce6a8" : "#94a3b8" },
-            ]}
-          >
-            E
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[
-              styles.directionText,
-              { left: 3, color: isAligned ? "#2ce6a8" : "#94a3b8" },
-            ]}
-          >
-            W
-          </Text>
-
-          <View style={styles.northTriangle} />
-
-          <MiniCompassTicks size={size} isAligned={isAligned} />
-
-          {hasData && (
-            <View style={[styles.qiblaPointerContainer, qiblaArrowStyle]}>
-              <Octicons
-                name="arrow-up"
-                size={18}
-                color={isAligned ? "#2ce6a8" : "#fbbf24"}
-              />
-            </View>
-          )}
-        </View>
-      </Animated.View>
-
-      <View style={styles.fixedIndicatorContainer}>
-        <FontAwesome6
-          name="kaaba"
-          size={14}
-          color={isAligned ? "#10b981" : "#fbbf24"}
-        />
-      </View>
-
+    <View style={styles.wrapper}>
+      {/* ── Pusula küresi ── */}
       <View
-        style={{
-          flexDirection: "row",
-          gap: 5,
-          marginTop: 15,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
+        style={[
+          styles.outerGlow,
+          { shadowColor: isAligned ? emerald : "transparent" },
+        ]}
       >
-        <Text allowFontScaling={false} style={styles.headingText}>
-          {displayHeading.toFixed(1)}°
-        </Text>
-        <Octicons
-          name="arrow-right"
-          size={14}
-          color={isAligned ? "#10b981" : color}
-        />
-        <Text allowFontScaling={false} style={styles.headingText}>
-          {worshipState.qiblaAngle?.toFixed(1)}°
-        </Text>
-        <TouchableOpacity onPress={handleRecalibrate} style={{ marginLeft: 5 }}>
-          <Feather name="refresh-cw" size={16} color="#94a3b8" />
-        </TouchableOpacity>
+        {/* Kaaba simgesi — container üstünde sabit, dönmeyen */}
+        <View
+          pointerEvents="none"
+          style={[styles.fixedKaabaIcon, { top: -(kaabaSize / 1 + 5) }]}
+        >
+          <FontAwesome6
+            name="kaaba"
+            size={kaabaSize}
+            color={isAligned ? emerald : gold}
+          />
+        </View>
+
+        <View style={[styles.container, { width: size, height: size }]}>
+          <Animated.View
+            style={[
+              styles.compassCard,
+              { width: size, height: size },
+              rotateStyle,
+            ]}
+          >
+            {/* Ana halka */}
+            <View
+              style={[
+                styles.borderRing,
+                { backgroundColor: bgColor, borderColor: ringColor + "77" },
+              ]}
+            >
+              {/* Yön harfleri */}
+              {(["N", "S", "E", "W"] as const).map((dir) => {
+                const pos: any = {};
+                if (dir === "N") pos.top = 4;
+                if (dir === "S") pos.bottom = 4;
+                if (dir === "E") pos.right = 4;
+                if (dir === "W") pos.left = 4;
+                return (
+                  <Text
+                    key={dir}
+                    allowFontScaling={false}
+                    style={[
+                      styles.directionText,
+                      pos,
+                      {
+                        color:
+                          dir === "N"
+                            ? isAligned
+                              ? emerald
+                              : "#F87171"
+                            : isAligned
+                              ? emerald + "99"
+                              : slate,
+                        fontWeight: dir === "N" ? "800" : "600",
+                      },
+                    ]}
+                  >
+                    {dir}
+                  </Text>
+                );
+              })}
+
+              {/* Kuzey üçgeni */}
+              <View
+                style={[
+                  styles.northTriangle,
+                  {
+                    borderBottomColor: isAligned ? emerald : "#F87171",
+                  },
+                ]}
+              />
+
+              {/* Kadran çizgileri */}
+              <MiniCompassTicks size={size} isAligned={isAligned} />
+
+              {/* Kıble oku */}
+              {hasData && (
+                <View style={[styles.qiblaPointerContainer, qiblaArrowStyle]}>
+                  <Octicons
+                    name="arrow-up"
+                    size={Math.round(size * 0.2)}
+                    color={isAligned ? emerald : gold}
+                  />
+                </View>
+              )}
+            </View>
+          </Animated.View>
+        </View>
       </View>
 
+      {/* ── Bilgi satırı — compact modda gizli ── */}
+      {!compactMode && (
+        <View style={styles.infoRow}>
+          {/* Mevcut derece */}
+          <View style={styles.infoChip}>
+            <Text allowFontScaling={false} style={styles.infoLabel}>
+              Yön
+            </Text>
+            <Text
+              allowFontScaling={false}
+              style={[styles.infoValue, { color: theme.text.level1 }]}
+            >
+              {displayHeading.toFixed(0)}°
+            </Text>
+          </View>
+
+          {/* Hizalama göstergesi */}
+          <View
+            style={[
+              styles.alignBadge,
+              {
+                backgroundColor: isAligned ? emerald + "22" : slate + "22",
+                borderColor: isAligned ? emerald + "66" : slate + "33",
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.alignDot,
+                { backgroundColor: isAligned ? emerald : slate },
+              ]}
+            />
+            <Text
+              allowFontScaling={false}
+              style={[styles.alignText, { color: isAligned ? emerald : slate }]}
+            >
+              {isAligned ? "Hizalı" : "Hizasız"}
+            </Text>
+          </View>
+
+          {/* Kıble derece */}
+          <View style={styles.infoChip}>
+            <Text allowFontScaling={false} style={styles.infoLabel}>
+              Kıble
+            </Text>
+            <Text
+              allowFontScaling={false}
+              style={[styles.infoValue, { color: gold }]}
+            >
+              {worshipState.qiblaAngle?.toFixed(0) ?? "--"}°
+            </Text>
+          </View>
+
+          {/* Yenile */}
+          <TouchableOpacity
+            onPress={handleRecalibrate}
+            style={[
+              styles.refreshBtn,
+              {
+                backgroundColor: theme.ui.level3,
+                borderColor: theme.ui.level4,
+              },
+            ]}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Feather name="refresh-cw" size={14} color={slate} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Veri yok uyarısı */}
       {!hasData && (
         <Text allowFontScaling={false} style={styles.noDataText}>
-          Veri Yok
+          Konum verisi yok
         </Text>
+      )}
+
+      {/* Konum chip'i — compact modda da göster */}
+      {!compactMode && (
+        <View
+          style={[
+            styles.locationChip,
+            {
+              backgroundColor: worshipState.locationName
+                ? `${theme.ui.level3}`
+                : `${theme.ui.level3}88`,
+              borderColor: worshipState.locationName
+                ? theme.ui.level4
+                : `${theme.ui.level4}55`,
+            },
+          ]}
+        >
+          <Feather
+            name="map-pin"
+            size={10}
+            color={worshipState.locationName ? theme.text.level3 : theme.text.level5}
+          />
+          <Text
+            allowFontScaling={false}
+            numberOfLines={1}
+            style={[
+              styles.locationChipText,
+              {
+                color: worshipState.locationName
+                  ? theme.text.level3
+                  : theme.text.level5,
+              },
+            ]}
+          >
+            {worshipState.locationName ?? "Konum alınıyor..."}
+          </Text>
+        </View>
       )}
     </View>
   );
 };
 
+export default MiniQiblaCompass;
+
+// ─── Stiller ──────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
+  wrapper: {
+    alignItems: "center",
+    gap: 12,
+  },
+
+  // Dış glow halka
+  outerGlow: {
+    alignItems: "center",
+    borderRadius: 999,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 14,
+    elevation: 8,
+  },
+
+  // Kaaba — container üstünde sabit, dönmeyen
+  fixedKaabaIcon: {
+    position: "absolute",
+    zIndex: 20,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   container: {
     justifyContent: "center",
     alignItems: "center",
@@ -283,28 +427,27 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     borderRadius: 999,
-    borderWidth: 2,
-    backgroundColor: "#1e293b",
+    borderWidth: 1.5,
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
+    overflow: "hidden",
   },
   directionText: {
     position: "absolute",
-    fontSize: 10,
-    fontWeight: "bold",
+    fontSize: 9,
+    letterSpacing: 0.5,
   },
   northTriangle: {
     position: "absolute",
-    top: 14,
+    top: 16,
     width: 0,
     height: 0,
-    borderLeftWidth: 4,
-    borderRightWidth: 4,
-    borderBottomWidth: 8,
+    borderLeftWidth: 3.5,
+    borderRightWidth: 3.5,
+    borderBottomWidth: 7,
     borderLeftColor: "transparent",
     borderRightColor: "transparent",
-    borderBottomColor: "#f87171",
   },
   qiblaPointerContainer: {
     position: "absolute",
@@ -312,31 +455,77 @@ const styles = StyleSheet.create({
     height: "100%",
     justifyContent: "flex-start",
     alignItems: "center",
+    paddingTop: 4,
     zIndex: 2,
   },
-  fixedIndicatorContainer: {
-    position: "absolute",
-    top: -39,
-    zIndex: 10,
+
+  // Bilgi satırı
+  infoRow: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 8,
   },
-  headingText: {
-    color: "white",
+  infoChip: {
+    alignItems: "center",
+    gap: 1,
+  },
+  infoLabel: {
+    fontSize: 9,
+    color: "#475569",
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  infoValue: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  alignBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#334155",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 12,
-    fontSize: 12,
+    gap: 5,
+    minWidth: 82, // "Hizasız" ↔ "Hizalı" geçişinde layout kaymasını önler
   },
+  alignDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  alignText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  refreshBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   noDataText: {
-    position: "absolute",
     fontSize: 10,
-    color: "#ef4444",
-    bottom: -25,
-    width: "100%",
+    color: "#EF4444",
     textAlign: "center",
   },
+  locationChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 16,
+    borderWidth: 1,
+    maxWidth: 200,
+  },
+  locationChipText: {
+    fontSize: 11,
+    fontWeight: "500",
+  },
 });
-
-export default MiniQiblaCompass;

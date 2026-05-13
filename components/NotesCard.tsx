@@ -13,6 +13,7 @@
 
 import IconSymbol from "@/components/IconSymbol";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { supabase } from "@/database/supabase";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -40,11 +41,22 @@ interface Note {
 
 // ─── Sabitler ─────────────────────────────────────────────────────────────────
 
-const STORAGE_KEY = "@islamic_guide_notes";
+const BASE_STORAGE_KEY = "@islamic_guide_notes";
+
+async function getUserId(): Promise<string> {
+  try {
+    const { data } = await supabase.auth.getUser();
+    return data.user?.id || "anonymous";
+  } catch {
+    return "anonymous";
+  }
+}
 
 async function loadNotes(): Promise<Note[]> {
   try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    const userId = await getUserId();
+    const key = `${BASE_STORAGE_KEY}_${userId}`;
+    const raw = await AsyncStorage.getItem(key);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -479,7 +491,8 @@ const styles = StyleSheet.create({
   // Preview list
   previewList: {
     width: "100%",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
+    gap: 8,
     alignItems: "center",
     flexDirection: "row",
   },

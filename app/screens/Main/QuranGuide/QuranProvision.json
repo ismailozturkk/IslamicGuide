@@ -1,0 +1,382 @@
+{
+  "categories": [
+    {
+      "category_id": 1,
+      "category_name": "Sabır",
+      "description": "Zorluklara karşı sabretmek, imtihan ve dayanıklılık",
+      "verses": [
+        {
+          "surah_index": 2,
+          "surah": "Bakara",
+          "ayah": 153,
+          "text": "Ey iman edenler! Sabır ve namaz ile Allah’tan yardım isteyin. Şüphesiz Allah sabredenlerle beraberdir.",
+          "keywords": ["sabır", "imtihan", "dua", "namaz"]
+        },
+        {
+          "surah_index": 2,
+          "surah": "Bakara",
+          "ayah": 155,
+          "text": "Andolsun ki sizi biraz korku ve açlıkla, bir de mallar, canlar ve ürünlerden eksilterek deneriz. Sabredenleri müjdele.",
+          "keywords": ["sabır", "imtihan", "korku", "kayıp"]
+        },
+        {
+          "surah_index": 94,
+          "surah": "İnşirah",
+          "ayah": 5,
+          "text": "Şüphesiz zorlukla beraber bir kolaylık vardır.",
+          "keywords": ["zorluk", "kolaylık", "umut"]
+        },
+        {
+          "surah_index": 94,
+          "surah": "İnşirah",
+          "ayah": 6,
+          "text": "Gerçekten zorlukla beraber bir kolaylık daha vardır.",
+          "keywords": ["sabır", "umut"]
+        },
+        {
+          "surah_index": 3,
+          "surah": "Ali İmran",
+          "ayah": 200,
+          "text": "Ey iman edenler! Sabredin, sabırda yarışın ve Allah’tan korkun ki kurtuluşa eresiniz.",
+          "keywords": ["sabır", "başarı"]
+        }
+      ]
+    },
+    {
+      "category_id": 2,
+      "category_name": "Şükür",
+      "description": "Allah’a şükretmek ve nimetin kıymetini bilmek",
+      "verses": [
+        {
+          "surah_index": 14,
+          "surah": "İbrahim",
+          "ayah": 7,
+          "text": "Eğer şükrederseniz size nimetimi artırırım.",
+          "keywords": ["şükür", "nimet"]
+        },
+        {
+          "surah_index": 2,
+          "surah": "Bakara",
+          "ayah": 152,
+          "text": "Beni anın ki Ben de sizi anayım. Bana şükredin, nankörlük etmeyin.",
+          "keywords": ["şükür", "zikir"]
+        },
+        {
+          "surah_index": 31,
+          "surah": "Lokman",
+          "ayah": 12,
+          "text": "Kim şükrederse ancak kendisi için şükretmiş olur.",
+          "keywords": ["şükür", "hikmet"]
+        },
+        {
+          "surah_index": 16,
+          "surah": "Nahl",
+          "ayah": 114,
+          "text": "Artık Allah'ın size verdiği rızıktan helal ve temiz olarak yiyin, eğer yalnız O'na ibadet ediyorsanız, Allah'ın nimetine şükredin.",
+          "keywords": ["şükür", "rızık", "helal"]
+        }
+      ]
+    },
+    {
+      "category_id": 3,
+      "category_name": "Korku ve Üzüntü",
+      "description": "Korku, üzüntü ve Allah’a güvenmek",
+      "verses": [
+        {
+          "surah_index": 2,
+          "surah": "Bakara",
+          "ayah": 286,
+          "text": "Allah hiç kimseye gücünün yeteceğinden fazlasını yüklemez.",
+          "keywords": ["korku", "üzüntü", "imtihan"]
+        },
+        {
+          "surah_index": 9,
+          "surah": "Tevbe",
+          "ayah": 40,
+          "text": "Üzülme, Allah bizimle beraberdir.",
+          "keywords": ["üzüntü", "korku", "tevekkül"]
+        },
+        {
+          "surah_index": 3,
+          "surah": "Ali İmran",
+          "ayah": 139,
+          "text": "Gevşemeyin, hüzünlenmeyin. Eğer (gerçekten) iman etmiş kimselerseniz üstün olan sizlersiniz.",
+          "keywords": ["üzüntü", "iman", "cesaret"]
+        },
+        {
+          "surah_index": 10,
+          "surah": "Yunus",
+          "ayah": 62,
+          "text": "Allah’ın dostları için korku yoktur, onlar üzülmeyeceklerdir.",
+          "keywords": ["korku", "üzüntü"]
+        }
+      ]
+    },
+    {
+      "category_id": 4,
+      "category_name": "Tevekkül",
+      "description": "Allah’a güvenmek ve O’na dayanmak",
+      "verses": [
+        {
+          "surah_index": 65,
+          "surah": "Talak",
+          "ayah": 3,
+          "text": "Kim Allah’a tevekkül ederse O ona yeter.",
+          "keywords": ["tevekkül", "güven"]
+        },
+        {
+          "surah_index": 3,
+          "surah": "Ali İmran",
+          "ayah": 159,
+          "text": "Karar verdiğin zaman Allah’a tevekkül et.",
+          "keywords": ["tevekkül", "karar"]
+        },
+        {
+          "surah_index": 8,
+          "surah": "Enfal",
+          "ayah": 61,
+          "text": "Eğer onlar barışa yanaşırlarsa sen de ona yanaş ve Allah'a tevekkül et.",
+          "keywords": ["tevekkül", "barış"]
+        }
+      ]
+    },
+    {
+      "category_id": 5,
+      "category_name": "Dua",
+      "description": "Allah’a dua etmek ve O’ndan istemek",
+      "verses": [
+        {
+          "surah_index": 2,
+          "surah": "Bakara",
+          "ayah": 186,
+          "text": "Kullarım sana Beni sorarsa, bilsinler ki Ben çok yakınım. Bana dua edince dua edenin duasına karşılık veririm.",
+          "keywords": ["dua", "ibadet"]
+        },
+        {
+          "surah_index": 40,
+          "surah": "Mümin",
+          "ayah": 60,
+          "text": "Bana dua edin, size cevap vereyim.",
+          "keywords": ["dua"]
+        },
+        {
+          "surah_index": 25,
+          "surah": "Furkan",
+          "ayah": 77,
+          "text": "De ki: Duanız olmasa Rabbim size ne diye değer versin?",
+          "keywords": ["dua", "değer", "ibadet"]
+        }
+      ]
+    },
+    {
+      "category_id": 6,
+      "category_name": "Affetmek",
+      "description": "Bağışlamak ve merhamet",
+      "verses": [
+        {
+          "surah_index": 24,
+          "surah": "Nur",
+          "ayah": 22,
+          "text": "Affetsinler ve hoşgörsünler. Allah’ın sizi bağışlamasını istemez misiniz?",
+          "keywords": ["affetmek", "merhamet"]
+        },
+        {
+          "surah_index": 7,
+          "surah": "Araf",
+          "ayah": 199,
+          "text": "Affı esas al, iyiliği emret, cahillerden yüz çevir.",
+          "keywords": ["affetmek"]
+        },
+        {
+          "surah_index": 41,
+          "surah": "Fussilet",
+          "ayah": 34,
+          "text": "İyilikle kötülük bir olmaz. Sen (kötülüğü) en güzel olan davranışla sav. O zaman bir de göreceksin ki seninle aranızda düşmanlık bulunan kimse, sanki sıcak bir dost oluvermiş.",
+          "keywords": ["affetmek", "iyilik", "dostluk"]
+        }
+      ]
+    },
+    {
+      "category_id": 7,
+      "category_name": "Adalet",
+      "description": "Adaletli olmak",
+      "verses": [
+        {
+          "surah_index": 4,
+          "surah": "Nisa",
+          "ayah": 135,
+          "text": "Ey iman edenler! Kendinizin, ana-babanızın ve yakınlarınızın aleyhine de olsa adaleti ayakta tutun.",
+          "keywords": ["adalet"]
+        },
+        {
+          "surah_index": 5,
+          "surah": "Maide",
+          "ayah": 8,
+          "text": "Bir topluluğa olan kininiz sizi adaletsizliğe sevk etmesin.",
+          "keywords": ["adalet"]
+        },
+        {
+          "surah_index": 16,
+          "surah": "Nahl",
+          "ayah": 90,
+          "text": "Şüphesiz Allah, adaleti, iyilik yapmayı, yakınlara yardım etmeyi emreder; hayâsızlığı, fenalık ve azgınlığı da yasaklar.",
+          "keywords": ["adalet", "iyilik", "ahlak"]
+        }
+      ]
+    },
+    {
+      "category_id": 8,
+      "category_name": "İlim",
+      "description": "Bilgi ve öğrenmenin önemi",
+      "verses": [
+        {
+          "surah_index": 96,
+          "surah": "Alak",
+          "ayah": 1,
+          "text": "Yaratan Rabbinin adıyla oku.",
+          "keywords": ["ilim", "okumak"]
+        },
+        {
+          "surah_index": 39,
+          "surah": "Zümer",
+          "ayah": 9,
+          "text": "Hiç bilenlerle bilmeyenler bir olur mu?",
+          "keywords": ["ilim"]
+        },
+        {
+          "surah_index": 20,
+          "surah": "Taha",
+          "ayah": 114,
+          "text": "De ki: Rabbim, benim ilmimi artır.",
+          "keywords": ["ilim", "dua", "öğrenmek"]
+        }
+      ]
+    },
+    {
+      "category_id": 9,
+      "category_name": "Ahiret",
+      "description": "Ahiret hayatı",
+      "verses": [
+        {
+          "surah_index": 29,
+          "surah": "Ankebut",
+          "ayah": 64,
+          "text": "Bu dünya hayatı sadece bir eğlence ve oyundur. Asıl hayat ahiret yurdudur.",
+          "keywords": ["ahiret", "dünya"]
+        },
+        {
+          "surah_index": 55,
+          "surah": "Rahman",
+          "ayah": 26,
+          "text": "Yeryüzündeki her şey fanidir.",
+          "keywords": ["ölüm", "ahiret"]
+        },
+        {
+          "surah_index": 87,
+          "surah": "A'la",
+          "ayah": "16-17",
+          "text": "Fakat siz dünya hayatını tercih ediyorsunuz. Oysa ahiret, daha hayırlı ve daha kalıcıdır.",
+          "keywords": ["ahiret", "dünya", "tercih"]
+        }
+      ]
+    },
+    {
+      "category_id": 10,
+      "category_name": "İyilik ve Yardımlaşma",
+      "description": "Başkalarına iyilik yapmak, infak ve sadaka",
+      "verses": [
+        {
+          "surah_index": 2,
+          "surah": "Bakara",
+          "ayah": 261,
+          "text": "Mallarını Allah yolunda harcayanların durumu, yedi başak bitiren ve her başakta yüz tane bulunan bir tohum gibidir.",
+          "keywords": ["iyilik", "sadaka", "infak", "yardım"]
+        },
+        {
+          "surah_index": 5,
+          "surah": "Maide",
+          "ayah": 2,
+          "text": "İyilik ve takva (Allah’a karşı gelmekten sakınma) üzere yardımlaşın. Ama günah ve düşmanlık üzere yardımlaşmayın.",
+          "keywords": ["yardımlaşma", "iyilik", "takva"]
+        }
+      ]
+    },
+    {
+      "category_id": 11,
+      "category_name": "Tövbe ve Bağışlanma",
+      "description": "Günahlardan dönmek ve Allah'ın merhametine sığınmak",
+      "verses": [
+        {
+          "surah_index": 39,
+          "surah": "Zümer",
+          "ayah": 53,
+          "text": "De ki: Ey kendi nefisleri aleyhine haddi aşan kullarım! Allah'ın rahmetinden ümit kesmeyin. Çünkü Allah bütün günahları bağışlar.",
+          "keywords": ["tövbe", "merhamet", "bağışlanma", "ümit"]
+        },
+        {
+          "surah_index": 66,
+          "surah": "Tahrim",
+          "ayah": 8,
+          "text": "Ey iman edenler! İçtenlikle ve kararlılıkla Allah'a tövbe edin. Umulur ki Rabbiniz kötülüklerinizi örter.",
+          "keywords": ["tövbe", "arınma"]
+        }
+      ]
+    },
+    {
+      "category_id": 12,
+      "category_name": "Anne, Baba ve Aile",
+      "description": "Aile bağları, ebeveyne saygı ve eşler arası sevgi",
+      "verses": [
+        {
+          "surah_index": 17,
+          "surah": "İsra",
+          "ayah": 23,
+          "text": "Rabbin, kendisinden başkasına asla ibadet etmemenizi, anaya babaya iyi davranmanızı kesin olarak emretti.",
+          "keywords": ["anne", "baba", "aile", "saygı"]
+        },
+        {
+          "surah_index": 30,
+          "surah": "Rum",
+          "ayah": 21,
+          "text": "Kendileri ile huzur bulasınız diye sizin için türünüzden eşler yaratması ve aranızda bir sevgi ve merhamet var etmesi de O’nun delillerindendir.",
+          "keywords": ["eş", "evlilik", "sevgi", "aile"]
+        }
+      ]
+    },
+    {
+      "category_id": 13,
+      "category_name": "Umut",
+      "description": "Allah'ın rahmetinden ümidi kesmemek",
+      "verses": [
+        {
+          "surah_index": 12,
+          "surah": "Yusuf",
+          "ayah": 87,
+          "text": "Allah'ın rahmetinden ümit kesmeyin. Çünkü kâfirler topluluğundan başkası Allah'ın rahmetinden ümit kesmez.",
+          "keywords": ["umut", "rahmet", "iman"]
+        }
+      ]
+    },
+    {
+      "category_id": 14,
+      "category_name": "Güzel Ahlak",
+      "description": "Peygamberin örnekliği ve güzel huy",
+      "verses": [
+        {
+          "surah_index": 68,
+          "surah": "Kalem",
+          "ayah": 4,
+          "text": "Ve sen elbette yüce bir ahlâk üzeresin.",
+          "keywords": ["ahlak", "peygamber", "örnek"]
+        },
+        {
+          "surah_index": 33,
+          "surah": "Ahzab",
+          "ayah": 21,
+          "text": "Andolsun, Allah’ın Resülünde sizin için; Allah’a ve ahiret gününe kavuşmayı uman, Allah’ı çok zikreden kimseler için güzel bir örnek vardır.",
+          "keywords": ["ahlak", "örnek", "peygamber"]
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,7 @@ const RegisterScreen = () => {
     year: today.getFullYear() - 18,
   });
   const [agePickerVisible, setAgePickerVisible] = useState(false);
+  const [gender, setGender] = useState<"erkek" | "kadın" | null>(null);
   const [loading, setLoading] = useState(false);
 
   const birthDateLabel = `${String(birthDate.day).padStart(2, "0")} ${MONTHS[birthDate.month - 1]} ${birthDate.year}`;
@@ -56,6 +57,10 @@ const RegisterScreen = () => {
   const handleSignUp = async () => {
     if (!email || !password || !displayName) {
       Toast.show({ type: "warning", text1: "Lütfen tüm alanları doldurun." });
+      return;
+    }
+    if (!gender) {
+      Toast.show({ type: "warning", text1: "Lütfen cinsiyetinizi seçin." });
       return;
     }
     if (password !== confirmPassword) {
@@ -74,6 +79,7 @@ const RegisterScreen = () => {
           birth_day: birthDate.day,
           birth_month: birthDate.month,
           birth_year: birthDate.year,
+          gender,
         },
       },
     });
@@ -128,6 +134,42 @@ const RegisterScreen = () => {
           value={displayName}
           onChangeText={setDisplayName}
         />
+
+        {/* Cinsiyet Seçimi */}
+        <View style={{ width: 300, flexDirection: "row", gap: 10, marginTop: 20 }}>
+          {(["erkek", "kadın"] as const).map((g) => (
+            <TouchableOpacity
+              key={g}
+              onPress={() => setGender(g)}
+              activeOpacity={0.8}
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingVertical: 14,
+                borderRadius: 12,
+                borderWidth: 2,
+                gap: 6,
+                borderColor: gender === g ? theme.accent : (theme.ui.level4 as any),
+                backgroundColor: gender === g ? (theme.accent + "22") : (theme.ui.level3 as any),
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.12,
+                shadowRadius: 3,
+                elevation: 3,
+              }}
+            >
+              <Text style={{ fontSize: 26 }}>{g === "erkek" ? "👨" : "👩"}</Text>
+              <Text style={{
+                color: gender === g ? theme.accent : (theme.text.level3 as any),
+                fontSize: 14,
+                fontWeight: "700",
+              }}>
+                {g === "erkek" ? "Erkek" : "Kadın"}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
         {/* E-posta */}
         <TextInput

@@ -2,9 +2,9 @@ import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useQuran } from "@/context/QuranContext";
 import { useUserContent } from "@/context/UserContentContext";
+import { useTheme } from "@/hooks/useTheme";
 import quran from "@/json/Quran.json";
 import quranInfo from "@/json/QuranInfo.json";
-import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -43,7 +43,7 @@ const SuraListView = () => {
     arabicName: suraMap[infoItem.index] || "",
   }));
 
-  const normalizeText = (text) => {
+  const normalizeText = (text: string) => {
     if (!text) return "";
     return text
       .toLocaleLowerCase("tr-TR")
@@ -300,7 +300,9 @@ const SuraListView = () => {
                         <Text
                           allowFontScaling={false}
                           style={{
-                            color: isFullyMemorized ? theme.success : theme.text.level1,
+                            color: isFullyMemorized
+                              ? theme.success
+                              : theme.text.level1,
                             fontSize: 16,
                             fontWeight: "bold",
                           }}
@@ -387,7 +389,9 @@ const SuraListView = () => {
                     <Text
                       allowFontScaling={false}
                       style={{
-                        color: isFullyMemorized ? theme.success : theme.text.level4,
+                        color: isFullyMemorized
+                          ? theme.success
+                          : theme.text.level4,
                         fontSize: 12,
                         fontWeight: isFullyMemorized ? "bold" : "normal",
                       }}
@@ -404,7 +408,9 @@ const SuraListView = () => {
                           : "checkbox-blank-circle-outline"
                       }
                       size={16}
-                      color={isFullyMemorized ? theme.success : theme.text.level4}
+                      color={
+                        isFullyMemorized ? theme.success : theme.text.level4
+                      }
                     />
                   </TouchableOpacity>
 

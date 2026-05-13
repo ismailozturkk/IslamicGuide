@@ -1,12 +1,12 @@
 import IconSymbol from "@/components/IconSymbol";
 import { useQuran } from "@/context/QuranContext";
 import { useSettings } from "@/context/SettingsContext";
+import { useTheme } from "@/hooks/useTheme";
 import quranPages from "@/json/QuranByPages.json";
 import quranInfo from "@/json/QuranInfo.json";
-import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -23,11 +23,43 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
+const MUSHAF_THEME_KEY = "mushaf_theme";
 
+// ─── Mushaf Tema Tipleri ─────────────────────────────────
+type MushafThemeKey = "default" | "cream" | "night" | "ocean";
+
+interface MushafColors {
+  screenBg: string;
+  text: string;
+  ayahStop: string;
+  bismillah: string;
+  suraHeaderBg: string;
+  suraHeaderBorder: string;
+  suraHeaderText: string;
+  barBg: string;
+  barBorder: string;
+  barText: string;
+  barIcon: string;
+  barIconAlt: string;
+}
+
+const THEME_OPTIONS: Array<{
+  key: MushafThemeKey;
+  label: string;
+  bg: string;
+  textColor: string;
+}> = [
+  { key: "default", label: "Varsayılan", bg: "", textColor: "" },
+  { key: "cream", label: "Krem", bg: "#FFF8E7", textColor: "#1A0A00" },
+  { key: "night", label: "Gece", bg: "#03040eff", textColor: "#D4AF37" },
+  { key: "ocean", label: "Okyanus", bg: "#0A1628", textColor: "#81D4FA" },
+];
+
+// ─── FullMushaf ──────────────────────────────────────────
 const FullMushaf = () => {
   const { savedPage, isLoaded, setCurrentPage, currentPage, loadSavedPage } =
     useQuran();
-  const { settingsState: settings } = useSettings(); // settings.language için
+  const { settingsState: settings } = useSettings();
   const theme = useTheme();
 
   const flatListRef = useRef<FlatList>(null);
@@ -35,6 +67,88 @@ const FullMushaf = () => {
   const [fontSize, setFontSize] = useState<number>(24);
   const [isJumpModalVisible, setIsJumpModalVisible] = useState(false);
   const [jumpPageInput, setJumpPageInput] = useState("");
+  const [isThemeModalVisible, setIsThemeModalVisible] = useState(false);
+  const [mushafTheme, setMushafTheme] = useState<MushafThemeKey>("default");
+
+  // Kayıtlı tema yükle
+  useEffect(() => {
+    AsyncStorage.getItem(MUSHAF_THEME_KEY).then((saved) => {
+      if (saved) setMushafTheme(saved as MushafThemeKey);
+    });
+  }, []);
+
+  // Tema değiştir ve kaydet
+  const handleSelectTheme = async (key: MushafThemeKey) => {
+    setMushafTheme(key);
+    setIsThemeModalVisible(false);
+    await AsyncStorage.setItem(MUSHAF_THEME_KEY, key);
+  };
+
+  // ─── Aktif tema renkleri ───────────────────────────────
+  const mc: MushafColors = (() => {
+    switch (mushafTheme) {
+      case "cream":
+        return {
+          screenBg: "#FFF8E7",
+          text: "#1A0A00",
+          ayahStop: "#8B5E3C",
+          bismillah: "#5C3317",
+          suraHeaderBg: "#EDE0C4",
+          suraHeaderBorder: "#8B5E3C",
+          suraHeaderText: "#5C3317",
+          barBg: "#EDE0C4",
+          barBorder: "#C4A882",
+          barText: "#1A0A00",
+          barIcon: "#5C3317",
+          barIconAlt: "#8B5E3C",
+        };
+      case "night":
+        return {
+          screenBg: "#03040eff",
+          text: "#E8D5A3",
+          ayahStop: "#D4AF37",
+          bismillah: "#FFD700",
+          suraHeaderBg: "#06081dff",
+          suraHeaderBorder: "#D4AF37",
+          suraHeaderText: "#D4AF37",
+          barBg: "#0b0f22ff",
+          barBorder: "#21242eff",
+          barText: "#E8D5A3",
+          barIcon: "#D4AF37",
+          barIconAlt: "#D4AF37",
+        };
+      case "ocean":
+        return {
+          screenBg: "#0A1628",
+          text: "#C9E8FF",
+          ayahStop: "#4FC3F7",
+          bismillah: "#81D4FA",
+          suraHeaderBg: "#122040",
+          suraHeaderBorder: "#4FC3F7",
+          suraHeaderText: "#81D4FA",
+          barBg: "#0D1B2E",
+          barBorder: "#1E3A5F",
+          barText: "#C9E8FF",
+          barIcon: "#4FC3F7",
+          barIconAlt: "#4FC3F7",
+        };
+      default:
+        return {
+          screenBg: theme.ui.level1,
+          text: theme.text.level1,
+          ayahStop: theme.warning,
+          bismillah: theme.accent,
+          suraHeaderBg: `${theme.ui.level3}80`,
+          suraHeaderBorder: theme.accent,
+          suraHeaderText: theme.accent,
+          barBg: theme.ui.level2,
+          barBorder: theme.ui.level3,
+          barText: theme.text.level1,
+          barIcon: theme.text.level1,
+          barIconAlt: theme.success,
+        };
+    }
+  })();
 
   const getArabicNumber = (number: string | number) => {
     const arabicNumbers = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
@@ -46,8 +160,7 @@ const FullMushaf = () => {
 
   const onViewableItemsChanged = useCallback(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
-      const pageNum = viewableItems[0].item.page_index;
-      setCurrentPage(pageNum);
+      setCurrentPage(viewableItems[0].item.page_index);
     }
   }, []);
 
@@ -63,7 +176,6 @@ const FullMushaf = () => {
     return `${suraInfo.turkishName} Suresi`;
   };
 
-  // 🌟 YENİ: MANUEL KAYDETME (ASYNC STORAGE)
   const handleSaveBookmark = async () => {
     try {
       await AsyncStorage.setItem("mushaf_saved_page", currentPage.toString());
@@ -71,27 +183,25 @@ const FullMushaf = () => {
         "Yer İmi Eklendi",
         `${currentPage}. Sayfa başarıyla kaydedildi.`,
       );
-      loadSavedPage(); // Kaydedilen sayfayı hemen güncellemek için
-    } catch (error) {
+      loadSavedPage();
+    } catch {
       Alert.alert("Hata", "Sayfa kaydedilirken bir sorun oluştu.");
     }
   };
 
-  // 🌟 YENİ: KAYITLI SAYFAYA GİT (ASYNC STORAGE)
   const handleGoToBookmark = async () => {
     try {
-      const savedPage = await AsyncStorage.getItem("mushaf_saved_page");
-      if (savedPage) {
-        const targetPage = parseInt(savedPage, 10);
+      const saved = await AsyncStorage.getItem("mushaf_saved_page");
+      if (saved) {
         flatListRef.current?.scrollToIndex({
-          index: targetPage - 1,
+          index: parseInt(saved, 10) - 1,
           animated: true,
         });
       } else {
         Alert.alert("Bilgi", "Henüz kaydedilmiş bir sayfa bulunmuyor.");
       }
-    } catch (error) {
-      console.error("Sayfaya gidilemedi:", error);
+    } catch (e) {
+      console.error("Sayfaya gidilemedi:", e);
     }
   };
 
@@ -101,109 +211,109 @@ const FullMushaf = () => {
       Alert.alert("Hata", "Lütfen 1 ile 604 arasında bir sayfa girin.");
       return;
     }
-    flatListRef.current?.scrollToIndex({
-      index: target - 1,
-      animated: false,
-    });
+    flatListRef.current?.scrollToIndex({ index: target - 1, animated: false });
     setIsJumpModalVisible(false);
     setJumpPageInput("");
   };
 
-  const renderPage = ({ item: pageData }: { item: any }) => {
-    return (
-      <View
-        style={{
-          width: SCREEN_WIDTH,
-          paddingHorizontal: 10,
-          paddingVertical: 5,
-        }}
-      >
-        <View style={styles.pageContainer}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
-          >
-            {Object.entries(pageData.verses_by_sura).map(
-              ([suraName, verses]: [string, any]) => {
-                const localizedSuraName = getLocalizedSuraName(suraName);
-
-                return (
-                  <View key={suraName} style={{ marginBottom: 15 }}>
-                    <View style={[styles.surahHeaderContainer, { backgroundColor: theme.ui.level1 }]}>
-                      <View style={[styles.surahHeader, { backgroundColor: `${theme.ui.level3}80`, borderColor: theme.accent }]}>
-                        <Text
-                          allowFontScaling={false}
-                          style={[styles.surahHeaderText, { color: theme.accent }]}
-                        >
-                          {localizedSuraName}
-                        </Text>
-                      </View>
-                    </View>
-
+  const renderPage = ({ item: pageData }: { item: any }) => (
+    <View
+      style={{ width: SCREEN_WIDTH, paddingHorizontal: 10, paddingVertical: 5 }}
+    >
+      <View style={[styles.pageContainer, { backgroundColor: mc.screenBg }]}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20 }}
+        >
+          {Object.entries(pageData.verses_by_sura).map(
+            ([suraName, verses]: [string, any]) => (
+              <View key={suraName} style={{ marginBottom: 15 }}>
+                <View
+                  style={[
+                    styles.surahHeaderContainer,
+                    { backgroundColor: mc.screenBg },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.surahHeader,
+                      {
+                        backgroundColor: mc.suraHeaderBg,
+                        borderColor: mc.suraHeaderBorder,
+                      },
+                    ]}
+                  >
                     <Text
                       allowFontScaling={false}
                       style={[
-                        styles.mushafContainer,
-                        { lineHeight: fontSize * 2.5 },
+                        styles.surahHeaderText,
+                        { color: mc.suraHeaderText },
                       ]}
                     >
-                      {verses.map((ayah: any) => {
-                        if (ayah.index === 0) {
-                          return (
-                            <Text
-                              allowFontScaling={false}
-                              key={`bismillah-${suraName}`}
-                              style={[
-                                styles.bismillahText,
-                                { fontSize: fontSize * 0.8, color: theme.accent },
-                              ]}
-                            >
-                              {ayah.text}
-                              {"\n"}
-                            </Text>
-                          );
-                        }
-
-                        return (
-                          <Text
-                            allowFontScaling={false}
-                            key={`${suraName}-${ayah.index}`}
-                          >
-                            <Text
-                              allowFontScaling={false}
-                              style={[
-                                styles.arabicText,
-                                { fontSize: fontSize, color: theme.text.level1 },
-                              ]}
-                            >
-                              {ayah.text}
-                            </Text>
-                            <Text
-                              allowFontScaling={false}
-                              style={[
-                                styles.ayahStop,
-                                { fontSize: fontSize * 0.75, color: theme.warning },
-                              ]}
-                            >
-                              {" "}
-                              ﴿{getArabicNumber(ayah.index)}﴾{" "}
-                            </Text>
-                          </Text>
-                        );
-                      })}
+                      {getLocalizedSuraName(suraName)}
                     </Text>
                   </View>
-                );
-              },
-            )}
-          </ScrollView>
-        </View>
-      </View>
-    );
-  };
+                </View>
 
-  // Hafızadan sayfa yüklenene kadar boş bir ekran (veya loading) gösteriyoruz
-  // Bu sayede FlatList yüklendiğinde doğrudan "initialScrollIndex" ile doğru sayfadan başlatabiliyoruz.
+                <Text
+                  allowFontScaling={false}
+                  style={[
+                    styles.mushafContainer,
+                    { lineHeight: fontSize * 2.5 },
+                  ]}
+                >
+                  {verses.map((ayah: any) => {
+                    if (ayah.index === 0) {
+                      return (
+                        <Text
+                          allowFontScaling={false}
+                          key={`bismillah-${suraName}`}
+                          style={[
+                            styles.bismillahText,
+                            { fontSize: fontSize * 0.8, color: mc.bismillah },
+                          ]}
+                        >
+                          {ayah.text}
+                          {"\n"}
+                        </Text>
+                      );
+                    }
+                    return (
+                      <Text
+                        allowFontScaling={false}
+                        key={`${suraName}-${ayah.index}`}
+                      >
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.arabicText,
+                            { fontSize, color: mc.text },
+                          ]}
+                        >
+                          {ayah.text}
+                        </Text>
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.ayahStop,
+                            { fontSize: fontSize * 0.75, color: mc.ayahStop },
+                          ]}
+                        >
+                          {" "}
+                          ﴿{getArabicNumber(ayah.index)}﴾{" "}
+                        </Text>
+                      </Text>
+                    );
+                  })}
+                </Text>
+              </View>
+            ),
+          )}
+        </ScrollView>
+      </View>
+    </View>
+  );
+
   if (!isLoaded) {
     return (
       <SafeAreaView
@@ -220,27 +330,38 @@ const FullMushaf = () => {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: mc.screenBg }}>
       {/* HEADER */}
-      <View style={[styles.header, { borderBottomColor: theme.ui.level3 }]}>
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: mc.barBg, borderBottomColor: mc.barBorder },
+        ]}
+      >
         <TouchableOpacity onPress={router.back}>
           <IconSymbol
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
             size={28}
-            color={theme.text.level2}
+            color={mc.barText}
           />
         </TouchableOpacity>
 
         <View style={{ alignItems: "center" }}>
-          <Text allowFontScaling={false} style={[styles.headerTitle, { color: theme.accent }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.headerTitle, { color: mc.bismillah }]}
+          >
             {settings.language === "en"
               ? "Holy Quran"
               : settings.language === "ar"
                 ? "القرآن الكريم"
                 : "Kur'an-ı Kerim"}
           </Text>
-          <Text allowFontScaling={false} style={[styles.headerSubtitle, { color: theme.text.level4 }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.headerSubtitle, { color: mc.barText }]}
+          >
             {settings.language === "en"
               ? "Page"
               : settings.language === "ar"
@@ -254,58 +375,77 @@ const FullMushaf = () => {
           name="book-open-page-variant"
           family="MaterialCommunityIcons"
           size={24}
-          color={theme.accent}
+          color={mc.bismillah}
         />
       </View>
+
       {/* ALT KONTROL ÇUBUĞU */}
-      <View style={[styles.bottomBar, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
+      <View
+        style={[
+          styles.bottomBar,
+          { backgroundColor: mc.barBg, borderColor: mc.barBorder },
+        ]}
+      >
+        {/* Font küçült */}
         <TouchableOpacity
-          style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]}
+          style={[styles.bottomBtn, { backgroundColor: mc.suraHeaderBg }]}
           onPress={() => setFontSize((f) => Math.max(16, f - 2))}
         >
           <IconSymbol
             family="MaterialCommunityIcons"
             name="format-font-size-decrease"
             size={22}
-            color={theme.text.level1}
+            color={mc.barText}
           />
         </TouchableOpacity>
+
         <Text
           allowFontScaling={false}
-          style={{ color: theme.text.level1, fontSize: 20, fontWeight: "400" }}
+          style={{ color: mc.barText, fontSize: 20, fontWeight: "400" }}
         >
           {fontSize}
         </Text>
+
+        {/* Font büyüt */}
         <TouchableOpacity
-          style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]}
+          style={[styles.bottomBtn, { backgroundColor: mc.suraHeaderBg }]}
           onPress={() => setFontSize((f) => Math.min(48, f + 2))}
         >
           <IconSymbol
             family="MaterialCommunityIcons"
             name="format-font-size-increase"
             size={22}
-            color={theme.text.level1}
+            color={mc.barText}
           />
         </TouchableOpacity>
 
-        <View style={[styles.divider, { backgroundColor: theme.ui.level4 }]} />
+        <View style={[styles.divider, { backgroundColor: mc.barBorder }]} />
 
-        <TouchableOpacity style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]} onPress={handleSaveBookmark}>
+        {/* Yer imi kaydet */}
+        <TouchableOpacity
+          style={[styles.bottomBtn, { backgroundColor: mc.suraHeaderBg }]}
+          onPress={handleSaveBookmark}
+        >
           <IconSymbol
             family="Ionicons"
             name="bookmark-outline"
             size={22}
-            color={theme.success}
+            color={mc.barIconAlt}
           />
         </TouchableOpacity>
+
         <Text
           allowFontScaling={false}
-          style={{ color: theme.text.level1, fontSize: 20, fontWeight: "400" }}
+          style={{ color: mc.barText, fontSize: 20, fontWeight: "400" }}
         >
-          {savedPage !== null ? savedPage : "N/A"}
+          {savedPage !== null ? savedPage : "—"}
         </Text>
 
-        <TouchableOpacity style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]} onPress={handleGoToBookmark}>
+        {/* Yer imine git */}
+        <TouchableOpacity
+          style={[styles.bottomBtn, { backgroundColor: mc.suraHeaderBg }]}
+          onPress={handleGoToBookmark}
+        >
           <IconSymbol
             family="Ionicons"
             name={
@@ -318,26 +458,40 @@ const FullMushaf = () => {
                 : "bookmarks-outline"
             }
             size={22}
-            color={theme.success}
+            color={mc.barIconAlt}
           />
         </TouchableOpacity>
 
-        <View style={[styles.divider, { backgroundColor: theme.ui.level4 }]} />
+        <View style={[styles.divider, { backgroundColor: mc.barBorder }]} />
 
+        {/* Sayfaya git */}
         <TouchableOpacity
-          style={[styles.bottomBtn, { backgroundColor: theme.ui.level3 }]}
+          style={[styles.bottomBtn, { backgroundColor: mc.suraHeaderBg }]}
           onPress={() => setIsJumpModalVisible(true)}
         >
           <IconSymbol
             family="Ionicons"
             name="search"
             size={22}
-            color={theme.warning}
+            color={mc.ayahStop}
+          />
+        </TouchableOpacity>
+
+        {/* Tema seçici */}
+        <TouchableOpacity
+          style={[styles.bottomBtn, { backgroundColor: mc.suraHeaderBg }]}
+          onPress={() => setIsThemeModalVisible(true)}
+        >
+          <IconSymbol
+            family="Ionicons"
+            name="color-palette-outline"
+            size={22}
+            color={mc.bismillah}
           />
         </TouchableOpacity>
       </View>
 
-      {/* MUSHAF (SAYFALAR) */}
+      {/* MUSHAF SAYFALARI */}
       <FlatList
         ref={flatListRef}
         data={quranPages}
@@ -349,11 +503,11 @@ const FullMushaf = () => {
         showsHorizontalScrollIndicator={false}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        initialScrollIndex={currentPage - 1} // 🌟 YENİ: Yüklenir yüklenmez direkt kayıtlı sayfayı açar
+        initialScrollIndex={currentPage - 1}
         initialNumToRender={2}
         maxToRenderPerBatch={3}
         windowSize={5}
-        getItemLayout={(data, index) => ({
+        getItemLayout={(_data, index) => ({
           length: SCREEN_WIDTH,
           offset: SCREEN_WIDTH * index,
           index,
@@ -361,29 +515,46 @@ const FullMushaf = () => {
       />
 
       {/* SAYFAYA GİT MODALI */}
-      <Modal
-        visible={isJumpModalVisible}
-        transparent={true}
-        animationType="fade"
-      >
+      <Modal visible={isJumpModalVisible} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 }]}>
-            <Text allowFontScaling={false} style={[styles.modalTitle, { color: theme.text.level1 }]}>
+          <View
+            style={[
+              styles.modalContent,
+              { backgroundColor: mc.barBg, borderColor: mc.barBorder },
+            ]}
+          >
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalTitle, { color: mc.barText }]}
+            >
               Sayfaya Git
             </Text>
             <TextInput
               allowFontScaling={false}
-              style={[styles.modalInput, { backgroundColor: theme.ui.level3, color: theme.text.level1, borderColor: theme.accent }]}
+              style={[
+                styles.modalInput,
+                {
+                  backgroundColor: mc.suraHeaderBg,
+                  color: mc.barText,
+                  borderColor: mc.bismillah,
+                },
+              ]}
               keyboardType="number-pad"
               placeholder="1 ile 604 arası..."
-              placeholderTextColor={theme.text.level5}
+              placeholderTextColor={mc.suraHeaderText}
               value={jumpPageInput}
               onChangeText={setJumpPageInput}
               autoFocus
             />
             <View style={styles.modalButtons}>
               <TouchableOpacity
-                style={[styles.modalBtnCancel, { backgroundColor: `${theme.error}20`, borderColor: theme.error }]}
+                style={[
+                  styles.modalBtnCancel,
+                  {
+                    backgroundColor: `${theme.error}20`,
+                    borderColor: theme.error,
+                  },
+                ]}
                 onPress={() => setIsJumpModalVisible(false)}
               >
                 <Text
@@ -394,16 +565,118 @@ const FullMushaf = () => {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalBtnGo, { backgroundColor: theme.success }]}
+                style={[
+                  styles.modalBtnGo,
+                  { backgroundColor: mc.suraHeaderBorder },
+                ]}
                 onPress={handleJumpToPage}
               >
                 <Text
                   allowFontScaling={false}
-                  style={{ color: "#fff", fontWeight: "bold" }}
+                  style={{
+                    color: mushafTheme === "default" ? "#fff" : mc.screenBg,
+                    fontWeight: "bold",
+                  }}
                 >
                   Git
                 </Text>
               </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* TEMA SEÇİCİ MODALI */}
+      <Modal visible={isThemeModalVisible} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={[
+              {
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                right: 0,
+                left: 0,
+              },
+            ]}
+            onPress={() => setIsThemeModalVisible(false)}
+          />
+
+          <View
+            style={[
+              styles.modalContent,
+              { backgroundColor: mc.barBg, borderColor: mc.barBorder },
+            ]}
+          >
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalTitle, { color: mc.barText }]}
+            >
+              Okuma Teması
+            </Text>
+
+            <View style={{ width: "100%", gap: 10 }}>
+              {THEME_OPTIONS.map((opt) => {
+                const isSelected = mushafTheme === opt.key;
+                const previewBg =
+                  opt.key === "default" ? theme.ui.level2 : opt.bg;
+                const previewText =
+                  opt.key === "default" ? theme.text.level1 : opt.textColor;
+                return (
+                  <TouchableOpacity
+                    key={opt.key}
+                    onPress={() => handleSelectTheme(opt.key)}
+                    activeOpacity={0.8}
+                    style={[
+                      styles.themeOption,
+                      {
+                        backgroundColor: previewBg,
+                        borderColor: isSelected ? mc.bismillah : mc.barBorder,
+                        borderWidth: isSelected ? 2 : 1,
+                      },
+                    ]}
+                  >
+                    {/* Renk önizleme */}
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          color: previewText,
+                          fontWeight: "700",
+                          fontSize: 14,
+                        }}
+                      >
+                        {opt.label}
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          color: previewText,
+                          fontSize: 12,
+                          opacity: 0.7,
+                          marginTop: 2,
+                        }}
+                      >
+                        {opt.key === "default" && "Uygulama renkleri"}
+                        {opt.key === "cream" && "Krem zemin · koyu metin"}
+                        {opt.key === "night" && "Koyu zemin · altın yazı"}
+                        {opt.key === "ocean" && "Gece mavisi · buz mavi yazı"}
+                      </Text>
+                    </View>
+                    {/* Seçili göstergesi */}
+                    {isSelected && (
+                      <IconSymbol
+                        family="Ionicons"
+                        name="checkmark-circle"
+                        size={22}
+                        color={
+                          opt.key === "default" ? theme.accent : opt.textColor
+                        }
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
         </View>
@@ -440,9 +713,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     lineHeight: 50,
   },
-  ayahStop: {
-    fontWeight: "bold",
-  },
+  ayahStop: { fontWeight: "bold" },
   surahHeaderContainer: {
     width: "100%",
     alignItems: "center",
@@ -456,10 +727,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
   },
-  surahHeaderText: {
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+  surahHeaderText: { fontSize: 16, fontWeight: "bold" },
   bismillahText: {
     fontWeight: "bold",
     textAlign: "center",
@@ -476,14 +744,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 5,
   },
-  bottomBtn: {
-    padding: 5,
-    borderRadius: 12,
-  },
-  divider: {
-    width: 1,
-    height: 30,
-  },
+  bottomBtn: { padding: 5, borderRadius: 12 },
+  divider: { width: 1, height: 30 },
 
   modalOverlay: {
     flex: 1,
@@ -492,17 +754,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalContent: {
-    width: "80%",
+    width: "85%",
     padding: 20,
     borderRadius: 20,
     borderWidth: 1,
     alignItems: "center",
   },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 15,
-  },
+  modalTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 15 },
   modalInput: {
     width: "100%",
     fontSize: 20,
@@ -530,5 +788,15 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: "center",
     borderRadius: 10,
+  },
+
+  // Tema seçici
+  themeOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
+    gap: 10,
   },
 });

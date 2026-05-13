@@ -20,6 +20,8 @@ import {
   getUpcomingEvents,
   IslamicEvent,
 } from "../../../data/islamic-events";
+import AddReminderModal from "@/components/AddReminderModal";
+import { useReminders } from "@/context/RemindersContext";
 
 const { width } = Dimensions.get("window");
 
@@ -70,7 +72,10 @@ const IslamicCalendar = () => {
   const [monthsAhead, setMonthsAhead] = useState<MonthOption>(3);
   const [monthPickerVisible, setMonthPickerVisible] = useState(false);
   const [calendarKey, setCalendarKey] = useState(0);
+  const [addReminderVisible, setAddReminderVisible] = useState(false);
   const fadeAnim = useRef(new Animated.Value(1)).current;
+
+  const { reminders, removeReminder, getRemindersForDate, getMarkedDates } = useReminders();
 
   // Hicri tarih + event güncelle
   useEffect(() => {
@@ -85,12 +90,23 @@ const IslamicCalendar = () => {
     [monthsAhead],
   );
 
-  // markedDates — selectedDate değişince hesapla
+  // markedDates — IslamicEvents + Reminders birleşimi
   const markedDates = useMemo(() => {
     const marks: Record<string, any> = {};
+    // İslami olaylar
     getIslamicEvents().forEach((ev) => {
-      marks[ev.date] = { marked: true, dotColor: ev.color };
+      marks[ev.date] = { dots: [{ key: ev.id, color: ev.color }] };
     });
+    // Hatırlatıcılar
+    const reminderMarks = getMarkedDates();
+    Object.entries(reminderMarks).forEach(([date, val]) => {
+      if (marks[date]) {
+        marks[date] = { ...marks[date], dots: [...(marks[date].dots || []), ...val.dots] };
+      } else {
+        marks[date] = val;
+      }
+    });
+    // Seçili gün
     marks[selectedDate] = {
       ...(marks[selectedDate] ?? {}),
       selected: true,
@@ -98,7 +114,7 @@ const IslamicCalendar = () => {
       selectedTextColor: "#ffffff",
     };
     return marks;
-  }, [selectedDate, theme.accent]);
+  }, [selectedDate, theme.accent, reminders]);
 
   const getDaysLeft = (dateStr: string): number => {
     const t = new Date();
@@ -203,6 +219,13 @@ const IslamicCalendar = () => {
             Bugün
           </Text>
         </TouchableOpacity>
+        {/* Hatırlatıcı ekle */}
+        <TouchableOpacity
+          onPress={() => setAddReminderVisible(true)}
+          style={[styles.todayPill, { backgroundColor: theme.success + "22", marginLeft: 6 }]}
+        >
+          <IconSymbol family="Ionicons" name="add" size={16} color={theme.success} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -284,9 +307,10 @@ const IslamicCalendar = () => {
           ]}
         >
           <Calendar
-            key={calendarKey} // YENİ EKLENDİ
+            key={calendarKey}
             theme={calendarTheme}
             markedDates={markedDates}
+            markingType="multi-dot"
             onDayPress={handleDayPress}
             current={selectedDate}
             firstDay={1}
@@ -362,6 +386,58 @@ const IslamicCalendar = () => {
           )}
         </Section>
 
+        {/* ── Seçili Günün Hatırlatıcıları ─────────────────────────────────── */}
+        {getRemindersForDate(selectedDate).length > 0 && (
+          <Section title="Hatırlatıcılar" theme={theme} style={{ marginTop: 4 }}
+            right={
+              <TouchableOpacity
+                onPress={() => setAddReminderVisible(true)}
+                style={[styles.monthPill, { backgroundColor: theme.success + "18", borderColor: theme.success + "40" }]}
+              >
+                <IconSymbol family="Ionicons" name="add" size={14} color={theme.success} />
+                <Text allowFontScaling={false} style={[styles.monthPillText, { color: theme.success }]}>Ekle</Text>
+              </TouchableOpacity>
+            }
+          >
+            {getRemindersForDate(selectedDate).map((r) => (
+              <View
+                key={r.id}
+                style={[styles.reminderRow, { backgroundColor: theme.ui.level2, borderLeftColor: r.color }]}
+              >
+                <View style={[styles.reminderDot, { backgroundColor: r.color }]} />
+                <View style={{ flex: 1 }}>
+                  <Text allowFontScaling={false} style={[styles.reminderTitle, { color: theme.text.level1 }]}>
+                    {r.title}
+                  </Text>
+                  {r.time && (
+                    <Text allowFontScaling={false} style={[styles.reminderTime, { color: theme.text.level4 }]}>
+                      🕐 {r.time}
+                    </Text>
+                  )}
+                </View>
+                <TouchableOpacity onPress={() => removeReminder(r.id)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <IconSymbol family="Ionicons" name="trash-outline" size={16} color={theme.text.level5} />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </Section>
+        )}
+
+        {/* Seçili günde hatırlatıcı yoksa + butonu göster */}
+        {getRemindersForDate(selectedDate).length === 0 && (
+          <View style={{ paddingHorizontal: 16, marginBottom: 8 }}>
+            <TouchableOpacity
+              onPress={() => setAddReminderVisible(true)}
+              style={[styles.addReminderBtn, { borderColor: theme.ui.level3 }]}
+            >
+              <IconSymbol family="Ionicons" name="add-circle-outline" size={20} color={theme.text.level5} />
+              <Text allowFontScaling={false} style={[styles.addReminderText, { color: theme.text.level5 }]}>
+                Bu güne hatırlatıcı ekle
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* ── Yaklaşan Etkinlikler ─────────────────────────────────────────── */}
         <Section
           title="Yaklaşan Önemli Günler"
@@ -423,6 +499,15 @@ const IslamicCalendar = () => {
           )}
         </Section>
       </ScrollView>
+
+      {/* ── Hatırlatıcı Ekle Modal ──────────────────────────────────────── */}
+      <AddReminderModal
+        visible={addReminderVisible}
+        initialDate={selectedDate}
+        onClose={() => setAddReminderVisible(false)}
+        onSaved={() => setAddReminderVisible(false)}
+        theme={theme}
+      />
 
       {/* ── Ay Seçici Modal ──────────────────────────────────────────────── */}
       <MonthPickerModal
@@ -808,4 +893,34 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   pickerOptionText: { fontSize: 14, fontWeight: "500" },
+
+  // Reminder stilleri
+  reminderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: 12,
+    borderLeftWidth: 3,
+    marginBottom: 8,
+  },
+  reminderDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  reminderTitle: { fontSize: 14, fontWeight: "600", flex: 1 },
+  reminderTime: { fontSize: 11, marginTop: 2 },
+  addReminderBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderRadius: 12,
+    padding: 12,
+    justifyContent: "center",
+  },
+  addReminderText: { fontSize: 13 },
 });
+

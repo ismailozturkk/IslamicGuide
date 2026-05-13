@@ -460,7 +460,10 @@ const CalendarTrackerScreen = () => {
       />
 
       <View style={{ flexDirection: "row", gap: 5, marginBottom: 10 }}>
-        {VAKITS.map((v, index) => (
+        {(dailyDate.getDay() === 5
+          ? VAKITS.map((v) => (v.id === 1 ? { ...v, label: "Cuma" } : v))
+          : VAKITS
+        ).map((v, index) => (
           <VakitButton
             key={v.id}
             vakit={v}

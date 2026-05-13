@@ -1,0 +1,354 @@
+{
+  "practice_examples": [
+    {
+      "id": "ex1",
+      "word": "كَلَامَ",
+      "transliteration": "Kelame",
+      "audio": "sounds/ex_kelame.mp3",
+      "tags": ["fetha"]
+    },
+    {
+      "id": "ex2",
+      "word": "كُتُبٌ",
+      "transliteration": "Kütübün",
+      "audio": "sounds/ex_kutubun.mp3",
+      "tags": ["damme", "tenvin_damme"]
+    },
+    {
+      "id": "ex3",
+      "word": "رَبِّ",
+      "transliteration": "Rabbi",
+      "audio": "sounds/ex_rabbi.mp3",
+      "tags": ["shedde", "kesra"]
+    },
+    {
+      "id": "ex4",
+      "word": "يُوَسْوِسُ",
+      "transliteration": "Yüvesvisü",
+      "audio": "sounds/ex_yuvesvisu.mp3",
+      "tags": ["cezm", "damme"]
+    },
+    {
+      "id": "ex5",
+      "word": "خَلَقَ",
+      "transliteration": "Halaka",
+      "audio": "sounds/ex_halaka.mp3",
+      "tags": ["fetha", "kalin"]
+    },
+    {
+      "id": "ex6",
+      "word": "رُزِقُوا",
+      "transliteration": "Ruzikû",
+      "audio": "sounds/ex_ruzikū.mp3",
+      "tags": ["damme", "kesra", "med"]
+    },
+    {
+      "id": "ex7",
+      "word": "سُبْحَانَ",
+      "transliteration": "Sübhâne",
+      "audio": "sounds/ex_subhane.mp3",
+      "tags": ["cezm", "med"]
+    },
+    {
+      "id": "ex8",
+      "word": "قَدِيرٌ",
+      "transliteration": "Kadîrun",
+      "audio": "sounds/ex_kadirun.mp3",
+      "tags": ["med", "tenvin_damme"]
+    },
+    {
+      "id": "ex9",
+      "word": "عَلِيمٌ",
+      "transliteration": "Alîmün",
+      "audio": "sounds/ex_alimun.mp3",
+      "tags": ["med", "tenvin_damme"]
+    },
+    {
+      "id": "ex10",
+      "word": "بَيْتٍ",
+      "transliteration": "Beytin",
+      "audio": "sounds/ex_beytin.mp3",
+      "tags": ["cezm", "tenvin_kesra"]
+    },
+    {
+      "id": "ex11",
+      "word": "نَصْرُ",
+      "transliteration": "Nasru",
+      "audio": "sounds/ex_nasru.mp3",
+      "tags": ["fetha", "cezm", "damme"]
+    },
+    {
+      "id": "ex12",
+      "word": "كَوْثَرَ",
+      "transliteration": "Kevsera",
+      "audio": "sounds/ex_kevsera.mp3",
+      "tags": ["cezm", "fetha"]
+    },
+    {
+      "id": "ex13",
+      "word": "فَتَحَ",
+      "transliteration": "Feteha",
+      "audio": "sounds/ex_feteha.mp3",
+      "tags": ["fetha"]
+    },
+    {
+      "id": "ex14",
+      "word": "شَكَرَ",
+      "transliteration": "Şekera",
+      "audio": "sounds/ex_sekera.mp3",
+      "tags": ["fetha"]
+    },
+    {
+      "id": "ex15",
+      "word": "وَلَدَ",
+      "transliteration": "Velede",
+      "audio": "sounds/ex_velede.mp3",
+      "tags": ["fetha"]
+    },
+    {
+      "id": "ex16",
+      "word": "قَمَرٌ",
+      "transliteration": "Kamerun",
+      "audio": "sounds/ex_kamerun.mp3",
+      "tags": ["fetha", "tenvin_damme"]
+    },
+    {
+      "id": "ex17",
+      "word": "عِنَبًا",
+      "transliteration": "İneben",
+      "audio": "sounds/ex_ineben.mp3",
+      "tags": ["kesra", "tenvin_fetha"]
+    },
+    {
+      "id": "ex18",
+      "word": "بَصَرِ",
+      "transliteration": "Basari",
+      "audio": "sounds/ex_basari.mp3",
+      "tags": ["fetha", "kesra"]
+    },
+    {
+      "id": "ex19",
+      "word": "عَمَلُ",
+      "transliteration": "Amelü",
+      "audio": "sounds/ex_amelu.mp3",
+      "tags": ["fetha", "damme"]
+    },
+    {
+      "id": "ex20",
+      "word": "جَمَعَ",
+      "transliteration": "Cemea",
+      "audio": "sounds/ex_cemea.mp3",
+      "tags": ["fetha"]
+    },
+    {
+      "id": "ex21",
+      "word": "رُسُلِ",
+      "transliteration": "Rusuli",
+      "audio": "sounds/ex_rusuli.mp3",
+      "tags": ["damme", "kesra"]
+    },
+    {
+      "id": "ex22",
+      "word": "بَلَدٍ",
+      "transliteration": "Beledin",
+      "audio": "sounds/ex_beledin.mp3",
+      "tags": ["fetha", "tenvin_kesra"]
+    },
+    {
+      "id": "ex23",
+      "word": "حَسَنٌ",
+      "transliteration": "Hasenün",
+      "audio": "sounds/ex_hasenun.mp3",
+      "tags": ["fetha", "tenvin_damme"]
+    },
+    {
+      "id": "ex24",
+      "word": "سَمِيعٌ",
+      "transliteration": "Semîun",
+      "audio": "sounds/ex_semiun.mp3",
+      "tags": ["med", "tenvin_damme"]
+    },
+    {
+      "id": "ex25",
+      "word": "قُرِئَ",
+      "transliteration": "Kurie",
+      "audio": "sounds/ex_kurie.mp3",
+      "tags": ["damme", "kesra", "fetha"]
+    },
+    {
+      "id": "ex26",
+      "word": "ثُمَّ",
+      "transliteration": "Sümme",
+      "audio": "sounds/ex_summe.mp3",
+      "tags": ["shedde", "fetha"]
+    },
+    {
+      "id": "ex27",
+      "word": "حَقُّ",
+      "transliteration": "Hakku",
+      "audio": "sounds/ex_hakku.mp3",
+      "tags": ["shedde", "damme"]
+    },
+    {
+      "id": "ex28",
+      "word": "اَلْحَمْدُ",
+      "transliteration": "Elhamdü",
+      "audio": "sounds/ex_elhamdu.mp3",
+      "tags": ["cezm", "fetha", "damme"]
+    },
+    {
+      "id": "ex29",
+      "word": "مُسْتَقِيمٍ",
+      "transliteration": "Müstakîmin",
+      "audio": "sounds/ex_mustakim.mp3",
+      "tags": ["cezm", "med", "tenvin_kesra"]
+    },
+    {
+      "id": "ex30",
+      "word": "نَعْبُدُ",
+      "transliteration": "Na'büdü",
+      "audio": "sounds/ex_nabudu.mp3",
+      "tags": ["fetha", "cezm", "damme"]
+    },
+    {
+      "id": "ex31",
+      "word": "إِيَّاكَ",
+      "transliteration": "İyyâke",
+      "audio": "sounds/ex_iyyake.mp3",
+      "tags": ["shedde", "med"]
+    },
+    {
+      "id": "ex32",
+      "word": "أَنْعَمْتَ",
+      "transliteration": "En'amte",
+      "audio": "sounds/ex_enamte.mp3",
+      "tags": ["fetha", "cezm"]
+    },
+    {
+      "id": "ex33",
+      "word": "رِزْقُ",
+      "transliteration": "Rizku",
+      "audio": "sounds/ex_rizku.mp3",
+      "tags": ["kesra", "cezm", "damme"]
+    },
+    {
+      "id": "ex34",
+      "word": "ظَلَمَ",
+      "transliteration": "Zaleme",
+      "audio": "sounds/ex_zaleme.mp3",
+      "tags": ["fetha", "kalin"]
+    },
+    {
+      "id": "ex35",
+      "word": "طَبَقٍ",
+      "transliteration": "Tabakin",
+      "audio": "sounds/ex_tabakin.mp3",
+      "tags": ["fetha", "tenvin_kesra", "kalin"]
+    },
+    {
+      "id": "ex36",
+      "word": "صُحُفِ",
+      "transliteration": "Suhufi",
+      "audio": "sounds/ex_suhufi.mp3",
+      "tags": ["damme", "kesra", "kalin"]
+    },
+    {
+      "id": "ex37",
+      "word": "كُفُوًا",
+      "transliteration": "Küfüven",
+      "audio": "sounds/ex_kufuven.mp3",
+      "tags": ["damme", "tenvin_fetha"]
+    },
+    {
+      "id": "ex38",
+      "word": "يَدْرِي",
+      "transliteration": "Yedrî",
+      "audio": "sounds/ex_yedri.mp3",
+      "tags": ["cezm", "med"]
+    },
+    {
+      "id": "ex39",
+      "word": "لَمْ",
+      "transliteration": "Lem",
+      "audio": "sounds/ex_lem.mp3",
+      "tags": ["cezm"]
+    },
+    {
+      "id": "ex40",
+      "word": "يَلِدْ",
+      "transliteration": "Yelid",
+      "audio": "sounds/ex_yelid.mp3",
+      "tags": ["cezm"]
+    },
+    {
+      "id": "ex41",
+      "word": "يُولَدْ",
+      "transliteration": "Yûled",
+      "audio": "sounds/ex_yuled.mp3",
+      "tags": ["med", "cezm"]
+    },
+    {
+      "id": "ex42",
+      "word": "اَحَدٌ",
+      "transliteration": "Ehadün",
+      "audio": "sounds/ex_ehadun.mp3",
+      "tags": ["fetha", "tenvin_damme"]
+    },
+    {
+      "id": "ex43",
+      "word": "صَمَدُ",
+      "transliteration": "Samedu",
+      "audio": "sounds/ex_samedu.mp3",
+      "tags": ["fetha", "damme", "kalin"]
+    },
+    {
+      "id": "ex44",
+      "word": "فَلَقِ",
+      "transliteration": "Felaki",
+      "audio": "sounds/ex_felaki.mp3",
+      "tags": ["fetha", "kesra"]
+    },
+    {
+      "id": "ex45",
+      "word": "غَاسِقٍ",
+      "transliteration": "Ğâsikin",
+      "audio": "sounds/ex_gasikin.mp3",
+      "tags": ["med", "tenvin_kesra"]
+    },
+    {
+      "id": "ex46",
+      "word": "وَقَبَ",
+      "transliteration": "Vekabe",
+      "audio": "sounds/ex_vekabe.mp3",
+      "tags": ["fetha"]
+    },
+    {
+      "id": "ex47",
+      "word": "حَاسِدٍ",
+      "transliteration": "Hâsidin",
+      "audio": "sounds/ex_hasidin.mp3",
+      "tags": ["med", "tenvin_kesra"]
+    },
+    {
+      "id": "ex48",
+      "word": "شَرِّ",
+      "transliteration": "Şerri",
+      "audio": "sounds/ex_serri.mp3",
+      "tags": ["fetha", "shedde", "kesra"]
+    },
+    {
+      "id": "ex49",
+      "word": "وَسْوَاسِ",
+      "transliteration": "Vesvâsi",
+      "audio": "sounds/ex_vesvasi.mp3",
+      "tags": ["cezm", "med", "kesra"]
+    },
+    {
+      "id": "ex50",
+      "word": "خَنَّاسِ",
+      "transliteration": "Hannâsi",
+      "audio": "sounds/ex_hannasi.mp3",
+      "tags": ["shedde", "med", "kalin"]
+    }
+  ]
+}
