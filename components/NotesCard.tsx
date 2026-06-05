@@ -37,6 +37,8 @@ interface Note {
   createdAt: number;
   updatedAt: number;
   color: string;
+  dueDate?: string;
+  reminderId?: string;
 }
 
 // ─── Sabitler ─────────────────────────────────────────────────────────────────

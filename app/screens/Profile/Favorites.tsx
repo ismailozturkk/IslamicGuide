@@ -1,7 +1,9 @@
+import AIResponseRenderer from "@/components/ai-cards/AIResponseRenderer";
+import AssistantSheet, { AyahInfo, HadithInfo } from "@/components/AssistantSheet";
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useTheme } from "@/hooks/useTheme";
-import quranInfo from "@/json/QuranInfo.json";
+import quranInfo from "@/json/quran/core/QuranInfo.json";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -22,6 +24,7 @@ const Favorites = () => {
   const suraList = quranInfo?.sura || [];
   const { favorites, setFavorites } = useUserContent();
   const [tab, setTab] = useState<Tab>("ayah");
+  const [aiAyah, setAiAyah] = useState<AyahInfo | null>(null);
   const theme = useTheme();
 
   // ── İstatistikler ──────────────────────────────────────
@@ -295,10 +298,11 @@ const Favorites = () => {
     // ── Chatbot kartları (accordion) ──
     if (item.isChatbot) {
       return (
-        <View style={{ gap: 10, paddingHorizontal: 16 }}>
+        <View style={styles.aiListWrap}>
           {item.data.map((ci: any) => {
             const chatId = String(ci.id);
             const isOpen = expandedChats.includes(chatId);
+            const question = ci.content?.question || "Kaydedilen yapay zeka yanıtı";
             return (
               <View
                 key={chatId}
@@ -307,46 +311,130 @@ const Favorites = () => {
                   {
                     backgroundColor: theme.ui.level2,
                     borderColor: isOpen
-                      ? `${theme.success}55`
+                      ? `${theme.accent}70`
                       : theme.ui.level3,
+                    shadowColor: theme.shadow,
                   },
                 ]}
               >
-                {/* Üst satır: badge + sil */}
-                <View style={styles.chatCardHeaderRow}>
-                  <View
+                <View style={styles.aiCardTop}>
+                  <TouchableOpacity
+                    activeOpacity={0.78}
+                    onPress={() => toggleChat(chatId)}
+                    style={styles.aiCardTitleWrap}
+                  >
+                    <View
+                      style={[
+                        styles.aiIconBadge,
+                        { backgroundColor: `${theme.accent}18` },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="Ionicons"
+                        name="sparkles"
+                        size={15}
+                        color={theme.accent}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.aiCardTitle, { color: theme.text.level1 }]}
+                      >
+                        İmam Robo
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.aiCardSub, { color: theme.text.level5 }]}
+                      >
+                        Favori yapay zeka cevabı
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => removeChatbot(ci)}
+                    activeOpacity={0.78}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     style={[
-                      styles.badge,
-                      { backgroundColor: `${theme.success}22` },
+                      styles.aiDeleteButton,
+                      { backgroundColor: `${theme.error}16` },
                     ]}
                   >
                     <IconSymbol
-                      family="Ionicons"
-                      name="sparkles"
-                      size={12}
-                      color={theme.success}
-                    />
-                    <Text
-                      allowFontScaling={false}
-                      style={[styles.badgeText, { color: theme.success }]}
-                    >
-                      İmam Robo
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => removeChatbot(ci)}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  >
-                    <IconSymbol
-                      family="Ionicons"
-                      name="heart"
-                      size={18}
+                      family="Feather"
+                      name="trash-2"
+                      size={15}
                       color={theme.error}
                     />
                   </TouchableOpacity>
                 </View>
 
-                {/* Soru (her zaman görünür, tıklanınca aç/kapat) */}
+                {/* Ayet alıntıları — birden fazla olabilir */}
+                {ci.content?.ayahContexts && ci.content.ayahContexts.length > 0 && (
+                  <View style={styles.favAyahQuotesWrap}>
+                    {ci.content.ayahContexts.map((ayah: AyahInfo) => (
+                      <View
+                        key={`${ayah.suraIndex}-${ayah.ayahIndex}`}
+                        style={[styles.favAyahQuote, {
+                          backgroundColor: theme.brand.purple + "0d",
+                          borderColor: theme.brand.purple + "30",
+                        }]}
+                      >
+                        <View style={[styles.favAyahQuoteBar, { backgroundColor: theme.brand.purple }]} />
+                        <View style={styles.favAyahQuoteBody}>
+                          <View style={styles.favAyahQuoteHeader}>
+                            <IconSymbol family="Ionicons" name="book-outline" size={9} color={theme.brand.purple} />
+                            <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteLabel, { color: theme.brand.purple }]}>
+                              {ayah.suraName
+                                ? `${ayah.suraName} · ${ayah.ayahIndex}. Ayet`
+                                : `${ayah.suraIndex}:${ayah.ayahIndex}`}
+                            </Text>
+                          </View>
+                          <Text allowFontScaling={false} numberOfLines={2} style={[styles.favAyahQuoteArabic, { color: theme.text.level1 }]}>
+                            {ayah.arabicText}
+                          </Text>
+                          {ayah.translation && (
+                            <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteMeal, { color: theme.text.level4 }]}>
+                              {ayah.translation}
+                            </Text>
+                          )}
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                {/* Hadis alıntıları */}
+                {ci.content?.hadithContexts && ci.content.hadithContexts.length > 0 && (
+                  <View style={styles.favAyahQuotesWrap}>
+                    {ci.content.hadithContexts.map((hadith: HadithInfo, idx: number) => (
+                      <View
+                        key={`hadith-${hadith.source}-${idx}`}
+                        style={[styles.favAyahQuote, {
+                          backgroundColor: "#f59e0b0d",
+                          borderColor: "#f59e0b30",
+                        }]}
+                      >
+                        <View style={[styles.favAyahQuoteBar, { backgroundColor: "#f59e0b" }]} />
+                        <View style={styles.favAyahQuoteBody}>
+                          <View style={styles.favAyahQuoteHeader}>
+                            <IconSymbol family="Ionicons" name="chatbubble-ellipses-outline" size={9} color="#f59e0b" />
+                            <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteLabel, { color: "#f59e0b" }]}>
+                              {hadith.category} · {hadith.source}
+                            </Text>
+                          </View>
+                          <Text allowFontScaling={false} numberOfLines={2} style={[styles.favAyahQuoteArabic, { fontSize: 12, lineHeight: 18, color: theme.text.level1, textAlign: "left" }]}>
+                            "{hadith.text}"
+                          </Text>
+                          <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteMeal, { color: theme.text.level4, textAlign: "left" }]}>
+                            — {hadith.rumor}
+                          </Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => toggleChat(chatId)}
@@ -355,46 +443,67 @@ const Favorites = () => {
                     style={[
                       styles.questionBox,
                       {
-                        backgroundColor: theme.ui.level3,
-                        borderLeftColor: theme.warning,
+                        backgroundColor: isOpen
+                          ? `${theme.accent}10`
+                          : theme.ui.level3,
+                        borderColor: isOpen ? `${theme.accent}44` : theme.ui.level4,
                       },
                     ]}
                   >
+                    <View style={styles.questionHeaderRow}>
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.questionLabel,
+                          { color: theme.accent },
+                        ]}
+                      >
+                        Soru
+                      </Text>
+                      <IconSymbol
+                        family="Ionicons"
+                        name={isOpen ? "chevron-up" : "chevron-down"}
+                        size={14}
+                        color={isOpen ? theme.accent : theme.text.level5}
+                      />
+                    </View>
                     <Text
                       allowFontScaling={false}
-                      style={[
-                        styles.questionLabel,
-                        { color: theme.warning },
-                      ]}
-                    >
-                      Soru
-                    </Text>
-                    <Text
-                      allowFontScaling={false}
+                      numberOfLines={isOpen ? undefined : 2}
                       style={[
                         styles.questionText,
-                        { color: theme.text.level3 },
+                        { color: theme.text.level2 },
                       ]}
                     >
-                      {ci.content?.question}
+                      {question}
                     </Text>
                   </View>
                 </TouchableOpacity>
 
-                {/* Cevabı göster / gizle butonu */}
                 <TouchableOpacity
                   onPress={() => toggleChat(chatId)}
                   activeOpacity={0.7}
                   style={[
                     styles.chatToggleRow,
-                    { borderTopColor: theme.ui.level3 },
+                    {
+                      backgroundColor: isOpen
+                        ? `${theme.accent}18`
+                        : theme.ui.level3,
+                      borderColor: isOpen ? `${theme.accent}44` : theme.ui.level4,
+                    },
                   ]}
                 >
+                  <IconSymbol
+                    family="MaterialCommunityIcons"
+                    name={isOpen ? "message-text" : "message-text-outline"}
+                    size={15}
+                    color={isOpen ? theme.accent : theme.text.level4}
+                  />
                   <Text
                     allowFontScaling={false}
                     style={[
                       styles.chatToggleText,
-                      { color: isOpen ? theme.success : theme.text.level5 },
+                      { color: isOpen ? theme.accent : theme.text.level4 },
                     ]}
                   >
                     {isOpen ? "Cevabı Gizle" : "Cevabı Göster"}
@@ -403,49 +512,55 @@ const Favorites = () => {
                     family="Ionicons"
                     name={isOpen ? "chevron-up" : "chevron-down"}
                     size={14}
-                    color={isOpen ? theme.success : theme.text.level5}
+                    color={isOpen ? theme.accent : theme.text.level4}
                   />
                 </TouchableOpacity>
 
-                {/* Cevap (sadece açıkken) */}
                 {isOpen && (
                   <View
                     style={[
                       styles.chatAnswerWrap,
-                      { borderTopColor: theme.ui.level3 },
+                      {
+                        backgroundColor: theme.ui.level1,
+                        borderColor: theme.ui.level3,
+                      },
                     ]}
                   >
-                    <Markdown
-                      style={{
-                        body: {
-                          color: theme.text.level2,
-                          fontSize: 14,
-                          lineHeight: 22,
-                        },
-                        heading1: {
-                          color: theme.accent,
-                          marginTop: 8,
-                          marginBottom: 4,
-                          fontSize: 16,
-                        },
-                        heading2: {
-                          color: theme.accent,
-                          marginTop: 8,
-                          marginBottom: 4,
-                          fontSize: 15,
-                        },
-                        strong: { color: theme.accent, fontWeight: "bold" },
-                        code_inline: {
-                          backgroundColor: theme.ui.level3,
-                          color: theme.accent,
-                          padding: 3,
-                          borderRadius: 4,
-                        },
-                        paragraph: { marginBottom: 8 },
-                      }}
-                    >
-                      {ci.content?.text}
-                    </Markdown>
+                    {ci.content?.aiResponse ? (
+                      <AIResponseRenderer data={ci.content.aiResponse} />
+                    ) : (
+                      <Markdown
+                        style={{
+                          body: {
+                            color: theme.text.level2,
+                            fontSize: 14,
+                            lineHeight: 22,
+                          },
+                          heading1: {
+                            color: theme.accent,
+                            marginTop: 8,
+                            marginBottom: 4,
+                            fontSize: 16,
+                          },
+                          heading2: {
+                            color: theme.accent,
+                            marginTop: 8,
+                            marginBottom: 4,
+                            fontSize: 15,
+                          },
+                          strong: { color: theme.accent, fontWeight: "bold" },
+                          code_inline: {
+                            backgroundColor: theme.ui.level3,
+                            color: theme.accent,
+                            padding: 3,
+                            borderRadius: 4,
+                          },
+                          paragraph: { marginBottom: 8 },
+                        }}
+                      >
+                        {ci.content?.text}
+                      </Markdown>
+                    )}
                   </View>
                 )}
               </View>
@@ -627,17 +742,38 @@ const Favorites = () => {
                           {c?.suraIndex}. Sure · {c?.ayahIndex}. Ayet
                         </Text>
                       </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => removeAyah(item.suraIndex, c)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      >
-                        <IconSymbol
-                          family="Ionicons"
-                          name="heart"
-                          size={16}
-                          color={theme.error}
-                        />
-                      </TouchableOpacity>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            setAiAyah({
+                              arabicText: c?.arabicText,
+                              translation: c?.translation,
+                              suraIndex: String(c?.suraIndex),
+                              ayahIndex: String(c?.ayahIndex),
+                              suraName: suraList[Number(c?.suraIndex) - 1]?.turkishName,
+                            })
+                          }
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          <IconSymbol
+                            family="Ionicons"
+                            name="sparkles"
+                            size={16}
+                            color={theme.brand.purple}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => removeAyah(item.suraIndex, c)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          <IconSymbol
+                            family="Ionicons"
+                            name="heart"
+                            size={16}
+                            color={theme.error}
+                          />
+                        </TouchableOpacity>
+                      </View>
                     </View>
 
                     {/* Arapça */}
@@ -681,6 +817,11 @@ const Favorites = () => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.25} />
+      <AssistantSheet
+        visible={!!aiAyah}
+        onClose={() => setAiAyah(null)}
+        ayahContext={aiAyah}
+      />
       <FlatList
         data={displayData as any[]}
         keyExtractor={(item) => (item as any).id.toString()}
@@ -805,44 +946,92 @@ const styles = StyleSheet.create({
   },
   translationText: { fontSize: 13, lineHeight: 20 },
 
-  // Chatbot kartı
-  chatCard: {
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
+  // Yapay zeka kartı
+  aiListWrap: {
+    gap: 12,
+    paddingHorizontal: 16,
   },
-  chatCardHeaderRow: {
+  chatCard: {
+    padding: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 3,
+  },
+  aiCardTop: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 12,
+    gap: 10,
+  },
+  aiCardTitleWrap: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  aiIconBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  aiCardTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  aiCardSub: {
+    fontSize: 11,
+    fontWeight: "600",
+    marginTop: 1,
+  },
+  aiDeleteButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
   },
   questionBox: {
-    borderRadius: 10,
-    borderLeftWidth: 2,
-    padding: 10,
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+  },
+  questionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 6,
   },
   questionLabel: {
     fontSize: 10,
-    fontWeight: "700",
+    fontWeight: "900",
     letterSpacing: 0.8,
-    marginBottom: 4,
+    textTransform: "uppercase",
   },
-  questionText: { fontSize: 13, lineHeight: 19 },
+  questionText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
   chatToggleRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
-    paddingVertical: 9,
-    marginTop: 10,
-    borderTopWidth: 1,
+    gap: 7,
+    paddingVertical: 10,
+    marginTop: 12,
+    borderWidth: 1,
+    borderRadius: 14,
   },
-  chatToggleText: { fontSize: 12, fontWeight: "600" },
+  chatToggleText: { fontSize: 12, fontWeight: "800" },
   chatAnswerWrap: {
-    borderTopWidth: 1,
-    paddingTop: 12,
-    marginTop: 4,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 12,
+    marginTop: 12,
+    overflow: "hidden",
   },
 
   // Ortak
@@ -889,4 +1078,49 @@ const styles = StyleSheet.create({
   // Boş durum
   emptyBox: { alignItems: "center", marginTop: 60, gap: 12 },
   emptyText: { fontSize: 14, textAlign: "center" },
+
+  // Chatbot kartında ayet alıntıları
+  favAyahQuotesWrap: {
+    gap: 6,
+    marginBottom: 10,
+  },
+  favAyahQuote: {
+    flexDirection: "row",
+    borderRadius: 10,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  favAyahQuoteBar: {
+    width: 3,
+  },
+  favAyahQuoteBody: {
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 2,
+  },
+  favAyahQuoteHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginBottom: 3,
+  },
+  favAyahQuoteLabel: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+    flex: 1,
+  },
+  favAyahQuoteArabic: {
+    fontSize: 14,
+    fontWeight: "700",
+    textAlign: "right",
+    lineHeight: 22,
+  },
+  favAyahQuoteMeal: {
+    fontSize: 10,
+    lineHeight: 14,
+    marginTop: 1,
+  },
 });

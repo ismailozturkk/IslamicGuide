@@ -1,6 +1,6 @@
 import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
-import QuranJSON from "@/json/Quran.json";
+import QuranJSON from "@/json/quran/core/Quran.json";
 import { router } from "expo-router";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {

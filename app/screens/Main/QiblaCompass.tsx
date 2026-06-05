@@ -7,15 +7,15 @@ import {
   MaterialIcons,
 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Location from "expo-location";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Magnetometer } from "expo-sensors";
-import React, { memo, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Animated,
   Dimensions,
+  Easing,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -26,13 +26,25 @@ import { useWorship } from "../../../context/WorshipContext";
 
 const { width } = Dimensions.get("window");
 const COMPASS_SIZE = width * 0.8;
+const SENSOR_UPDATE_INTERVAL_MS = 160;
+const DISPLAY_UPDATE_INTERVAL_MS = 500;
+const HEADING_DEADZONE_DEG = 1.0;
+
+const normalizeDegrees = (value: number) => ((value % 360) + 360) % 360;
+
+const shortestDegreeDiff = (from: number, to: number) => {
+  let diff = to - from;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  return diff;
+};
 
 const CompassTicks = memo(({ tickColor }: { tickColor: string }) => {
   return (
     <>
-      {Array.from({ length: 120 }).map((_, i) => {
-        const angle = (360 / 120) * i;
-        const isMajor = i % 10 === 0;
+      {Array.from({ length: 72 }).map((_, i) => {
+        const angle = (360 / 72) * i;
+        const isMajor = i % 6 === 0;
         return (
           <View
             key={i}
@@ -52,126 +64,171 @@ const CompassTicks = memo(({ tickColor }: { tickColor: string }) => {
     </>
   );
 });
+CompassTicks.displayName = "CompassTicks";
 
 const QiblaCompass = () => {
   const theme = useTheme();
   const { worshipState, refreshLocation } = useWorship();
   const { settingsState } = useSettings();
 
-  const [subscription, setSubscription] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAligned, setIsAligned] = useState(false);
   const [normalizedHeading, setNormalizedHeading] = useState(0);
 
   const compassAnim = useRef(new Animated.Value(0)).current;
+  const subscriptionRef = useRef<ReturnType<typeof Magnetometer.addListener> | null>(
+    null,
+  );
   const smoothedAngle = useRef(0);
+  const hasHeadingRef = useRef(false);
   const isAlignedRef = useRef(false);
-  const headingRef = useRef(0);
   const lastTargetValue = useRef(0);
-  const animationRef = useRef<any>(null); // ✅ Animasyon ref
-  const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0); // ✅ Closure sorununu önle
-  const lastHeadingUpdateRef = useRef(0); // ✅ Throttle için
+  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
+  const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0);
+  const lastHeadingUpdateRef = useRef(0);
+  const isScreenActiveRef = useRef(false);
 
-  // qiblaAngle değiştiğinde ref'i güncelle
   useEffect(() => {
     qiblaAngleRef.current = worshipState.qiblaAngle || 0;
   }, [worshipState.qiblaAngle]);
 
-  useEffect(() => {
-    _initCompass();
-    return () => _unsubscribe();
+  const unsubscribe = useCallback(() => {
+    subscriptionRef.current?.remove();
+    subscriptionRef.current = null;
+    animationRef.current?.stop();
+    animationRef.current = null;
   }, []);
 
-  const _initCompass = async () => {
-    try {
-      if (worshipState.qiblaAngle) {
-        setLoading(false);
-        _subscribe();
-      } else {
-        const result = await refreshLocation(settingsState.calculationMethod);
-        if (result.success) {
-          _subscribe();
-        } else {
-          setError(result.error || "Konum alınamadı.");
-        }
-        setLoading(false);
+  const handleMagnetometerData = useCallback(
+    (data: { x: number; y: number }) => {
+      let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
+      angle = normalizeDegrees(360 - angle);
+
+      if (!hasHeadingRef.current) {
+        hasHeadingRef.current = true;
+        smoothedAngle.current = angle;
+        lastTargetValue.current = -angle;
+        compassAnim.setValue(lastTargetValue.current);
+        setNormalizedHeading(angle);
+        return;
       }
-    } catch (err) {
+
+      const diff = shortestDegreeDiff(smoothedAngle.current, angle);
+      const absDiff = Math.abs(diff);
+
+      if (absDiff < HEADING_DEADZONE_DEG) return;
+
+      const alpha = absDiff < 4 ? 0.08 : absDiff < 18 ? 0.16 : 0.28;
+      smoothedAngle.current = normalizeDegrees(
+        smoothedAngle.current + alpha * diff,
+      );
+
+      const alignmentDiff = Math.abs(
+        shortestDegreeDiff(smoothedAngle.current, qiblaAngleRef.current),
+      );
+      const isAlignedNow = alignmentDiff < 5;
+
+      if (isAlignedNow !== isAlignedRef.current) {
+        isAlignedRef.current = isAlignedNow;
+        setIsAligned(isAlignedNow);
+      }
+
+      const now = Date.now();
+      if (now - lastHeadingUpdateRef.current > DISPLAY_UPDATE_INTERVAL_MS) {
+        lastHeadingUpdateRef.current = now;
+        setNormalizedHeading(smoothedAngle.current);
+      }
+
+      const targetRotation = -smoothedAngle.current;
+      const rotationDiff = shortestDegreeDiff(
+        lastTargetValue.current % 360,
+        targetRotation,
+      );
+
+      if (Math.abs(rotationDiff) < HEADING_DEADZONE_DEG) return;
+
+      lastTargetValue.current += rotationDiff;
+      animationRef.current?.stop();
+      animationRef.current = Animated.timing(compassAnim, {
+        toValue: lastTargetValue.current,
+        duration: SENSOR_UPDATE_INTERVAL_MS + 80,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      });
+      animationRef.current.start(({ finished }) => {
+        if (finished) animationRef.current = null;
+      });
+    },
+    [compassAnim],
+  );
+
+  const subscribe = useCallback(() => {
+    unsubscribe();
+    Magnetometer.setUpdateInterval(SENSOR_UPDATE_INTERVAL_MS);
+    subscriptionRef.current = Magnetometer.addListener(handleMagnetometerData);
+  }, [handleMagnetometerData, unsubscribe]);
+
+  const initCompass = useCallback(async () => {
+    setError(null);
+
+    try {
+      if (worshipState.qiblaAngle !== undefined) {
+        setLoading(false);
+        subscribe();
+        return;
+      }
+
+      const result = await refreshLocation(settingsState.calculationMethod);
+      if (!isScreenActiveRef.current) return;
+
+      if (result.success) {
+        subscribe();
+      } else {
+        setError(result.error || "Konum alınamadı.");
+      }
+    } catch {
       setError("Bir hata oluştu.");
-      setLoading(false);
+    } finally {
+      if (isScreenActiveRef.current) setLoading(false);
     }
-  };
+  }, [
+    refreshLocation,
+    settingsState.calculationMethod,
+    subscribe,
+    worshipState.qiblaAngle,
+  ]);
 
-  const _subscribe = () => {
-    Magnetometer.setUpdateInterval(100); // ✅ 100ms yeterli
-    setSubscription(Magnetometer.addListener(_handleMagnetometerData));
-  };
-
-  const _unsubscribe = () => {
-    subscription && subscription.remove();
-    setSubscription(null);
-    if (animationRef.current) animationRef.current.stop();
-  };
-
-  // ✅ Magnetometer ile doğru açı hesabı
-  const _handleMagnetometerData = (data: any) => {
-    // Manyetometre verisinden kuzey açısı
-    let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
-    angle = (360 - angle) % 360; // Kuzey = 0°, saat yönü pozitif
-
-    // Low-pass filter (titreme engelleme)
-    const alpha = 0.15;
-    let diff = angle - smoothedAngle.current;
-    if (diff > 180) diff -= 360;
-    if (diff < -180) diff += 360;
-    smoothedAngle.current = smoothedAngle.current + alpha * diff;
-    if (smoothedAngle.current >= 360) smoothedAngle.current -= 360;
-    if (smoothedAngle.current < 0) smoothedAngle.current += 360;
-
-    // Hizalama kontrolü — ref ile closure sorunu yok
-    const qibla = qiblaAngleRef.current;
-    let alignmentDiff = Math.abs(smoothedAngle.current - qibla);
-    if (alignmentDiff > 180) alignmentDiff = 360 - alignmentDiff;
-    const isAlignedNow = alignmentDiff < 5;
-
-    if (isAlignedNow !== isAlignedRef.current) {
-      isAlignedRef.current = isAlignedNow;
-      setIsAligned(isAlignedNow);
-    }
-
-    // Heading display'i 200ms throttle ile güncelle
-    const now = Date.now();
-    if (now - lastHeadingUpdateRef.current > 200) {
-      lastHeadingUpdateRef.current = now;
-      setNormalizedHeading(smoothedAngle.current);
-    }
-
-    // En kısa yol animasyonu (sıçrama yok)
-    let targetRotation = -smoothedAngle.current;
-    let rotationDiff = targetRotation - (lastTargetValue.current % 360);
-    if (rotationDiff > 180) rotationDiff -= 360;
-    if (rotationDiff < -180) rotationDiff += 360;
-    lastTargetValue.current += rotationDiff;
-
-    // ✅ Önceki animasyonu durdur — kasma/çakışma yok
-    if (animationRef.current) animationRef.current.stop();
-    animationRef.current = Animated.timing(compassAnim, {
-      toValue: lastTargetValue.current,
-      duration: 150,
-      useNativeDriver: true,
-    });
-    animationRef.current.start();
-  };
+  useFocusEffect(
+    useCallback(() => {
+      isScreenActiveRef.current = true;
+      initCompass();
+      return () => {
+        isScreenActiveRef.current = false;
+        unsubscribe();
+      };
+    }, [initCompass, unsubscribe]),
+  );
 
   const handleRecalibrate = async () => {
-    _unsubscribe();
+    unsubscribe();
     smoothedAngle.current = 0;
+    hasHeadingRef.current = false;
     lastTargetValue.current = 0;
+    animationRef.current?.stop();
+    animationRef.current = null;
     compassAnim.setValue(0);
+    setError(null);
     setLoading(true);
-    await refreshLocation(settingsState.calculationMethod);
-    await _initCompass();
+    const result = await refreshLocation(settingsState.calculationMethod);
+    if (!isScreenActiveRef.current) return;
+
+    if (!result.success) {
+      setError(result.error || "Konum alınamadı.");
+    } else {
+      subscribe();
+    }
+    setLoading(false);
     Alert.alert(
       "Pusula Sıfırlandı",
       "En doğru sonuç için telefonunuzu havada '8' çizecek şekilde hareket ettirin.",

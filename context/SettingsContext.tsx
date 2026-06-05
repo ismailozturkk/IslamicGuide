@@ -1,8 +1,28 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { ThemeType } from "@/theme/Theme";
+import {
+  DEFAULT_QURAN_AUDIO_RECITER,
+  QuranAudioReciter,
+} from "@/app/data/quran-audio";
 
 // ------------------ TİPLER ------------------
+export type HapticLevel = "microlight" | "ultralight" | "soft" | "light" | "medium" | "heavy";
+type QuranAudioFollowCount = 0 | 1 | 2;
+
+const normalizeBackgroundIconOpacity = (value: unknown) => {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 1;
+  return Math.min(1, Math.max(0.1, Math.round(numeric * 10) / 10));
+};
+
+const normalizeQuranAudioFollowCount = (
+  value: unknown,
+  fallback: QuranAudioFollowCount,
+): QuranAudioFollowCount => {
+  return value === 0 || value === 1 || value === 2 ? value : fallback;
+};
+
 interface SettingsState {
   calculationMethod: number;
   theme: ThemeType;
@@ -12,6 +32,26 @@ interface SettingsState {
   showKazaNamaz: boolean;
   kazaFarzAge: number;
   showRamadanPattern: boolean;
+  backgroundIconOpacity: number;
+  quranOfflineMode: boolean;
+  quranTranslation: string;
+  quranAudioReciter: QuranAudioReciter;
+  quranAudioContinuous: boolean;
+  quranAudioFocusAyah: boolean;
+  quranAudioFollowMode: boolean;
+  quranAudioFollowMeal: boolean;
+  quranAudioFollowBeforeCount: QuranAudioFollowCount;
+  quranAudioFollowAfterCount: QuranAudioFollowCount;
+  suraMealDisplay: "tap" | "auto";
+  juzMealDisplay: "tap" | "auto";
+  hapticEnabled: boolean;
+  hapticLevel: HapticLevel;
+  kerahatDuration: number;
+  kerahatWarningEnabled: boolean;
+  kerahatWarningBeforeMinutes: number;
+  tesbihSelectedId: number;
+  tesbihHaptic: boolean;
+  dhikrMode: "tap" | "tesbih";
 }
 
 interface SettingsContextType {
@@ -32,6 +72,26 @@ const DEFAULT_SETTINGS_STATE: SettingsState = {
   showKazaNamaz: false,
   kazaFarzAge: 15,
   showRamadanPattern: true,
+  backgroundIconOpacity: 1,
+  quranOfflineMode: false,
+  quranTranslation: "tr.diyanet",
+  quranAudioReciter: DEFAULT_QURAN_AUDIO_RECITER,
+  quranAudioContinuous: false,
+  quranAudioFocusAyah: true,
+  quranAudioFollowMode: false,
+  quranAudioFollowMeal: true,
+  quranAudioFollowBeforeCount: 1,
+  quranAudioFollowAfterCount: 2,
+  suraMealDisplay: "auto",
+  juzMealDisplay: "tap",
+  hapticEnabled: true,
+  hapticLevel: "soft",
+  kerahatDuration: 45,
+  kerahatWarningEnabled: true,
+  kerahatWarningBeforeMinutes: 30,
+  tesbihSelectedId: 0,
+  tesbihHaptic: true,
+  dhikrMode: "tap",
 };
 
 // ------------------ CONTEXT ------------------
@@ -68,6 +128,37 @@ export const SettingsProvider = ({
             showKazaNamaz: parsed.showKazaNamaz ?? false,
             kazaFarzAge: parsed.kazaFarzAge ?? 15,
             showRamadanPattern: parsed.showRamadanPattern ?? true,
+            backgroundIconOpacity: normalizeBackgroundIconOpacity(
+              parsed.backgroundIconOpacity,
+            ),
+            quranOfflineMode: parsed.quranOfflineMode ?? false,
+            quranTranslation: parsed.quranTranslation ?? "tr.diyanet",
+            quranAudioReciter:
+              (parsed.quranAudioReciter as QuranAudioReciter) ??
+              DEFAULT_QURAN_AUDIO_RECITER,
+            quranAudioContinuous: parsed.quranAudioContinuous ?? false,
+            quranAudioFocusAyah: parsed.quranAudioFocusAyah ?? true,
+            quranAudioFollowMode: parsed.quranAudioFollowMode ?? false,
+            quranAudioFollowMeal: parsed.quranAudioFollowMeal ?? true,
+            quranAudioFollowBeforeCount: normalizeQuranAudioFollowCount(
+              parsed.quranAudioFollowBeforeCount,
+              1,
+            ),
+            quranAudioFollowAfterCount: normalizeQuranAudioFollowCount(
+              parsed.quranAudioFollowAfterCount,
+              2,
+            ),
+            suraMealDisplay: (parsed.suraMealDisplay as "tap" | "auto") ?? "auto",
+            juzMealDisplay: (parsed.juzMealDisplay as "tap" | "auto") ?? "tap",
+            hapticEnabled: parsed.hapticEnabled ?? true,
+            hapticLevel: (parsed.hapticLevel as HapticLevel) ?? "soft",
+            kerahatDuration: parsed.kerahatDuration ?? 45,
+            kerahatWarningEnabled: parsed.kerahatWarningEnabled ?? true,
+            kerahatWarningBeforeMinutes:
+              parsed.kerahatWarningBeforeMinutes ?? 30,
+            tesbihSelectedId: parsed.tesbihSelectedId ?? 0,
+            tesbihHaptic: parsed.tesbihHaptic ?? true,
+            dhikrMode: (parsed.dhikrMode as "tap" | "tesbih") ?? "tap",
           });
         }
       } catch (e) {

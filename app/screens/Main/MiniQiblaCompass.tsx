@@ -1,9 +1,11 @@
 import { useTheme } from "@/hooks/useTheme";
 import { Feather, FontAwesome6, Octicons } from "@expo/vector-icons";
+import { useFocusEffect } from "expo-router";
 import { Magnetometer } from "expo-sensors";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
+  Easing,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,7 +17,21 @@ interface MiniCompassProps {
   size?: number;
   color?: string;
   compactMode?: boolean; // true: sadece pusula halkası, heading satırı gizli
+  live?: boolean;
 }
+
+const SENSOR_UPDATE_INTERVAL_MS = 220;
+const DISPLAY_UPDATE_INTERVAL_MS = 600;
+const HEADING_DEADZONE_DEG = 1.2;
+
+const normalizeDegrees = (value: number) => ((value % 360) + 360) % 360;
+
+const shortestDegreeDiff = (from: number, to: number) => {
+  let diff = to - from;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  return diff;
+};
 
 // ─── Kadran çizgileri ─────────────────────────────────────────────────────────
 
@@ -24,9 +40,9 @@ const MiniCompassTicks = memo(
     const tickColor = isAligned ? "#34D399" : "#475569";
     return (
       <>
-        {Array.from({ length: 60 }).map((_, i) => {
-          const angle = (360 / 60) * i;
-          const isMajor = i % 5 === 0;
+        {Array.from({ length: 36 }).map((_, i) => {
+          const angle = (360 / 36) * i;
+          const isMajor = i % 3 === 0;
           return (
             <View
               key={i}
@@ -47,6 +63,7 @@ const MiniCompassTicks = memo(
     );
   },
 );
+MiniCompassTicks.displayName = "MiniCompassTicks";
 
 // ─── Ana bileşen ──────────────────────────────────────────────────────────────
 
@@ -54,93 +71,130 @@ const MiniQiblaCompass = ({
   size = 90,
   color = "#10b981",
   compactMode = false,
+  live = true,
 }: MiniCompassProps) => {
   const { worshipState } = useWorship();
   const theme = useTheme();
 
-  const [subscription, setSubscription] = useState<any>(null);
   const [displayHeading, setDisplayHeading] = useState(0);
   const [isAligned, setIsAligned] = useState(false);
 
+  const subscriptionRef = useRef<ReturnType<typeof Magnetometer.addListener> | null>(
+    null,
+  );
   const isAlignedRef = useRef(false);
   const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0);
   const compassAnim = useRef(new Animated.Value(0)).current;
   const smoothedAngle = useRef(0);
+  const hasHeadingRef = useRef(false);
   const lastTargetValue = useRef(0);
-  const animationRef = useRef<any>(null);
+  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
   const lastHeadingUpdateRef = useRef(0);
 
   useEffect(() => {
     qiblaAngleRef.current = worshipState.qiblaAngle || 0;
   }, [worshipState.qiblaAngle]);
 
-  useEffect(() => {
-    _subscribe();
-    return () => _unsubscribe();
+  const unsubscribe = useCallback(() => {
+    subscriptionRef.current?.remove();
+    subscriptionRef.current = null;
+    animationRef.current?.stop();
+    animationRef.current = null;
   }, []);
 
-  const _subscribe = () => {
-    Magnetometer.setUpdateInterval(100);
-    setSubscription(Magnetometer.addListener(_handleMagnetometerData));
-  };
+  const handleMagnetometerData = useCallback(
+    (data: { x: number; y: number }) => {
+      let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
+      angle = normalizeDegrees(360 - angle);
 
-  const _unsubscribe = () => {
-    subscription && subscription.remove();
-    setSubscription(null);
-  };
+      if (!hasHeadingRef.current) {
+        hasHeadingRef.current = true;
+        smoothedAngle.current = angle;
+        lastTargetValue.current = -angle;
+        compassAnim.setValue(lastTargetValue.current);
+        setDisplayHeading(angle);
+        return;
+      }
 
-  const _handleMagnetometerData = (data: any) => {
-    let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
-    angle = (360 - angle) % 360;
+      const diff = shortestDegreeDiff(smoothedAngle.current, angle);
+      const absDiff = Math.abs(diff);
 
-    const alpha = 0.15;
-    let diff = angle - smoothedAngle.current;
-    if (diff > 180) diff -= 360;
-    if (diff < -180) diff += 360;
-    smoothedAngle.current = smoothedAngle.current + alpha * diff;
-    if (smoothedAngle.current >= 360) smoothedAngle.current -= 360;
-    if (smoothedAngle.current < 0) smoothedAngle.current += 360;
+      if (absDiff < HEADING_DEADZONE_DEG) return;
 
-    const qibla = qiblaAngleRef.current;
-    let alignmentDiff = Math.abs(smoothedAngle.current - qibla);
-    if (alignmentDiff > 180) alignmentDiff = 360 - alignmentDiff;
-    const isAlignedNow = alignmentDiff < 5;
+      const alpha = absDiff < 4 ? 0.08 : absDiff < 18 ? 0.15 : 0.26;
+      smoothedAngle.current = normalizeDegrees(
+        smoothedAngle.current + alpha * diff,
+      );
 
-    if (isAlignedNow !== isAlignedRef.current) {
-      isAlignedRef.current = isAlignedNow;
-      setIsAligned(isAlignedNow);
-    }
+      const alignmentDiff = Math.abs(
+        shortestDegreeDiff(smoothedAngle.current, qiblaAngleRef.current),
+      );
+      const isAlignedNow = alignmentDiff < 5;
 
-    const now = Date.now();
-    if (now - lastHeadingUpdateRef.current > 200) {
-      lastHeadingUpdateRef.current = now;
-      setDisplayHeading(smoothedAngle.current);
-    }
+      if (isAlignedNow !== isAlignedRef.current) {
+        isAlignedRef.current = isAlignedNow;
+        setIsAligned(isAlignedNow);
+      }
 
-    let targetRotation = -smoothedAngle.current;
-    let rotationDiff = targetRotation - (lastTargetValue.current % 360);
-    if (rotationDiff > 180) rotationDiff -= 360;
-    if (rotationDiff < -180) rotationDiff += 360;
-    lastTargetValue.current += rotationDiff;
+      const now = Date.now();
+      if (now - lastHeadingUpdateRef.current > DISPLAY_UPDATE_INTERVAL_MS) {
+        lastHeadingUpdateRef.current = now;
+        setDisplayHeading(smoothedAngle.current);
+      }
 
-    if (animationRef.current) animationRef.current.stop();
+      const targetRotation = -smoothedAngle.current;
+      const rotationDiff = shortestDegreeDiff(
+        lastTargetValue.current % 360,
+        targetRotation,
+      );
 
-    animationRef.current = Animated.timing(compassAnim, {
-      toValue: lastTargetValue.current,
-      duration: 150,
-      useNativeDriver: true,
-    });
-    animationRef.current.start();
-  };
+      if (Math.abs(rotationDiff) < HEADING_DEADZONE_DEG) return;
+
+      lastTargetValue.current += rotationDiff;
+      animationRef.current?.stop();
+      animationRef.current = Animated.timing(compassAnim, {
+        toValue: lastTargetValue.current,
+        duration: SENSOR_UPDATE_INTERVAL_MS + 120,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      });
+      animationRef.current.start(({ finished }) => {
+        if (finished) animationRef.current = null;
+      });
+    },
+    [compassAnim],
+  );
+
+  const subscribe = useCallback(() => {
+    unsubscribe();
+    Magnetometer.setUpdateInterval(SENSOR_UPDATE_INTERVAL_MS);
+    subscriptionRef.current = Magnetometer.addListener(handleMagnetometerData);
+  }, [handleMagnetometerData, unsubscribe]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!live) {
+        unsubscribe();
+        return unsubscribe;
+      }
+
+      subscribe();
+      return unsubscribe;
+    }, [live, subscribe, unsubscribe]),
+  );
 
   const handleRecalibrate = useCallback(() => {
-    if (animationRef.current) animationRef.current.stop();
-    _unsubscribe();
+    if (!live) return;
+
+    unsubscribe();
     smoothedAngle.current = 0;
+    hasHeadingRef.current = false;
     lastTargetValue.current = 0;
+    animationRef.current?.stop();
+    animationRef.current = null;
     compassAnim.setValue(0);
-    _subscribe();
-  }, []);
+    subscribe();
+  }, [compassAnim, live, subscribe, unsubscribe]);
 
   const qiblaAngle = worshipState.qiblaAngle || 0;
   const hasData = worshipState.qiblaAngle !== undefined;
@@ -268,7 +322,7 @@ const MiniQiblaCompass = ({
       </View>
 
       {/* ── Bilgi satırı — compact modda gizli ── */}
-      {!compactMode && (
+      {!compactMode && live && (
         <View style={styles.infoRow}>
           {/* Mevcut derece */}
           <View style={styles.infoChip}>
@@ -334,6 +388,35 @@ const MiniQiblaCompass = ({
           >
             <Feather name="refresh-cw" size={14} color={slate} />
           </TouchableOpacity>
+        </View>
+      )}
+
+      {!compactMode && !live && (
+        <View style={styles.infoRow}>
+          <View style={styles.infoChip}>
+            <Text allowFontScaling={false} style={styles.infoLabel}>
+              Kıble
+            </Text>
+            <Text
+              allowFontScaling={false}
+              style={[styles.infoValue, { color: gold }]}
+            >
+              {worshipState.qiblaAngle?.toFixed(0) ?? "--"}°
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.alignBadge,
+              {
+                backgroundColor: slate + "22",
+                borderColor: slate + "33",
+              },
+            ]}
+          >
+            <Text allowFontScaling={false} style={[styles.alignText, { color: slate }]}>
+              Tam pusula için dokun
+            </Text>
+          </View>
         </View>
       )}
 

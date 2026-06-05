@@ -69,7 +69,9 @@ const InputRow = ({
   return (
     <View style={styles.inputContainer}>
       <View style={styles.inputLabelRow}>
-        <FontAwesome5 name={icon} size={14} color={theme.text.level3} />
+        <View style={styles.inputIconBadge}>
+          <FontAwesome5 name={icon} size={12} color={theme.accent} />
+        </View>
         <Text allowFontScaling={false} style={styles.inputLabel}>{label}</Text>
       </View>
       <View style={styles.inputWrapper}>
@@ -92,31 +94,49 @@ const InputRow = ({
 const AssetInputRow = ({ asset, updateAsset, removeAsset }: any) => {
   const theme = useTheme();
   const styles = getStyles(theme);
+  const amount = parseFloat(asset.amount) || 0;
+  const totalTRY = amount * asset.priceTRY;
+
   return (
     <View style={styles.assetContainer}>
       <View style={styles.assetHeader}>
-        <Text allowFontScaling={false} style={styles.assetName}>{asset.name}</Text>
-        <TouchableOpacity onPress={removeAsset}>
+        <View style={styles.assetTitleWrap}>
+          <View style={styles.assetIconBadge}>
+            <FontAwesome5 name={asset.key === "xau" || asset.key === "xau-gram" ? "coins" : "wallet"} size={13} color={theme.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text allowFontScaling={false} style={styles.assetName}>{asset.name}</Text>
+            {asset.priceTRY > 0 && !asset.isManual && (
+              <Text allowFontScaling={false} style={styles.assetPriceInfo}>
+                1 {asset.unit} ≈ {asset.priceTRY.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺
+              </Text>
+            )}
+          </View>
+        </View>
+        <TouchableOpacity onPress={removeAsset} style={styles.assetDeleteBtn}>
           <Ionicons name="trash-outline" size={18} color={theme.error} />
         </TouchableOpacity>
       </View>
-      <View style={styles.inputWrapper}>
-        <TextInput
-          allowFontScaling={false}
-          style={styles.input}
-          placeholder="Miktar girin..."
-          placeholderTextColor={theme.text.level4}
-          keyboardType="numeric"
-          value={asset.amount}
-          onChangeText={(text: string) => updateAsset(asset.id, text)}
-        />
-        <Text allowFontScaling={false} style={styles.unitText}>{asset.unit}</Text>
+      <View style={styles.assetBodyRow}>
+        <View style={[styles.inputWrapper, { flex: 1 }]}>
+          <TextInput
+            allowFontScaling={false}
+            style={styles.input}
+            placeholder="Miktar girin..."
+            placeholderTextColor={theme.text.level4}
+            keyboardType="numeric"
+            value={asset.amount}
+            onChangeText={(text: string) => updateAsset(asset.id, text)}
+          />
+          <Text allowFontScaling={false} style={styles.unitText}>{asset.unit}</Text>
+        </View>
+        <View style={styles.assetTotalBox}>
+          <Text allowFontScaling={false} style={styles.assetTotalLabel}>Değer</Text>
+          <Text allowFontScaling={false} style={styles.assetTotalValue} numberOfLines={1}>
+            {totalTRY.toLocaleString("tr-TR", { maximumFractionDigits: 0 })} ₺
+          </Text>
+        </View>
       </View>
-      {asset.priceTRY > 0 && !asset.isManual && (
-        <Text allowFontScaling={false} style={styles.assetPriceInfo}>
-          1 {asset.unit} ≈ {asset.priceTRY.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺
-        </Text>
-      )}
     </View>
   );
 };
@@ -142,7 +162,9 @@ const ZakatFitreScreen = () => {
 
   // Varlıklar ve borç
   const [assets, setAssets] = useState<any[]>([]);
-  const [debts, setDebts] = useState("");
+  const [debtTRY, setDebtTRY] = useState("");
+  const [debtUSD, setDebtUSD] = useState("");
+  const [debtGold, setDebtGold] = useState("");
 
   // Zekat sonucu
   const [zakatResult, setZakatResult] = useState<any>(null);
@@ -242,6 +264,18 @@ const ZakatFitreScreen = () => {
   const fmt = (v: number) =>
     v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+  const totalAssetsTRY = assets.reduce(
+    (sum, asset) => sum + (parseFloat(asset.amount) || 0) * asset.priceTRY,
+    0,
+  );
+  const usdDebtTRY = (parseFloat(debtUSD) || 0) * (rates.usd ? 1 / rates.usd : 0);
+  const goldDebtTRY = (parseFloat(debtGold) || 0) * effectiveGoldPrice;
+  const debtsTRY = (parseFloat(debtTRY) || 0) + usdDebtTRY + goldDebtTRY;
+  const netPreviewTRY = totalAssetsTRY - debtsTRY;
+  const nisapProgress = nisapTRY > 0
+    ? Math.min(Math.max(netPreviewTRY / nisapTRY, 0), 1)
+    : 0;
+
   // ─── Modal seçenekleri ────────────────────────────────
   const availableOptions = useMemo(() => {
     if (!Object.keys(rates).length) return [];
@@ -278,7 +312,6 @@ const ZakatFitreScreen = () => {
     }
     let totalTRY = 0;
     assets.forEach(a => { totalTRY += (parseFloat(a.amount) || 0) * a.priceTRY; });
-    const debtsTRY = parseFloat(debts) || 0;
     const netTRY = totalTRY - debtsTRY;
     const eligible = netTRY >= nisapTRY;
     setZakatResult({
@@ -339,14 +372,70 @@ const ZakatFitreScreen = () => {
   // ─── Loading ──────────────────────────────────────────
   if (loading) {
     return (
-      <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
-        <ActivityIndicator size="large" color={theme.accent} />
-        <Text allowFontScaling={false} style={{ color: theme.text.level3, marginTop: 10 }}>
-          Veriler Çekiliyor...
-        </Text>
+      <View style={styles.loadingScreen}>
+        <View style={styles.loadingCard}>
+          <ActivityIndicator size="large" color={theme.accent} />
+          <Text allowFontScaling={false} style={styles.loadingTitle}>
+            Piyasa verileri hazırlanıyor
+          </Text>
+          <Text allowFontScaling={false} style={styles.loadingSubtitle}>
+            Altın ve döviz kurları güncelleniyor.
+          </Text>
+        </View>
       </View>
     );
   }
+
+  const Metric = ({
+    label,
+    value,
+    tone = "default",
+  }: {
+    label: string;
+    value: string;
+    tone?: "default" | "success" | "danger";
+  }) => (
+    <View style={styles.metricBox}>
+      <Text allowFontScaling={false} style={styles.metricLabel}>{label}</Text>
+      <Text
+        allowFontScaling={false}
+        style={[
+          styles.metricValue,
+          tone === "success" && { color: theme.success },
+          tone === "danger" && { color: theme.error },
+        ]}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
+    </View>
+  );
+
+  const SectionTitle = ({
+    icon,
+    title,
+    subtitle,
+  }: {
+    icon: string;
+    title: string;
+    subtitle?: string;
+  }) => (
+    <View style={styles.sectionTitleRow}>
+      <View style={styles.sectionIconBadge}>
+        <IconSymbol family="Ionicons" name={icon} size={16} color={theme.accent} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text allowFontScaling={false} style={styles.cardSectionTitle}>
+          {title}
+        </Text>
+        {!!subtitle && (
+          <Text allowFontScaling={false} style={styles.sectionSubtitle}>
+            {subtitle}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
 
   // ─── Render ───────────────────────────────────────────
   return (
@@ -358,16 +447,21 @@ const ZakatFitreScreen = () => {
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={router.back}>
+        <TouchableOpacity onPress={router.back} style={styles.headerAction}>
           <IconSymbol
             family="MaterialCommunityIcons"
             name="keyboard-backspace"
-            size={32}
+            size={24}
             color={theme.text.level1}
           />
         </TouchableOpacity>
-        <Text allowFontScaling={false} style={styles.headerTitle}>Hesaplamalar</Text>
-        <IconSymbol family="Entypo" name="calculator" size={24} color={theme.text.level1} />
+        <View style={styles.headerTextWrap}>
+          <Text allowFontScaling={false} style={styles.headerEyebrow}>Hesaplama</Text>
+          <Text allowFontScaling={false} style={styles.headerTitle}>Zekat & Fitre</Text>
+        </View>
+        <View style={styles.headerIcon}>
+          <IconSymbol family="Entypo" name="calculator" size={20} color={theme.accent} />
+        </View>
       </View>
 
       {/* Tab menüsü */}
@@ -393,7 +487,7 @@ const ZakatFitreScreen = () => {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -445,24 +539,28 @@ const ZakatFitreScreen = () => {
             {/* Nisap bilgi kartı */}
             {!isOfflineMode ? (
               <View style={styles.infoCard}>
-                <Ionicons name="information-circle" size={20} color={theme.accent} />
+                <View style={styles.infoIconBadge}>
+                  <Ionicons name="information-circle" size={18} color={theme.accent} />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text allowFontScaling={false} style={styles.infoText}>
-                    Nisap Sınırı (80.18 gr Altın) — 1 gr ≈ {fmt(goldPriceTRY)} ₺
+                    Nisap Sınırı (80.18 gr Altın)
                   </Text>
-                  <Text
-                    allowFontScaling={false}
-                    style={{ color: theme.text.level1, fontWeight: "bold", fontSize: 16 }}
-                  >
+                  <Text allowFontScaling={false} style={styles.infoValue}>
                     {displayInfo.symbol} {fmt(toDisplay(nisapTRY))} {displayInfo.label}
+                  </Text>
+                  <Text allowFontScaling={false} style={styles.infoMuted}>
+                    1 gr altın ≈ {fmt(goldPriceTRY)} ₺
                   </Text>
                 </View>
               </View>
             ) : (
               <View style={styles.card}>
-                <Text allowFontScaling={false} style={styles.cardSectionTitle}>
-                  Altın Fiyatı (Manuel)
-                </Text>
+                <SectionTitle
+                  icon="create-outline"
+                  title="Altın Fiyatı"
+                  subtitle="İnternet yoksa gram altın fiyatını manuel girin."
+                />
                 <InputRow
                   label="Gram Has Altın Fiyatı"
                   placeholder="Örn: 4500"
@@ -481,6 +579,32 @@ const ZakatFitreScreen = () => {
                 )}
               </View>
             )}
+
+            <View style={styles.summaryCard}>
+              <View style={styles.summaryHeader}>
+                <View>
+                  <Text allowFontScaling={false} style={styles.summaryTitle}>
+                    Canlı Önizleme
+                  </Text>
+                  <Text allowFontScaling={false} style={styles.summarySubtitle}>
+                    Girdiğiniz değerlere göre net varlık.
+                  </Text>
+                </View>
+                <View style={styles.summaryPill}>
+                  <Text allowFontScaling={false} style={styles.summaryPillText}>
+                    {Math.round(nisapProgress * 100)}%
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.metricGrid}>
+                <Metric label="Varlık" value={`${displayInfo.symbol} ${fmt(toDisplay(totalAssetsTRY))}`} />
+                <Metric label="Borç" value={`${displayInfo.symbol} ${fmt(toDisplay(debtsTRY))}`} tone="danger" />
+                <Metric label="Net" value={`${displayInfo.symbol} ${fmt(toDisplay(netPreviewTRY))}`} tone="success" />
+              </View>
+              <View style={styles.progressTrack}>
+                <View style={[styles.progressFill, { width: `${nisapProgress * 100}%` }]} />
+              </View>
+            </View>
 
             {/* Sonuç: hata */}
             {zakatResult?.error && (
@@ -531,9 +655,11 @@ const ZakatFitreScreen = () => {
             {/* Varlıklar kartı */}
             <View style={styles.card}>
               <View style={styles.cardHeaderRow}>
-                <Text allowFontScaling={false} style={styles.cardSectionTitle}>
-                  Mal Varlıklarınız
-                </Text>
+                <SectionTitle
+                  icon="wallet-outline"
+                  title="Mal Varlıklarınız"
+                  subtitle="Nakit, döviz, altın ve özel varlıklar."
+                />
                 <TouchableOpacity
                   style={styles.addBtn}
                   onPress={() => setModalVisible(true)}
@@ -561,20 +687,52 @@ const ZakatFitreScreen = () => {
                 ))
               )}
 
-              <Text
-                allowFontScaling={false}
-                style={[styles.cardSectionTitle, { marginTop: 10, color: theme.error }]}
-              >
-                Giderleriniz
-              </Text>
-              <InputRow
-                label="Borçlar"
-                placeholder="0"
-                value={debts}
-                onChangeText={setDebts}
-                icon="hand-holding-usd"
-                unit="₺"
-              />
+              <View style={styles.debtSection}>
+                <SectionTitle
+                  icon="remove-circle-outline"
+                  title="Borçlarınız"
+                  subtitle="TL, dolar ve altın borçları net varlıktan düşülür."
+                />
+                <View style={styles.debtSummary}>
+                  <Text allowFontScaling={false} style={styles.debtSummaryLabel}>
+                    Toplam Borç
+                  </Text>
+                  <Text allowFontScaling={false} style={styles.debtSummaryValue}>
+                    {displayInfo.symbol} {fmt(toDisplay(debtsTRY))}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.debtGrid}>
+                <InputRow
+                  label="TL Borcu"
+                  placeholder="0"
+                  value={debtTRY}
+                  onChangeText={setDebtTRY}
+                  icon="lira-sign"
+                  unit="₺"
+                />
+                <InputRow
+                  label="Dolar Borcu"
+                  placeholder="0"
+                  value={debtUSD}
+                  onChangeText={setDebtUSD}
+                  icon="dollar-sign"
+                  unit="$"
+                />
+                <InputRow
+                  label="Altın Borcu"
+                  placeholder="0"
+                  value={debtGold}
+                  onChangeText={setDebtGold}
+                  icon="coins"
+                  unit="gr"
+                />
+              </View>
+              {isOfflineMode && (
+                <Text allowFontScaling={false} style={styles.debtHint}>
+                  Dolar borcu çevrimiçi kur verisi olmadan hesaplamaya dahil edilmez.
+                </Text>
+              )}
               <TouchableOpacity style={styles.calculateBtn} onPress={calculateZakat}>
                 <Text allowFontScaling={false} style={styles.calculateBtnText}>
                   Zekatı Hesapla
@@ -587,17 +745,16 @@ const ZakatFitreScreen = () => {
         {/* ═══════════════ FİTRE ═══════════════ */}
         {activeTab === "fitre" && (
           <View>
-            <View style={styles.infoCardFitre}>
-              <Ionicons name="information-circle" size={20} color={theme.success} />
-              <View style={{ flex: 1 }}>
-                <Text allowFontScaling={false} style={styles.infoText}>
-                  Güncel Fitre Bedeli:{" "}
-                  <Text
-                    allowFontScaling={false}
-                    style={{ color: theme.text.level1, fontWeight: "bold", fontSize: 14 }}
-                  >
-                    {fitreRate} ₺
-                  </Text>
+            <View style={styles.fitreHero}>
+              <View style={styles.fitreHeroIcon}>
+                <FontAwesome5 name="hand-holding-heart" size={22} color={theme.success} />
+              </View>
+              <View>
+                <Text allowFontScaling={false} style={styles.fitreHeroLabel}>
+                  Kişi Başı Fitre
+                </Text>
+                <Text allowFontScaling={false} style={styles.fitreHeroAmount}>
+                  {fitreRate} ₺
                 </Text>
               </View>
             </View>
@@ -620,7 +777,11 @@ const ZakatFitreScreen = () => {
             )}
 
             <View style={styles.card}>
-              <Text allowFontScaling={false} style={styles.cardSectionTitle}>Fitre Ayarları</Text>
+              <SectionTitle
+                icon="people-outline"
+                title="Fitre Ayarları"
+                subtitle="Kişi başı tutarı ve kişi sayısını girin."
+              />
               <InputRow
                 label="Kişi Başı Fitre Tutarı"
                 placeholder="Örn: 240"
@@ -659,9 +820,10 @@ const ZakatFitreScreen = () => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
+            <View style={styles.modalHandle} />
             <View style={styles.modalHeader}>
               <Text allowFontScaling={false} style={styles.modalTitle}>
-                Ne Eklemek İstiyorsunuz?
+                Varlık Ekle
               </Text>
               <TouchableOpacity onPress={() => { setModalVisible(false); setSearchText(""); }}>
                 <Ionicons name="close" size={24} color={theme.text.level3} />
@@ -753,91 +915,391 @@ export default ZakatFitreScreen;
 const getStyles = (theme: any) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.ui.level1, paddingHorizontal: 16 },
-    header: {
-      marginTop: 60, marginBottom: 20,
-      flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10,
+    loadingScreen: {
+      flex: 1,
+      backgroundColor: theme.ui.level1,
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 24,
     },
-    headerTitle: { color: theme.text.level1, fontSize: 26, fontWeight: "bold" },
+    loadingCard: {
+      width: "100%",
+      backgroundColor: theme.ui.level2,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+      padding: 24,
+      alignItems: "center",
+    },
+    loadingTitle: {
+      color: theme.text.level1,
+      fontSize: 16,
+      fontWeight: "800",
+      marginTop: 12,
+    },
+    loadingSubtitle: {
+      color: theme.text.level4,
+      fontSize: 13,
+      marginTop: 4,
+      textAlign: "center",
+    },
+    scrollContent: { paddingBottom: 110 },
+    header: {
+      marginTop: 56,
+      marginBottom: 16,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    headerAction: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      backgroundColor: theme.ui.level2,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    headerTextWrap: { flex: 1 },
+    headerEyebrow: {
+      color: theme.accent,
+      fontSize: 12,
+      fontWeight: "800",
+      textTransform: "uppercase",
+    },
+    headerTitle: {
+      color: theme.text.level1,
+      fontSize: 24,
+      fontWeight: "900",
+      marginTop: 1,
+    },
+    headerIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 14,
+      backgroundColor: `${theme.accent}18`,
+      borderWidth: 1,
+      borderColor: `${theme.accent}40`,
+      justifyContent: "center",
+      alignItems: "center",
+    },
 
     tabContainer: {
-      flexDirection: "row", backgroundColor: theme.ui.level2,
-      borderRadius: 12, padding: 4, marginBottom: 20,
+      flexDirection: "row",
+      backgroundColor: theme.ui.level2,
+      borderRadius: 14,
+      padding: 4,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
     },
     tabButton: {
-      flex: 1, flexDirection: "row", alignItems: "center",
-      justifyContent: "center", paddingVertical: 12, borderRadius: 10, gap: 8,
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      paddingVertical: 11,
+      borderRadius: 11,
+      gap: 8,
     },
     tabActive: { backgroundColor: theme.accent },
-    tabText: { color: theme.text.level3, fontSize: 16, fontWeight: "600" },
+    tabText: { color: theme.text.level3, fontSize: 15, fontWeight: "800" },
     tabTextActive: { color: theme.text.level1 },
 
-    // Para birimi seçici
     currencySelector: {
-      flexDirection: "row", backgroundColor: theme.ui.level2,
-      borderRadius: 12, padding: 4, gap: 4, marginBottom: 12,
+      flexDirection: "row",
+      backgroundColor: theme.ui.level2,
+      borderRadius: 14,
+      padding: 4,
+      gap: 4,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
     },
     currencyBtn: {
-      flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: 8,
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: 9,
+      borderRadius: 10,
     },
     currencyBtnText: { fontSize: 12, fontWeight: "700" },
 
     infoCard: {
-      flexDirection: "row", alignItems: "center",
-      backgroundColor: `${theme.accent}1A`, padding: 12,
-      borderRadius: 12, marginBottom: 12, borderWidth: 1,
-      borderColor: `${theme.accent}4D`, gap: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: `${theme.accent}14`,
+      padding: 14,
+      borderRadius: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: `${theme.accent}35`,
+      gap: 12,
     },
-    infoCardFitre: {
-      flexDirection: "row", alignItems: "center",
-      backgroundColor: `${theme.success}1A`, padding: 12,
-      borderRadius: 12, marginBottom: 16, borderWidth: 1,
-      borderColor: `${theme.success}4D`, gap: 10,
+    infoIconBadge: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      backgroundColor: `${theme.accent}20`,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    infoText: { color: theme.text.level2, fontSize: 13, marginBottom: 4 },
+    infoText: { color: theme.text.level3, fontSize: 12, marginBottom: 2 },
+    infoValue: {
+      color: theme.text.level1,
+      fontWeight: "900",
+      fontSize: 17,
+    },
+    infoMuted: { color: theme.text.level4, fontSize: 11, marginTop: 2 },
 
-    card: { backgroundColor: theme.ui.level2, borderRadius: 16, padding: 16, marginTop: 12 },
-    cardHeaderRow: {
-      flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-      borderBottomWidth: 1, borderBottomColor: theme.ui.level4,
-      paddingBottom: 8, marginBottom: 16,
+    summaryCard: {
+      backgroundColor: theme.ui.level2,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+      padding: 14,
+      marginBottom: 12,
     },
-    cardSectionTitle: { color: theme.text.level1, fontSize: 16, fontWeight: "bold" },
+    summaryHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+      marginBottom: 12,
+    },
+    summaryTitle: { color: theme.text.level1, fontSize: 16, fontWeight: "900" },
+    summarySubtitle: { color: theme.text.level4, fontSize: 12, marginTop: 2 },
+    summaryPill: {
+      minWidth: 46,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 999,
+      backgroundColor: `${theme.success}1F`,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: `${theme.success}45`,
+    },
+    summaryPillText: { color: theme.success, fontSize: 12, fontWeight: "900" },
+    metricGrid: { flexDirection: "row", gap: 8 },
+    metricBox: {
+      flex: 1,
+      backgroundColor: theme.ui.level1,
+      borderRadius: 12,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+    },
+    metricLabel: { color: theme.text.level4, fontSize: 11, fontWeight: "700" },
+    metricValue: {
+      color: theme.text.level1,
+      fontSize: 12,
+      fontWeight: "900",
+      marginTop: 3,
+    },
+    progressTrack: {
+      height: 7,
+      borderRadius: 999,
+      backgroundColor: theme.ui.level3,
+      overflow: "hidden",
+      marginTop: 12,
+    },
+    progressFill: {
+      height: "100%",
+      borderRadius: 999,
+      backgroundColor: theme.success,
+    },
+
+    card: {
+      backgroundColor: theme.ui.level2,
+      borderRadius: 18,
+      padding: 16,
+      marginTop: 12,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+    },
+    cardHeaderRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      borderBottomWidth: 1,
+      borderBottomColor: theme.ui.level3,
+      paddingBottom: 12,
+      marginBottom: 16,
+      gap: 12,
+    },
+    sectionTitleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      flex: 1,
+    },
+    sectionIconBadge: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      backgroundColor: `${theme.accent}18`,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    cardSectionTitle: { color: theme.text.level1, fontSize: 16, fontWeight: "900" },
+    sectionSubtitle: { color: theme.text.level4, fontSize: 11, marginTop: 2 },
 
     addBtn: {
-      flexDirection: "row", alignItems: "center",
-      backgroundColor: theme.accent, paddingHorizontal: 12, paddingVertical: 6,
-      borderRadius: 8, gap: 4,
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: theme.accent,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 11,
+      gap: 4,
     },
     addBtnText: { color: theme.text.level1, fontWeight: "bold", fontSize: 12 },
 
     inputContainer: { marginBottom: 16 },
     inputLabelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6 },
-    inputLabel: { color: theme.text.level3, fontSize: 14, fontWeight: "500" },
-    inputWrapper: {
-      flexDirection: "row", alignItems: "center",
-      backgroundColor: theme.ui.level1, borderRadius: 15,
-      borderWidth: 1, borderColor: theme.ui.level4, paddingHorizontal: 12,
+    inputIconBadge: {
+      width: 24,
+      height: 24,
+      borderRadius: 8,
+      backgroundColor: `${theme.accent}18`,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    input: { flex: 1, color: theme.text.level1, height: 45, fontSize: 16 },
+    inputLabel: { color: theme.text.level3, fontSize: 13, fontWeight: "800" },
+    inputWrapper: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: theme.ui.level1,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+      paddingHorizontal: 12,
+    },
+    input: { flex: 1, color: theme.text.level1, height: 46, fontSize: 16 },
     unitText: { color: theme.text.level4, fontSize: 14, fontWeight: "bold", marginLeft: 8 },
 
     assetContainer: {
-      backgroundColor: theme.ui.level1, padding: 12,
-      borderRadius: 20, marginBottom: 12, borderWidth: 1, borderColor: theme.ui.level4,
+      backgroundColor: theme.ui.level1,
+      padding: 12,
+      borderRadius: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
     },
-    assetHeader: { flexDirection: "row", justifyContent: "space-between", marginBottom: 8 },
-    assetName: { color: theme.accent, fontWeight: "bold", fontSize: 14 },
-    assetPriceInfo: { color: theme.success, fontSize: 11, marginTop: 6, textAlign: "right" },
+    assetHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      marginBottom: 10,
+      gap: 10,
+    },
+    assetTitleWrap: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    assetIconBadge: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      backgroundColor: `${theme.accent}18`,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    assetDeleteBtn: {
+      width: 34,
+      height: 34,
+      borderRadius: 11,
+      backgroundColor: `${theme.error}14`,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    assetName: { color: theme.text.level1, fontWeight: "900", fontSize: 14 },
+    assetPriceInfo: { color: theme.success, fontSize: 11, marginTop: 2 },
+    assetBodyRow: {
+      flexDirection: "row",
+      alignItems: "stretch",
+      gap: 10,
+    },
+    assetTotalBox: {
+      width: 92,
+      borderRadius: 14,
+      backgroundColor: `${theme.success}12`,
+      borderWidth: 1,
+      borderColor: `${theme.success}35`,
+      paddingHorizontal: 8,
+      justifyContent: "center",
+    },
+    assetTotalLabel: {
+      color: theme.text.level4,
+      fontSize: 10,
+      fontWeight: "800",
+      marginBottom: 2,
+    },
+    assetTotalValue: {
+      color: theme.success,
+      fontSize: 12,
+      fontWeight: "900",
+    },
+
+    debtSection: {
+      marginTop: 12,
+      paddingTop: 14,
+      borderTopWidth: 1,
+      borderTopColor: theme.ui.level3,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    debtSummary: {
+      minWidth: 112,
+      borderRadius: 14,
+      backgroundColor: `${theme.error}12`,
+      borderWidth: 1,
+      borderColor: `${theme.error}35`,
+      paddingHorizontal: 10,
+      paddingVertical: 9,
+      alignItems: "flex-end",
+    },
+    debtSummaryLabel: {
+      color: theme.text.level4,
+      fontSize: 10,
+      fontWeight: "800",
+    },
+    debtSummaryValue: {
+      color: theme.error,
+      fontSize: 13,
+      fontWeight: "900",
+      marginTop: 2,
+    },
+    debtGrid: {
+      marginTop: 14,
+    },
+    debtHint: {
+      color: theme.warning,
+      fontSize: 11,
+      lineHeight: 16,
+      marginTop: -4,
+      marginBottom: 8,
+    },
 
     calculateBtn: {
-      backgroundColor: theme.accent, paddingVertical: 14,
-      borderRadius: 12, alignItems: "center", marginTop: 10,
+      backgroundColor: theme.accent,
+      paddingVertical: 15,
+      borderRadius: 14,
+      alignItems: "center",
+      marginTop: 10,
     },
     calculateBtnText: { color: theme.text.level1, fontSize: 16, fontWeight: "bold" },
 
     resultCard: {
-      backgroundColor: theme.glass, borderRadius: 16,
-      padding: 12, alignItems: "center", borderWidth: 1,
+      backgroundColor: theme.ui.level2,
+      borderRadius: 18,
+      padding: 16,
+      alignItems: "center",
+      borderWidth: 1,
     },
     resultSuccess: { borderColor: theme.accent },
     resultWarning: { borderColor: theme.warning },
@@ -848,48 +1310,115 @@ const getStyles = (theme: any) =>
       color: theme.text.level3, fontSize: 13, textAlign: "center", lineHeight: 20,
     },
 
+    fitreHero: {
+      backgroundColor: `${theme.success}16`,
+      borderWidth: 1,
+      borderColor: `${theme.success}42`,
+      borderRadius: 18,
+      padding: 16,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      marginBottom: 14,
+    },
+    fitreHeroIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: 16,
+      backgroundColor: `${theme.success}20`,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    fitreHeroLabel: { color: theme.text.level3, fontSize: 12, fontWeight: "800" },
+    fitreHeroAmount: {
+      color: theme.success,
+      fontSize: 28,
+      fontWeight: "900",
+      marginTop: 2,
+    },
+
     modalOverlay: { flex: 1, backgroundColor: theme.glass, justifyContent: "flex-end" },
     modalContainer: {
-      backgroundColor: theme.ui.level2, borderTopLeftRadius: 20,
-      borderTopRightRadius: 20, height: "75%", paddingVertical: 16,
+      backgroundColor: theme.ui.level2,
+      borderTopLeftRadius: 22,
+      borderTopRightRadius: 22,
+      height: "78%",
+      paddingVertical: 14,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+    },
+    modalHandle: {
+      width: 42,
+      height: 4,
+      borderRadius: 999,
+      backgroundColor: theme.ui.level4,
+      alignSelf: "center",
+      marginBottom: 12,
     },
     modalHeader: {
-      flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-      paddingHorizontal: 16, marginBottom: 12,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: 16,
+      marginBottom: 12,
     },
-    modalTitle: { color: theme.text.level1, fontSize: 18, fontWeight: "bold" },
+    modalTitle: { color: theme.text.level1, fontSize: 18, fontWeight: "900" },
     modalManualSection: { paddingHorizontal: 16, marginBottom: 12 },
     modalManualBtn: {
-      flexDirection: "row", backgroundColor: `${theme.success}1A`,
-      borderColor: theme.success, borderWidth: 1, padding: 12,
-      borderRadius: 10, alignItems: "center", gap: 10,
+      flexDirection: "row",
+      backgroundColor: `${theme.success}1A`,
+      borderColor: `${theme.success}55`,
+      borderWidth: 1,
+      padding: 12,
+      borderRadius: 14,
+      alignItems: "center",
+      gap: 10,
     },
     modalManualBtnText: { color: theme.success, fontWeight: "bold" },
     modalOption: {
-      flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-      paddingVertical: 12, paddingHorizontal: 16,
-      borderBottomWidth: 1, borderBottomColor: theme.ui.level4,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingVertical: 13,
+      paddingHorizontal: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.ui.level3,
+      gap: 10,
     },
     modalOptionName: { color: theme.text.level1, fontSize: 15, fontWeight: "bold" },
     modalOptionType: { color: theme.text.level4, fontSize: 12, marginTop: 2 },
     modalOptionPrice: { color: theme.accent, fontWeight: "bold" },
 
     searchContainer: {
-      flexDirection: "row", alignItems: "center",
-      backgroundColor: theme.ui.level1, marginHorizontal: 16, marginBottom: 10,
-      paddingHorizontal: 12, borderRadius: 10, borderWidth: 1,
-      borderColor: theme.ui.level4, height: 45,
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: theme.ui.level1,
+      marginHorizontal: 16,
+      marginBottom: 10,
+      paddingHorizontal: 12,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: theme.ui.level3,
+      height: 46,
     },
     searchInput: { flex: 1, color: theme.text.level1, marginLeft: 10, fontSize: 15 },
 
     offlineBanner: {
-      flexDirection: "row", alignItems: "center",
-      backgroundColor: `${theme.warning}1A`, borderWidth: 1,
-      borderColor: `${theme.warning}4D`, borderRadius: 12,
-      padding: 12, marginBottom: 12, gap: 8,
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: `${theme.warning}1A`,
+      borderWidth: 1,
+      borderColor: `${theme.warning}4D`,
+      borderRadius: 14,
+      padding: 12,
+      marginBottom: 12,
+      gap: 8,
     },
     retryBtn: {
-      backgroundColor: theme.warning, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
+      backgroundColor: theme.warning,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 9,
     },
     retryBtnText: { color: "#fff", fontSize: 12, fontWeight: "700" },
   });

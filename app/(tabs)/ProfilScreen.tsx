@@ -2,10 +2,14 @@ import AgePickerModal from "@/components/AgePickerModal";
 import IconSymbol from "@/components/IconSymbol";
 import NotesCard from "@/components/NotesCard"; // ← yeni bileşen
 import RamadanPattern from "@/components/RamadanPattern";
+import { useKazaStats } from "@/hooks/useKazaStats";
 import { useTheme } from "@/hooks/useTheme";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Animated,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -16,9 +20,14 @@ import {
 } from "react-native";
 import StatsScreen from "../screens/Profile/StatsScreen";
 
+const AVATARS = [
+  require("@/assets/avatars/0.png"),
+  require("@/assets/avatars/1.png"),
+];
+
 import { useSettings } from "@/context/SettingsContext";
 import { useUserContent } from "@/context/UserContentContext";
-import { useWorship } from "@/context/WorshipContext";
+
 import { supabase } from "@/database/supabase";
 import { router } from "expo-router";
 import Toast from "react-native-toast-message";
@@ -44,22 +53,68 @@ interface DateValue {
   year: number;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+const ScalePressable = ({
+  children,
+  onPress,
+  style,
+  scaleTo = 0.975,
+}: {
+  children: React.ReactNode;
+  onPress: () => void;
+  style: any;
+  scaleTo?: number;
+}) => {
+  const scale = React.useRef(new Animated.Value(1)).current;
+
+  const animateScale = (toValue: number) => {
+    Animated.spring(scale, {
+      toValue,
+      useNativeDriver: true,
+      speed: 28,
+      bounciness: 5,
+    }).start();
+  };
+
+  return (
+    <AnimatedPressable
+      onPress={onPress}
+      onPressIn={() => animateScale(scaleTo)}
+      onPressOut={() => animateScale(1)}
+      style={[style, { transform: [{ scale }] }]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+};
+
 const ProfilScreen = () => {
   const theme = useTheme();
-
   const {
     favorites,
     displayName,
     email,
     syncCloudManualWithAd,
     userContentState,
+    userMeta,
+    refreshUserMeta,
   } = useUserContent();
 
   const { settingsState: settings } = useSettings();
-  const { worshipState } = useWorship();
   const [syncing, setSyncing] = useState(false);
 
-  const [gender, setGender] = useState<string | null>(null);
+  // userMeta'dan türetilen doğum tarihi
+  const currentBirthDate = userMeta.birthDay
+    ? {
+        day: userMeta.birthDay,
+        month: userMeta.birthMonth!,
+        year: userMeta.birthYear!,
+      }
+    : null;
+  const gender = userMeta.gender;
+  const [avatarIndex, setAvatarIndex] = useState<number | null>(null);
+  const [avatarLoaded, setAvatarLoaded] = useState(false);
 
   // Edit state
   const [editMode, setEditMode] = useState(false);
@@ -75,33 +130,43 @@ const ProfilScreen = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [editLoading, setEditLoading] = useState(false);
-  const [currentBirthDate, setCurrentBirthDate] = useState<DateValue | null>(
-    null,
-  );
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      const meta = data.user?.user_metadata;
-      if (meta?.birth_day) {
-        setCurrentBirthDate({
-          day: meta.birth_day,
-          month: meta.birth_month,
-          year: meta.birth_year,
-        });
-      } else if (meta?.age) {
-        setCurrentBirthDate({
-          day: 1,
-          month: 1,
-          year: new Date().getFullYear() - meta.age,
-        });
-      }
-      if (meta?.gender) setGender(meta.gender);
+    AsyncStorage.getItem("avatar_index").then((val) => {
+      if (val !== null) setAvatarIndex(parseInt(val, 10));
+      setAvatarLoaded(true);
     });
   }, []);
+
+  useEffect(() => {
+    if (avatarLoaded && avatarIndex === null && gender !== null) {
+      const defaultIdx = gender === "erkek" ? 0 : 1;
+      setAvatarIndex(defaultIdx);
+      AsyncStorage.setItem("avatar_index", String(defaultIdx));
+    }
+  }, [gender, avatarLoaded]);
+
+  const handleAvatarSelect = async (idx: number) => {
+    setAvatarIndex(idx);
+    await AsyncStorage.setItem("avatar_index", String(idx));
+  };
+
+  const handleProfileTypeSelect = async (
+    genderValue: "erkek" | "kadın",
+    avatarIdx: number,
+  ) => {
+    setEditGender(genderValue);
+    await handleAvatarSelect(avatarIdx);
+  };
 
   const birthDateLabel = currentBirthDate
     ? `${String(currentBirthDate.day).padStart(2, "0")} ${MONTHS[currentBirthDate.month - 1]} ${currentBirthDate.year}`
     : null;
+  const profileName = displayName?.trim() || "İsimsiz Kullanıcı";
+  const profileInitial = profileName.slice(0, 1).toUpperCase();
+  const genderLabel =
+    gender === "erkek" ? "Erkek" : gender === "kadın" ? "Kadın" : null;
+  const genderIcon = gender === "erkek" ? "man" : "woman";
 
   const editBirthDateLabel = `${String(editBirthDate.day).padStart(2, "0")} ${MONTHS[editBirthDate.month - 1]} ${editBirthDate.year}`;
 
@@ -158,42 +223,22 @@ const ProfilScreen = () => {
     if (error) {
       Toast.show({ type: "error", text1: "Hata", text2: error.message });
     } else {
-      setCurrentBirthDate(editBirthDate);
-      if (editGender) setGender(editGender);
+      // Context'i yenile — ProfilScreen'e girmeden önce de veriler hazır olacak
+      await refreshUserMeta();
       setEditMode(false);
       Toast.show({ type: "success", text1: "Profil güncellendi ✓" });
     }
   };
 
-  const kazaStats = useMemo(() => {
-    if (!settings.showKazaNamaz || !currentBirthDate) return null;
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const toKey = (d: Date) =>
-      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-    const farzStart = new Date(
-      currentBirthDate.year + settings.kazaFarzAge,
-      currentBirthDate.month - 1,
-      currentBirthDate.day,
-    );
-    farzStart.setHours(0, 0, 0, 0);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    if (farzStart > today) return { kaza: 0, totalObligated: 0, totalDone: 0 };
-
-    const totalDays =
-      Math.floor((today.getTime() - farzStart.getTime()) / 86400000) + 1;
-    const totalObligated = totalDays * 5;
-    const farzStartStr = toKey(farzStart);
-    const todayStr = toKey(today);
-    let totalDone = 0;
-    Object.entries(worshipState.worshipHistory).forEach(([k, prayers]) => {
-      if (k >= farzStartStr && k <= todayStr)
-        totalDone += (prayers as number[]).length;
-    });
-    return { kaza: Math.max(0, totalObligated - totalDone), totalObligated, totalDone };
-  }, [settings.showKazaNamaz, settings.kazaFarzAge, currentBirthDate, worshipState.worshipHistory]);
+  const kazaStats = useKazaStats();
+  const kazaProgress = kazaStats
+    ? Math.min(
+        100,
+        Math.round(
+          (kazaStats.totalDone / Math.max(1, kazaStats.totalObligated)) * 100,
+        ),
+      )
+    : 0;
 
   const stats = useMemo(() => {
     let suraCount = 0;
@@ -216,6 +261,52 @@ const ProfilScreen = () => {
     setSyncing(false);
   };
 
+  const SectionHeader = ({
+    icon,
+    family,
+    title,
+  }: {
+    icon: string;
+    family: string;
+    title: string;
+  }) => (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 20,
+        marginBottom: 10,
+        marginTop: 8,
+        gap: 8,
+      }}
+    >
+      <View
+        style={{
+          width: 3,
+          height: 20,
+          backgroundColor: theme.accent,
+          borderRadius: 2,
+        }}
+      />
+      <IconSymbol
+        family={family as any}
+        name={icon as any}
+        size={18}
+        color={theme.accent}
+      />
+      <Text
+        allowFontScaling={false}
+        style={{
+          color: theme.text.level1,
+          fontWeight: "800",
+          fontSize: 16,
+        }}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
@@ -224,113 +315,247 @@ const ProfilScreen = () => {
         <View
           style={{
             width: "100%",
-            height: 200,
-            paddingTop: 50,
-            justifyContent: "center",
-            alignItems: "center",
-            paddingHorizontal: 20,
-            backgroundColor: `${theme.ui.level2}C7`,
+            paddingTop: 54,
+            paddingBottom: 22,
+            paddingHorizontal: 18,
+            //backgroundColor: `${theme.ui.level2}E6`,
             borderBottomLeftRadius: 30,
             borderBottomRightRadius: 30,
-            elevation: 10,
-            marginBottom: 20,
+            // elevation: 10,
+            marginBottom: 10,
+            //borderBottomWidth: 1,
+            //borderColor: `${theme.accent}22`,
           }}
         >
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              paddingLeft: 20,
-              gap: 30,
               width: "100%",
+              borderRadius: 24,
+              padding: 14,
+              backgroundColor: `${theme.ui.level1}`,
+              borderWidth: 1,
+              borderColor: theme.ui.level3,
             }}
           >
-            {/* Avatar */}
             <View
               style={{
-                width: 80,
-                height: 80,
-                borderRadius: 40,
-                backgroundColor: theme.accent,
-                justifyContent: "center",
+                flexDirection: "row",
                 alignItems: "center",
+                gap: 14,
+                width: "100%",
               }}
             >
-              <Text
-                allowFontScaling={false}
+              <ScalePressable
+                onPress={openEdit}
+                scaleTo={0.95}
                 style={{
-                  color: theme.ui.level1,
-                  fontSize: 48,
-                  fontWeight: "bold",
+                  width: 92,
+                  height: 92,
+                  borderRadius: 30,
+                  padding: 4,
+                  backgroundColor: `${theme.accent}18`,
+                  borderWidth: 1,
+                  borderColor: `${theme.accent}45`,
                 }}
               >
-                {displayName ? displayName.slice(0, 1).toUpperCase() : "?"}
-              </Text>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
-                <Text
-                  allowFontScaling={false}
+                <View
                   style={{
-                    color: theme.text.level1,
-                    fontSize: 18,
-                    fontWeight: "bold",
+                    flex: 1,
+                    borderRadius: 26,
+                    overflow: "hidden",
+                    backgroundColor: theme.ui.level3,
                   }}
                 >
-                  {displayName}
-                </Text>
-                <TouchableOpacity
-                  onPress={editMode ? () => setEditMode(false) : openEdit}
+                  {avatarIndex !== null ? (
+                    <Image
+                      source={AVATARS[avatarIndex]}
+                      style={{ width: "100%", height: "100%" }}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <View
+                      style={{
+                        flex: 1,
+                        backgroundColor: theme.accent,
+                        justifyContent: "center",
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          color: theme.ui.level1,
+                          fontSize: 38,
+                          fontWeight: "900",
+                        }}
+                      >
+                        {profileInitial}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                <View
                   style={{
-                    padding: 6,
-                    borderRadius: 10,
-                    backgroundColor: editMode
-                      ? theme.error + "22"
-                      : theme.accent + "22",
+                    position: "absolute",
+                    bottom: 3,
+                    right: 3,
+                    width: 28,
+                    height: 28,
+                    borderRadius: 14,
+                    backgroundColor: theme.accent,
+                    borderWidth: 2,
+                    borderColor: theme.ui.level2,
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
                   <IconSymbol
                     family="MaterialIcons"
-                    name={editMode ? "close" : "edit"}
-                    size={18}
-                    color={editMode ? theme.error : theme.accent}
+                    name="edit"
+                    size={14}
+                    color="#fff"
                   />
-                </TouchableOpacity>
+                </View>
+              </ScalePressable>
+
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      style={{
+                        color: theme.text.level1,
+                        fontSize: 20,
+                        fontWeight: "900",
+                      }}
+                    >
+                      {profileName}
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      style={{
+                        color: theme.text.level4,
+                        fontSize: 12,
+                        fontWeight: "700",
+                        marginTop: 4,
+                      }}
+                    >
+                      {email || "E-posta bilgisi yok"}
+                    </Text>
+                  </View>
+
+                  <ScalePressable
+                    onPress={editMode ? () => setEditMode(false) : openEdit}
+                    scaleTo={0.92}
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 14,
+                      backgroundColor: editMode
+                        ? `${theme.error}18`
+                        : `${theme.accent}18`,
+                      borderWidth: 1,
+                      borderColor: editMode
+                        ? `${theme.error}44`
+                        : `${theme.accent}44`,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <IconSymbol
+                      family="MaterialIcons"
+                      name={editMode ? "close" : "edit"}
+                      size={18}
+                      color={editMode ? theme.error : theme.accent}
+                    />
+                  </ScalePressable>
+                </View>
+
+                <View
+                  style={{
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    marginTop: 14,
+                  }}
+                >
+                  {birthDateLabel && (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 6,
+                        paddingHorizontal: 10,
+                        paddingVertical: 7,
+                        borderRadius: 999,
+                        backgroundColor: `${theme.accent}12`,
+                        borderWidth: 1,
+                        borderColor: `${theme.accent}28`,
+                      }}
+                    >
+                      <IconSymbol
+                        family="Entypo"
+                        name="cake"
+                        size={13}
+                        color={theme.accent}
+                      />
+                      <Text
+                        allowFontScaling={false}
+                        numberOfLines={1}
+                        style={{
+                          color: theme.text.level2,
+                          fontSize: 11,
+                          fontWeight: "800",
+                        }}
+                      >
+                        {birthDateLabel}
+                      </Text>
+                    </View>
+                  )}
+
+                  {genderLabel && (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 6,
+                        paddingHorizontal: 10,
+                        paddingVertical: 7,
+                        borderRadius: 999,
+                        backgroundColor: theme.ui.level3,
+                        borderWidth: 1,
+                        borderColor: theme.ui.level4,
+                      }}
+                    >
+                      <IconSymbol
+                        family="Ionicons"
+                        name={genderIcon}
+                        size={13}
+                        color={theme.accent}
+                      />
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          color: theme.text.level2,
+                          fontSize: 11,
+                          fontWeight: "800",
+                        }}
+                      >
+                        {genderLabel}
+                      </Text>
+                    </View>
+                  )}
+                </View>
               </View>
-              <Text
-                allowFontScaling={false}
-                style={{
-                  color: theme.brand.cyan,
-                  fontSize: 12,
-                  fontWeight: "600",
-                  marginTop: 2,
-                }}
-              >
-                {email}
-              </Text>
-              {birthDateLabel && (
-                <Text
-                  allowFontScaling={false}
-                  style={{ color: theme.text.level3, fontSize: 12, marginTop: 2 }}
-                >
-                  🎂 {birthDateLabel}
-                </Text>
-              )}
-              {gender && (
-                <Text
-                  allowFontScaling={false}
-                  style={{ color: theme.text.level3, fontSize: 12, marginTop: 2 }}
-                >
-                  {gender === "erkek" ? "👨 Erkek" : "👩 Kadın"}
-                </Text>
-              )}
             </View>
           </View>
         </View>
@@ -355,9 +580,11 @@ const ProfilScreen = () => {
                 backgroundColor: theme.ui.level2,
                 borderTopLeftRadius: 28,
                 borderTopRightRadius: 28,
-                padding: 24,
+                paddingHorizontal: 20,
+                paddingTop: 14,
                 paddingBottom: 44,
-                gap: 12,
+                gap: 10,
+                maxHeight: "92%",
               }}
               onPress={(e) => e.stopPropagation()}
             >
@@ -373,211 +600,426 @@ const ProfilScreen = () => {
                 }}
               />
 
-              <Text
-                allowFontScaling={false}
-                style={{
-                  color: theme.text.level1,
-                  fontWeight: "800",
-                  fontSize: 18,
-                  marginBottom: 4,
-                }}
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ gap: 14, paddingBottom: 4 }}
               >
-                Profili Düzenle
-              </Text>
-
-              {/* İsim */}
-              <TextInput
-                allowFontScaling={false}
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.accent,
-                  borderRadius: 14,
-                  paddingVertical: 12,
-                  paddingHorizontal: 16,
-                  color: theme.text.level1,
-                  backgroundColor: theme.ui.level3,
-                  fontSize: 15,
-                }}
-                placeholder="İsim"
-                placeholderTextColor={theme.text.level4}
-                value={editName}
-                onChangeText={setEditName}
-              />
-
-              {/* Cinsiyet Seçimi */}
-              <View style={{ flexDirection: "row", gap: 10 }}>
-                {(["erkek", "kadın"] as const).map((g) => (
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                  }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.text.level1,
+                        fontWeight: "900",
+                        fontSize: 20,
+                      }}
+                    >
+                      Profili Düzenle
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.text.level4,
+                        fontWeight: "600",
+                        fontSize: 12,
+                        marginTop: 2,
+                      }}
+                    >
+                      Bilgilerini ve profil görünümünü güncelle
+                    </Text>
+                  </View>
                   <TouchableOpacity
-                    key={g}
-                    onPress={() => setEditGender(g)}
-                    activeOpacity={0.8}
+                    activeOpacity={0.75}
+                    onPress={() => setEditMode(false)}
                     style={{
-                      flex: 1,
+                      width: 34,
+                      height: 34,
+                      borderRadius: 12,
+                      backgroundColor: theme.ui.level3,
                       alignItems: "center",
                       justifyContent: "center",
-                      paddingVertical: 12,
-                      borderRadius: 14,
-                      borderWidth: 2,
-                      gap: 4,
-                      borderColor: editGender === g ? theme.accent : theme.ui.level4,
-                      backgroundColor: editGender === g ? theme.accent + "22" : theme.ui.level3,
                     }}
                   >
-                    <Text style={{ fontSize: 22 }}>{g === "erkek" ? "👨" : "👩"}</Text>
-                    <Text style={{
-                      color: editGender === g ? theme.accent : theme.text.level4,
-                      fontSize: 13,
-                      fontWeight: "700",
-                    }}>
-                      {g === "erkek" ? "Erkek" : "Kadın"}
-                    </Text>
+                    <IconSymbol
+                      family="MaterialIcons"
+                      name="close"
+                      size={18}
+                      color={theme.text.level3}
+                    />
                   </TouchableOpacity>
-                ))}
-              </View>
+                </View>
 
-              {/* Doğum Tarihi Seçici */}
-              <TouchableOpacity
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.accent,
-                  borderRadius: 14,
-                  paddingVertical: 12,
-                  paddingHorizontal: 16,
-                  backgroundColor: theme.ui.level3,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-                onPress={() => setAgePickerVisible(true)}
-                activeOpacity={0.8}
-              >
-                <Text
-                  allowFontScaling={false}
-                  style={{ color: theme.text.level4, fontSize: 15 }}
-                >
-                  Doğum Tarihi
-                </Text>
-                <Text
-                  allowFontScaling={false}
+                {/* Avatar + Cinsiyet */}
+                <View
                   style={{
-                    color: theme.accent,
-                    fontSize: 15,
-                    fontWeight: "700",
-                    letterSpacing: -0.3,
+                    backgroundColor: theme.ui.level1,
+                    borderRadius: 18,
+                    borderWidth: 1,
+                    borderColor: theme.ui.level3,
+                    padding: 10,
+                    gap: 10,
                   }}
                 >
-                  {editBirthDateLabel}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Şifre toggle */}
-              <TouchableOpacity
-                onPress={() => setShowPasswordEdit((v) => !v)}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 8,
-                  paddingVertical: 10,
-                  paddingHorizontal: 16,
-                  borderRadius: 14,
-                  borderWidth: 1,
-                  borderColor: showPasswordEdit
-                    ? theme.warning
-                    : theme.ui.level4,
-                  backgroundColor: showPasswordEdit
-                    ? theme.warning + "15"
-                    : "transparent",
-                }}
-              >
-                <IconSymbol
-                  family="MaterialIcons"
-                  name="lock"
-                  size={16}
-                  color={showPasswordEdit ? theme.warning : theme.text.level3}
-                />
-                <Text
-                  allowFontScaling={false}
-                  style={{
-                    color: showPasswordEdit ? theme.warning : theme.text.level3,
-                    fontSize: 13,
-                    fontWeight: "600",
-                  }}
-                >
-                  {showPasswordEdit
-                    ? "Şifre değişikliğini iptal et"
-                    : "Şifreyi de değiştir"}
-                </Text>
-              </TouchableOpacity>
-
-              {showPasswordEdit && (
-                <>
-                  <TextInput
-                    allowFontScaling={false}
-                    style={{
-                      borderWidth: 1,
-                      borderColor: theme.warning,
-                      borderRadius: 14,
-                      paddingVertical: 12,
-                      paddingHorizontal: 16,
-                      color: theme.text.level1,
-                      backgroundColor: theme.ui.level3,
-                      fontSize: 15,
-                    }}
-                    placeholder="Yeni Şifre"
-                    placeholderTextColor={theme.text.level4}
-                    secureTextEntry
-                    value={newPassword}
-                    onChangeText={setNewPassword}
-                  />
-                  <TextInput
-                    allowFontScaling={false}
-                    style={{
-                      borderWidth: 1,
-                      borderColor:
-                        confirmPassword === ""
-                          ? theme.warning
-                          : confirmPassword === newPassword
-                            ? theme.success
-                            : theme.error,
-                      borderRadius: 14,
-                      paddingVertical: 12,
-                      paddingHorizontal: 16,
-                      color: theme.text.level1,
-                      backgroundColor: theme.ui.level3,
-                      fontSize: 15,
-                    }}
-                    placeholder="Yeni Şifre Tekrar"
-                    placeholderTextColor={theme.text.level4}
-                    secureTextEntry
-                    value={confirmPassword}
-                    onChangeText={setConfirmPassword}
-                  />
-                </>
-              )}
-
-              {/* Kaydet */}
-              <TouchableOpacity
-                onPress={handleSave}
-                disabled={editLoading}
-                style={{
-                  backgroundColor: theme.accent,
-                  borderRadius: 16,
-                  paddingVertical: 14,
-                  alignItems: "center",
-                  marginTop: 4,
-                }}
-              >
-                {editLoading ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
                   <Text
                     allowFontScaling={false}
-                    style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}
+                    style={{
+                      color: theme.text.level4,
+                      fontSize: 11,
+                      fontWeight: "900",
+                      textTransform: "uppercase",
+                      letterSpacing: 0.2,
+                    }}
                   >
-                    Kaydet
+                    Profil tipi
                   </Text>
+                  <View style={{ flexDirection: "row", gap: 10 }}>
+                    {[
+                      {
+                        genderValue: "erkek" as const,
+                        label: "Erkek",
+                        icon: "man" as const,
+                        avatarIdx: 0,
+                      },
+                      {
+                        genderValue: "kadın" as const,
+                        label: "Kadın",
+                        icon: "woman" as const,
+                        avatarIdx: 1,
+                      },
+                    ].map((item) => {
+                      const selected =
+                        editGender === item.genderValue &&
+                        avatarIndex === item.avatarIdx;
+                      return (
+                        <TouchableOpacity
+                          key={item.genderValue}
+                          activeOpacity={0.82}
+                          onPress={() =>
+                            handleProfileTypeSelect(
+                              item.genderValue,
+                              item.avatarIdx,
+                            )
+                          }
+                          style={{
+                            flex: 1,
+                            minHeight: 92,
+                            borderRadius: 16,
+                            borderWidth: 1.5,
+                            borderColor: selected
+                              ? theme.accent
+                              : theme.ui.level3,
+                            backgroundColor: selected
+                              ? theme.accent + "16"
+                              : theme.ui.level2,
+                            padding: 10,
+                            flexDirection: "row",
+                            alignItems: "center",
+                            gap: 10,
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: 54,
+                              height: 54,
+                              borderRadius: 27,
+                              borderWidth: 2,
+                              borderColor: selected
+                                ? theme.accent
+                                : theme.ui.level4,
+                              overflow: "hidden",
+                              backgroundColor: theme.ui.level3,
+                            }}
+                          >
+                            <Image
+                              source={AVATARS[item.avatarIdx]}
+                              style={{ width: "100%", height: "100%" }}
+                              resizeMode="cover"
+                            />
+                          </View>
+                          <View style={{ flex: 1, gap: 4 }}>
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                gap: 5,
+                              }}
+                            >
+                              <IconSymbol
+                                family="Ionicons"
+                                name={item.icon}
+                                size={15}
+                                color={
+                                  selected ? theme.accent : theme.text.level4
+                                }
+                              />
+                              <Text
+                                allowFontScaling={false}
+                                style={{
+                                  color: selected
+                                    ? theme.text.level1
+                                    : theme.text.level3,
+                                  fontSize: 13,
+                                  fontWeight: "900",
+                                }}
+                              >
+                                {item.label}
+                              </Text>
+                            </View>
+                            <Text
+                              allowFontScaling={false}
+                              numberOfLines={1}
+                              style={{
+                                color: selected
+                                  ? theme.accent
+                                  : theme.text.level5,
+                                fontSize: 10,
+                                fontWeight: "700",
+                              }}
+                            >
+                              {selected ? "Seçili profil" : "Dokun ve seç"}
+                            </Text>
+                          </View>
+                          {selected && (
+                            <View
+                              style={{
+                                width: 20,
+                                height: 20,
+                                borderRadius: 10,
+                                backgroundColor: theme.accent,
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <IconSymbol
+                                family="Ionicons"
+                                name="checkmark"
+                                size={13}
+                                color="#fff"
+                              />
+                            </View>
+                          )}
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                {/* İsim */}
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: theme.ui.level3,
+                    borderRadius: 16,
+                    paddingHorizontal: 14,
+                    backgroundColor: theme.ui.level3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
+                >
+                  <IconSymbol
+                    family="Ionicons"
+                    name="person-outline"
+                    size={18}
+                    color={theme.text.level4}
+                  />
+                  <TextInput
+                    allowFontScaling={false}
+                    style={{
+                      flex: 1,
+                      paddingVertical: 13,
+                      color: theme.text.level1,
+                      fontSize: 15,
+                      fontWeight: "700",
+                    }}
+                    placeholder="İsim"
+                    placeholderTextColor={theme.text.level4}
+                    value={editName}
+                    onChangeText={setEditName}
+                  />
+                </View>
+
+                {/* Doğum Tarihi Seçici */}
+                <TouchableOpacity
+                  style={{
+                    borderWidth: 1,
+                    borderColor: theme.ui.level3,
+                    borderRadius: 16,
+                    paddingVertical: 13,
+                    paddingHorizontal: 14,
+                    backgroundColor: theme.ui.level3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                  }}
+                  onPress={() => setAgePickerVisible(true)}
+                  activeOpacity={0.8}
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                      flex: 1,
+                    }}
+                  >
+                    <IconSymbol
+                      family="Entypo"
+                      name="cake"
+                      size={18}
+                      color={theme.text.level4}
+                    />
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.text.level4,
+                        fontSize: 14,
+                        fontWeight: "700",
+                      }}
+                    >
+                      Doğum Tarihi
+                    </Text>
+                  </View>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.accent,
+                      fontSize: 14,
+                      fontWeight: "900",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    {editBirthDateLabel}
+                  </Text>
+                </TouchableOpacity>
+
+                {/* Şifre toggle */}
+                <TouchableOpacity
+                  onPress={() => setShowPasswordEdit((v) => !v)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 8,
+                    paddingVertical: 10,
+                    paddingHorizontal: 16,
+                    borderRadius: 16,
+                    borderWidth: 1,
+                    borderColor: showPasswordEdit
+                      ? theme.warning
+                      : theme.ui.level3,
+                    backgroundColor: showPasswordEdit
+                      ? theme.warning + "15"
+                      : theme.ui.level3,
+                  }}
+                >
+                  <IconSymbol
+                    family="MaterialIcons"
+                    name="lock"
+                    size={16}
+                    color={showPasswordEdit ? theme.warning : theme.text.level3}
+                  />
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: showPasswordEdit
+                        ? theme.warning
+                        : theme.text.level3,
+                      fontSize: 13,
+                      fontWeight: "800",
+                    }}
+                  >
+                    {showPasswordEdit
+                      ? "Şifre değişikliğini iptal et"
+                      : "Şifreyi de değiştir"}
+                  </Text>
+                </TouchableOpacity>
+
+                {showPasswordEdit && (
+                  <>
+                    <TextInput
+                      allowFontScaling={false}
+                      style={{
+                        borderWidth: 1,
+                        borderColor: theme.warning,
+                        borderRadius: 16,
+                        paddingVertical: 12,
+                        paddingHorizontal: 16,
+                        color: theme.text.level1,
+                        backgroundColor: theme.ui.level3,
+                        fontSize: 15,
+                        fontWeight: "700",
+                      }}
+                      placeholder="Yeni Şifre"
+                      placeholderTextColor={theme.text.level4}
+                      secureTextEntry
+                      value={newPassword}
+                      onChangeText={setNewPassword}
+                    />
+                    <TextInput
+                      allowFontScaling={false}
+                      style={{
+                        borderWidth: 1,
+                        borderColor:
+                          confirmPassword === ""
+                            ? theme.warning
+                            : confirmPassword === newPassword
+                              ? theme.success
+                              : theme.error,
+                        borderRadius: 16,
+                        paddingVertical: 12,
+                        paddingHorizontal: 16,
+                        color: theme.text.level1,
+                        backgroundColor: theme.ui.level3,
+                        fontSize: 15,
+                        fontWeight: "700",
+                      }}
+                      placeholder="Yeni Şifre Tekrar"
+                      placeholderTextColor={theme.text.level4}
+                      secureTextEntry
+                      value={confirmPassword}
+                      onChangeText={setConfirmPassword}
+                    />
+                  </>
                 )}
-              </TouchableOpacity>
+
+                {/* Kaydet */}
+                <TouchableOpacity
+                  onPress={handleSave}
+                  disabled={editLoading}
+                  style={{
+                    backgroundColor: theme.accent,
+                    borderRadius: 16,
+                    paddingVertical: 14,
+                    alignItems: "center",
+                    marginTop: 2,
+                    shadowColor: theme.accent,
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.22,
+                    shadowRadius: 8,
+                    elevation: 4,
+                  }}
+                >
+                  {editLoading ? (
+                    <ActivityIndicator color="#fff" size="small" />
+                  ) : (
+                    <Text
+                      allowFontScaling={false}
+                      style={{ color: "#fff", fontWeight: "700", fontSize: 16 }}
+                    >
+                      Kaydet
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </ScrollView>
             </Pressable>
           </Pressable>
 
@@ -593,8 +1035,118 @@ const ProfilScreen = () => {
             theme={theme}
           />
         </Modal>
-
+        {/* ── Bulut Senkronizasyon ── */}
+        {!userContentState.isPremium && (
+          <>
+            <SectionHeader
+              icon="cloud-upload"
+              family="Ionicons"
+              title="Veri Senkronizasyonu"
+            />
+            <View style={{ alignItems: "center", marginTop: 10 }}>
+              <TouchableOpacity
+                onPress={handleManualSync}
+                disabled={syncing}
+                style={{
+                  width: "90%",
+                  backgroundColor: userContentState.hasUnsyncedChanges
+                    ? `${theme.error}1E`
+                    : `${theme.success}1E`,
+                  padding: 12,
+                  borderRadius: 15,
+                  borderWidth: 1,
+                  borderColor: userContentState.hasUnsyncedChanges
+                    ? theme.error
+                    : theme.success,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                    flex: 1,
+                  }}
+                >
+                  <IconSymbol
+                    family="Ionicons"
+                    name={
+                      userContentState.hasUnsyncedChanges
+                        ? "cloud-upload"
+                        : "cloud-done"
+                    }
+                    size={24}
+                    color={
+                      userContentState.hasUnsyncedChanges
+                        ? theme.error
+                        : theme.success
+                    }
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: userContentState.hasUnsyncedChanges
+                          ? theme.error
+                          : theme.success,
+                        fontWeight: "bold",
+                        fontSize: 14,
+                      }}
+                    >
+                      {userContentState.hasUnsyncedChanges
+                        ? "Buluta Yedeklenmemiş Veriler Var!"
+                        : "Tüm Veriler Buluta Yedeklendi!"}
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: userContentState.hasUnsyncedChanges
+                          ? theme.error
+                          : theme.success,
+                        fontSize: 11,
+                        opacity: 0.7,
+                      }}
+                    >
+                      {userContentState.hasUnsyncedChanges
+                        ? "Verileriniz güvende değil, kaybetmemek için hemen yedekleyin!"
+                        : "Tebrikler! Verileriniz güvende"}
+                    </Text>
+                  </View>
+                </View>
+                {syncing ? (
+                  <ActivityIndicator
+                    color={
+                      userContentState.hasUnsyncedChanges
+                        ? theme.error
+                        : theme.success
+                    }
+                    size="small"
+                  />
+                ) : (
+                  <IconSymbol
+                    family="Ionicons"
+                    name={
+                      userContentState.hasUnsyncedChanges
+                        ? "play-circle"
+                        : "checkmark-done-circle"
+                    }
+                    size={28}
+                    color={
+                      userContentState.hasUnsyncedChanges
+                        ? theme.error
+                        : theme.success
+                    }
+                  />
+                )}
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
         {/* ── Favorilerim ── */}
+        <SectionHeader icon="heart" family="Ionicons" title="Favorilerim" />
         <View
           style={{
             justifyContent: "center",
@@ -603,7 +1155,7 @@ const ProfilScreen = () => {
             paddingBottom: 15,
           }}
         >
-          <TouchableOpacity
+          <ScalePressable
             onPress={() => router.push("../screens/Profile/Favorites")}
             style={{
               width: "90%",
@@ -614,7 +1166,6 @@ const ProfilScreen = () => {
               borderColor: theme.ui.level4,
               elevation: 4,
             }}
-            activeOpacity={0.8}
           >
             <View
               style={{
@@ -709,95 +1260,319 @@ const ProfilScreen = () => {
                 </React.Fragment>
               ))}
             </View>
-          </TouchableOpacity>
+          </ScalePressable>
+        </View>
+
+        {/* ── Dua İsteklerim ── */}
+        <SectionHeader
+          icon="hands-praying"
+          family="FontAwesome6"
+          title="Dua İsteklerim"
+        />
+        <View
+          style={{
+            justifyContent: "center",
+            alignItems: "center",
+            width: "100%",
+            paddingBottom: 15,
+          }}
+        >
+          <ScalePressable
+            onPress={() => router.push("../screens/Profile/PrayerRequestsScreen")}
+            style={{
+              width: "90%",
+              backgroundColor: theme.ui.level2,
+              padding: 14,
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: theme.ui.level4,
+              elevation: 4,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}
+              >
+                <View
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 14,
+                    backgroundColor: `${theme.accent}18`,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <IconSymbol
+                    family="FontAwesome6"
+                    name="hands-praying"
+                    size={18}
+                    color={theme.accent}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      fontSize: 17,
+                      fontWeight: "bold",
+                      color: theme.text.level1,
+                    }}
+                  >
+                    Dua İsteklerini Yönet
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      fontSize: 12,
+                      color: theme.text.level5,
+                      marginTop: 3,
+                    }}
+                  >
+                    Yayınladığın istekleri düzenle veya sil
+                  </Text>
+                </View>
+              </View>
+              <IconSymbol
+                family="Ionicons"
+                name="chevron-forward"
+                size={20}
+                color={theme.accent}
+              />
+            </View>
+          </ScalePressable>
         </View>
 
         {/* ── Kaza Namaz Kartı ── */}
         {kazaStats && (
+          <SectionHeader
+            icon="mosque"
+            family="FontAwesome6"
+            title="Namaz Takibi"
+          />
+        )}
+        {kazaStats && (
           <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
-            <View style={{
-              backgroundColor: theme.ui.level2,
-              borderRadius: 20,
-              padding: 16,
-              borderWidth: 1,
-              borderColor: theme.ui.level3,
-              elevation: 4,
-              shadowColor: "#000",
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.08,
-              shadowRadius: 6,
-            }}>
-              {/* Başlık */}
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                <View style={{
-                  width: 38, height: 38, borderRadius: 12,
-                  backgroundColor: theme.accent + "20",
-                  alignItems: "center", justifyContent: "center",
-                }}>
-                  <IconSymbol family="FontAwesome6" name="mosque" size={18} color={theme.accent} />
+            <View
+              style={{
+                backgroundColor: theme.ui.level2,
+                borderRadius: 18,
+                padding: 14,
+                borderWidth: 1,
+                borderColor: theme.ui.level3,
+                elevation: 2,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.06,
+                shadowRadius: 4,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  marginBottom: 12,
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                    flex: 1,
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 11,
+                      backgroundColor: theme.accent + "18",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <IconSymbol
+                      family="FontAwesome6"
+                      name="mosque"
+                      size={15}
+                      color={theme.accent}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.text.level1,
+                        fontWeight: "900",
+                        fontSize: 14,
+                      }}
+                    >
+                      Kaza Namazı
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.text.level5,
+                        fontSize: 10,
+                        marginTop: 1,
+                      }}
+                    >
+                      {settings.kazaFarzAge} yaşından itibaren
+                    </Text>
+                  </View>
                 </View>
-                <View>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "800", fontSize: 15 }}>
-                    Kaza Namaz Takibi
+
+                <View
+                  style={{
+                    alignItems: "flex-end",
+                    paddingHorizontal: 10,
+                    paddingVertical: 7,
+                    borderRadius: 13,
+                    backgroundColor:
+                      kazaStats.kaza === 0
+                        ? theme.success + "14"
+                        : theme.error + "12",
+                  }}
+                >
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: kazaStats.kaza === 0 ? theme.success : theme.error,
+                      fontSize: 18,
+                      fontWeight: "900",
+                      letterSpacing: -0.5,
+                    }}
+                  >
+                    {kazaStats.kaza.toLocaleString("tr-TR")}
                   </Text>
-                  <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 11, marginTop: 1 }}>
-                    {settings.kazaFarzAge} yaşından itibaren hesaplanıyor
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: kazaStats.kaza === 0 ? theme.success : theme.error,
+                      fontSize: 9,
+                      fontWeight: "800",
+                      marginTop: -1,
+                    }}
+                  >
+                    {kazaStats.kaza === 0 ? "tamam" : "kaza"}
                   </Text>
                 </View>
               </View>
 
-              {/* Büyük sayı */}
-              <View style={{ alignItems: "center", marginBottom: 14 }}>
-                <Text allowFontScaling={false} style={{
-                  color: kazaStats.kaza === 0 ? theme.success : theme.error,
-                  fontSize: 52, fontWeight: "900", letterSpacing: -2,
-                }}>
-                  {kazaStats.kaza.toLocaleString("tr-TR")}
-                </Text>
-                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 13 }}>
-                  {kazaStats.kaza === 0 ? "kaza namazın yok 🎉" : "vakit kaza namaz"}
-                </Text>
-              </View>
-
-              {/* İlerleme çubuğu */}
-              <View style={{ marginBottom: 12 }}>
-                <View style={{
-                  height: 7, backgroundColor: theme.ui.level4,
-                  borderRadius: 4, overflow: "hidden", marginBottom: 4,
-                }}>
-                  <View style={{
-                    height: "100%", borderRadius: 4,
-                    backgroundColor: theme.success,
-                    width: `${Math.min(100, Math.round((kazaStats.totalDone / Math.max(1, kazaStats.totalObligated)) * 100))}%` as any,
-                  }} />
+              <View style={{ marginBottom: 10 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 6,
+                  }}
+                >
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level4,
+                      fontSize: 11,
+                      fontWeight: "700",
+                    }}
+                  >
+                    Tamamlanma
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    style={{
+                      color: theme.text.level2,
+                      fontSize: 11,
+                      fontWeight: "900",
+                    }}
+                  >
+                    %{kazaProgress}
+                  </Text>
                 </View>
-                <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 11, textAlign: "right" }}>
-                  %{Math.round((kazaStats.totalDone / Math.max(1, kazaStats.totalObligated)) * 100)} tamamlandı
-                </Text>
+                <View
+                  style={{
+                    height: 6,
+                    backgroundColor: theme.ui.level3,
+                    borderRadius: 4,
+                    overflow: "hidden",
+                  }}
+                >
+                  <View
+                    style={{
+                      height: "100%",
+                      borderRadius: 4,
+                      backgroundColor:
+                        kazaStats.kaza === 0 ? theme.success : theme.accent,
+                      width: `${kazaProgress}%` as any,
+                    }}
+                  />
+                </View>
               </View>
 
-              {/* İstatistik satırı */}
-              <View style={{
-                flexDirection: "row",
-                backgroundColor: theme.ui.level1,
-                borderRadius: 12, padding: 10,
-              }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: 8,
+                }}
+              >
                 {[
-                  { label: "Toplam", value: kazaStats.totalObligated.toLocaleString("tr-TR"), color: theme.text.level3 },
-                  { label: "Kılınan", value: kazaStats.totalDone.toLocaleString("tr-TR"), color: theme.success },
-                  { label: "Kaza", value: kazaStats.kaza.toLocaleString("tr-TR"), color: kazaStats.kaza === 0 ? theme.success : theme.error },
-                ].map((item, i) => (
-                  <React.Fragment key={item.label}>
-                    {i > 0 && <View style={{ width: 1, backgroundColor: theme.ui.level3 }} />}
-                    <View style={{ flex: 1, alignItems: "center", gap: 3 }}>
-                      <Text allowFontScaling={false} style={{ color: item.color, fontSize: 14, fontWeight: "700" }}>
-                        {item.value}
-                      </Text>
-                      <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 10 }}>
-                        {item.label}
-                      </Text>
-                    </View>
-                  </React.Fragment>
+                  {
+                    label: "Kılınan",
+                    value: kazaStats.totalDone.toLocaleString("tr-TR"),
+                    color: theme.success,
+                  },
+                  {
+                    label: "Toplam yükümlülük",
+                    value: kazaStats.totalObligated.toLocaleString("tr-TR"),
+                    color: theme.text.level2,
+                  },
+                ].map((item) => (
+                  <View
+                    key={item.label}
+                    style={{
+                      flex: 1,
+                      borderRadius: 12,
+                      paddingHorizontal: 10,
+                      paddingVertical: 9,
+                      backgroundColor: theme.ui.level1,
+                      borderWidth: 1,
+                      borderColor: theme.ui.level3,
+                    }}
+                  >
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      style={{
+                        color: theme.text.level5,
+                        fontSize: 10,
+                        fontWeight: "700",
+                        marginBottom: 3,
+                      }}
+                    >
+                      {item.label}
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      style={{
+                        color: item.color,
+                        fontSize: 14,
+                        fontWeight: "900",
+                      }}
+                    >
+                      {item.value}
+                    </Text>
+                  </View>
                 ))}
               </View>
             </View>
@@ -805,116 +1580,22 @@ const ProfilScreen = () => {
         )}
 
         {/* ── Notlarım — interaktif kart ── */}
+        <SectionHeader
+          icon="notebook-edit-outline"
+          family="MaterialCommunityIcons"
+          title="Notlarım"
+        />
         <NotesCard theme={theme} />
 
         {/* ── İstatistikler ── */}
-        <View>
+        <SectionHeader
+          icon="bar-chart"
+          family="Ionicons"
+          title="İstatistikler"
+        />
+        <View style={{ marginBottom: 28 }}>
           <StatsScreen />
         </View>
-
-        {/* ── Bulut Senkronizasyon ── */}
-        {!userContentState.isPremium && (
-          <View style={{ alignItems: "center", marginTop: 10 }}>
-            <TouchableOpacity
-              onPress={handleManualSync}
-              disabled={syncing}
-              style={{
-                width: "90%",
-                backgroundColor: userContentState.hasUnsyncedChanges
-                  ? `${theme.error}1E`
-                  : `${theme.success}1E`,
-                padding: 12,
-                borderRadius: 15,
-                borderWidth: 1,
-                borderColor: userContentState.hasUnsyncedChanges
-                  ? theme.error
-                  : theme.success,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 10,
-                  flex: 1,
-                }}
-              >
-                <IconSymbol
-                  family="Ionicons"
-                  name={
-                    userContentState.hasUnsyncedChanges
-                      ? "cloud-upload"
-                      : "cloud-done"
-                  }
-                  size={24}
-                  color={
-                    userContentState.hasUnsyncedChanges
-                      ? theme.error
-                      : theme.success
-                  }
-                />
-                <View style={{ flex: 1 }}>
-                  <Text
-                    allowFontScaling={false}
-                    style={{
-                      color: userContentState.hasUnsyncedChanges
-                        ? theme.error
-                        : theme.success,
-                      fontWeight: "bold",
-                      fontSize: 14,
-                    }}
-                  >
-                    {userContentState.hasUnsyncedChanges
-                      ? "Buluta Yedeklenmemiş Veriler Var!"
-                      : "Tüm Veriler Buluta Yedeklendi!"}
-                  </Text>
-                  <Text
-                    allowFontScaling={false}
-                    style={{
-                      color: userContentState.hasUnsyncedChanges
-                        ? theme.error
-                        : theme.success,
-                      fontSize: 11,
-                      opacity: 0.7,
-                    }}
-                  >
-                    {userContentState.hasUnsyncedChanges
-                      ? "Verileriniz güvende değil, kaybetmemek için hemen yedekleyin!"
-                      : "Tebrikler! Verileriniz güvende"}
-                  </Text>
-                </View>
-              </View>
-              {syncing ? (
-                <ActivityIndicator
-                  color={
-                    userContentState.hasUnsyncedChanges
-                      ? theme.error
-                      : theme.success
-                  }
-                  size="small"
-                />
-              ) : (
-                <IconSymbol
-                  family="Ionicons"
-                  name={
-                    userContentState.hasUnsyncedChanges
-                      ? "play-circle"
-                      : "checkmark-done-circle"
-                  }
-                  size={28}
-                  color={
-                    userContentState.hasUnsyncedChanges
-                      ? theme.error
-                      : theme.success
-                  }
-                />
-              )}
-            </TouchableOpacity>
-          </View>
-        )}
       </ScrollView>
     </View>
   );

@@ -7,8 +7,8 @@
 
 import IconSymbol from "@/components/IconSymbol";
 import { useReminders } from "@/context/RemindersContext";
-import * as Calendar from "expo-calendar";
-import React, { useEffect, useState } from "react";
+import { createPhoneCalendarEvents } from "@/services/calendarIntegration";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -66,10 +66,10 @@ const AddReminderModal: React.FC<AddReminderModalProps> = ({
 }) => {
   const { addReminder } = useReminders();
 
-  const todayStr = (() => {
+  const todayStr = useMemo(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  })();
+  }, []);
 
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayStr);
@@ -91,7 +91,7 @@ const AddReminderModal: React.FC<AddReminderModalProps> = ({
       setTime("09:00");
       setAddToPhone(false);
     }
-  }, [visible, initialDate, initialTitle, initialColor]);
+  }, [visible, initialDate, initialTitle, initialColor, todayStr]);
 
   const shiftDay = (delta: number) => {
     const d = new Date(dateObj);
@@ -103,69 +103,6 @@ const AddReminderModal: React.FC<AddReminderModalProps> = ({
 
   const dateLabel = `${dateObj.getDate()} ${MONTHS_TR[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
 
-  /* ── Telefon takvimi izni ── */
-  const requestCalendarPermission = async (): Promise<boolean> => {
-    const { status } = await Calendar.requestCalendarPermissionsAsync();
-    return status === "granted";
-  };
-
-  const getOrCreateCalendar = async (): Promise<string | null> => {
-    try {
-      const calendars = await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT);
-      // Uygulama özel takvimi bul
-      const existing = calendars.find((c) => c.title === "Islamic Guide");
-      if (existing) return existing.id;
-
-      // Yoksa oluştur
-      const defaultCalendar = await Calendar.getDefaultCalendarAsync();
-      const newId = await Calendar.createCalendarAsync({
-        title: "Islamic Guide",
-        color: "#6366F1",
-        entityType: Calendar.EntityTypes.EVENT,
-        sourceId: defaultCalendar.source?.id,
-        source: defaultCalendar.source,
-        name: "IslamicGuide",
-        ownerAccount: "personal",
-        accessLevel: Calendar.CalendarAccessLevel.OWNER,
-      });
-      return newId;
-    } catch {
-      return null;
-    }
-  };
-
-  const createPhoneCalendarEvent = async (): Promise<string | undefined> => {
-    try {
-      const granted = await requestCalendarPermission();
-      if (!granted) {
-        Alert.alert(
-          "İzin Gerekli",
-          "Telefon takvimine eklemek için takvim iznine ihtiyaç var."
-        );
-        return undefined;
-      }
-      const calId = await getOrCreateCalendar();
-      if (!calId) return undefined;
-
-      const [h, m] = time.split(":").map(Number);
-      const startDate = new Date(date + "T12:00:00");
-      startDate.setHours(h, m, 0, 0);
-      const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // +1 saat
-
-      const eventId = await Calendar.createEventAsync(calId, {
-        title,
-        startDate,
-        endDate,
-        notes: `Islamic Guide'dan eklendi`,
-        alarms: [{ relativeOffset: -30 }], // 30dk önce bildirim
-      });
-      return eventId;
-    } catch (e) {
-      console.error("Takvim ekleme hatası:", e);
-      return undefined;
-    }
-  };
-
   /* ── Kaydet ── */
   const handleSave = async () => {
     if (!title.trim()) {
@@ -174,8 +111,28 @@ const AddReminderModal: React.FC<AddReminderModalProps> = ({
     }
     setSaving(true);
     let calendarEventId: string | undefined;
+    let calendarAlreadyExists = false;
     if (addToPhone) {
-      calendarEventId = await createPhoneCalendarEvent();
+      const calendarResult = await createPhoneCalendarEvents([
+        {
+          id: `reminder-${date}-${time}-${title.trim()}`,
+          title: title.trim(),
+          date,
+          time,
+          color,
+          durationMinutes: 60,
+          notes: "Islamic Guide hatırlatıcısı",
+        },
+      ]);
+      calendarEventId = calendarResult.eventIds[0];
+      calendarAlreadyExists = calendarResult.skipped > 0;
+      if (!calendarResult.success) {
+        Alert.alert(
+          "Takvim Eklenemedi",
+          calendarResult.error ??
+            "Hatırlatıcı uygulamaya kaydedilecek, fakat telefon takvimine eklenemedi.",
+        );
+      }
     }
 
     await addReminder({
@@ -195,9 +152,12 @@ const AddReminderModal: React.FC<AddReminderModalProps> = ({
     Toast.show({
       type: "success",
       text1: "Hatırlatıcı eklendi ✓",
-      text2: addToPhone && calendarEventId
-        ? "Telefon takvimine de kaydedildi."
-        : undefined,
+      text2:
+        addToPhone && calendarEventId
+          ? "Telefon takvimine de kaydedildi."
+          : calendarAlreadyExists
+            ? "Telefon takviminde zaten vardı."
+            : undefined,
     });
     onSaved?.();
     onClose();

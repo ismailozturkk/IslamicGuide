@@ -2,9 +2,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import { createContext, useContext, useEffect, useState } from "react";
 import { AppState, Platform } from "react-native";
-import localAsmaulHusna from "@/json/AsmaulHusna.json";
+import localAsmaulHusna from "@/json/data/AsmaulHusna.json";
 import { refreshPrayerNotification } from "@/services/NotificationService";
 import { supabase } from "@/database/supabase";
+import { Config } from "@/constants/config";
 
 async function fetchPrayerTimes(lat: number, lng: number, method = 13) {
   const url = `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=${method}`;
@@ -14,12 +15,9 @@ async function fetchPrayerTimes(lat: number, lng: number, method = 13) {
   return data.data;
 }
 
-
-const OPENCAGE_API_KEY = "0a7692af344a41c1a57280515cd6a3ab";
-
 async function fetchLocationName(lat: number, lng: number): Promise<string | null> {
   try {
-    const url = `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${OPENCAGE_API_KEY}&language=tr&no_annotations=1&min_confidence=1&limit=1`;
+    const url = `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${Config.opencageApiKey}&language=tr&no_annotations=1&min_confidence=1&limit=1`;
     const resp = await fetch(url);
     const data = await resp.json();
     if (!data?.results?.length) return null;

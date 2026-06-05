@@ -1,6 +1,7 @@
 import { useTheme } from "@/hooks/useTheme";
 import { useSettings } from "@/context/SettingsContext";
 import IconSymbol from "@/components/IconSymbol";
+import AssistantSheet, { HadithInfo } from "@/components/AssistantSheet";
 import React, { useEffect, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import dailyHadiths from "./json/dailyHadiths.json";
@@ -20,6 +21,8 @@ const Hadiths = () => {
 
   const dayOfYear = getDayOfYear();
   const [currentId, setCurrentId] = useState(dayOfYear);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiHadith, setAiHadith] = useState<HadithInfo | null>(null);
 
   useEffect(() => {
     if (selectionHadiths) {
@@ -32,6 +35,7 @@ const Hadiths = () => {
   const hadith = dailyHadiths.find((item) => item.id === currentId) || dailyHadiths[0];
 
   return (
+    <>
     <View style={{ width: "100%", paddingHorizontal: 15 }}>
       <View
         style={{
@@ -55,23 +59,56 @@ const Hadiths = () => {
           </Text>
         </View>
 
-        {/* Kategori Rozeti */}
+        {/* Kategori Rozeti + AI Sparkle */}
         <View
           style={{
             position: "absolute",
             right: 10,
             top: 10,
-            backgroundColor: `${theme.brand.cyan}26`,
-            paddingHorizontal: 5,
-            borderRadius: 20,
-            borderColor: theme.brand.cyan,
-            borderWidth: 1,
-            elevation: 20,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
           }}
         >
-          <Text allowFontScaling={false} style={{ color: theme.brand.cyan, fontWeight: "bold", fontSize: 12 }}>
-            {hadith?.category}
-          </Text>
+          <TouchableOpacity
+            activeOpacity={0.78}
+            onPress={() => {
+              setAiHadith({
+                text: hadith?.hadith_text ?? "",
+                source: hadith?.source ?? "",
+                rumor: hadith?.rumor ?? "",
+                category: hadith?.category ?? "Sahih",
+                id: hadith?.id,
+              });
+              setAiOpen(true);
+            }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              backgroundColor: `${theme.accent}18`,
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: `${theme.accent}40`,
+              paddingHorizontal: 8,
+              paddingVertical: 4,
+            }}
+          >
+            <IconSymbol family="Ionicons" name="sparkles" size={12} color={theme.accent} />
+          </TouchableOpacity>
+          <View
+            style={{
+              backgroundColor: `${theme.brand.cyan}26`,
+              paddingHorizontal: 5,
+              borderRadius: 20,
+              borderColor: theme.brand.cyan,
+              borderWidth: 1,
+            }}
+          >
+            <Text allowFontScaling={false} style={{ color: theme.brand.cyan, fontWeight: "bold", fontSize: 12 }}>
+              {hadith?.category}
+            </Text>
+          </View>
         </View>
 
         {/* Hadis Metni */}
@@ -153,6 +190,13 @@ const Hadiths = () => {
         )}
       </View>
     </View>
+
+    <AssistantSheet
+      visible={aiOpen}
+      onClose={() => setAiOpen(false)}
+      hadithContext={aiHadith}
+    />
+    </>
   );
 };
 

@@ -1,11 +1,22 @@
 import RamadanPattern from "@/components/RamadanPattern";
 import { useSettings } from "@/context/SettingsContext";
+import { useHaptics } from "@/hooks/useHaptics";
 import { supabase } from "@/database/supabase";
 import { useTheme } from "@/hooks/useTheme";
+import {
+  getCachedPrayerRequests,
+  getPrayerRequests,
+  getPrayerRequestCooldown,
+  invalidatePrayerRequestCache,
+  PRAYER_REQUEST_COOLDOWN_MS,
+  PrayerRequest,
+  updateCachedPrayerRequests,
+} from "@/services/communityPrayerService";
 import { Entypo, FontAwesome5, Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Animated,
   FlatList,
   Keyboard,
   KeyboardAvoidingView,
@@ -23,18 +34,6 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
-
-// ─── Tipler ──────────────────────────────────────────────
-interface PrayerRequest {
-  id: string;
-  content: string;
-  user_id: string;
-  prayer_count: number;
-  target_count: number;
-  category: string;
-  created_at: string;
-  language: string;
-}
 
 const CATEGORIES = [
   "Genel",
@@ -54,6 +53,15 @@ const CATEGORIES = [
   "Hidayet Talebi",
 ];
 const TARGET_VALUES = [1, 10, 100, 1000, 10000];
+const formatCooldown = (ms: number) => {
+  const totalMinutes = Math.ceil(ms / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours <= 0) return `${minutes} dk`;
+  if (minutes === 0) return `${hours} sa`;
+  return `${hours} sa ${minutes} dk`;
+};
 
 const CATEGORY_COLORS: Record<string, string> = {
   Genel: "#6366f1",
@@ -73,13 +81,81 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Hidayet Talebi": "#059669",
 };
 
+const PrayerRequestLoadingSkeleton = ({ theme }: { theme: ReturnType<typeof useTheme> }) => {
+  const pulse = useRef(new Animated.Value(0.35)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 760,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0.35,
+          duration: 760,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+
+  return (
+    <View style={styles.loadingList}>
+      {[0, 1, 2].map((item) => (
+        <Animated.View
+          key={item}
+          style={[
+            styles.loadingCard,
+            {
+              opacity: pulse,
+              backgroundColor: theme.ui.level2,
+              borderColor: theme.ui.level3,
+            },
+          ]}
+        >
+          <View style={[styles.loadingAccent, { backgroundColor: theme.accent }]} />
+          <View style={styles.loadingBody}>
+            <View style={styles.loadingTopRow}>
+              <View style={[styles.loadingPill, { backgroundColor: theme.ui.level3 }]} />
+              <View style={[styles.loadingTime, { backgroundColor: theme.ui.level3 }]} />
+            </View>
+            <View style={[styles.loadingLine, { backgroundColor: theme.ui.level3 }]} />
+            <View
+              style={[
+                styles.loadingLine,
+                styles.loadingLineShort,
+                { backgroundColor: theme.ui.level3 },
+              ]}
+            />
+            <View style={[styles.loadingProgress, { backgroundColor: theme.ui.level3 }]} />
+          </View>
+        </Animated.View>
+      ))}
+    </View>
+  );
+};
+
 // ─── ComunityScreen ──────────────────────────────────────
 const ComunityScreen = () => {
   const { settingsState } = useSettings();
+  const { triggerHaptic } = useHaptics();
   const appLanguage = settingsState.language;
   const theme = useTheme();
 
-  const [requests, setRequests] = useState<PrayerRequest[]>([]);
+  const initialCachedRequests = getCachedPrayerRequests(appLanguage);
+  const [allRequests, setAllRequests] = useState<PrayerRequest[]>(
+    initialCachedRequests ?? [],
+  );
+  const [requestsLoaded, setRequestsLoaded] = useState(
+    Boolean(initialCachedRequests),
+  );
+  const [loadingRequests, setLoadingRequests] = useState(
+    !initialCachedRequests,
+  );
   const [content, setContent] = useState("");
   const [targetCount, setTargetCount] = useState(10);
   const [selectedCategory, setSelectedCategory] = useState("Genel");
@@ -88,8 +164,12 @@ const ComunityScreen = () => {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userPrayedIds, setUserPrayedIds] = useState<string[]>([]);
   const [userReportedIds, setUserReportedIds] = useState<string[]>([]);
+  const [pendingPrayerIds, setPendingPrayerIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
+  const [lastRequestCreatedAt, setLastRequestCreatedAt] = useState<string | null>(null);
+  const [cooldownNow, setCooldownNow] = useState(() => Date.now());
+  const [submittingRequest, setSubmittingRequest] = useState(false);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalConfig, setModalConfig] = useState({
@@ -101,15 +181,54 @@ const ComunityScreen = () => {
 
   const inputRef = useRef<TextInput>(null);
   const insets = useSafeAreaInsets();
+  const [inputHeight, setInputHeight] = useState(36);
+  const MAX_INPUT_HEIGHT = 240;
+  const remaining = 600 - content.length;
+  const cooldownRemainingMs = lastRequestCreatedAt
+    ? Math.max(
+        0,
+        PRAYER_REQUEST_COOLDOWN_MS -
+          (cooldownNow - new Date(lastRequestCreatedAt).getTime()),
+      )
+    : 0;
+  const isCreateCooldownActive = !editingId && cooldownRemainingMs > 0;
 
+  // Client-side kategori filtresi — ağ isteği yok
+  const requests = useMemo(() => {
+    if (filterCategory === "Tümü") return allRequests;
+    return allRequests.filter((r) => r.category === filterCategory);
+  }, [allRequests, filterCategory]);
+
+  // Klavye kapanınca genişletilmiş paneli kapat
   useEffect(() => {
-    getUser();
+    const sub = Keyboard.addListener("keyboardDidHide", () => {
+      setInputFocused(false);
+    });
+    return () => sub.remove();
   }, []);
-  useEffect(() => {
-    fetchRequests();
-  }, [filterCategory, appLanguage]);
 
-  const getUser = async () => {
+  useEffect(() => {
+    const interval = setInterval(() => setCooldownNow(Date.now()), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const fetchUserPrayedList = useCallback(async (userId: string) => {
+    const { data } = await supabase
+      .from("prayers_given")
+      .select("request_id")
+      .eq("user_id", userId);
+    setUserPrayedIds(data?.map((p: any) => p.request_id) || []);
+  }, []);
+
+  const fetchUserReportedList = useCallback(async (userId: string) => {
+    const { data } = await supabase
+      .from("reports_given")
+      .select("request_id")
+      .eq("user_id", userId);
+    setUserReportedIds(data?.map((p: any) => p.request_id) || []);
+  }, []);
+
+  const getUser = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -117,39 +236,52 @@ const ComunityScreen = () => {
     if (user) {
       fetchUserPrayedList(user.id);
       fetchUserReportedList(user.id);
+      const cooldown = await getPrayerRequestCooldown(user.id, appLanguage);
+      setLastRequestCreatedAt(cooldown.lastCreatedAt);
     }
-  };
+  }, [appLanguage, fetchUserPrayedList, fetchUserReportedList]);
 
-  const fetchUserPrayedList = async (userId: string) => {
-    const { data } = await supabase
-      .from("prayers_given")
-      .select("request_id")
-      .eq("user_id", userId);
-    setUserPrayedIds(data?.map((p: any) => p.request_id) || []);
-  };
-
-  const fetchUserReportedList = async (userId: string) => {
-    const { data } = await supabase
-      .from("reports_given")
-      .select("request_id")
-      .eq("user_id", userId);
-    setUserReportedIds(data?.map((p: any) => p.request_id) || []);
-  };
-
-  const fetchRequests = async () => {
-    let query = supabase
-      .from("prayer_requests")
-      .select("*")
-      .eq("language", appLanguage)
-      .order("created_at", { ascending: false });
-    if (filterCategory !== "Tümü") query = query.eq("category", filterCategory);
-    const { data, error } = await query;
-    if (!error && data) {
-      setRequests(
-        data.filter((r: PrayerRequest) => r.prayer_count < r.target_count),
-      );
+  const fetchRequests = useCallback(async () => {
+    const cached = getCachedPrayerRequests(appLanguage);
+    if (cached) {
+      setAllRequests(cached);
+      setRequestsLoaded(true);
+      setLoadingRequests(false);
+    } else {
+      setAllRequests([]);
+      setRequestsLoaded(false);
+      setLoadingRequests(true);
     }
-  };
+
+    try {
+      const data = await getPrayerRequests(appLanguage);
+      setAllRequests(data);
+      setRequestsLoaded(true);
+    } catch {
+      setRequestsLoaded(true);
+    } finally {
+      setLoadingRequests(false);
+    }
+  }, [appLanguage]);
+
+  const syncRequestCache = useCallback((updater: (items: PrayerRequest[]) => PrayerRequest[]) => {
+    setAllRequests((prev) =>
+      updater(prev).filter((item) => item.prayer_count < item.target_count),
+    );
+    updateCachedPrayerRequests(appLanguage, updater);
+    const cached = getCachedPrayerRequests(appLanguage);
+    if (cached) {
+      setAllRequests(cached);
+    }
+  }, [appLanguage]);
+
+  useEffect(() => {
+    getUser();
+  }, [getUser]);
+
+  useEffect(() => {
+    fetchRequests();
+  }, [fetchRequests]);
 
   const handleCancel = () => {
     setContent("");
@@ -163,39 +295,67 @@ const ComunityScreen = () => {
 
   const handleSubmit = async () => {
     if (!content.trim()) return;
+    if (submittingRequest) return;
+    if (!editingId && !currentUserId) {
+      Toast.show({ type: "warning", text1: "Dua isteği için giriş yapmalısınız." });
+      return;
+    }
+    if (isCreateCooldownActive) {
+      Toast.show({
+        type: "warning",
+        text1: `Yeni dua isteği için ${formatCooldown(cooldownRemainingMs)} bekleyin.`,
+      });
+      return;
+    }
+    triggerHaptic();
+    setSubmittingRequest(true);
     if (editingId) {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("prayer_requests")
         .update({
           content,
           target_count: targetCount,
           category: selectedCategory,
         })
-        .eq("id", editingId);
-      if (!error) {
+        .eq("id", editingId)
+        .select("*")
+        .single();
+      if (!error && data) {
+        syncRequestCache((items) =>
+          items.map((item) =>
+            item.id === editingId ? (data as PrayerRequest) : item,
+          ),
+        );
         handleCancel();
-        fetchRequests();
         Toast.show({ type: "success", text1: "Dua isteği güncellendi." });
       }
     } else {
-      const { error } = await supabase.from("prayer_requests").insert([
-        {
-          content,
-          user_id: currentUserId,
-          target_count: targetCount,
-          category: selectedCategory,
-          language: appLanguage,
-        },
-      ]);
-      if (!error) {
+      const { data, error } = await supabase
+        .from("prayer_requests")
+        .insert([
+          {
+            content,
+            user_id: currentUserId,
+            target_count: targetCount,
+            category: selectedCategory,
+            language: appLanguage,
+          },
+        ])
+        .select("*")
+        .single();
+      if (!error && data) {
+        syncRequestCache((items) => [data as PrayerRequest, ...items]);
+        setLastRequestCreatedAt((data as PrayerRequest).created_at);
+        setCooldownNow(Date.now());
         handleCancel();
-        fetchRequests();
         Toast.show({ type: "success", text1: "Dua isteği paylaşıldı." });
       }
     }
+    setSubmittingRequest(false);
   };
 
   const handleEditPress = (item: PrayerRequest) => {
+    triggerHaptic();
     setContent(item.content);
     setTargetCount(item.target_count);
     setSelectedCategory(item.category || "Genel");
@@ -205,17 +365,35 @@ const ComunityScreen = () => {
   };
 
   const handlePray = async (requestId: string) => {
+    if (!currentUserId) {
+      Toast.show({ type: "warning", text1: "Dua etmek için giriş yapmalısınız." });
+      return;
+    }
+    if (userPrayedIds.includes(requestId) || pendingPrayerIds.includes(requestId)) {
+      return;
+    }
+
+    triggerHaptic();
+    setPendingPrayerIds((prev) => [...prev, requestId]);
     const { error } = await supabase
       .from("prayers_given")
       .insert([{ request_id: requestId, user_id: currentUserId }]);
     if (!error) {
-      setUserPrayedIds([...userPrayedIds, requestId]);
-      fetchRequests();
+      setUserPrayedIds((prev) => [...prev, requestId]);
+      syncRequestCache((items) =>
+        items.map((item) =>
+          item.id === requestId
+            ? { ...item, prayer_count: item.prayer_count + 1 }
+            : item,
+        ),
+      );
       Toast.show({ type: "success", text1: "Dua ettiniz, Allah kabul etsin." });
     }
+    setPendingPrayerIds((prev) => prev.filter((id) => id !== requestId));
   };
 
   const handleDeletePress = (id: string) => {
+    triggerHaptic();
     setModalConfig({
       title: "Emin Misin?",
       message: "Bu dua isteğini silmek istediğine emin misin?",
@@ -226,7 +404,7 @@ const ComunityScreen = () => {
           .delete()
           .eq("id", id);
         if (!error) {
-          fetchRequests();
+          syncRequestCache((items) => items.filter((item) => item.id !== id));
           Toast.show({ type: "success", text1: "Dua isteği silindi." });
         }
         setModalVisible(false);
@@ -240,6 +418,7 @@ const ComunityScreen = () => {
       Toast.show({ type: "warning", text1: "Bu duayı zaten şikayet ettiniz." });
       return;
     }
+    triggerHaptic();
     setModalConfig({
       title: "Şikayet Et",
       message: "Bu içeriği uygunsuz olduğu için şikayet etmek istiyor musun?",
@@ -249,8 +428,8 @@ const ComunityScreen = () => {
           .from("reports_given")
           .insert([{ request_id: item.id, user_id: currentUserId }]);
         if (!error) {
-          setUserReportedIds([...userReportedIds, item.id]);
-          fetchRequests();
+          setUserReportedIds((prev) => [...prev, item.id]);
+          invalidatePrayerRequestCache(appLanguage);
           Toast.show({ type: "success", text1: "Şikayetiniz alındı." });
         }
         setModalVisible(false);
@@ -265,6 +444,7 @@ const ComunityScreen = () => {
   const renderItem = ({ item }: { item: PrayerRequest }) => {
     const isOwner = item.user_id === currentUserId;
     const hasPrayed = userPrayedIds.includes(item.id);
+    const isPraying = pendingPrayerIds.includes(item.id);
     const accentColor = catColor(item.category);
     const progress = Math.min(item.prayer_count / item.target_count, 1);
     const timeAgo = (() => {
@@ -419,7 +599,7 @@ const ComunityScreen = () => {
               <TouchableOpacity
                 style={[
                   styles.prayBtn,
-                  hasPrayed
+                  hasPrayed || isPraying
                     ? {
                         backgroundColor: theme.ui.level3,
                         borderColor: theme.ui.level4,
@@ -427,7 +607,7 @@ const ComunityScreen = () => {
                     : { backgroundColor: accentColor },
                 ]}
                 onPress={() => !hasPrayed && handlePray(item.id)}
-                disabled={hasPrayed}
+                disabled={hasPrayed || isPraying}
                 activeOpacity={0.8}
               >
                 <FontAwesome5
@@ -442,7 +622,7 @@ const ComunityScreen = () => {
                     { color: hasPrayed ? theme.text.level4 : "#fff" },
                   ]}
                 >
-                  {hasPrayed ? "Dua Edildi" : "Dua Et"}
+                  {hasPrayed ? "Dua Edildi" : isPraying ? "İşleniyor" : "Dua Et"}
                 </Text>
               </TouchableOpacity>
             )}
@@ -473,9 +653,13 @@ const ComunityScreen = () => {
               allowFontScaling={false}
               style={[styles.headerSub, { color: theme.text.level4 }]}
             >
-              {requests.length > 0
-                ? `${requests.length} aktif dua isteği`
-                : "Dualar yükleniyor..."}
+              {loadingRequests && !requestsLoaded
+                ? "Dualar yükleniyor..."
+                : requests.length > 0
+                  ? `${requests.length} aktif dua isteği`
+                  : filterCategory === "Tümü"
+                    ? "Henüz dua isteği yok"
+                    : "Bu kategoride dua isteği yok"}
             </Text>
           </View>
           <View
@@ -546,19 +730,25 @@ const ComunityScreen = () => {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
           ListEmptyComponent={
-            <View style={styles.emptyBox}>
-              <FontAwesome5
-                name="praying-hands"
-                size={40}
-                color={theme.text.level5}
-              />
-              <Text
-                allowFontScaling={false}
-                style={[styles.emptyText, { color: theme.text.level5 }]}
-              >
-                Bu kategoride dua isteği yok
-              </Text>
-            </View>
+            loadingRequests && !requestsLoaded ? (
+              <PrayerRequestLoadingSkeleton theme={theme} />
+            ) : (
+              <View style={styles.emptyBox}>
+                <FontAwesome5
+                  name="praying-hands"
+                  size={40}
+                  color={theme.text.level5}
+                />
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.emptyText, { color: theme.text.level5 }]}
+                >
+                  {filterCategory === "Tümü"
+                    ? "Henüz dua isteği yok"
+                    : "Bu kategoride dua isteği yok"}
+                </Text>
+              </View>
+            )
           }
         />
       </SafeAreaView>
@@ -666,55 +856,109 @@ const ComunityScreen = () => {
           <TextInput
             ref={inputRef}
             allowFontScaling={false}
-            style={[styles.textInput, { color: theme.text.level1 }]}
+            style={[
+              styles.textInput,
+              {
+                color: theme.text.level1,
+                height: Math.max(36, Math.min(inputHeight, MAX_INPUT_HEIGHT)),
+              },
+            ]}
             placeholder={editingId ? "Duanı düzenle..." : "Dua isteğini yaz..."}
             placeholderTextColor={theme.text.level5}
             value={content}
             onChangeText={setContent}
             onFocus={() => setInputFocused(true)}
+            onContentSizeChange={(e) =>
+              setInputHeight(e.nativeEvent.contentSize.height + 4)
+            }
             multiline
-            maxLength={1000}
+            maxLength={600}
           />
           <View
-            style={{ flexDirection: "row", gap: 6, alignItems: "flex-end" }}
+            style={{
+              alignItems: "flex-end",
+              gap: 6,
+              justifyContent: "flex-end",
+            }}
           >
-            {inputFocused && (
-              <TouchableOpacity
-                onPress={handleCancel}
-                style={[
-                  styles.iconBtn,
-                  { backgroundColor: `${theme.error}18` },
-                ]}
+            {content.length > 0 && (
+              <Text
+                allowFontScaling={false}
+                style={{
+                  fontSize: 10,
+                  fontWeight: "700",
+                  color:
+                    remaining < 50
+                      ? theme.error
+                      : remaining < 150
+                        ? theme.warning
+                        : theme.text.level5,
+                }}
               >
-                <Ionicons name="close" size={18} color={theme.error} />
-              </TouchableOpacity>
+                {remaining}
+              </Text>
             )}
-            <TouchableOpacity
-              onPress={
-                content.trim()
-                  ? handleSubmit
-                  : () => {
-                      setInputFocused(true);
-                      inputRef.current?.focus();
-                    }
-              }
-              style={[
-                styles.sendBtn,
-                {
-                  backgroundColor: content.trim()
-                    ? theme.accent
-                    : theme.ui.level4,
-                  ...(editingId ? { backgroundColor: theme.success } : {}),
-                },
-              ]}
-              activeOpacity={0.8}
+            {isCreateCooldownActive && (
+              <Text
+                allowFontScaling={false}
+                style={{
+                  fontSize: 10,
+                  fontWeight: "800",
+                  color: theme.warning,
+                }}
+              >
+                {formatCooldown(cooldownRemainingMs)}
+              </Text>
+            )}
+            <View
+              style={{ flexDirection: "row", gap: 6, alignItems: "center" }}
             >
-              <Ionicons
-                name={editingId ? "checkmark" : content.trim() ? "send" : "add"}
-                size={18}
-                color="#fff"
-              />
-            </TouchableOpacity>
+              {inputFocused && (
+                <TouchableOpacity
+                  onPress={handleCancel}
+                  style={[
+                    styles.iconBtn,
+                    { backgroundColor: `${theme.error}18` },
+                  ]}
+                >
+                  <Ionicons name="close" size={18} color={theme.error} />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                onPress={
+                  content.trim()
+                    ? handleSubmit
+                    : () => {
+                        setInputFocused(true);
+                        inputRef.current?.focus();
+                      }
+                }
+                style={[
+                  styles.sendBtn,
+                  {
+                    backgroundColor: content.trim()
+                      ? isCreateCooldownActive || submittingRequest
+                        ? theme.ui.level4
+                        : theme.accent
+                      : theme.ui.level4,
+                    ...(editingId ? { backgroundColor: theme.success } : {}),
+                  },
+                ]}
+                disabled={
+                  submittingRequest ||
+                  (Boolean(content.trim()) && isCreateCooldownActive)
+                }
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name={
+                    editingId ? "checkmark" : content.trim() ? "send" : "add"
+                  }
+                  size={18}
+                  color="#fff"
+                />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>
@@ -908,6 +1152,54 @@ const styles = StyleSheet.create({
   // Boş durum
   emptyBox: { alignItems: "center", paddingTop: 80, gap: 14 },
   emptyText: { fontSize: 14, textAlign: "center" },
+  loadingList: {
+    gap: 10,
+    paddingTop: 8,
+  },
+  loadingCard: {
+    minHeight: 118,
+    borderRadius: 18,
+    borderWidth: 1,
+    flexDirection: "row",
+    overflow: "hidden",
+  },
+  loadingAccent: {
+    width: 4,
+  },
+  loadingBody: {
+    flex: 1,
+    padding: 13,
+    gap: 10,
+  },
+  loadingTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  loadingPill: {
+    width: 110,
+    height: 20,
+    borderRadius: 10,
+  },
+  loadingTime: {
+    width: 44,
+    height: 14,
+    borderRadius: 7,
+  },
+  loadingLine: {
+    width: "92%",
+    height: 14,
+    borderRadius: 7,
+  },
+  loadingLineShort: {
+    width: "64%",
+  },
+  loadingProgress: {
+    width: "100%",
+    height: 6,
+    borderRadius: 3,
+    marginTop: 4,
+  },
 
   // Input bar
   inputBar: {
@@ -933,6 +1225,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: "row",
     alignItems: "flex-end",
+
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -942,9 +1235,7 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     fontSize: 15,
-    maxHeight: 80,
-    minHeight: 34,
-    textAlignVertical: "center",
+    textAlignVertical: "top",
   },
   iconBtn: {
     width: 34,

@@ -1,10 +1,11 @@
 import IconSymbol from "@/components/IconSymbol";
+import NumberBadge from "@/components/NumberBadge";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useQuran } from "@/context/QuranContext";
 import { useUserContent } from "@/context/UserContentContext";
 import { useTheme } from "@/hooks/useTheme";
-import quran from "@/json/Quran.json";
-import quranInfo from "@/json/QuranInfo.json";
+import quran from "@/json/quran/core/Quran.json";
+import quranInfo from "@/json/quran/core/QuranInfo.json";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -104,7 +105,7 @@ const SuraListView = () => {
             allowFontScaling={false}
             style={{ color: theme.accent, fontSize: 48, fontWeight: "bold" }}
           >
-            Kur'an
+            {"Kur'an"}
           </Text>
           <IconSymbol
             name="book-open"
@@ -163,12 +164,13 @@ const SuraListView = () => {
               params: {
                 index: lastMemorizeBookmark.suraIndex.toString(),
                 targetAyah: lastMemorizeBookmark.ayahIndex.toString(),
+                hifzMode: "1",
               },
             });
           } else {
             router.push({
               pathname: "./Sura",
-              params: { index: nextUnmemorizedSura.toString() },
+              params: { index: nextUnmemorizedSura.toString(), hifzMode: "1" },
             });
           }
         }}
@@ -253,6 +255,7 @@ const SuraListView = () => {
                   paddingBottom: 3,
                   paddingLeft: 2,
                   paddingRight: 2,
+                  paddingTop:1,
                   borderRadius: 25,
                   shadowColor: "#000",
                   shadowOffset: { width: 0, height: 2 },
@@ -266,7 +269,7 @@ const SuraListView = () => {
                     gap: 10,
                     paddingHorizontal: 10,
                     paddingVertical: 15,
-                    borderRadius: 20,
+                    borderRadius: 22,
                     backgroundColor: theme.ui.level2,
                   }}
                 >
@@ -285,31 +288,12 @@ const SuraListView = () => {
                         width: "25%",
                       }}
                     >
-                      <View
-                        style={{
-                          justifyContent: "center",
-                          alignItems: "center",
-                          width: 30,
-                          height: 30,
-                          borderRadius: 10,
-                          backgroundColor: isFullyMemorized
-                            ? `${theme.success}33`
-                            : `${theme.ui.level4}80`,
-                        }}
-                      >
-                        <Text
-                          allowFontScaling={false}
-                          style={{
-                            color: isFullyMemorized
-                              ? theme.success
-                              : theme.text.level1,
-                            fontSize: 16,
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {item.index}
-                        </Text>
-                      </View>
+                      <NumberBadge
+                        index={item.index}
+                        isFullyMemorized={isFullyMemorized}
+                        theme={theme}
+                        size="md"
+                      />
 
                       <View>
                         <Text

@@ -1,11 +1,13 @@
 import IconSymbol from "@/components/IconSymbol";
+import { TilavetSajdahModal } from "@/components/TilavetSajdahGuide";
 import { useQuran } from "@/context/QuranContext";
+import { useQuranAudioPlayer } from "@/context/QuranAudioPlayerContext";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
-import quranPages from "@/json/QuranByPages.json";
-import quranInfo from "@/json/QuranInfo.json";
+import quranPages from "@/json/quran/core/QuranByPages.json";
+import quranInfo from "@/json/quran/core/QuranInfo.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -25,6 +27,23 @@ import { SafeAreaView } from "react-native-safe-area-context";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const MUSHAF_THEME_KEY = "mushaf_theme";
 
+const SAJDAH_AYAHS = [
+  "7-206",
+  "13-15",
+  "16-50",
+  "17-109",
+  "19-58",
+  "22-18",
+  "25-60",
+  "27-26",
+  "32-15",
+  "38-24",
+  "41-38",
+  "53-62",
+  "84-21",
+  "96-19",
+];
+
 // ─── Mushaf Tema Tipleri ─────────────────────────────────
 type MushafThemeKey = "default" | "cream" | "night" | "ocean";
 
@@ -43,23 +62,80 @@ interface MushafColors {
   barIconAlt: string;
 }
 
-const THEME_OPTIONS: Array<{
+const THEME_OPTIONS: {
   key: MushafThemeKey;
   label: string;
   bg: string;
   textColor: string;
-}> = [
+}[] = [
   { key: "default", label: "Varsayılan", bg: "", textColor: "" },
   { key: "cream", label: "Krem", bg: "#FFF8E7", textColor: "#1A0A00" },
   { key: "night", label: "Gece", bg: "#03040eff", textColor: "#D4AF37" },
   { key: "ocean", label: "Okyanus", bg: "#0A1628", textColor: "#81D4FA" },
 ];
 
+const normalizeSearchText = (text: string) =>
+  text
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[’'`´]/g, "")
+    .replace(/â/g, "a")
+    .replace(/î/g, "i")
+    .replace(/û/g, "u")
+    .replace(/ı/g, "i")
+    .replace(/ş/g, "s")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const findMushafPageForAyah = (suraIndex: number, ayahIndex = 1) => {
+  const suraInfo = quranInfo.sura.find((s) => Number(s.index) === suraIndex);
+  if (!suraInfo) return null;
+
+  if (ayahIndex < 1 || ayahIndex > Number(suraInfo.verseCount)) return null;
+
+  const page = (quranPages as any[]).find((pageItem) => {
+    const verses = pageItem.verses_by_sura?.[suraInfo.arabicName];
+    if (!Array.isArray(verses)) return false;
+    return verses.some((ayah) => Number(ayah.index) === ayahIndex);
+  });
+
+  return page ? Number(page.page_index) : null;
+};
+
+const findSuraBySearchText = (rawQuery: string) => {
+  const query = normalizeSearchText(rawQuery)
+    .replace(/\b(suresi|sure|surah|ayet|ayeti|ayah)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!query) return null;
+
+  return quranInfo.sura.find((sura) => {
+    const aliases = [
+      sura.turkishName,
+      sura.englishName,
+      sura.meaning,
+      `${sura.turkishName} suresi`,
+      `${sura.englishName} surah`,
+    ]
+      .filter(Boolean)
+      .map((value) => normalizeSearchText(String(value)));
+
+    return aliases.some((alias) => query.includes(alias));
+  });
+};
+
 // ─── FullMushaf ──────────────────────────────────────────
 const FullMushaf = () => {
   const { savedPage, isLoaded, setCurrentPage, currentPage, loadSavedPage } =
     useQuran();
   const { settingsState: settings } = useSettings();
+  const { currentTrack, playAyah } = useQuranAudioPlayer();
+  const { targetPage } = useLocalSearchParams<{ targetPage?: string }>();
   const theme = useTheme();
 
   const flatListRef = useRef<FlatList>(null);
@@ -69,6 +145,7 @@ const FullMushaf = () => {
   const [jumpPageInput, setJumpPageInput] = useState("");
   const [isThemeModalVisible, setIsThemeModalVisible] = useState(false);
   const [mushafTheme, setMushafTheme] = useState<MushafThemeKey>("default");
+  const [sajdahGuideVisible, setSajdahGuideVisible] = useState(false);
 
   // Kayıtlı tema yükle
   useEffect(() => {
@@ -76,6 +153,18 @@ const FullMushaf = () => {
       if (saved) setMushafTheme(saved as MushafThemeKey);
     });
   }, []);
+
+  useEffect(() => {
+    const page = Number(targetPage);
+    if (!isLoaded || !page || page < 1 || page > 604) return;
+
+    setTimeout(() => {
+      flatListRef.current?.scrollToIndex({
+        index: page - 1,
+        animated: false,
+      });
+    }, 150);
+  }, [isLoaded, targetPage]);
 
   // Tema değiştir ve kaydet
   const handleSelectTheme = async (key: MushafThemeKey) => {
@@ -162,7 +251,7 @@ const FullMushaf = () => {
     if (viewableItems.length > 0) {
       setCurrentPage(viewableItems[0].item.page_index);
     }
-  }, []);
+  }, [setCurrentPage]);
 
   const viewabilityConfig = useRef({
     itemVisiblePercentThreshold: 50,
@@ -174,6 +263,25 @@ const FullMushaf = () => {
     if (settings.language === "en") return `${suraInfo.englishName} Surah`;
     if (settings.language === "ar") return `سورة ${suraInfo.arabicName}`;
     return `${suraInfo.turkishName} Suresi`;
+  };
+
+  const getSuraInfoByArabicName = (arabicNameKey: string) =>
+    quranInfo.sura.find((s) => s.arabicName === arabicNameKey);
+
+  const handlePlayMushafAyah = (
+    suraIndex: number,
+    ayahIndex: number,
+    pageIndex: number,
+  ) => {
+    playAyah({
+      suraIndex,
+      ayahIndex,
+      continuous: true,
+      origin: {
+        screen: "mushaf",
+        pageIndex,
+      },
+    });
   };
 
   const handleSaveBookmark = async () => {
@@ -205,15 +313,64 @@ const FullMushaf = () => {
     }
   };
 
-  const handleJumpToPage = () => {
-    const target = parseInt(jumpPageInput);
-    if (isNaN(target) || target < 1 || target > 604) {
-      Alert.alert("Hata", "Lütfen 1 ile 604 arasında bir sayfa girin.");
-      return;
-    }
-    flatListRef.current?.scrollToIndex({ index: target - 1, animated: false });
+  const goToMushafPage = (page: number) => {
+    flatListRef.current?.scrollToIndex({ index: page - 1, animated: false });
     setIsJumpModalVisible(false);
     setJumpPageInput("");
+  };
+
+  const handleJumpSearch = () => {
+    const rawQuery = jumpPageInput.trim();
+    const normalizedQuery = normalizeSearchText(rawQuery);
+
+    if (!normalizedQuery) {
+      Alert.alert("Hata", "Lütfen sayfa, sure adı veya sure-ayet girin.");
+      return;
+    }
+
+    if (/^\d+$/.test(normalizedQuery)) {
+      const target = Number(normalizedQuery);
+      if (target >= 1 && target <= 604) {
+        goToMushafPage(target);
+        return;
+      }
+      Alert.alert("Hata", "Sayfa numarası 1 ile 604 arasında olmalı.");
+      return;
+    }
+
+    const rawCodeQuery = rawQuery.toLocaleLowerCase("tr-TR");
+    const numericAyahRef =
+      rawCodeQuery.match(/\b(\d{1,3})\s*[-:/.]\s*(\d{1,3})\b/) ??
+      normalizedQuery.match(/\b(\d{1,3})\s*sure\s*(\d{1,3})\s*ayet\b/) ??
+      normalizedQuery.match(/\bsure\s*(\d{1,3})\s*ayet\s*(\d{1,3})\b/) ??
+      normalizedQuery.match(/\bayet\s*(\d{1,3})\s*sure\s*(\d{1,3})\b/);
+
+    if (numericAyahRef) {
+      const isAyahFirst = numericAyahRef[0].startsWith("ayet");
+      const suraIndex = Number(isAyahFirst ? numericAyahRef[2] : numericAyahRef[1]);
+      const ayahIndex = Number(isAyahFirst ? numericAyahRef[1] : numericAyahRef[2]);
+      const page = findMushafPageForAyah(suraIndex, ayahIndex);
+      if (page) {
+        goToMushafPage(page);
+        return;
+      }
+    }
+
+    const suraMatch = findSuraBySearchText(rawQuery);
+    if (suraMatch) {
+      const numbers = normalizedQuery.match(/\d+/g);
+      const ayahIndex = numbers?.length ? Number(numbers[numbers.length - 1]) : 1;
+      const page = findMushafPageForAyah(Number(suraMatch.index), ayahIndex);
+      if (page) {
+        goToMushafPage(page);
+        return;
+      }
+    }
+
+    Alert.alert(
+      "Sonuç bulunamadı",
+      "Örnek: 45, Fatiha, Fatiha 7. ayet, 1-7, 2:255",
+    );
   };
 
   const renderPage = ({ item: pageData }: { item: any }) => (
@@ -226,88 +383,206 @@ const FullMushaf = () => {
           contentContainerStyle={{ paddingBottom: 20 }}
         >
           {Object.entries(pageData.verses_by_sura).map(
-            ([suraName, verses]: [string, any]) => (
-              <View key={suraName} style={{ marginBottom: 15 }}>
+            ([suraName, verses]: [string, any]) => {
+              const suraInfo = getSuraInfoByArabicName(suraName);
+              const suraIndex = suraInfo?.index;
+              const renderSajdahMarker = (ayah: any) => (
                 <View
-                  style={[
-                    styles.surahHeaderContainer,
-                    { backgroundColor: mc.screenBg },
-                  ]}
+                  key={`sajdah-${suraName}-${ayah.index}`}
+                  style={styles.sajdahMarkerRow}
                 >
                   <View
                     style={[
-                      styles.surahHeader,
-                      {
-                        backgroundColor: mc.suraHeaderBg,
-                        borderColor: mc.suraHeaderBorder,
-                      },
+                      styles.sajdahMarkerBadge,
+                      { backgroundColor: theme.warning + "24" },
                     ]}
                   >
+                    <IconSymbol
+                      family="MaterialCommunityIcons"
+                      name="hands-pray"
+                      size={15}
+                      color={theme.warning}
+                    />
                     <Text
                       allowFontScaling={false}
                       style={[
-                        styles.surahHeaderText,
-                        { color: mc.suraHeaderText },
+                        styles.sajdahMarkerText,
+                        { color: theme.warning },
                       ]}
                     >
-                      {getLocalizedSuraName(suraName)}
+                      {getArabicNumber(ayah.index)}. Tilavet Secdesi
                     </Text>
                   </View>
+                  <TouchableOpacity
+                    activeOpacity={0.82}
+                    onPress={() => setSajdahGuideVisible(true)}
+                    style={[
+                      styles.sajdahGuideChip,
+                      {
+                        backgroundColor: theme.accent + "18",
+                        borderColor: theme.accent + "55",
+                      },
+                    ]}
+                  >
+                    <IconSymbol
+                      family="MaterialCommunityIcons"
+                      name="mosque"
+                      size={14}
+                      color={theme.accent}
+                    />
+                    <Text
+                      allowFontScaling={false}
+                      style={[
+                        styles.sajdahGuideChipText,
+                        { color: theme.accent },
+                      ]}
+                    >
+                      İbadet
+                    </Text>
+                  </TouchableOpacity>
                 </View>
+              );
 
-                <Text
-                  allowFontScaling={false}
-                  style={[
-                    styles.mushafContainer,
-                    { lineHeight: fontSize * 2.5 },
-                  ]}
-                >
-                  {verses.map((ayah: any) => {
-                    if (ayah.index === 0) {
-                      return (
-                        <Text
-                          allowFontScaling={false}
-                          key={`bismillah-${suraName}`}
-                          style={[
-                            styles.bismillahText,
-                            { fontSize: fontSize * 0.8, color: mc.bismillah },
-                          ]}
-                        >
-                          {ayah.text}
-                          {"\n"}
-                        </Text>
-                      );
-                    }
-                    return (
+              const renderMushafBlocks = () => {
+                const blocks: React.ReactNode[] = [];
+                let textNodes: React.ReactNode[] = [];
+
+                const flushTextBlock = (key: string) => {
+                  if (!textNodes.length) return;
+                  blocks.push(
+                    <Text
+                      allowFontScaling={false}
+                      key={key}
+                      style={[
+                        styles.mushafContainer,
+                        { lineHeight: fontSize * 2.5 },
+                      ]}
+                    >
+                      {textNodes}
+                    </Text>,
+                  );
+                  textNodes = [];
+                };
+
+                verses.forEach((ayah: any) => {
+                  if (ayah.index === 0) {
+                    textNodes.push(
                       <Text
                         allowFontScaling={false}
-                        key={`${suraName}-${ayah.index}`}
+                        key={`bismillah-${suraName}`}
+                        style={[
+                          styles.bismillahText,
+                          {
+                            fontSize: fontSize * 0.8,
+                            color: mc.bismillah,
+                          },
+                        ]}
                       >
-                        <Text
-                          allowFontScaling={false}
-                          style={[
-                            styles.arabicText,
-                            { fontSize, color: mc.text },
-                          ]}
-                        >
-                          {ayah.text}
-                        </Text>
-                        <Text
-                          allowFontScaling={false}
-                          style={[
-                            styles.ayahStop,
-                            { fontSize: fontSize * 0.75, color: mc.ayahStop },
-                          ]}
-                        >
-                          {" "}
-                          ﴿{getArabicNumber(ayah.index)}﴾{" "}
-                        </Text>
-                      </Text>
+                        {ayah.text}
+                        {"\n"}
+                      </Text>,
                     );
-                  })}
-                </Text>
-              </View>
-            ),
+                    return;
+                  }
+
+                  const isCurrentAyah =
+                    currentTrack?.source === "recitation" &&
+                    currentTrack.suraIndex === suraIndex &&
+                    currentTrack.ayahIndex === Number(ayah.index);
+                  const isSajdah = SAJDAH_AYAHS.includes(
+                    `${suraIndex}-${Number(ayah.index)}`,
+                  );
+
+                  textNodes.push(
+                    <Text
+                      allowFontScaling={false}
+                      key={`${suraName}-${ayah.index}`}
+                      onPress={() => {
+                        if (!suraIndex) return;
+                        handlePlayMushafAyah(
+                          suraIndex,
+                          Number(ayah.index),
+                          pageData.page_index,
+                        );
+                      }}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.arabicText,
+                          {
+                            fontSize,
+                            color: isCurrentAyah ? mc.ayahStop : mc.text,
+                          },
+                        ]}
+                      >
+                        {ayah.text}
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.ayahStop,
+                          {
+                            fontSize: fontSize * 0.75,
+                            color: mc.ayahStop,
+                          },
+                        ]}
+                      >
+                        {" "}
+                        ﴿{getArabicNumber(ayah.index)}﴾{" "}
+                      </Text>
+                    </Text>,
+                  );
+
+                  if (isSajdah) {
+                    flushTextBlock(`mushaf-text-to-sajdah-${suraName}-${ayah.index}`);
+                    blocks.push(renderSajdahMarker(ayah));
+                  }
+                });
+
+                flushTextBlock(`mushaf-text-rest-${suraName}`);
+                return blocks;
+              };
+
+              return (
+                <View key={suraName} style={{ marginBottom: 15 }}>
+                  <View
+                    style={[
+                      styles.surahHeaderContainer,
+                      { backgroundColor: mc.screenBg },
+                    ]}
+                  >
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      disabled={!suraIndex}
+                      onPress={() => {
+                        if (!suraIndex) return;
+                        handlePlayMushafAyah(suraIndex, 1, pageData.page_index);
+                      }}
+                      style={[
+                        styles.surahHeader,
+                        {
+                          backgroundColor: mc.suraHeaderBg,
+                          borderColor: mc.suraHeaderBorder,
+                        },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.surahHeaderText,
+                          { color: mc.suraHeaderText },
+                        ]}
+                      >
+                        {getLocalizedSuraName(suraName)}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {renderMushafBlocks()}
+                </View>
+              );
+            },
           )}
         </ScrollView>
       </View>
@@ -527,7 +802,13 @@ const FullMushaf = () => {
               allowFontScaling={false}
               style={[styles.modalTitle, { color: mc.barText }]}
             >
-              Sayfaya Git
+              {"Mushaf'ta Ara"}
+            </Text>
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalHint, { color: mc.suraHeaderText }]}
+            >
+              Sayfa, sure adı veya sure-ayet kodu yazın.
             </Text>
             <TextInput
               allowFontScaling={false}
@@ -539,8 +820,10 @@ const FullMushaf = () => {
                   borderColor: mc.bismillah,
                 },
               ]}
-              keyboardType="number-pad"
-              placeholder="1 ile 604 arası..."
+              keyboardType="default"
+              returnKeyType="search"
+              onSubmitEditing={handleJumpSearch}
+              placeholder="45, Fatiha, Fatiha 7. ayet, 1-7"
               placeholderTextColor={mc.suraHeaderText}
               value={jumpPageInput}
               onChangeText={setJumpPageInput}
@@ -569,7 +852,7 @@ const FullMushaf = () => {
                   styles.modalBtnGo,
                   { backgroundColor: mc.suraHeaderBorder },
                 ]}
-                onPress={handleJumpToPage}
+                onPress={handleJumpSearch}
               >
                 <Text
                   allowFontScaling={false}
@@ -578,7 +861,7 @@ const FullMushaf = () => {
                     fontWeight: "bold",
                   }}
                 >
-                  Git
+                  Ara
                 </Text>
               </TouchableOpacity>
             </View>
@@ -681,6 +964,10 @@ const FullMushaf = () => {
           </View>
         </View>
       </Modal>
+      <TilavetSajdahModal
+        visible={sajdahGuideVisible}
+        onClose={() => setSajdahGuideVisible(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -714,6 +1001,39 @@ const styles = StyleSheet.create({
     lineHeight: 50,
   },
   ayahStop: { fontWeight: "bold" },
+  sajdahMarkerRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+    marginTop: 8,
+  },
+  sajdahMarkerBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  sajdahMarkerText: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  sajdahGuideChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  sajdahGuideChipText: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
   surahHeaderContainer: {
     width: "100%",
     alignItems: "center",
@@ -760,7 +1080,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
   },
-  modalTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 15 },
+  modalTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 6 },
+  modalHint: {
+    width: "100%",
+    textAlign: "center",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 14,
+  },
   modalInput: {
     width: "100%",
     fontSize: 20,

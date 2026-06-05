@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import React from "react";
 import {
   Dimensions,
+  FlatList,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,11 +14,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import DhikrScreen from "../screens/DhikrScreen";
+import TesbihScreen, { TESBIHS, TESBIH_COLORS } from "../screens/TesbihScreen";
+import { useSettings } from "../../context/SettingsContext";
 
 const { width } = Dimensions.get("window");
-const COL_GAP = 10;
+const COL_GAP = 8;
 const H_PAD = 14;
-const CARD_W = (width - H_PAD * 2 - COL_GAP) / 2;
+const CARD_W = Math.floor((width - H_PAD * 2 - COL_GAP * 2) / 3);
 
 // ─── Standart kart ────────────────────────────────────────────────────────────
 
@@ -47,18 +50,38 @@ const ToolCard = ({
         backgroundColor: theme.ui.level2,
         borderColor: color + "28",
         width: CARD_W,
+        flexBasis: CARD_W,
       },
     ]}
     onPress={() => router.push(route as any)}
     activeOpacity={0.75}
   >
-    <View style={[styles.iconBox, { backgroundColor: color + "1A" }]}>
-      <IconSymbol
-        family={family as any}
-        name={icon as any}
-        size={22}
-        color={color}
-      />
+    <View style={[styles.cardGlow, { backgroundColor: color + "12" }]} />
+    <View style={styles.cardTopRow}>
+      <View style={[styles.iconBox, { backgroundColor: color + "18" }]}>
+        <IconSymbol
+          family={family as any}
+          name={icon as any}
+          size={21}
+          color={color}
+        />
+      </View>
+      <View
+        style={[
+          styles.cardGo,
+          {
+            backgroundColor: theme.ui.level3,
+            borderColor: color + "24",
+          },
+        ]}
+      >
+        <IconSymbol
+          family="Ionicons"
+          name="chevron-forward"
+          size={12}
+          color={color}
+        />
+      </View>
     </View>
     <Text
       allowFontScaling={false}
@@ -67,71 +90,22 @@ const ToolCard = ({
     >
       {label}
     </Text>
-    <Text
-      allowFontScaling={false}
-      style={[styles.cardSub, { color: theme.text.level5 }]}
-      numberOfLines={1}
+    <View
+      style={[
+        styles.cardSubPill,
+        {
+          backgroundColor: theme.ui.level3,
+          borderColor: theme.ui.level4,
+        },
+      ]}
     >
-      {sub}
-    </Text>
-    <View style={[styles.cardAccent, { backgroundColor: color }]} />
-  </TouchableOpacity>
-);
-
-// ─── Geniş widget kart (tam genişlik) ────────────────────────────────────────
-
-const WideWidgetCard = ({
-  label,
-  sub,
-  color,
-  route,
-  theme,
-  children,
-}: {
-  label: string;
-  sub: string;
-  color: string;
-  route: string;
-  theme: any;
-  children: React.ReactNode;
-}) => (
-  <TouchableOpacity
-    style={[
-      styles.wideCard,
-      { backgroundColor: theme.ui.level2, borderColor: color + "28" },
-    ]}
-    onPress={() => router.push(route as any)}
-    activeOpacity={0.8}
-  >
-    <View style={styles.wideCardContent}>{children}</View>
-    <View style={styles.wideCardFooter}>
-      <View>
-        <Text
-          allowFontScaling={false}
-          style={[styles.widgetLabel, { color: theme.text.level1 }]}
-        >
-          {label}
-        </Text>
-        <Text
-          allowFontScaling={false}
-          style={[styles.widgetSub, { color: theme.text.level4 }]}
-        >
-          {sub}
-        </Text>
-      </View>
-      <View
-        style={[
-          styles.goBtn,
-          { backgroundColor: color + "18", borderColor: color + "40" },
-        ]}
+      <Text
+        allowFontScaling={false}
+        style={[styles.cardSub, { color: theme.text.level4 }]}
+        numberOfLines={1}
       >
-        <IconSymbol
-          family="Ionicons"
-          name="arrow-forward"
-          size={14}
-          color={color}
-        />
-      </View>
+        {sub}
+      </Text>
     </View>
     <View style={[styles.cardAccent, { backgroundColor: color }]} />
   </TouchableOpacity>
@@ -164,6 +138,13 @@ const SectionHead = ({
 
 const ToolsScreen = () => {
   const theme = useTheme();
+  const { settingsState, updateSetting } = useSettings();
+  const isTesbihMode = settingsState.dhikrMode === "tesbih";
+  const selectedTesbih = TESBIHS[settingsState.tesbihSelectedId] || TESBIHS[0];
+  const activeColor =
+    TESBIH_COLORS[settingsState.tesbihSelectedId] ||
+    (isTesbihMode ? "#10B981" : "#6366F1");
+
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
@@ -192,36 +173,178 @@ const ToolsScreen = () => {
           {/* ── İBADET & DUA ──────────────────────────────── */}
           <SectionHead emoji="🤲" title="İbadet & Dua" theme={theme} />
 
-          {/* Zikir — tam genişlik interaktif widget */}
+          {/* Zikir & Tesbih — birleşik widget */}
           <View
             style={[
               styles.wideCard,
               styles.dhikrWidget,
-              { backgroundColor: theme.ui.level2, borderColor: "#6366F128" },
+              {
+                backgroundColor: theme.ui.level2,
+                borderColor: activeColor + "28",
+              },
             ]}
           >
             {/* Başlık bandı */}
             <View style={styles.dhikrWidgetHeader}>
-              <View style={[styles.dhikrDot, { backgroundColor: "#6366F1" }]} />
-              <Text
-                allowFontScaling={false}
-                style={[styles.widgetLabel, { color: theme.text.level1 }]}
-              >
-                Zikir
-              </Text>
-              <Text
-                allowFontScaling={false}
+              <View
                 style={[
-                  styles.widgetSub,
-                  { color: theme.text.level4, marginLeft: 6 },
+                  styles.dhikrIconBox,
+                  {
+                    backgroundColor: activeColor + "18",
+                  },
                 ]}
               >
-                Tesbih & Sayaç
-              </Text>
+                <IconSymbol
+                  family={isTesbihMode ? "MaterialCommunityIcons" : "FontAwesome5"}
+                  name={isTesbihMode ? "counter" : "praying-hands"}
+                  size={14}
+                  color={activeColor}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.widgetLabel, { color: theme.text.level1 }]}
+                >
+                  Zikir
+                </Text>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.widgetSub, { color: theme.text.level4 }]}
+                >
+                  {selectedTesbih.name}
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.dhikrStatusPill,
+                  {
+                    backgroundColor: activeColor + "14",
+                    borderColor: activeColor + "30",
+                  },
+                ]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[
+                    styles.dhikrStatusText,
+                    { color: activeColor },
+                  ]}
+                >
+                  {isTesbihMode ? "→ Çek" : "Canlı sayaç"}
+                </Text>
+              </View>
             </View>
-            {/* Sayaç — pointerEvents kaldırıldı, dokunulabilir */}
-            <DhikrScreen />
-            <View style={[styles.cardAccent, { backgroundColor: "#6366F1" }]} />
+
+            <View style={styles.dhikrControls}>
+              <View
+                style={[
+                  styles.modeSwitch,
+                  {
+                    backgroundColor: theme.ui.level3,
+                    borderColor: theme.ui.level4,
+                  },
+                ]}
+              >
+                {[
+                  {
+                    key: "tap" as const,
+                    label: "Basma",
+                    icon: "gesture-tap",
+                  },
+                  {
+                    key: "tesbih" as const,
+                    label: "Tesbih",
+                    icon: "counter",
+                  },
+                ].map((item) => {
+                  const selected = settingsState.dhikrMode === item.key;
+                  return (
+                    <TouchableOpacity
+                      key={item.key}
+                      activeOpacity={0.75}
+                      onPress={() => updateSetting("dhikrMode", item.key)}
+                      style={[
+                        styles.modeOption,
+                        selected && { backgroundColor: activeColor + "18" },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="MaterialCommunityIcons"
+                        name={item.icon}
+                        size={15}
+                        color={selected ? activeColor : theme.text.level4}
+                      />
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.modeText,
+                          {
+                            color: selected ? activeColor : theme.text.level4,
+                            fontWeight: selected ? "800" : "600",
+                          },
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <FlatList
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                data={TESBIHS}
+                keyExtractor={(item) => item.id.toString()}
+                contentContainerStyle={styles.tesbihTypeList}
+                renderItem={({ item }) => {
+                  const color = TESBIH_COLORS[item.id] || activeColor;
+                  const selected = settingsState.tesbihSelectedId === item.id;
+                  return (
+                    <TouchableOpacity
+                      activeOpacity={0.75}
+                      onPress={() => updateSetting("tesbihSelectedId", item.id)}
+                      style={[
+                        styles.tesbihTypeChip,
+                        {
+                          backgroundColor: selected
+                            ? color + "22"
+                            : theme.ui.level3,
+                          borderColor: selected ? color : theme.ui.level4,
+                        },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.tesbihTypeText,
+                          {
+                            color: selected ? color : theme.text.level4,
+                            fontWeight: selected ? "800" : "600",
+                          },
+                        ]}
+                      >
+                        {item.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                }}
+              />
+            </View>
+
+            {/* Moda göre içerik */}
+            {isTesbihMode ? (
+              <TesbihScreen compact />
+            ) : (
+              <DhikrScreen compact />
+            )}
+            <View
+              style={[
+                styles.cardAccent,
+                { backgroundColor: activeColor },
+              ]}
+            />
           </View>
 
           {/* ── BİLGİ & İLİM ──────────────────────────────── */}
@@ -263,6 +386,15 @@ const ToolsScreen = () => {
               route="../screens/Main/FloatingCard/FloatingCard"
               theme={theme}
             />
+            <ToolCard
+              label="Esma-ül Hüsna"
+              sub="99 güzel isim"
+              icon="star"
+              family="FontAwesome"
+              color="#06B6D4"
+              route="../screens/EsmaUlHusna"
+              theme={theme}
+            />
           </View>
 
           {/* ── HESAP & KONUM ─────────────────────────────── */}
@@ -287,6 +419,20 @@ const ToolsScreen = () => {
               theme={theme}
             />
           </View>
+
+          {/* ── SIKÇA SORULAN SORULAR ─────────────────────── */}
+          <SectionHead emoji="❓" title="Sıkça Sorulan Sorular" theme={theme} />
+          <View style={styles.grid}>
+            <ToolCard
+              label="İslami SSS"
+              sub="12+ kategori · 300+ soru"
+              icon="help-circle"
+              family="Ionicons"
+              color="#8B5CF6"
+              route="../screens/Main/FAQ/FAQScreen"
+              theme={theme}
+            />
+          </View>
         </SafeAreaView>
       </ScrollView>
     </View>
@@ -301,17 +447,17 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
     paddingTop: 4,
-    paddingBottom: 16,
+    paddingBottom: 12,
   },
-  headerTitle: { fontSize: 32, fontWeight: "800", letterSpacing: -0.5 },
+  headerTitle: { fontSize: 30, fontWeight: "800", letterSpacing: -0.5 },
   headerSub: { fontSize: 13, marginTop: 2 },
 
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: H_PAD,
-    marginBottom: 10,
-    marginTop: 4,
+    marginBottom: 8,
+    marginTop: 2,
     gap: 6,
   },
   sectionEmoji: { fontSize: 16 },
@@ -323,48 +469,90 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     paddingHorizontal: H_PAD,
-    gap: COL_GAP,
+    columnGap: COL_GAP,
+    rowGap: COL_GAP,
     marginBottom: 12,
   },
 
   // Standart kart
   card: {
+    minHeight: 116,
     borderRadius: 18,
     borderWidth: 1,
-    padding: 14,
-    paddingBottom: 18,
-    gap: 6,
+    paddingHorizontal: 9,
+    paddingVertical: 9,
+    gap: 7,
+    alignItems: "stretch",
+    justifyContent: "space-between",
     overflow: "hidden",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.07,
-    shadowRadius: 6,
-    elevation: 3,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  cardGlow: {
+    position: "absolute",
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    right: -20,
+    top: -22,
+  },
+  cardTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   iconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
+    width: 40,
+    height: 40,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 2,
   },
-  cardLabel: { fontSize: 13, fontWeight: "700", lineHeight: 17 },
-  cardSub: { fontSize: 11 },
+  cardGo: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardLabel: {
+    fontSize: 11.5,
+    fontWeight: "900",
+    lineHeight: 15,
+    textAlign: "left",
+    minHeight: 30,
+  },
+  cardSubPill: {
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+  },
+  cardSub: {
+    fontSize: 9.5,
+    fontWeight: "700",
+    textAlign: "left",
+  },
   cardAccent: {
     position: "absolute",
-    bottom: 0,
+    top: 0,
     left: 0,
-    right: 0,
-    height: 3,
-    opacity: 0.5,
+    bottom: 0,
+    width: 3,
+    opacity: 0.65,
   },
 
   // Geniş widget kart
   wideCard: {
     marginHorizontal: H_PAD,
-    marginBottom: 10,
-    borderRadius: 20,
+    marginBottom: 12,
+    borderRadius: 18,
     borderWidth: 1,
     overflow: "hidden",
     shadowColor: "#000",
@@ -373,55 +561,76 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 3,
   },
-  wideCardContent: {
-    alignItems: "center",
-    paddingTop: 8,
-    paddingBottom: 4,
-  },
-  wideCardFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.06)",
-  },
   widgetLabel: { fontSize: 14, fontWeight: "700" },
   widgetSub: { fontSize: 11, marginTop: 1 },
-  goBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 
   // Zikir interaktif widget
   dhikrWidget: {
-    paddingBottom: 12,
+    paddingBottom: 8,
   },
   dhikrWidgetHeader: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 14,
+    paddingTop: 11,
     paddingBottom: 8,
-    gap: 6,
+    gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255,255,255,0.05)",
   },
-  dhikrDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-
-  // Kıble widget preview
-  qiblaPreview: {
-    height: 120,
-    justifyContent: "center",
+  dhikrIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
     alignItems: "center",
+    justifyContent: "center",
+  },
+  dhikrStatusPill: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
+  dhikrStatusText: {
+    color: "#6366F1",
+    fontSize: 10,
+    fontWeight: "900",
+  },
+  dhikrControls: {
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    gap: 9,
+  },
+  modeSwitch: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 3,
+    gap: 4,
+  },
+  modeOption: {
+    flex: 1,
+    minHeight: 34,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 5,
+  },
+  modeText: {
+    fontSize: 11,
+  },
+  tesbihTypeList: {
+    gap: 7,
+    paddingRight: 4,
+  },
+  tesbihTypeChip: {
+    borderWidth: 1.5,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+  },
+  tesbihTypeText: {
+    fontSize: 10.5,
   },
 });

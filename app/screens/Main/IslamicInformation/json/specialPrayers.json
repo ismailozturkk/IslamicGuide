@@ -83,6 +83,7 @@
       }
     ]
   },
+  
   {
     "id": 3,
     "title": "Teheccüd Namazı",
@@ -524,6 +525,29 @@
               "İkinci secde yapılır: 'Allahu Ekber', secdeye varınca 'Sübhane Rabbiyel-A’lâ' 3 kez okunur.",
               "Tahiyyat okunur - Salli-Barik okunur - Rabbena duaları okunur.",
               "Selam verilir: 'Es selâmu aleyküm ve rahmet'ullah'."
+            ]
+          }
+        ]
+      }
+    ]
+  },{
+    "id": 14,
+    "title": "Tilavet Secdesi",
+    "info": "Kur'an-ı Kerim'deki 14 secde ayetinden herhangi birini okuyan veya işiten kişinin, Allah'a tazim amacıyla yapması vacip olan secdedir. Namaz dışındayken yapılması durumunda abdestli olmak şarttır.",
+    "details": [
+      {
+        "type": "Vacip",
+        "rakahs": [
+          {
+            "rakah": 1,
+            "steps": [
+              "Abdestli olarak kıbleye dönülür.",
+              "Niyet edilir: 'Niyet ettim Allah rızası için tilavet secdesi yapmaya.'",
+              "Eller kulaklara kaldırılmadan doğrudan 'Allahu Ekber' denilerek secdeye gidilir.",
+              "Secdede 3 defa 'Sübhane Rabbiyel-A’lâ' denir.",
+              "Secdeden kalkılırken 'Allahu Ekber' denir ve ayağa kalkılır (Ayağa kalkmak müstehaptır).",
+              "Ayağa kalkarken 'Semi’nâ ve ata’nâ gufrâneke Rabbenâ ve ileykel-masîr' (İşittik ve itaat ettik, ey Rabbimiz affını dileriz, dönüş sanadır) denilir.",
+              "Namazlardaki gibi sağa sola selam verilmez, doğrudan tamamlanmış olur."
             ]
           }
         ]

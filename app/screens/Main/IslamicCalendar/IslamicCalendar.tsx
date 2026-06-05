@@ -3,6 +3,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Alert,
   Animated,
   Dimensions,
   Modal,
@@ -19,9 +20,11 @@ import {
   getIslamicEvents,
   getUpcomingEvents,
   IslamicEvent,
+  IslamicEventType,
 } from "../../../data/islamic-events";
 import AddReminderModal from "@/components/AddReminderModal";
 import { useReminders } from "@/context/RemindersContext";
+import { createPhoneCalendarEvents } from "@/services/calendarIntegration";
 
 const { width } = Dimensions.get("window");
 
@@ -41,6 +44,89 @@ const toHijriDateString = (date: Date): string => {
 
 const MONTH_OPTIONS = [1, 2, 3, 6, 12] as const;
 type MonthOption = (typeof MONTH_OPTIONS)[number];
+type BulkCategory =
+  | "bayram"
+  | "kandil"
+  | "ramazan"
+  | "cuma"
+  | "diger"
+  | "hatirlatici";
+
+const BULK_CATEGORIES: {
+  key: BulkCategory;
+  label: string;
+  types: IslamicEventType[];
+}[] = [
+  {
+    key: "bayram",
+    label: "Bayramlar",
+    types: ["ramazan_bayrami", "kurban_bayrami"],
+  },
+  {
+    key: "kandil",
+    label: "Kandiller",
+    types: ["regaip", "mirac", "berat", "kadir", "mevlid"],
+  },
+  {
+    key: "ramazan",
+    label: "Ramazan",
+    types: ["ramazan"],
+  },
+  {
+    key: "cuma",
+    label: "Cuma Namazı",
+    types: ["cuma"],
+  },
+  {
+    key: "diger",
+    label: "Diğer Özel Günler",
+    types: ["hicri_yilbasi", "asure", "uc_aylar"],
+  },
+  {
+    key: "hatirlatici",
+    label: "Hatırlatıcılar",
+    types: [],
+  },
+];
+
+const EVENT_TYPE_LABELS: Record<IslamicEventType, string> = {
+  regaip: "Regaip",
+  mirac: "Miraç",
+  berat: "Berat",
+  ramazan: "Ramazan",
+  kadir: "Kadir",
+  ramazan_bayrami: "Ramazan Bayramı",
+  kurban_bayrami: "Kurban Bayramı",
+  hicri_yilbasi: "Hicri Yılbaşı",
+  asure: "Aşure",
+  mevlid: "Mevlid",
+  uc_aylar: "Üç Aylar",
+  cuma: "Cuma",
+};
+
+const getLocalDateString = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const formatCompactDate = (date: Date): string =>
+  date
+    .toLocaleDateString("tr-TR", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })
+    .replace(/\./g, "");
+
+const getBulkDateRange = (months: MonthOption) => {
+  const start = new Date();
+  const end = new Date(start);
+  end.setMonth(end.getMonth() + months);
+
+  return {
+    startStr: getLocalDateString(start),
+    endStr: getLocalDateString(end),
+    label: `${formatCompactDate(start)} - ${formatCompactDate(end)}`,
+  };
+};
 
 // ─── CountdownBadge ────────────────────────────────────────────────────────
 const CountdownBadge: React.FC<{ days: number; color: string }> = ({
@@ -71,30 +157,52 @@ const IslamicCalendar = () => {
   const [selectedEvent, setSelectedEvent] = useState<IslamicEvent | null>(null);
   const [monthsAhead, setMonthsAhead] = useState<MonthOption>(3);
   const [monthPickerVisible, setMonthPickerVisible] = useState(false);
+  const [bulkAddVisible, setBulkAddVisible] = useState(false);
+  const [bulkMonths, setBulkMonths] = useState<MonthOption>(3);
+  const [bulkCategories, setBulkCategories] = useState<BulkCategory[]>([
+    "bayram",
+    "kandil",
+  ]);
+  const [bulkAdding, setBulkAdding] = useState(false);
   const [calendarKey, setCalendarKey] = useState(0);
   const [addReminderVisible, setAddReminderVisible] = useState(false);
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
-  const { reminders, removeReminder, getRemindersForDate, getMarkedDates } = useReminders();
+  const { reminders, removeReminder, getRemindersForDate, getMarkedDates } =
+    useReminders();
+  const allEvents = useMemo(() => getIslamicEvents(), []);
 
   // Hicri tarih + event güncelle
   useEffect(() => {
     const d = new Date(selectedDate + "T12:00:00");
     setHijriDate(toHijriDateString(d));
-    const event = getIslamicEvents().find((e) => e.date === selectedDate);
+    const event = allEvents.find((e) => e.date === selectedDate);
     setSelectedEvent(event ?? null);
-  }, [selectedDate]);
+  }, [selectedDate, allEvents]);
 
   const upcomingEvents = useMemo(
     () => getUpcomingEvents(monthsAhead),
     [monthsAhead],
   );
 
+  const nearestSelectedDateEvent = useMemo(
+    () =>
+      allEvents
+        .filter((event) => event.date > selectedDate && event.type !== "cuma")
+        .sort((a, b) => a.date.localeCompare(b.date))[0],
+    [allEvents, selectedDate],
+  );
+
+  const bulkDateRange = useMemo(
+    () => getBulkDateRange(bulkMonths),
+    [bulkMonths],
+  );
+
   // markedDates — IslamicEvents + Reminders birleşimi
   const markedDates = useMemo(() => {
     const marks: Record<string, any> = {};
     // İslami olaylar
-    getIslamicEvents().forEach((ev) => {
+    allEvents.forEach((ev) => {
       marks[ev.date] = { dots: [{ key: ev.id, color: ev.color }] };
     });
     // Hatırlatıcılar
@@ -114,7 +222,97 @@ const IslamicCalendar = () => {
       selectedTextColor: "#ffffff",
     };
     return marks;
-  }, [selectedDate, theme.accent, reminders]);
+  }, [selectedDate, theme.accent, allEvents, getMarkedDates]);
+
+  const bulkCandidateEvents = useMemo(() => {
+    const selectedTypes = new Set(
+      BULK_CATEGORIES.filter((cat) => bulkCategories.includes(cat.key)).flatMap(
+        (cat) => cat.types,
+      ),
+    );
+
+    return allEvents
+      .filter(
+        (event) =>
+          event.date >= bulkDateRange.startStr &&
+          event.date <= bulkDateRange.endStr &&
+          selectedTypes.has(event.type),
+      )
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }, [allEvents, bulkCategories, bulkDateRange]);
+
+  const bulkCandidateReminders = useMemo(() => {
+    if (!bulkCategories.includes("hatirlatici")) return [];
+
+    return reminders
+      .filter(
+        (reminder) =>
+          reminder.date >= bulkDateRange.startStr &&
+          reminder.date <= bulkDateRange.endStr,
+      )
+      .sort((a, b) =>
+        `${a.date}-${a.time ?? ""}`.localeCompare(`${b.date}-${b.time ?? ""}`),
+      );
+  }, [bulkCategories, bulkDateRange, reminders]);
+
+  const bulkCandidateCount =
+    bulkCandidateEvents.length + bulkCandidateReminders.length;
+
+  const toggleBulkCategory = (key: BulkCategory) => {
+    setBulkCategories((prev) =>
+      prev.includes(key)
+        ? prev.filter((item) => item !== key)
+        : [...prev, key],
+    );
+  };
+
+  const handleBulkAddToPhoneCalendar = async () => {
+    if (bulkCandidateCount === 0) {
+      Alert.alert(
+        "Etkinlik yok",
+        "Seçilen süre ve kategorilerde eklenecek etkinlik veya hatırlatıcı bulunamadı.",
+      );
+      return;
+    }
+
+    setBulkAdding(true);
+    const result = await createPhoneCalendarEvents(
+      [
+        ...bulkCandidateEvents.map((event) => ({
+          id: event.id,
+          title: event.type === "cuma" ? "Cuma Namazı" : event.name,
+          date: event.date,
+          time: event.type === "cuma" ? "12:30" : "09:00",
+          durationMinutes: event.type === "cuma" ? 60 : 30,
+          allDay: false,
+          color: event.color,
+          notes: event.description,
+        })),
+        ...bulkCandidateReminders.map((reminder) => ({
+          id: `reminder-${reminder.id}`,
+          title: reminder.title,
+          date: reminder.date,
+          time: reminder.time ?? "09:00",
+          durationMinutes: 60,
+          allDay: false,
+          color: reminder.color,
+          notes: "Islamic Guide hatırlatıcısı",
+        })),
+      ],
+    );
+    setBulkAdding(false);
+
+    if (!result.success) {
+      Alert.alert("Takvime Eklenemedi", result.error ?? "İşlem tamamlanamadı.");
+      return;
+    }
+
+    Alert.alert(
+      "Takvime Eklendi",
+      `${result.eventIds.length} etkinlik eklendi.${result.skipped ? ` ${result.skipped} etkinlik zaten vardı.` : ""}`,
+    );
+    setBulkAddVisible(false);
+  };
 
   const getDaysLeft = (dateStr: string): number => {
     const t = new Date();
@@ -226,6 +424,12 @@ const IslamicCalendar = () => {
         >
           <IconSymbol family="Ionicons" name="add" size={16} color={theme.success} />
         </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setBulkAddVisible(true)}
+          style={[styles.todayPill, { backgroundColor: theme.warning + "22", marginLeft: 6 }]}
+        >
+          <IconSymbol family="Ionicons" name="phone-portrait-outline" size={15} color={theme.warning} />
+        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -321,7 +525,11 @@ const IslamicCalendar = () => {
         </View>
 
         {/* ── Günün Anlamı ─────────────────────────────────────────────────── */}
-        <Section title="Günün Anlamı" theme={theme} style={{ marginTop: 12 }}>
+        <Section
+          title={selectedEvent ? "Günün Anlamı" : "Yaklaşan"}
+          theme={theme}
+          style={{ marginTop: 12 }}
+        >
           {selectedEvent ? (
             <View
               style={[
@@ -360,6 +568,57 @@ const IslamicCalendar = () => {
                 </Text>
               </View>
             </View>
+          ) : nearestSelectedDateEvent ? (
+            <View
+              style={[
+                styles.eventCard,
+                {
+                  backgroundColor: theme.ui.level2,
+                  borderLeftColor: nearestSelectedDateEvent.color,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.eventIcon,
+                  { backgroundColor: nearestSelectedDateEvent.color + "20" },
+                ]}
+              >
+                <IconSymbol
+                  family="Ionicons"
+                  name="time-outline"
+                  size={20}
+                  color={nearestSelectedDateEvent.color}
+                />
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.eventName, { color: theme.text.level1 }]}
+                >
+                  {nearestSelectedDateEvent.name}
+                </Text>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.upcomingDate, { color: theme.text.level4 }]}
+                >
+                  {new Date(nearestSelectedDateEvent.date + "T12:00:00").toLocaleDateString(
+                    "tr-TR",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    },
+                  )}
+                </Text>
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.eventDesc, { color: theme.text.level4 }]}
+                >
+                  {nearestSelectedDateEvent.description}
+                </Text>
+              </View>
+            </View>
           ) : (
             <View
               style={[
@@ -380,7 +639,7 @@ const IslamicCalendar = () => {
                 allowFontScaling={false}
                 style={[styles.emptyText, { color: theme.text.level5 }]}
               >
-                Bu güne ait özel dini etkinlik yok.
+                Yaklaşan özel dini etkinlik bulunamadı.
               </Text>
             </View>
           )}
@@ -444,29 +703,54 @@ const IslamicCalendar = () => {
           theme={theme}
           style={{ marginTop: 4 }}
           right={
-            <TouchableOpacity
-              onPress={() => setMonthPickerVisible(true)}
-              style={[
-                styles.monthPill,
-                {
-                  backgroundColor: theme.accent + "18",
-                  borderColor: theme.accent + "40",
-                },
-              ]}
-            >
-              <Text
-                allowFontScaling={false}
-                style={[styles.monthPillText, { color: theme.accent }]}
+            <View style={styles.sectionActions}>
+              <TouchableOpacity
+                onPress={() => setBulkAddVisible(true)}
+                style={[
+                  styles.monthPill,
+                  {
+                    backgroundColor: theme.warning + "18",
+                    borderColor: theme.warning + "40",
+                  },
+                ]}
               >
-                {monthsAhead} ay
-              </Text>
-              <IconSymbol
-                family="Ionicons"
-                name="chevron-down"
-                size={12}
-                color={theme.accent}
-              />
-            </TouchableOpacity>
+                <IconSymbol
+                  family="Ionicons"
+                  name="phone-portrait-outline"
+                  size={12}
+                  color={theme.warning}
+                />
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.monthPillText, { color: theme.warning }]}
+                >
+                  Aktar
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setMonthPickerVisible(true)}
+                style={[
+                  styles.monthPill,
+                  {
+                    backgroundColor: theme.accent + "18",
+                    borderColor: theme.accent + "40",
+                  },
+                ]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.monthPillText, { color: theme.accent }]}
+                >
+                  {monthsAhead} ay
+                </Text>
+                <IconSymbol
+                  family="Ionicons"
+                  name="chevron-down"
+                  size={12}
+                  color={theme.accent}
+                />
+              </TouchableOpacity>
+            </View>
           }
         >
           {upcomingEvents.length === 0 ? (
@@ -519,6 +803,20 @@ const IslamicCalendar = () => {
           setMonthPickerVisible(false);
         }}
         onClose={() => setMonthPickerVisible(false)}
+      />
+
+      <BulkCalendarAddModal
+        visible={bulkAddVisible}
+        selectedMonths={bulkMonths}
+        selectedCategories={bulkCategories}
+        eventCount={bulkCandidateCount}
+        dateRangeLabel={bulkDateRange.label}
+        loading={bulkAdding}
+        theme={theme}
+        onToggleCategory={toggleBulkCategory}
+        onSelectMonths={setBulkMonths}
+        onConfirm={handleBulkAddToPhoneCalendar}
+        onClose={() => setBulkAddVisible(false)}
       />
     </SafeAreaView>
   );
@@ -716,6 +1014,240 @@ const MonthPickerModal: React.FC<MonthPickerModalProps> = ({
   );
 };
 
+// ─── BulkCalendarAddModal ──────────────────────────────────────────────────
+interface BulkCalendarAddModalProps {
+  visible: boolean;
+  selectedMonths: MonthOption;
+  selectedCategories: BulkCategory[];
+  eventCount: number;
+  dateRangeLabel: string;
+  loading: boolean;
+  theme: any;
+  onToggleCategory: (key: BulkCategory) => void;
+  onSelectMonths: (val: MonthOption) => void;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
+const BulkCalendarAddModal: React.FC<BulkCalendarAddModalProps> = ({
+  visible,
+  selectedMonths,
+  selectedCategories,
+  eventCount,
+  dateRangeLabel,
+  loading,
+  theme,
+  onToggleCategory,
+  onSelectMonths,
+  onConfirm,
+  onClose,
+}) => {
+  const monthLabels: Record<MonthOption, string> = {
+    1: "1 ay",
+    2: "2 ay",
+    3: "3 ay",
+    6: "6 ay",
+    12: "12 ay",
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable
+          style={[styles.pickerSheet, { backgroundColor: theme.ui.level2 }]}
+          onPress={(event) => event.stopPropagation()}
+        >
+          <View
+            style={[
+              styles.sheetHandle,
+              { backgroundColor: theme.text.level5 + "60" },
+            ]}
+          />
+          <Text
+            allowFontScaling={false}
+            style={[styles.pickerTitle, { color: theme.text.level1 }]}
+          >
+            Telefon Takvimine Aktar
+          </Text>
+          <Text
+            allowFontScaling={false}
+            style={[styles.bulkDescription, { color: theme.text.level4 }]}
+          >
+            Seçilen süre içindeki dini günleri ve cuma namazlarını telefon
+            takvimine ekler. Daha önce eklenenler atlanır.
+          </Text>
+
+          <Text
+            allowFontScaling={false}
+            style={[styles.bulkLabel, { color: theme.text.level2 }]}
+          >
+            Süre
+          </Text>
+          <View style={styles.bulkChipRow}>
+            {MONTH_OPTIONS.map((option) => {
+              const active = selectedMonths === option;
+              return (
+                <TouchableOpacity
+                  key={option}
+                  onPress={() => onSelectMonths(option)}
+                  style={[
+                    styles.bulkChip,
+                    {
+                      backgroundColor: active
+                        ? theme.accent + "20"
+                        : theme.ui.level3,
+                      borderColor: active ? theme.accent : theme.ui.level4,
+                    },
+                  ]}
+                >
+                  <Text
+                    allowFontScaling={false}
+                    style={[
+                      styles.bulkChipText,
+                      { color: active ? theme.accent : theme.text.level3 },
+                    ]}
+                  >
+                    {monthLabels[option]}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text
+            allowFontScaling={false}
+            style={[styles.bulkRangeText, { color: theme.text.level4 }]}
+          >
+            {dateRangeLabel} arası
+          </Text>
+
+          <Text
+            allowFontScaling={false}
+            style={[styles.bulkLabel, { color: theme.text.level2 }]}
+          >
+            Kategoriler
+          </Text>
+          <View style={styles.bulkChipRow}>
+            {BULK_CATEGORIES.map((category) => {
+              const active = selectedCategories.includes(category.key);
+              return (
+                <TouchableOpacity
+                  key={category.key}
+                  onPress={() => onToggleCategory(category.key)}
+                  style={[
+                    styles.bulkChip,
+                    styles.bulkCategoryChip,
+                    {
+                      backgroundColor: active
+                        ? theme.success + "18"
+                        : theme.ui.level3,
+                      borderColor: active ? theme.success : theme.ui.level4,
+                    },
+                  ]}
+                >
+                  <Text
+                    allowFontScaling={false}
+                    style={[
+                      styles.bulkChipText,
+                      { color: active ? theme.success : theme.text.level3 },
+                    ]}
+                  >
+                    {category.label}
+                  </Text>
+                  <View style={styles.bulkTypeChipRow}>
+                    {(category.types.length > 0
+                      ? category.types.map((type) => EVENT_TYPE_LABELS[type])
+                      : ["Uygulama"]
+                    ).map((label) => (
+                      <View
+                        key={label}
+                        style={[
+                          styles.bulkTypeChip,
+                          {
+                            backgroundColor: active
+                              ? theme.success + "20"
+                              : theme.ui.level2,
+                          },
+                        ]}
+                      >
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            styles.bulkTypeChipText,
+                            {
+                              color: active
+                                ? theme.success
+                                : theme.text.level4,
+                            },
+                          ]}
+                        >
+                          {label}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View
+            style={[
+              styles.bulkSummary,
+              {
+                backgroundColor: theme.ui.level3,
+                borderColor: theme.ui.level4,
+              },
+            ]}
+          >
+            <IconSymbol
+              family="Ionicons"
+              name="calendar-outline"
+              size={18}
+              color={theme.accent}
+            />
+            <Text
+              allowFontScaling={false}
+              style={[styles.bulkSummaryText, { color: theme.text.level2 }]}
+            >
+              {eventCount} kayıt eklenecek
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            disabled={loading || eventCount === 0 || selectedCategories.length === 0}
+            onPress={onConfirm}
+            activeOpacity={0.8}
+            style={[
+              styles.bulkConfirmBtn,
+              {
+                backgroundColor:
+                  loading || eventCount === 0 || selectedCategories.length === 0
+                    ? theme.ui.level4
+                    : theme.accent,
+              },
+            ]}
+          >
+            <IconSymbol
+              family="Ionicons"
+              name="checkmark-circle"
+              size={18}
+              color="#fff"
+            />
+            <Text allowFontScaling={false} style={styles.bulkConfirmText}>
+              {loading ? "Ekleniyor..." : "Telefon Takvimine Ekle"}
+            </Text>
+          </TouchableOpacity>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+};
+
 export default IslamicCalendar;
 
 // ─── Stiller ───────────────────────────────────────────────────────────────
@@ -791,6 +1323,11 @@ const styles = StyleSheet.create({
   sectionDot: { width: 6, height: 6, borderRadius: 3 },
   sectionTitle: { fontSize: 15, fontWeight: "700", flex: 1 },
   sectionRight: { marginLeft: "auto" },
+  sectionActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
 
   monthPill: {
     flexDirection: "row",
@@ -893,6 +1430,82 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   pickerOptionText: { fontSize: 14, fontWeight: "500" },
+  bulkDescription: {
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 8,
+  },
+  bulkLabel: {
+    fontSize: 12,
+    fontWeight: "800",
+    marginTop: 6,
+  },
+  bulkChipRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  bulkChip: {
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  bulkChipText: {
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  bulkRangeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    marginTop: -2,
+  },
+  bulkCategoryChip: {
+    alignItems: "flex-start",
+    gap: 7,
+    maxWidth: "100%",
+  },
+  bulkTypeChipRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
+  },
+  bulkTypeChip: {
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  bulkTypeChipText: {
+    fontSize: 9,
+    fontWeight: "800",
+  },
+  bulkSummary: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 8,
+  },
+  bulkSummaryText: {
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  bulkConfirmBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 16,
+    paddingVertical: 14,
+    marginTop: 6,
+  },
+  bulkConfirmText: {
+    color: "#fff",
+    fontSize: 14,
+    fontWeight: "900",
+  },
 
   // Reminder stilleri
   reminderRow: {
@@ -923,4 +1536,3 @@ const styles = StyleSheet.create({
   },
   addReminderText: { fontSize: 13 },
 });
-

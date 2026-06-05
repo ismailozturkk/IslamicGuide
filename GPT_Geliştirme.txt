@@ -1,0 +1,129 @@
+Projeye genel olarak bakınca uygulama zaten geniş bir İslami araç setine sahip: namaz vakitleri, Kur’an, sesli tilavet, kıble, dua topluluğu, zekat/fitre, cami bulma, hava durumu, ayarlar, tema ve paylaşım ekranları var. Bundan sonra en yüksek faydayı sağlayacak geliştirmeler bence şu başlıklarda olur.
+
+Özellik Önerileri
+
+Kişisel günlük panel
+
+Ana ekranda “Bugünün ibadet özeti” alanı eklenebilir.
+Sıradaki namaz, kalan süre, günlük zikir hedefi, okunacak ayet/hadis, kaza namaz durumu ve özel gün bilgisi tek yerde gösterilebilir.
+Kullanıcıya “bugünkü hedefler” gibi sade bir ilerleme alanı sunulabilir.
+Kur’an okuma planı
+
+7, 15, 30 günlük hatim planları eklenebilir.
+Kullanıcının kaldığı sure/cüz/mushaf sayfası merkezi olarak tutulabilir.
+Günlük okunacak ayet/sayfa otomatik hesaplanabilir.
+Plan gecikirse kalan günlere göre yeniden dağıtılabilir.
+Kur’an yer imi ve not sistemi
+
+Ayetlere not, etiket ve kategori eklenebilir.
+“Sabır”, “dua”, “namaz”, “tevbe” gibi etiketlerle ayetler gruplanabilir.
+Favori ayet, hadis, dua ve AI cevapları tek bir “Kütüphanem” ekranında toplanabilir.
+Kur’an arama
+
+Arapça metin, meal, sure adı ve ayet numarasına göre arama geliştirilebilir.
+Sonuçlar sure/cüz filtreleriyle gösterilebilir.
+Aranan kelime sonuç içinde vurgulanabilir.
+Ezber modu
+
+Belirli ayet aralığını tekrar etme.
+Ayeti gizle/göster.
+Mealini gösterip ayeti tahmin etme.
+Sesli tekrar sayısı seçme.
+Ezberlenen ayetleri takip etme.
+Sesli Kur’an geliştirmeleri
+
+Uyku zamanlayıcısı eklenebilir.
+A-B aralığı tekrar modu eklenebilir.
+Sure/cüz bazlı indirme yöneticisi yapılabilir.
+İndirilen seslerin kapladığı alan gösterilebilir.
+Reciter bazlı cache temizleme seçeneği eklenebilir.
+Namaz bildirimleri
+
+Bildirim üzerinde “Kıldım”, “Ertele”, “Kıbleyi Aç” gibi aksiyonlar olabilir.
+Her vakit için ayrı bildirim sesi ve sessiz mod seçilebilir.
+Vakit bazlı dakika ofseti eklenebilir. Örneğin sabah +3 dk, yatsı -2 dk.
+Kerahat uyarıları ayrı ayrı açılıp kapatılabilir.
+Namaz geçmişi
+
+Haftalık/aylık istatistik ekranı eklenebilir.
+Kılınan, kaza edilen ve kaçırılan vakitler grafikle gösterilebilir.
+Kaza namaz borcu için hedef takibi yapılabilir.
+Dua topluluğu
+
+Dua istekleri kategoriye ayrılabilir: sağlık, aile, sınav, iş, vefat, genel.
+Kullanıcı “ben de dua ettim” dediğinde karşı tarafa bildirim gidebilir.
+Şikayet/moderasyon sistemi eklenebilir.
+Anonim paylaşım seçeneği eklenebilir.
+Popüler veya acil dualar ayrı listelenebilir.
+Zekat/Fitre
+
+Zekat hesap geçmişi tutulabilir.
+Kullanıcı yıllık zekat hatırlatıcısı kurabilir.
+Altın/gümüş nisap tercihi seçilebilir.
+Döviz ve altın kuru alınamazsa manuel kur girme alanı sunulabilir.
+Ticari mal, kira geliri, borç/alacak gibi alanlar daha rehberli hale getirilebilir.
+Cami bulma
+
+500 m, 1 km, 2 km radius seçimi eklenebilir.
+Harita uygulaması seçimi yapılabilir: Google Maps, Apple Maps, Yandex, varsayılan navigasyon.
+OSM verisi için “eksik cami bildir” akışı eklenebilir.
+En yakın camiler mesafe sırasıyla altta liste halinde gösterilebilir.
+Son bulunan camiler offline cache ile korunabilir.
+Kıble pusulası
+
+Manyetik sensör kalitesi göstergesi eklenebilir.
+Kalibrasyon yönlendirmesi gösterilebilir.
+Sensör güvenilir değilse harita yönüyle alternatif kıble gösterimi yapılabilir.
+Kıbleye yaklaşıldığında haptic feedback verilebilir.
+Share Story
+
+Hazır tasarım şablonları eklenebilir.
+Kullanıcının kendi stil presetlerini kaydetmesi sağlanabilir.
+Favori ayet/hadis doğrudan story ekranına aktarılabilir.
+Instagram story, kare post ve yatay format presetleri eklenebilir.
+Tema sistemi
+
+Tema önizlemesi daha canlı hale getirilebilir.
+Kullanıcı kendi temasını oluşturup kaydedebilir.
+Gün doğumu/gün batımı saatine göre otomatik tema değişimi eklenebilir.
+Ramazan, gece okuma, sade mushaf gibi bağlamsal temalar eklenebilir.
+AI bölümü
+
+Cevaplarda kaynak gösterme zorunlu hale getirilebilir.
+“Bu cevap dini hüküm değildir” gibi kontrollü bilgilendirme eklenebilir.
+Kullanıcı seçili ayet/hadis üzerinden soru sorabilir.
+Sık sorulan sorular offline içerikle desteklenebilir.
+UI/UX İyileştirmeleri
+
+Ana ekran biraz yoğun hale gelmiş. Bölümler “Bugün”, “Kur’an”, “Araçlar”, “Topluluk” gibi daha net bloklara ayrılabilir.
+Uzun ayar ekranı içinde bağımlı ayarlar iyi düşünülmüş; buna ek olarak ayarlar arama çubuğu eklenebilir.
+Kur’an ekranında okuma, dinleme ve takip modu daha belirgin ayrı modlar gibi sunulabilir.
+Dua topluluğunda skeleton loading ve boş durum tasarımları tüm listeler için standartlaştırılabilir.
+Tüm modal/bottom sheet yapılarında klavye davranışı ortak bir bileşenle çözülmeli.
+Küçük ekranlarda taşma yapan floating bildirim, mini player ve bottom sheet alanları için ortak responsive ölçü sistemi kurulabilir.
+“Aksiyon butonları” için uygulama genelinde aynı radius, icon, spacing ve feedback dili kullanılabilir.
+Ayet/hadis kartlarında kaynak, metin ve aksiyonlar daha tutarlı tipografi hiyerarşisine alınabilir.
+Teknik İyileştirmeler
+
+app_settings içinde çok fazla farklı veri tutuluyor gibi görünüyor. Ayarlar, ibadet durumu, konum cache’i ve kullanıcı tercihleri ayrı AsyncStorage key’lerine bölünebilir.
+Settings için versiyonlu migration sistemi eklenmeli. Yeni ayar geldiğinde eski kullanıcı datası bozulmaz.
+TypeScript hataları temizlenmeli. Özellikle any, yanlış prop kullanımı ve route dosyası uyarıları uzun vadede sorun çıkarır.
+API anahtarları kod içinde tutulmamalı. app.config, env veya güvenli backend proxy üzerinden yönetilmeli.
+Network istekleri için ortak timeout, retry, cache ve hata formatı olan bir servis katmanı kurulabilir.
+Supabase işlemleri için RLS kuralları ayrıca gözden geçirilmeli.
+Dua, cami, hava durumu gibi server-state verileri için Zustand yanında daha sistemli cache stratejisi veya TanStack Query düşünülebilir.
+Büyük listelerde FlatList, memoization ve pagination daha tutarlı kullanılmalı.
+Quran audio cache için kota kontrolü eklenmeli. Aksi halde cihaz depolaması zamanla şişebilir.
+Hata durumları için ekran bazlı fallback UI ve merkezi error logging eklenebilir.
+eslint, tsc, Expo Doctor ve basit testler CI sürecine bağlanabilir.
+Öncelikli Yapılacaklar
+
+TypeScript ve route warning problemlerini temizlemek.
+Ayar/veri saklama yapısını bölmek ve migration eklemek.
+Kur’an için yer imi, not ve okuma planı eklemek.
+Sesli Kur’an için indirme yöneticisi ve uyku zamanlayıcısı yapmak.
+Namaz bildirimlerini aksiyonlu ve daha stabil hale getirmek.
+Dua topluluğuna kategori, moderasyon ve bildirim eklemek.
+Cami bulma ekranında cache, radius ve navigasyon akışını olgunlaştırmak.
+Share Story için hazır şablon ve stil presetleri eklemek.
+En mantıklı yol önce teknik borcu azaltıp ardından Kur’an, namaz bildirimi ve kişisel takip özelliklerini geliştirmek olur. Bu üç alan uygulamanın ana değerini en fazla artırır.

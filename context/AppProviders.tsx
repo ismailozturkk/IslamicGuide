@@ -1,4 +1,6 @@
 import React from "react";
+import { CustomThemesProvider } from "./CustomThemesContext";
+import { QuranAudioPlayerProvider } from "./QuranAudioPlayerContext";
 import { QuranProvider } from "./QuranContext";
 import { RemindersProvider } from "./RemindersContext";
 import { SettingsProvider } from "./SettingsContext";
@@ -8,13 +10,17 @@ import { WorshipProvider } from "./WorshipContext";
 export const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <SettingsProvider>
-      <UserContentProvider>
-        <QuranProvider>
-          <WorshipProvider>
-            <RemindersProvider>{children}</RemindersProvider>
-          </WorshipProvider>
-        </QuranProvider>
-      </UserContentProvider>
+      <CustomThemesProvider>
+        <UserContentProvider>
+          <QuranProvider>
+            <QuranAudioPlayerProvider>
+              <WorshipProvider>
+                <RemindersProvider>{children}</RemindersProvider>
+              </WorshipProvider>
+            </QuranAudioPlayerProvider>
+          </QuranProvider>
+        </UserContentProvider>
+      </CustomThemesProvider>
     </SettingsProvider>
   );
 };

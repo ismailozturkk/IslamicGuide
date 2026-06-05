@@ -1,0 +1,64 @@
+Mevcut Özellikler
+Uygulama oldukça zengin: namaz vakitleri, Kuran okuma (Sura/Cüz/Mushaf), zikir/tesbih, 99 İsim, İslami takvim, zakat hesabı, hadis, kıble, cami bulucu, AI asistan (Gemini), hikaye paylaşım, profil/istatistik, 12 tema, 8 dil.
+
+Eklenebilecek Özellikler
+Namaz & İbadet
+Namaz hatırlatıcı bildirimleri — Kod _layout.tsx'te yorum satırında bırakılmış, NotificationService var ama entegrasyon tamamlanmamış. Vakit gelince yerel bildirim gönderilmeli.
+Kaza namazı takip sistemi — useKazaStats hook'u var ama gerçek bir kaza namaz girişi/takip ekranı yok; kaç vakit kaza biriktiğini girip azaltma takibi yapılabilir.
+Seccade animasyonu — Namaz kılma rehberi (Tilavet Secdesi için altyapı zaten var); adım adım namaz kılınış videosu veya animasyonu eklenebilir.
+Kerahat vakti uyarısı — Ayar var ama görsel uyarı (ekran kenarı renklenmesi, titreme) daha belirgin yapılabilir.
+Namaz kronometresi — Namazın ne kadar sürdüğünü ölçen hafif bir sayaç.
+Kuran & Öğrenme
+Kuran arama — Sura.tsx'te TextInput var ama ayet/kelime bazlı arama düzgün çalışmıyor, tamamlanmalı.
+Kelime bazlı Arapça anlam — Herhangi bir kelimeye basınca o kelimenin sözlük anlamı popup'ı (mevcut data bu için genişletilebilir).
+Hıfz (ezberleme) modu — Belirli bir sureyi ezberlemek için ayeti gizle/göster, tekrar takibi.
+Tilavet istatistiği — Günlük/haftalık/aylık okunan sayfa sayısı, bitirilen hatim sayısı (belki zaten kısmen var).
+Ek çeviri desteği — Türkçe'de sadece 2 çeviri var; Fizilalil Kuran veya modern çeviriler eklenebilir.
+Kuran notları — Belirli bir ayete not ekleme (okurken "Düşünceler" gibi).
+Dinle & oku modu — Ses çalarken Arapça + Türkçe eş zamanlı vurgulama (şu an sadece Arapça vurgulanıyor).
+Hadis & İslami İçerik
+Hadis koleksiyonları — Şu an günlük tekil hadis var; Sahih Buhari, Müslim, Tirmizi gibi kitap bazlı hadis listesi.
+Hadis arama — Kategori veya anahtar kelimeyle hadis arama.
+Dualar ekranı — Sabah/akşam duaları, yemek/uyku/yolculuk duaları, dua kategorileri.
+Fıkıh bilgisi — Abdest, gusül, namaz adabı adım adım rehber (İslamic Information zaten var ama genişletilebilir).
+Araçlar
+Sadaka (Fitre/Zekât) takibi — Hesap var; ödenen sadaka miktarlarını kaydetme/geçmiş görme.
+Hac/Umre rehberi — Adım adım menasik, dua listesi, harita entegrasyonu.
+Oruç takibi — Ramazan dışında nafile oruçları (Pazartesi-Perşembe, Eyyam-ı Bîz) hatırlatıcısı ve sayacı.
+Dijital tesbih widget'ı — Ana ekrana eklenebilir küçük sayaç kartı.
+İslami kelimeler/lügatçe — Arapça-Türkçe İslami terimler sözlüğü.
+Seyahat namazı hesaplayıcısı — Belirli bir mesafeye gidince namaz kasra/cem uyarısı.
+Sosyal & Topluluk
+Dua istekleri push bildirimi — Birisi dua isteği paylaşınca takipçilere bildirim.
+Arkadaş ekleme sistemi — Profil paylaşımı, arkadaşın namaz/zikir istatistiklerini görme.
+Günlük hedef sistemi — "Bugün 100 tesbih çek, 2 sayfa Kuran oku" gibi kişisel hedefler.
+UX & Teknik İyileştirmeler
+Bildirim namazı vakit uyarıları — (1. maddeyle ilgili) En kritik eksiklik.
+Tamamlanmamış çeviri kontrolü — 8 dil var ama bazı UI stringleri Türkçe hardcode. Tam lokalizasyon.
+Karanlık/aydınlık sistem teması — Sistem temasına otomatik uyum (örneğin gün boyu gold, gece kaaba teması).
+Ana ekran widget'ı — Android/iOS home screen'e namaz vakti veya günlük ayet widget'ı.
+Veri dışa aktarma — Notlar, favoriler, istatistikleri PDF veya Excel olarak indirme.
+Mevcut Özellikler İçin İyileştirmeler
+Kritik Hatalar / Eksikler
+Bildirimler kapalı — _layout.tsx'te yorum satırı, uygulamanın en temel özelliği çalışmıyor.
+API anahtarı kod içinde açık — OpenCage API Key (0a7692af344a41c1a57280515cd6a3ab) source code içinde görünüyor; .env'e taşınmalı.
+allowFontScaling={false} — Yüzlerce Text bileşeninde var; erişilebilirliği tamamen kırıyor, büyük metin kullananlar hiçbir şeyi okuyamıyor.
+Performans
+Büyük JSON dosyaları — Quran.json tüm Kuran metni; lazy load veya chunked yükleme yapılmalı.
+FlatList optimizasyonu — getItemLayout, keyExtractor, initialNumToRender değerleri gözden geçirilmeli.
+Resim önbelleği — Lottie animasyonları ve görseller için önbellekleme.
+Güvenlik
+API anahtarları — Gemini, OpenCage, Google Maps anahtarları env'e taşınmalı.
+Supabase RLS (Row Level Security) — Kullanıcı verilerinin birbirinden izole edildiği doğrulanmalı.
+UI/UX
+Hata ekranları — API başarısız olduğunda boş ekran yerine anlamlı "tekrar dene" arayüzü.
+Loading skeleton'lar — Skeleton bileşeni var ama tutarsız kullanılıyor; her yerde standartlaştırılmalı.
+Onboarding iyileştirmesi — İlk açılışta namaz hesaplama yöntemi seçimi de sorulabilir.
+Tema önizlemesi — Tema seçerken canlı önizleme modal'ı (şu an tema seçilince direkt uygulanıyor).
+Arama geçmişi — Kuran aramalarında geçmiş aramaları listele.
+Haptic feedback tutarlılığı — Bazı butonlarda var, bazılarında yok; standartlaştırılmalı.
+Sosyal / Backend
+Token sistemi — AI için 3 token çok kısıtlayıcı; reklam izleme yerine günlük yenilenen token sistemi daha iyi.
+Profil fotoğrafı — Gerçek fotoğraf yükleme (şu an sadece avatar seçimi var).
+Push notification altyapısı — Supabase Realtime veya FCM ile dua isteklerine tepki bildirimi.
+Hangisini öncelikli yapmamı istersin? En kritik olanlar bildirimler (1. madde), Kuran arama (6. madde) ve hıfz modu (8. madde) gibi görünüyor.

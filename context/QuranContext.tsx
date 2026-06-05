@@ -17,6 +17,7 @@ interface QuranState {
   readJuzList: number[];
   lastReadBookmark: Bookmark | null;
   memorizedAyahs: { [suraIndex: string]: number[] };
+  hifzRepetitions: { [suraIndex: string]: { [ayahIndex: string]: number } };
   lastMemorizeBookmark: MemorizeBookmark | null;
 }
 
@@ -42,6 +43,8 @@ interface QuranContextType {
   ) => Promise<void>;
   toggleAyahMemorized: (suraIndex: number, ayahIndex: number) => Promise<void>;
   toggleSuraMemorized: (suraIndex: number, totalAyahs: number) => Promise<void>;
+  incrementHifzRepeat: (suraIndex: number, ayahIndex: number) => Promise<void>;
+  resetHifzRepeat: (suraIndex: number, ayahIndex: number) => Promise<void>;
   setMemorizeBookmark: (
     suraIndex: number | null,
     ayahIndex: number | null,
@@ -52,6 +55,7 @@ const DEFAULT_QURAN_STATE: QuranState = {
   readJuzList: [],
   lastReadBookmark: null,
   memorizedAyahs: {},
+  hifzRepetitions: {},
   lastMemorizeBookmark: null,
 };
 
@@ -69,6 +73,8 @@ const QuranContext = createContext<QuranContextType>({
   setBookmark: async () => {},
   toggleAyahMemorized: async () => {},
   toggleSuraMemorized: async () => {},
+  incrementHifzRepeat: async () => {},
+  resetHifzRepeat: async () => {},
   setMemorizeBookmark: async () => {},
 });
 
@@ -94,6 +100,7 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
             readJuzList: parsed.readJuzList || [],
             lastReadBookmark: parsed.lastReadBookmark || null,
             memorizedAyahs: parsed.memorizedAyahs || {},
+            hifzRepetitions: parsed.hifzRepetitions || {},
             lastMemorizeBookmark: parsed.lastMemorizeBookmark || null,
           });
         }
@@ -184,6 +191,36 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
     });
   };
 
+  const incrementHifzRepeat = async (suraIndex: number, ayahIndex: number) => {
+    const currentRepetitions = quranState.hifzRepetitions || {};
+    const suraRepetitions = currentRepetitions[suraIndex] || {};
+    const nextCount = (suraRepetitions[ayahIndex] || 0) + 1;
+
+    await updateQuranState({
+      hifzRepetitions: {
+        ...currentRepetitions,
+        [suraIndex]: {
+          ...suraRepetitions,
+          [ayahIndex]: nextCount,
+        },
+      },
+      lastMemorizeBookmark: { suraIndex, ayahIndex },
+    });
+  };
+
+  const resetHifzRepeat = async (suraIndex: number, ayahIndex: number) => {
+    const currentRepetitions = quranState.hifzRepetitions || {};
+    const suraRepetitions = { ...(currentRepetitions[suraIndex] || {}) };
+    delete suraRepetitions[ayahIndex];
+
+    await updateQuranState({
+      hifzRepetitions: {
+        ...currentRepetitions,
+        [suraIndex]: suraRepetitions,
+      },
+    });
+  };
+
   const setMemorizeBookmark = async (
     suraIndex: number | null,
     ayahIndex: number | null,
@@ -208,6 +245,8 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
         setBookmark,
         toggleAyahMemorized,
         toggleSuraMemorized,
+        incrementHifzRepeat,
+        resetHifzRepeat,
         setMemorizeBookmark,
       }}
     >

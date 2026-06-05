@@ -1,9 +1,10 @@
 import IconSymbol from "@/components/IconSymbol";
+import NumberBadge from "@/components/NumberBadge";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useQuran } from "@/context/QuranContext";
-import juzMapping from "@/json/JuzMapping.json";
-import quranInfo from "@/json/QuranInfo.json";
 import { useTheme } from "@/hooks/useTheme";
+import juzMapping from "@/json/quran/core/JuzMapping.json";
+import quranInfo from "@/json/quran/core/QuranInfo.json";
 import { router } from "expo-router";
 import React, { useMemo } from "react";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
@@ -183,15 +184,16 @@ const JuzListView = () => {
               <View
                 style={{
                   backgroundColor: theme.ui.level3,
-                  paddingBottom: 6,
-                  paddingHorizontal: 2,
+                  paddingBottom: 8,
+                  paddingHorizontal: 3,
+                  paddingTop:1,
                   borderRadius: 25,
                 }}
               >
                 <View
                   style={{
                     padding: 15,
-                    borderRadius: 20,
+                    borderRadius: 22,
                     backgroundColor: theme.ui.level2,
                     gap: 10,
                   }}
@@ -210,27 +212,12 @@ const JuzListView = () => {
                         gap: 12,
                       }}
                     >
-                      <View
-                        style={{
-                          justifyContent: "center",
-                          alignItems: "center",
-                          width: 45,
-                          height: 45,
-                          borderRadius: 15,
-                          backgroundColor: isRead ? `${theme.success}33` : `${theme.ui.level4}80`,
-                        }}
-                      >
-                        <Text
-                          allowFontScaling={false}
-                          style={{
-                            color: isRead ? theme.success : theme.text.level1,
-                            fontSize: 18,
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {item.cuz}
-                        </Text>
-                      </View>
+                      <NumberBadge
+                        index={item.cuz}
+                        isFullyMemorized={isRead}
+                        theme={theme}
+                        size="lg"
+                      />
                       <View>
                         <Text
                           allowFontScaling={false}
@@ -280,7 +267,11 @@ const JuzListView = () => {
                   >
                     <Text
                       allowFontScaling={false}
-                      style={{ color: theme.text.level3, fontSize: 13, lineHeight: 20 }}
+                      style={{
+                        color: theme.text.level3,
+                        fontSize: 13,
+                        lineHeight: 20,
+                      }}
                     >
                       <Text
                         allowFontScaling={false}

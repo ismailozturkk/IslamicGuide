@@ -8,17 +8,13 @@ import {
   StyleSheet,
   Text,
   View,
+  ViewStyle,
 } from "react-native";
-import Ayah from "./screens/Main/FloatingCard/Ayet.json";
 
 const { width, height } = Dimensions.get("window");
 
-// ─── Toplam splash süresi (ms)
-// Paralel giriş (800) + bekleme (2500) + çıkış (600) = 3900
-const TOTAL_DURATION = 3900;
-
 // ─── Yıldız Bileşeni ───────────────────────────────────────────────────────────
-const Star = ({ style }) => {
+const Star = ({ style }: { style: any }) => {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -42,7 +38,17 @@ const Star = ({ style }) => {
 };
 
 // ─── Dönen Halka ────────────────────────────────────────────────────────────────
-const RotatingRing = ({ size, duration, reverse = false, opacity = 0.15 }) => {
+const RotatingRing = ({
+  size,
+  duration,
+  reverse = false,
+  opacity = 0.15,
+}: {
+  size: number;
+  duration: number;
+  reverse?: boolean;
+  opacity?: number;
+}) => {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -77,33 +83,21 @@ const RotatingRing = ({ size, duration, reverse = false, opacity = 0.15 }) => {
   );
 };
 
-// ─── Ay-Yıldız ikonu (View tabanlı) ────────────────────────────────────────────
-const CrescentIcon = ({ color }) => (
-  <View style={styles.crescentWrapper}>
-    <View
-      style={[styles.glowRing, { borderColor: color, shadowColor: color }]}
-    />
-    <View style={[styles.glowRingOuter, { borderColor: color }]} />
-    <View style={[styles.moonOuter, { backgroundColor: color }]}>
-      <View style={styles.moonInner} />
-    </View>
-    <View style={[styles.starDot, { backgroundColor: color }]} />
-  </View>
-);
-
 // ─── Ana Bileşen ────────────────────────────────────────────────────────────────
-export default function AnimatedSplashScreen({ onFinish }) {
+interface AnimatedSplashScreenProps {
+  isLoaded: boolean;
+  onFinish: () => void;
+}
+
+export default function AnimatedSplashScreen({
+  isLoaded,
+  onFinish,
+}: AnimatedSplashScreenProps) {
   const theme = useTheme();
-  const isDark = theme.ui.level1;
 
   const GOLD = theme.brand.gold;
   const GOLD_LIGHT = theme.brand.goldLight;
   const BG = theme.ui.level1;
-
-  const RandomAyah = useMemo(
-    () => Ayah[Math.floor(Math.random() * Ayah.length)],
-    [],
-  );
 
   // ── Animasyon değerleri ──────────────────────────────────────────────────
   const bismillahOpacity = useRef(new Animated.Value(0)).current;
@@ -112,111 +106,70 @@ export default function AnimatedSplashScreen({ onFinish }) {
   const logoScale = useRef(new Animated.Value(0.5)).current;
   const titleOpacity = useRef(new Animated.Value(0)).current;
   const titleY = useRef(new Animated.Value(16)).current;
-  const dividerWidth = useRef(new Animated.Value(0)).current;
-  const ayahOpacity = useRef(new Animated.Value(0)).current;
-  const ayahY = useRef(new Animated.Value(16)).current;
-  const barOpacity = useRef(new Animated.Value(0)).current;
-  const barProgress = useRef(new Animated.Value(0)).current;
   const exitOpacity = useRef(new Animated.Value(1)).current;
   const exitScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    // Progress bar ekranın ilk anından itibaren dolmaya başlar
-    Animated.timing(barProgress, {
-      toValue: 1,
-      duration: TOTAL_DURATION,
-      useNativeDriver: false,
-    }).start();
+    // ── Giriş Animasyon Sekansı (Intro) ───────────────────────────────────
+    Animated.parallel([
+      // Bismillah
+      Animated.timing(bismillahOpacity, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      Animated.timing(bismillahY, {
+        toValue: 0,
+        duration: 500,
+        useNativeDriver: true,
+      }),
+      // Logo
+      Animated.timing(logoOpacity, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.spring(logoScale, {
+        toValue: 1,
+        friction: 5,
+        tension: 50,
+        useNativeDriver: true,
+      }),
+      // Başlık
+      Animated.timing(titleOpacity, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.timing(titleY, {
+        toValue: 0,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
 
-    // ── Ana sekans ────────────────────────────────────────────────────────
-    Animated.sequence([
-      // 1. Tüm elementler paralel açılır (800ms)
-      Animated.parallel([
-        // Bismillah
-        Animated.timing(bismillahOpacity, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-        Animated.timing(bismillahY, {
-          toValue: 0,
-          duration: 500,
-          useNativeDriver: true,
-        }),
-        // Logo
-        Animated.timing(logoOpacity, {
-          toValue: 1,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        Animated.spring(logoScale, {
-          toValue: 1,
-          friction: 5,
-          tension: 50,
-          useNativeDriver: true,
-        }),
-        // Başlık
-        Animated.timing(titleOpacity, {
-          toValue: 1,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        Animated.timing(titleY, {
-          toValue: 0,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        // Ayırıcı
-        Animated.timing(dividerWidth, {
-          toValue: 120,
-          duration: 700,
-          useNativeDriver: false,
-        }),
-        // Ayet — 100ms stagger
-        Animated.sequence([
-          Animated.delay(100),
-          Animated.parallel([
-            Animated.timing(ayahOpacity, {
-              toValue: 1,
-              duration: 600,
-              useNativeDriver: true,
-            }),
-            Animated.timing(ayahY, {
-              toValue: 0,
-              duration: 600,
-              useNativeDriver: true,
-            }),
-          ]),
-        ]),
-        // Bar görünür — 200ms stagger
-        Animated.sequence([
-          Animated.delay(200),
-          Animated.timing(barOpacity, {
-            toValue: 1,
+  // ── İçerik yüklendiğinde çıkış animasyonunu tetikleme ────────────────────
+  useEffect(() => {
+    if (isLoaded) {
+      // Giriş animasyonunun bitmesi ve premium hissin korunması için min display süresi
+      const minTimer = setTimeout(() => {
+        Animated.parallel([
+          Animated.timing(exitOpacity, {
+            toValue: 0,
             duration: 400,
             useNativeDriver: true,
           }),
-        ]),
-      ]),
-
-      // 2. Okuma süresi
-      Animated.delay(2500),
-
-      // 3. Kapanış
-      Animated.parallel([
-        Animated.timing(exitOpacity, {
-          toValue: 0,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-        Animated.timing(exitScale, {
-          toValue: 1.08,
-          duration: 600,
-          useNativeDriver: true,
-        }),
-      ]),
-    ]).start(() => onFinish());
-  }, []);
+          Animated.timing(exitScale, {
+            toValue: 1.08,
+            duration: 400,
+            useNativeDriver: true,
+          }),
+        ]).start(() => onFinish());
+      }, 600);
+      return () => clearTimeout(minTimer);
+    }
+  }, [isLoaded]);
 
   const stars = useMemo(
     () =>
@@ -230,7 +183,6 @@ export default function AnimatedSplashScreen({ onFinish }) {
   );
 
   return (
-    // masterOpacity yok — ekran anında görünür
     <View style={[styles.container, { backgroundColor: BG }]}>
       <StatusBar hidden />
 
@@ -311,83 +263,25 @@ export default function AnimatedSplashScreen({ onFinish }) {
             Huzura Yolculuk
           </Text>
         </Animated.View>
-
-        {/* Ayırıcı çizgi */}
-        <Animated.View
-          style={[
-            styles.divider,
-            { width: dividerWidth, backgroundColor: `${GOLD}55` },
-          ]}
-        />
-
-        {/* Ayet */}
-        <Animated.View
-          style={[
-            styles.ayahContainer,
-            { opacity: ayahOpacity, transform: [{ translateY: ayahY }] },
-          ]}
-        >
-          <Text
-            allowFontScaling={false}
-            style={[styles.ayahText, { color: `${GOLD_LIGHT}CC` }]}
-          >
-            " {RandomAyah.text} "
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[styles.ayahRef, { color: `${GOLD}88` }]}
-          >
-            — {RandomAyah.surah}
-          </Text>
-        </Animated.View>
-
-        {/* ── Progress Bar ─────────────────────────────────────────────── */}
-        <Animated.View
-          style={[
-            styles.barWrapper,
-            { borderColor: `${GOLD}40`, opacity: barOpacity },
-          ]}
-        >
-          <Animated.View
-            style={[
-              styles.barFill,
-              {
-                backgroundColor: GOLD,
-                width: barProgress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: ["0%", "100%"],
-                }),
-              },
-            ]}
-          />
-          {/* Parlayan uç nokta */}
-          <Animated.View
-            style={[
-              styles.barGlow,
-              {
-                backgroundColor: GOLD_LIGHT,
-                shadowColor: GOLD,
-                left: barProgress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: ["0%", "95%"],
-                }),
-              },
-            ]}
-          />
-        </Animated.View>
       </Animated.View>
     </View>
   );
 }
 
 // ─── Köşe Süsü ─────────────────────────────────────────────────────────────────
-const CornerDecor = ({ position, color }) => {
+const CornerDecor = ({
+  position,
+  color,
+}: {
+  position: "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
+  color: string;
+}) => {
   const posStyle = {
     topLeft: { top: 16, left: 16 },
     topRight: { top: 16, right: 16 },
     bottomLeft: { bottom: 16, left: 16 },
     bottomRight: { bottom: 16, right: 16 },
-  }[position];
+  }[position] as ViewStyle;
 
   const flipX = position.includes("Right");
   const flipY = position.includes("bottom");
@@ -446,56 +340,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     letterSpacing: 2,
   },
-  crescentWrapper: {
-    width: 96,
-    height: 96,
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-  },
-  glowRing: {
-    position: "absolute",
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 12,
-    elevation: 4,
-  },
-  glowRingOuter: {
-    position: "absolute",
-    width: 112,
-    height: 112,
-    borderRadius: 56,
-    borderWidth: 0.5,
-    opacity: 0.4,
-  },
-  moonOuter: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    alignItems: "flex-start",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  moonInner: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "#08080F",
-    marginLeft: 8,
-    marginTop: -4,
-  },
-  starDot: {
-    position: "absolute",
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    top: 16,
-    right: 18,
-  },
   logoContainer: {
     marginBottom: 16,
     alignItems: "center",
@@ -514,53 +358,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     letterSpacing: 3,
     marginTop: 6,
-  },
-  divider: {
-    height: 1,
-    marginVertical: 18,
-  },
-  ayahContainer: {
-    paddingHorizontal: 28,
-    alignItems: "center",
-    maxWidth: 320,
-  },
-  ayahText: {
-    fontSize: 14,
-    fontWeight: "400",
-    textAlign: "center",
-    lineHeight: 24,
-    letterSpacing: 0.5,
-    fontStyle: "italic",
-  },
-  ayahRef: {
-    fontSize: 12,
-    textAlign: "center",
-    letterSpacing: 1.5,
-    marginTop: 8,
-  },
-  barWrapper: {
-    width: 180,
-    height: 3,
-    borderRadius: 99,
-    borderWidth: 0.5,
-    backgroundColor: "rgba(196,160,80,0.08)",
-    marginTop: 28,
-    overflow: "visible",
-  },
-  barFill: {
-    height: "100%",
-    borderRadius: 99,
-  },
-  barGlow: {
-    position: "absolute",
-    top: -3,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 6,
-    elevation: 4,
   },
   corner: {
     position: "absolute",

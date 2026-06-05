@@ -4,6 +4,13 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 // ------------------ TİPLER ------------------
+export interface UserMeta {
+  birthDay: number | null;
+  birthMonth: number | null;
+  birthYear: number | null;
+  gender: "erkek" | "kadın" | null;
+}
+
 interface UserContentState {
   isPremium: boolean;
   hasUnsyncedChanges: boolean;
@@ -18,10 +25,12 @@ interface UserContentContextType {
   displayName: string;
   email: string;
   userId: string;
+  userMeta: UserMeta;
   favorites: any[];
 
   setFavorites: React.Dispatch<React.SetStateAction<any[]>>;
   updateUserContentState: (updates: Partial<UserContentState>) => Promise<void>;
+  refreshUserMeta: () => Promise<void>;
 
   syncCloudManualWithAd: () => Promise<boolean>;
   useAiToken: () => boolean;
@@ -36,6 +45,13 @@ const DEFAULT_USER_CONTENT_STATE: UserContentState = {
   lastAiResetDate: null,
 };
 
+const DEFAULT_USER_META: UserMeta = {
+  birthDay: null,
+  birthMonth: null,
+  birthYear: null,
+  gender: null,
+};
+
 // ------------------ CONTEXT ------------------
 const UserContentContext = createContext<UserContentContextType>({
   userContentState: DEFAULT_USER_CONTENT_STATE,
@@ -43,9 +59,11 @@ const UserContentContext = createContext<UserContentContextType>({
   displayName: "",
   email: "",
   userId: "",
+  userMeta: DEFAULT_USER_META,
   favorites: [],
   setFavorites: () => {},
   updateUserContentState: async () => {},
+  refreshUserMeta: async () => {},
   syncCloudManualWithAd: async () => false,
   useAiToken: () => false,
   rewardAiTokensWithAd: () => {},
@@ -65,6 +83,7 @@ export const UserContentProvider = ({
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [userId, setUserId] = useState("");
+  const [userMeta, setUserMeta] = useState<UserMeta>(DEFAULT_USER_META);
   const [favorites, setFavorites] = useState<any[]>([]);
 
   // --- BAŞLANGIÇTA AYARLARI YÜKLE ---
@@ -128,8 +147,40 @@ export const UserContentProvider = ({
     updateUserContentState({ aiTokensLeft: userContentState.aiTokensLeft + 3 });
   };
 
+  // ---------- YARDIMCI: metadata'yı parse edip state'e yaz ----------
+  const applyUserMeta = (meta: Record<string, any> | null | undefined) => {
+    if (!meta) return;
+    // Önce doğum günü bazlı alanları dene, sonra eski 'age' alanını
+    const birthDay: number | null = meta.birth_day ?? null;
+    const birthMonth: number | null = meta.birth_month ?? null;
+    const birthYear: number | null =
+      meta.birth_year ??
+      (meta.age ? new Date().getFullYear() - meta.age : null);
+    const gender: "erkek" | "kadın" | null =
+      (meta.gender as "erkek" | "kadın" | null) ?? null;
+    setUserMeta({ birthDay, birthMonth, birthYear, gender });
+  };
+
+  // ---------- refreshUserMeta: ProfilScreen'den çağrılabilir ----------
+  const refreshUserMeta = async () => {
+    const { data } = await supabase.auth.getUser();
+    applyUserMeta(data.user?.user_metadata);
+  };
+
   // --- SUPABASE AUTH (OTURUM) ---
   useEffect(() => {
+    // İlk yükleme: mevcut oturumu al
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        setUserId(session.user.id);
+        setDisplayName(
+          session.user.user_metadata?.display_name || "İsimsiz Kullanıcı",
+        );
+        setEmail(session.user.email || "E-posta bulunamadı");
+        applyUserMeta(session.user.user_metadata);
+      }
+    });
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -139,10 +190,12 @@ export const UserContentProvider = ({
           session.user.user_metadata?.display_name || "İsimsiz Kullanıcı",
         );
         setEmail(session.user.email || "E-posta bulunamadı");
+        applyUserMeta(session.user.user_metadata);
       } else {
         setUserId("");
         setDisplayName("");
         setEmail("");
+        setUserMeta(DEFAULT_USER_META);
       }
     });
     return () => {
@@ -254,9 +307,11 @@ export const UserContentProvider = ({
         displayName,
         email,
         userId,
+        userMeta,
         favorites,
         setFavorites,
         updateUserContentState,
+        refreshUserMeta,
         syncCloudManualWithAd,
         useAiToken,
         rewardAiTokensWithAd,

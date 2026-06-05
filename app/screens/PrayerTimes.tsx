@@ -2,11 +2,13 @@ import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
 import PrayerTimeSkeleton from "@/module/PrayerTimeSkeleton";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   Dimensions,
+  Easing,
   ScrollView,
   StyleSheet,
   Text,
@@ -85,6 +87,477 @@ const PRAYER_MAPPING = [
   { key: "Isha", label: "YATSI", icon: "moon", family: "Ionicons", size: 16 },
 ];
 
+const COUNTDOWN_DIGIT_HEIGHT = rs(40);
+const COUNTDOWN_DIGIT_WIDTH = rs(18);
+
+const getPrayerIconColor = (prayerKey: string, theme: any) => {
+  const colors: Record<string, string> = {
+    Fajr: theme.accent,
+    Sunrise: theme.warning,
+    Dhuhr: theme.brand.gold,
+    Asr: theme.secondaryAccent,
+    Maghrib: theme.warning,
+    Isha: theme.accent,
+  };
+  return colors[prayerKey] ?? theme.accent;
+};
+
+const getTimelineIndex = (prayerKey: string) =>
+  PRAYER_MAPPING.findIndex((item) => item.key === prayerKey);
+
+const AnimatedSwapText = ({
+  value,
+  style,
+  color,
+  align = "left",
+}: {
+  value: string;
+  style: any;
+  color: string;
+  align?: "left" | "right";
+}) => {
+  const [displayValue, setDisplayValue] = useState(value);
+  const [previousValue, setPreviousValue] = useState(value);
+  const anim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (value === displayValue) return;
+
+    setPreviousValue(displayValue);
+    setDisplayValue(value);
+    anim.setValue(0);
+    Animated.timing(anim, {
+      toValue: 1,
+      duration: 360,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [value, displayValue, anim]);
+
+  const previousStyle = {
+    opacity: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, -rs(16)],
+        }),
+      },
+    ],
+  };
+
+  const currentStyle = {
+    opacity: anim,
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [rs(16), 0],
+        }),
+      },
+    ],
+  };
+
+  return (
+    <View style={styles.swapTextClip}>
+      <Animated.Text
+        allowFontScaling={false}
+        style={[
+          style,
+          styles.swapTextLayer,
+          { color, textAlign: align },
+          previousStyle,
+        ]}
+      >
+        {previousValue}
+      </Animated.Text>
+      <Animated.Text
+        allowFontScaling={false}
+        style={[style, { color, textAlign: align }, currentStyle]}
+      >
+        {displayValue}
+      </Animated.Text>
+    </View>
+  );
+};
+
+const RollingCountdown = ({
+  value,
+  color,
+}: {
+  value: string;
+  color: string;
+}) => (
+  <View style={styles.countdownRow}>
+    {value.split("").map((char, index) => (
+      <RollingCountdownChar
+        key={`${index}-${char === ":" ? "separator" : "digit"}`}
+        value={char}
+        color={color}
+      />
+    ))}
+  </View>
+);
+
+const RollingCountdownChar = ({
+  value,
+  color,
+}: {
+  value: string;
+  color: string;
+}) => {
+  const isDigit = /\d/.test(value);
+  const [displayValue, setDisplayValue] = useState(value);
+  const [previousValue, setPreviousValue] = useState(value);
+  const anim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (value === displayValue) return;
+
+    if (!isDigit) {
+      setDisplayValue(value);
+      setPreviousValue(value);
+      return;
+    }
+
+    setPreviousValue(displayValue);
+    setDisplayValue(value);
+    anim.setValue(0);
+    Animated.timing(anim, {
+      toValue: 1,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [value, displayValue, isDigit, anim]);
+
+  if (!isDigit) {
+    return (
+      <Text
+        allowFontScaling={false}
+        style={[styles.countdown, styles.countdownSeparator, { color }]}
+      >
+        {value}
+      </Text>
+    );
+  }
+
+  const previousStyle = {
+    opacity: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, -COUNTDOWN_DIGIT_HEIGHT],
+        }),
+      },
+    ],
+  };
+
+  const currentStyle = {
+    opacity: anim,
+    transform: [
+      {
+        translateY: anim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [COUNTDOWN_DIGIT_HEIGHT, 0],
+        }),
+      },
+    ],
+  };
+
+  return (
+    <View style={styles.countdownDigitBox}>
+      <Animated.Text
+        allowFontScaling={false}
+        style={[
+          styles.countdown,
+          styles.countdownDigit,
+          { color },
+          previousStyle,
+        ]}
+      >
+        {previousValue}
+      </Animated.Text>
+      <Animated.Text
+        allowFontScaling={false}
+        style={[
+          styles.countdown,
+          styles.countdownDigit,
+          { color },
+          currentStyle,
+        ]}
+      >
+        {displayValue}
+      </Animated.Text>
+    </View>
+  );
+};
+
+const PrayerTimelineItem = ({
+  item,
+  isPast,
+  isCurrent,
+  isNext,
+  vakit,
+  label,
+  theme,
+}: {
+  item: (typeof PRAYER_MAPPING)[number];
+  isPast: boolean;
+  isCurrent: boolean;
+  isNext: boolean;
+  vakit: string;
+  label: string;
+  theme: any;
+}) => {
+  const passedAnim = useRef(
+    new Animated.Value(isPast || isCurrent ? 1 : 0),
+  ).current;
+  const nextAnim = useRef(new Animated.Value(isNext ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(passedAnim, {
+        toValue: isPast || isCurrent ? 1 : 0,
+        duration: 360,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }),
+      Animated.timing(nextAnim, {
+        toValue: isNext ? 1 : 0,
+        duration: 360,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [isPast, isCurrent, isNext, passedAnim, nextAnim]);
+
+  const emphasis = Animated.add(passedAnim, nextAnim).interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 1],
+    extrapolate: "clamp",
+  });
+
+  const iconCircleStyle = {
+    borderColor: passedAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [theme.ui.level5, `${theme.success}56`],
+    }),
+    backgroundColor: theme.ui.level2,
+    shadowColor: isNext ? theme.accent : theme.success,
+    shadowOpacity: emphasis,
+    transform: [
+      {
+        scale: emphasis.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 1.1],
+        }),
+      },
+    ],
+  };
+
+  const nextBorderOverlayStyle = {
+    borderColor: nextAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [`${theme.accent}00`, `${theme.accent}C5`],
+    }),
+    opacity: nextAnim,
+  };
+
+  const activeTextStyle = {
+    color: passedAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [theme.text.level5, theme.text.level1],
+    }),
+    transform: [
+      {
+        translateY: passedAnim.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, -rs(1)],
+        }),
+      },
+    ],
+  };
+
+  const timeTextStyle = {
+    color: passedAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [theme.accent, theme.text.level1],
+    }),
+  };
+
+  return (
+    <View key={item.key} style={styles.itemContainer}>
+      <Animated.View
+        style={[
+          styles.iconCircle,
+          (isPast || isCurrent) && styles.activeIconCircle,
+          isNext && styles.nextActiveIconCircle,
+          iconCircleStyle,
+        ]}
+      >
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.nextBorderOverlay, nextBorderOverlayStyle]}
+        />
+        <IconSymbol
+          family={item.family as any}
+          name={item.icon as any}
+          size={rs(item.size) as 20}
+          color={
+            isPast || isCurrent || isNext
+              ? getPrayerIconColor(item.key, theme)
+              : theme.text.level5
+          }
+        />
+      </Animated.View>
+
+      <Animated.Text
+        allowFontScaling={false}
+        style={[
+          styles.label,
+          (isPast || isCurrent) && styles.activeText,
+          activeTextStyle,
+        ]}
+      >
+        {label}
+      </Animated.Text>
+      <Animated.Text
+        allowFontScaling={false}
+        style={[
+          styles.timeText,
+          (isPast || isCurrent) && styles.activeTimeText,
+          timeTextStyle,
+        ]}
+      >
+        {vakit}
+      </Animated.Text>
+    </View>
+  );
+};
+
+const TimelineSegment = ({
+  isPast,
+  isActive,
+  progress,
+  color,
+  trackColor,
+}: {
+  isPast: boolean;
+  isActive: boolean;
+  progress: number;
+  color: string;
+  trackColor: string;
+}) => {
+  const fillAnim = useRef(
+    new Animated.Value(isPast ? 1 : isActive ? progress : 0),
+  ).current;
+  const activeAnim = useRef(new Animated.Value(isActive ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fillAnim, {
+        toValue: isPast ? 1 : isActive ? progress : 0,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }),
+      Animated.timing(activeAnim, {
+        toValue: isActive ? 1 : 0,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [isPast, isActive, progress, fillAnim, activeAnim]);
+
+  const fillWidth = fillAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0%", "100%"],
+  });
+
+  const segmentStyle = {
+    backgroundColor: activeAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [trackColor, trackColor],
+    }),
+  };
+
+  return (
+    <View style={styles.timelineSegmentWrap}>
+      <Animated.View style={[styles.timelineSegmentTrack, segmentStyle]}>
+        <Animated.View
+          style={[
+            styles.timelineSegmentFill,
+            {
+              width: fillWidth,
+              backgroundColor: color,
+            },
+          ]}
+        />
+      </Animated.View>
+    </View>
+  );
+};
+
+const AnimatedPrayerIcon = ({
+  prayerKey,
+  theme,
+}: {
+  prayerKey: string;
+  theme: any;
+}) => {
+  const mapping = PRAYER_MAPPING.find((x) => x.key === prayerKey);
+
+  return (
+    <View>
+      <IconSymbol
+        family={(mapping?.family ?? "Ionicons") as any}
+        name={(mapping?.icon ?? "help") as any}
+        size={rs(20)}
+        color={getPrayerIconColor(prayerKey, theme)}
+      />
+    </View>
+  );
+};
+
+/**
+ * Kerahat vakti kontrolü – üç ayrı kerahat penceresi:
+ *
+ * 1. Güneş doğduktan sonra  → Sunrise + kerahatDur dk
+ * 2. Öğle ezanına kala       → Dhuhr  − kerahatDur dk  …  Dhuhr
+ * 3. Akşam ezanına kala      → Maghrib − kerahatDur dk …  Maghrib
+ */
+const checkKerahat = (times: PrayerTimesData, kerahatDur: number): boolean => {
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  const toMs = (timeStr: string): number => {
+    const [h, m] = timeStr.split(":").map(Number);
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d.getTime();
+  };
+
+  const sunriseMs = toMs(times.Sunrise);
+  const dhuhrMs = toMs(times.Dhuhr);
+  const maghribMs = toMs(times.Maghrib);
+
+  const durMs = kerahatDur * 60 * 1000;
+
+  // 1) Güneş doğduktan sonraki kerahatDur dakika
+  if (nowMs >= sunriseMs && nowMs < sunriseMs + durMs) return true;
+
+  // 2) Öğle ezanına kerahatDur dakika kala
+  if (nowMs >= dhuhrMs - durMs && nowMs < dhuhrMs) return true;
+
+  // 3) Akşam ezanına kerahatDur dakika kala
+  if (nowMs >= maghribMs - durMs && nowMs < maghribMs) return true;
+
+  return false;
+};
+
 const PrayerTimes = () => {
   const theme = useTheme();
   const {
@@ -98,11 +571,8 @@ const PrayerTimes = () => {
   const times: PrayerTimesData | null = worshipState.prayerTimes;
   const date: DateData | null = worshipState.prayerDate;
 
-  // Cuma günü Öğle → Cuma olarak göster; lastFetchDate değişince yeniden hesapla
-  const isFriday = useMemo(
-    () => new Date().getDay() === 5,
-    [worshipState.lastFetchDate],
-  );
+  // Cuma günü Öğle → Cuma olarak göster
+  const isFriday = new Date().getDay() === 5;
   const prayerLabel = (key: string, label: string) =>
     key === "Dhuhr" && isFriday ? "CUMA" : label;
 
@@ -114,6 +584,7 @@ const PrayerTimes = () => {
 
   const [timeLeft, setTimeLeft] = useState("00:00:00");
   const [progress, setProgress] = useState(0);
+  const [isKerahat, setIsKerahat] = useState(false);
 
   // --- YENİ: Manuel Yenileme State'i ---
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -169,14 +640,25 @@ const PrayerTimes = () => {
     return { current: "Isha", next: "Fajr", nextTime: currentTimes.Fajr };
   };
 
-  const calculateTimeLeft = (targetTimeStr: string) => {
+  const calculateTimeLeft = (
+    targetTimeStr: string,
+    currentPeriodKey?: string,
+  ) => {
     const now = new Date();
     const [h, m] = targetTimeStr.split(":").map(Number);
     let target = new Date();
     target.setHours(h, m, 0, 0);
 
-    if (target < now && timeValueRef.current.current === "Isha") {
-      target.setDate(target.getDate() + 1);
+    const activePeriod = currentPeriodKey ?? timeValueRef.current.current;
+
+    if (target < now) {
+      if (activePeriod === "Isha") {
+        if (now.getHours() >= 12) {
+          target.setDate(target.getDate() + 1);
+        }
+      } else {
+        target.setDate(target.getDate() + 1);
+      }
     }
 
     const diff = target.getTime() - now.getTime();
@@ -201,10 +683,20 @@ const PrayerTimes = () => {
     let e = new Date();
     e.setHours(eh, em, 0, 0);
 
-    if (e < s) e.setDate(e.getDate() + 1);
+    // Vakit gece yarısını aşıyorsa (örneğin Yatsı'dan İmsak'a geçiş)
+    if (e < s) {
+      if (now >= s) {
+        // Gece yarısından önce (ör. 23:30 bugün) -> İmsak yarındır
+        e.setDate(e.getDate() + 1);
+      } else {
+        // Gece yarısından sonra (ör. 01:30 bugün) -> Yatsı dündü
+        s.setDate(s.getDate() - 1);
+      }
+    }
 
     const total = e.getTime() - s.getTime();
     const passed = now.getTime() - s.getTime();
+    if (total <= 0) return 0;
     return Math.min(Math.max(passed / total, 0), 1);
   };
 
@@ -213,7 +705,7 @@ const PrayerTimes = () => {
     setIsRefreshing(true);
     try {
       await refreshLocation(settingsState.calculationMethod);
-    } catch (error) {
+    } catch {
       Alert.alert(
         "Hata",
         "Vakitler güncellenemedi. İnternet bağlantınızı kontrol edin.",
@@ -230,10 +722,23 @@ const PrayerTimes = () => {
       });
     }
 
-    let timer: NodeJS.Timeout;
+    let timer: any;
     if (times) {
       const initial = getCurrentPeriod(times);
-      if (initial) setTimeValue(initial);
+      if (initial) {
+        setTimeValue(initial);
+        const initTimeLeft = calculateTimeLeft(
+          initial.nextTime,
+          initial.current,
+        );
+        setTimeLeft(initTimeLeft);
+        setProgress(
+          calculateProgress(times[initial.current], initial.nextTime),
+        );
+
+        // Kerahat kontrolü
+        setIsKerahat(checkKerahat(times, settingsState.kerahatDuration ?? 45));
+      }
 
       timer = setInterval(() => {
         const todayStr = new Date().toDateString();
@@ -251,9 +756,18 @@ const PrayerTimes = () => {
           if (newPeriod.current !== timeValueRef.current.current) {
             setTimeValue(newPeriod);
           }
-          setTimeLeft(calculateTimeLeft(newPeriod.nextTime));
+          const newTimeLeft = calculateTimeLeft(
+            newPeriod.nextTime,
+            newPeriod.current,
+          );
+          setTimeLeft(newTimeLeft);
           setProgress(
             calculateProgress(times[newPeriod.current], newPeriod.nextTime),
+          );
+
+          // Kerahat kontrolü
+          setIsKerahat(
+            checkKerahat(times, settingsState.kerahatDuration ?? 45),
           );
         }
       }, 1000);
@@ -262,17 +776,31 @@ const PrayerTimes = () => {
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [times, worshipLoading, loadPrayerTimes, worshipState.lastFetchDate]);
+  }, [
+    times,
+    worshipLoading,
+    loadPrayerTimes,
+    worshipState.lastFetchDate,
+    settingsState.kerahatDuration,
+  ]);
 
   if (worshipLoading || settingsLoading) return <PrayerTimeSkeleton />;
   if (!timeValue.current) return null;
+
+  const accentColor = isKerahat ? theme.error : theme.accent;
+  const timelinePassedColor = `${theme.success}56`;
+  const timelineNextColor = `${theme.accent}C5`;
 
   return (
     <View>
       <View
         style={[
           styles.container,
-          { backgroundColor: theme.ui.level2, borderColor: theme.ui.level4 },
+          {
+            backgroundColor: theme.ui.level2,
+            borderColor: theme.ui.level4,
+            shadowColor: theme.shadow,
+          },
         ]}
       >
         <View style={{ marginBottom: 10 }}>
@@ -280,7 +808,7 @@ const PrayerTimes = () => {
             progress={progress}
             width={null}
             height={5}
-            color={theme.brand.emerald}
+            color={accentColor}
             unfilledColor={theme.ui.level5}
             borderColor="transparent"
             borderRadius={5}
@@ -299,16 +827,36 @@ const PrayerTimes = () => {
                 gap: 5,
               }}
             >
-              <Text allowFontScaling={false} style={styles.headerLabel}>
-                ŞU AN
-              </Text>
-              <View style={styles.badgeView}>
-                <Text allowFontScaling={false} style={styles.badgeTextLight}>
+
+              <View
+                style={[
+                  styles.badgeView,
+                  {
+                    backgroundColor: `${theme.accent}22`,
+                    borderColor: `${theme.accent}66`,
+                  },
+                ]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.badgeTextLight, { color: theme.accent }]}
+                >
                   {date?.readable}
                 </Text>
               </View>
-              <View style={styles.badgeView}>
-                <Text allowFontScaling={false} style={styles.badgeTextWhite}>
+              <View
+                style={[
+                  styles.badgeView,
+                  {
+                    backgroundColor: `${theme.brand.gold}22`,
+                    borderColor: `${theme.brand.gold}66`,
+                  },
+                ]}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.badgeTextWhite, { color: theme.text.level1 }]}
+                >
                   {date?.hijri.date}
                 </Text>
               </View>
@@ -317,19 +865,22 @@ const PrayerTimes = () => {
               <TouchableOpacity
                 onPress={handleRefresh}
                 disabled={isRefreshing}
-                style={styles.refreshBtn}
+                style={[
+                  styles.refreshBtn,
+                  { backgroundColor: `${theme.ui.level4}33` },
+                ]}
               >
                 {isRefreshing ? (
                   <ActivityIndicator
                     size="small"
-                    color={theme.brand.emerald}
+                    color={theme.accent}
                     style={{ width: 14, height: 14 }}
                   />
                 ) : (
                   <Ionicons
                     name="refresh"
                     size={14}
-                    color={theme.text.level5}
+                    color={theme.text.level4}
                   />
                 )}
               </TouchableOpacity>
@@ -338,96 +889,92 @@ const PrayerTimes = () => {
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
             >
-              <IconSymbol
-                family={
-                  (PRAYER_MAPPING.find((x) => x.key === timeValue.current)
-                    ?.family ?? "Ionicons") as any
-                }
-                name={
-                  (PRAYER_MAPPING.find((x) => x.key === timeValue.current)
-                    ?.icon ?? "help") as any
-                }
-                size={rs(20)}
-                color={theme.brand.emerald}
-              />
-              <Text allowFontScaling={false} style={styles.currentPrayerTitle}>
-                {prayerLabel(
+              <AnimatedPrayerIcon prayerKey={timeValue.current} theme={theme} />
+              <AnimatedSwapText
+                value={prayerLabel(
                   timeValue.current,
                   PRAYER_MAPPING.find((x) => x.key === timeValue.current)
                     ?.label ?? "",
                 )}
-              </Text>
+                style={styles.currentPrayerTitle}
+                color={theme.text.level1}
+              />
             </View>
           </View>
 
           <View style={{ alignItems: "flex-end" }}>
-            <Text allowFontScaling={false} style={styles.headerLabel}>
-              {prayerLabel(
-                timeValue.next,
-                PRAYER_MAPPING.find((x) => x.key === timeValue.next)?.label ??
+            <View style={[styles.remainingLabelRow, { alignItems: "center" }]}>
+              <AnimatedSwapText
+                value={prayerLabel(
+                  timeValue.next,
+                  PRAYER_MAPPING.find((x) => x.key === timeValue.next)?.label ??
                   "",
-              )}{" "}
-              - KALAN SÜRE
-            </Text>
-            <Text allowFontScaling={false} style={styles.countdown}>
-              {timeLeft}
-            </Text>
+                )}
+                style={styles.headerLabel}
+                color={isKerahat ? theme.error : theme.text.level5}
+                align="right"
+              />
+              <Text
+                allowFontScaling={false}
+                style={[
+                  styles.headerLabel,
+                  { color: theme.text.level5 },
+                  isKerahat && { color: theme.error },
+                ]}
+              >
+                {isKerahat ? " - KERAHAT" : " - KALAN SÜRE"}
+              </Text>
+            </View>
+            <RollingCountdown
+              value={timeLeft}
+              color={accentColor}
+            />
           </View>
         </View>
 
         <View style={styles.timelineWrapper}>
-          <View style={styles.timelineLine} />
-
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
             {times &&
-              PRAYER_MAPPING.map((item) => {
+              PRAYER_MAPPING.map((item, index) => {
+                const currentIndex = getTimelineIndex(timeValue.current);
                 const isCurrent = item.key === timeValue.current;
                 const isNext = item.key === timeValue.next;
+                const isPast = currentIndex > -1 && index < currentIndex;
                 const vakit = times[item.key];
+                const nextItem = PRAYER_MAPPING[index + 1];
+                const isActiveSegment =
+                  isCurrent && nextItem?.key === timeValue.next;
+                const isPastSegment = currentIndex > -1 && index < currentIndex;
 
                 return (
-                  <View key={item.key} style={styles.itemContainer}>
-                    <View
-                      style={[
-                        styles.iconCircle,
-                        isCurrent && styles.activeIconCircle,
-                        isNext && styles.nextActiveIconCircle,
-                      ]}
-                    >
-                      <IconSymbol
-                        family={item.family as any}
-                        name={item.icon as any}
-                        size={rs(item.size) as 20}
+                  <React.Fragment key={item.key}>
+                    <PrayerTimelineItem
+                      item={item}
+                      isPast={isPast}
+                      isCurrent={isCurrent}
+                      isNext={isNext}
+                      vakit={vakit}
+                      label={prayerLabel(item.key, item.label)}
+                      theme={theme}
+                    />
+                    {nextItem && (
+                      <TimelineSegment
+                        isPast={isPastSegment}
+                        isActive={isActiveSegment}
+                        progress={progress}
                         color={
-                          isCurrent
-                            ? theme.text.level1
-                            : isNext
-                              ? theme.brand.emerald
-                              : theme.text.level5
+                          isPastSegment
+                            ? timelinePassedColor
+                            : timelineNextColor
                         }
+                        trackColor={theme.ui.level4}
                       />
-                    </View>
-
-                    <Text
-                      allowFontScaling={false}
-                      style={[styles.label, isCurrent && styles.activeText]}
-                    >
-                      {prayerLabel(item.key, item.label)}
-                    </Text>
-                    <Text
-                      allowFontScaling={false}
-                      style={[
-                        styles.timeText,
-                        isCurrent && styles.activeTimeText,
-                      ]}
-                    >
-                      {vakit}
-                    </Text>
-                  </View>
+                    )}
+                  </React.Fragment>
                 );
               })}
           </ScrollView>
@@ -491,6 +1038,44 @@ const styles = StyleSheet.create({
   },
 
   currentPrayerTitle: { color: "#fff", fontSize: rs(24), fontWeight: "bold" },
+  swapTextClip: {
+    overflow: "hidden",
+  },
+  swapTextLayer: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+  },
+  remainingLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  countdownRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    height: COUNTDOWN_DIGIT_HEIGHT,
+    overflow: "hidden",
+  },
+  countdownDigitBox: {
+    width: COUNTDOWN_DIGIT_WIDTH,
+    height: COUNTDOWN_DIGIT_HEIGHT,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  countdownDigit: {
+    position: "absolute",
+    height: COUNTDOWN_DIGIT_HEIGHT,
+    lineHeight: COUNTDOWN_DIGIT_HEIGHT,
+    textAlign: "center",
+  },
+  countdownSeparator: {
+    height: COUNTDOWN_DIGIT_HEIGHT,
+    lineHeight: COUNTDOWN_DIGIT_HEIGHT,
+    textAlign: "center",
+  },
   countdown: {
     color: "#41ffc0c5",
     fontSize: rs(32),
@@ -502,32 +1087,52 @@ const styles = StyleSheet.create({
     height: rs(120),
     justifyContent: "center",
   },
-  timelineLine: {
-    position: "absolute",
-    top: rs(35),
-    left: rs(20),
-    right: rs(20),
-    height: rs(5),
-    backgroundColor: "#334155",
-    zIndex: 0,
+  scrollContent: {
+    alignItems: "center",
+    flexGrow: 1,
+    justifyContent: "space-between",
+    paddingHorizontal: rs(10),
   },
-  scrollContent: { alignItems: "center" },
   itemContainer: {
     alignItems: "center",
-    marginHorizontal: rs(5),
     zIndex: 1,
-    width: "19%",
+    width: rs(46),
+  },
+  timelineSegmentWrap: {
+    width: rs(14),
+    height: rs(34),
+    justifyContent: "center",
+    marginBottom: rs(41),
+    zIndex: 0,
+  },
+  timelineSegmentTrack: {
+    height: rs(3),
+    borderRadius: rs(3),
+    overflow: "hidden",
+  },
+  timelineSegmentFill: {
+    height: "100%",
+    borderRadius: rs(3),
   },
   iconCircle: {
-    width: rs(36),
-    height: rs(36),
-    borderRadius: rs(18),
+    width: rs(34),
+    height: rs(34),
+    borderRadius: rs(17),
     backgroundColor: "#1e293b",
-    borderWidth: rs(5),
+    borderWidth: rs(4),
     borderColor: "#475569",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: rs(12),
+  },
+  nextBorderOverlay: {
+    position: "absolute",
+    left: -rs(4),
+    right: -rs(4),
+    top: -rs(4),
+    bottom: -rs(4),
+    borderRadius: rs(17),
+    borderWidth: rs(4),
   },
   activeIconCircle: {
     borderColor: "#10b98156",

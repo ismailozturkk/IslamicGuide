@@ -4,9 +4,7 @@ import { Animated, StyleSheet, Text, TouchableOpacity } from "react-native";
 interface SwitchToggleProps {
   text?: string;
   text1?: string;
-  text2?: string;
   onPress?: () => void;
-  // Controlled mode
   value?: boolean;
   onValueChange?: (val: boolean) => void;
 }
@@ -19,22 +17,44 @@ const SwitchToggle = ({
   onValueChange,
 }: SwitchToggleProps) => {
   const isControlled = value !== undefined;
-
-  // Uncontrolled internal state (sadece value prop verilmediğinde kullanılır)
   const [uncontrolledValue, setUncontrolledValue] = useState(true);
   const current = isControlled ? value! : uncontrolledValue;
 
-  const animation = useRef(new Animated.Value(current ? 1 : 0)).current;
+  const slideAnim = useRef(new Animated.Value(current ? 1 : 0)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  // Controlled: dış value değişince animasyonu senkronize et
-  useEffect(() => {
-    if (isControlled) {
-      Animated.timing(animation, {
-        toValue: value ? 1 : 0,
-        duration: 250,
+  const runAnimation = (toValue: number) => {
+    Animated.spring(slideAnim, {
+      toValue,
+      useNativeDriver: false,
+      tension: 90,
+      friction: 5,
+    }).start();
+
+    // Daire: hafif büyü → orijinal boyuta geri dön (zıplama)
+    // useNativeDriver: false — slideAnim ile aynı node paylaşıldığından zorunlu
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 1.3,
+        duration: 90,
         useNativeDriver: false,
-      }).start();
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        useNativeDriver: false,
+        tension: 200,
+        friction: 5,
+      }),
+    ]).start();
+  };
+
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
     }
+    if (isControlled) runAnimation(value ? 1 : 0);
   }, [value]);
 
   const handlePress = () => {
@@ -42,46 +62,53 @@ const SwitchToggle = ({
       onValueChange?.(!value);
     } else {
       const next = !uncontrolledValue;
-      Animated.timing(animation, {
-        toValue: next ? 1 : 0,
-        duration: 250,
-        useNativeDriver: false,
-      }).start();
+      runAnimation(next ? 1 : 0);
       setUncontrolledValue(next);
     }
     onPress?.();
   };
 
-  const circlePosition = animation.interpolate({
+  // OFF=sol (0), ON=sağ (28) — düzeltilmiş yön
+  const translateX = slideAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [28, 0],
+    outputRange: [0, 28],
+  });
+
+  const bgColor = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["#d1d5db", "#4ade80"],
+  });
+
+  const circleBg = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["#676b74ff", "#ceffe1ff"],
+  });
+
+  const circleBorder = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["#9ca3af", "#22c55e"],
   });
 
   return (
-    <TouchableOpacity
-      style={[
-        styles.container,
-        { backgroundColor: current ? "#4ade80" : "#d1d5db" },
-      ]}
-      activeOpacity={1}
-      onPress={handlePress}
-    >
-      <Animated.View
-        style={[
-          styles.circle,
-          {
-            transform: [{ translateX: circlePosition }],
-            borderColor: current ? "#22c55e" : "#9ca3af",
-            backgroundColor: current ? "#ceffe1ff" : "#676b74ff",
-          },
-        ]}
-      >
-        <Text
-          allowFontScaling={false}
-          style={{ color: current ? "#22c55e" : "#ffffff", fontSize: 10 }}
+    <TouchableOpacity activeOpacity={1} onPress={handlePress}>
+      <Animated.View style={[styles.container, { backgroundColor: bgColor }]}>
+        <Animated.View
+          style={[
+            styles.circle,
+            {
+              transform: [{ translateX }, { scale: scaleAnim }],
+              borderColor: circleBorder,
+              backgroundColor: circleBg,
+            },
+          ]}
         >
-          {current ? text : text1}
-        </Text>
+          <Text
+            allowFontScaling={false}
+            style={{ color: current ? "#22c55e" : "#ffffff", fontSize: 10 }}
+          >
+            {current ? text : text1}
+          </Text>
+        </Animated.View>
       </Animated.View>
     </TouchableOpacity>
   );
@@ -96,10 +123,7 @@ const styles = StyleSheet.create({
     padding: 2,
     justifyContent: "center",
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 10,
@@ -110,14 +134,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 24,
-    backgroundColor: "#ffffff",
     borderWidth: 1,
-    borderColor: "#cccccc",
     shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 10,

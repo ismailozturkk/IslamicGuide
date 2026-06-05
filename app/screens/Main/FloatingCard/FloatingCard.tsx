@@ -1,10 +1,10 @@
 import IconSymbol from "@/components/IconSymbol";
+import { useTheme } from "@/hooks/useTheme";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useRef } from "react";
-import { useTheme } from "@/hooks/useTheme";
 import {
   Animated,
   Dimensions,
@@ -23,7 +23,7 @@ export default function App() {
   const [ayetItem, setAyetItem] = React.useState<any>(null);
   const theme = useTheme();
 
-  const FloatingCard = ({ item, index }: { item: any, index: number }) => {
+  const FloatingCard = ({ item, index }: { item: any; index: number }) => {
     // index'i aldık (farklı animasyon süresi için)
     const floatY = useRef(new Animated.Value(0)).current;
     const floatX = useRef(new Animated.Value(0)).current;
@@ -103,10 +103,16 @@ export default function App() {
           activeOpacity={0.9}
           onPress={() => setAyetItem(item)}
         >
-          <Text allowFontScaling={false} style={[styles.ayetText, { color: theme.text.level1 }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.ayetText, { color: theme.text.level1 }]}
+          >
             "{item.text}"
           </Text>
-          <Text allowFontScaling={false} style={[styles.surahText, { color: theme.text.level3 }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.surahText, { color: theme.text.level3 }]}
+          >
             — {item.surah}
           </Text>
         </TouchableOpacity>
@@ -134,10 +140,16 @@ export default function App() {
           />
         </TouchableOpacity>
         <View>
-          <Text allowFontScaling={false} style={[styles.headerTitle, { color: theme.text.level1 }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.headerTitle, { color: theme.text.level1 }]}
+          >
             Huzur Ayetleri
           </Text>
-          <Text allowFontScaling={false} style={[styles.headerSubtitle, { color: theme.text.level3 }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.headerSubtitle, { color: theme.text.level3 }]}
+          >
             Allah'a iman, Allah'a güven...
           </Text>
         </View>
@@ -155,7 +167,7 @@ export default function App() {
     <View style={[styles.container, { backgroundColor: theme.ui.level1 }]}>
       <StatusBar style="light" />
       <LinearGradient
-        colors={[theme.ui.level2, theme.ui.level1]}
+        colors={[theme.ui.level5, theme.ui.level3, theme.ui.level1]}
         style={styles.background}
       />
       <FlatList
@@ -211,7 +223,11 @@ export default function App() {
           </Text>
           <Text
             allowFontScaling={false}
-            style={{ color: theme.text.level3, textAlign: "center", fontSize: 16 }}
+            style={{
+              color: theme.text.level3,
+              textAlign: "center",
+              fontSize: 16,
+            }}
           >
             — {ayetItem?.surah}
           </Text>

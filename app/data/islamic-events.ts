@@ -1,5 +1,7 @@
 // Expo Router bu dosyayı route olarak algılamasın diye gerekli default export.
-export default function IslamicEventsData() { return null; }
+export default function IslamicEventsData() {
+  return null;
+}
 
 // app/data/islamic-events.ts
 export type IslamicEventType =
@@ -14,7 +16,7 @@ export type IslamicEventType =
   | "asure"
   | "mevlid"
   | "uc_aylar"
-  | "cuma"; // 1. Cuma tipini ekledik
+  | "cuma";
 
 export interface IslamicEvent {
   id: string;
@@ -47,8 +49,9 @@ const descriptions: Record<IslamicEventType, string> = {
     "Peygamber Efendimiz Hz. Muhammed'in (s.a.v) dünyayı teşrif ettiği kutlu gece.",
   uc_aylar:
     "Rahmet, bereket ve mağfiret mevsimi Üç Aylar'ın (Recep, Şaban, Ramazan) başlangıcı.",
-  cuma: "Müminlerin haftalık bayramı. Öğle vaktinde cemaatle kılınması farz olan, hutbeli özel bir ibadettir. Peygamberimiz (s.a.v), namazı hakkıyla kılanların iki cuma arasındaki günahlarının affedileceğini müjdelemiştir.", // 2. Açıklamayı ekledik
+  cuma: "Müminlerin haftalık bayramı. Öğle vaktinde cemaatle kılınması farz olan, hutbeli özel bir ibadettir.",
 };
+
 export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
   // ─── 2025 ───────────────────────────────────────────────────────────────────
   {
@@ -201,12 +204,12 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#f472b6",
   },
   {
-    id: "2026-08-24-mev",
+    id: "2026-08-23-mev",
     type: "mevlid",
     name: "Mevlid Kandili",
-    date: "2026-08-24",
+    date: "2026-08-23",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 24 -> 23 Ağustos
   {
     id: "2026-12-10-uc",
     type: "uc_aylar",
@@ -331,97 +334,98 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#f59e0b",
   },
   {
-    id: "2028-02-27-rb",
+    id: "2028-02-26-rb",
     type: "ramazan_bayrami",
     name: "Ramazan Bayramı (1. Gün)",
-    date: "2028-02-27",
+    date: "2028-02-26",
     color: "#60a5fa",
-  },
+  }, // Düzenlendi: 27 -> 26 Şubat
   {
-    id: "2028-05-05-kb",
+    id: "2028-05-04-kb",
     type: "kurban_bayrami",
     name: "Kurban Bayramı (1. Gün)",
-    date: "2028-05-05",
+    date: "2028-05-04",
     color: "#818cf8",
-  },
+  }, // Düzenlendi: 05 -> 04 Mayıs
   {
-    id: "2028-05-25-hy",
+    id: "2028-05-24-hy",
     type: "hicri_yilbasi",
     name: "Hicri Yılbaşı",
-    date: "2028-05-25",
+    date: "2028-05-24",
     color: "#a78bfa",
-  },
+  }, // Düzenlendi: 25 -> 24 Mayıs
   {
-    id: "2028-06-03-asu",
+    id: "2028-06-02-asu",
     type: "asure",
     name: "Aşure Günü",
-    date: "2028-06-03",
+    date: "2028-06-02",
     color: "#f472b6",
-  },
+  }, // Düzenlendi: 03 -> 02 Haziran
   {
-    id: "2028-08-02-mev",
+    id: "2028-08-01-mev",
     type: "mevlid",
     name: "Mevlid Kandili",
-    date: "2028-08-02",
+    date: "2028-08-01",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 02 -> 01 Ağustos
   {
-    id: "2028-11-18-uc",
+    id: "2028-11-17-uc",
     type: "uc_aylar",
     name: "Üç Aylar Başlangıcı",
-    date: "2028-11-18",
+    date: "2028-11-17",
     color: "#4ade80",
-  },
+  }, // Düzenlendi: 18 -> 17 Kasım
   {
-    id: "2028-11-23-reg",
+    id: "2028-11-20-reg",
     type: "regaip",
     name: "Regaip Kandili",
-    date: "2028-11-23",
+    date: "2028-11-20",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 23 -> 20 Kasım
   {
-    id: "2028-12-13-mir",
+    id: "2028-12-10-mir",
     type: "mirac",
     name: "Miraç Kandili",
-    date: "2028-12-13",
+    date: "2028-12-10",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 13 -> 10 Aralık
   {
-    id: "2028-12-30-ber2",
+    id: "2028-12-28-ber2",
     type: "berat",
     name: "Berat Kandili",
-    date: "2028-12-30",
+    date: "2028-12-28",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 30 -> 28 Aralık
+
   // ─── 2029 ───────────────────────────────────────────────────────────────────
   {
-    id: "2029-01-16-ram",
+    id: "2029-01-14-ram",
     type: "ramazan",
     name: "Ramazan Başlangıcı",
-    date: "2029-01-16",
+    date: "2029-01-14",
     color: "#34d399",
-  },
+  }, // Düzenlendi: 16 -> 14 Ocak
   {
-    id: "2029-02-10-kad",
+    id: "2029-02-08-kad",
     type: "kadir",
     name: "Kadir Gecesi",
-    date: "2029-02-10",
+    date: "2029-02-08",
     color: "#f59e0b",
-  },
+  }, // Düzenlendi: 10 -> 08 Şubat
   {
-    id: "2029-02-14-rb",
+    id: "2029-02-13-rb",
     type: "ramazan_bayrami",
     name: "Ramazan Bayramı (1. Gün)",
-    date: "2029-02-14",
+    date: "2029-02-13",
     color: "#60a5fa",
-  },
+  }, // Düzenlendi: 14 -> 13 Şubat
   {
-    id: "2029-04-24-kb",
+    id: "2029-04-23-kb",
     type: "kurban_bayrami",
     name: "Kurban Bayramı (1. Gün)",
-    date: "2029-04-24",
+    date: "2029-04-23",
     color: "#818cf8",
-  },
+  }, // Düzenlendi: 24 -> 23 Nisan
   {
     id: "2029-05-14-hy",
     type: "hicri_yilbasi",
@@ -437,19 +441,19 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#f472b6",
   },
   {
-    id: "2029-07-23-mev",
+    id: "2029-07-22-mev",
     type: "mevlid",
     name: "Mevlid Kandili",
-    date: "2029-07-23",
+    date: "2029-07-22",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 23 -> 22 Temmuz
   {
-    id: "2029-11-07-uc",
+    id: "2029-11-06-uc",
     type: "uc_aylar",
     name: "Üç Aylar Başlangıcı",
-    date: "2029-11-07",
+    date: "2029-11-06",
     color: "#4ade80",
-  },
+  }, // Düzenlendi: 07 -> 06 Kasım
   {
     id: "2029-11-08-reg",
     type: "regaip",
@@ -458,49 +462,49 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#fbbf24",
   },
   {
-    id: "2029-12-02-mir",
+    id: "2029-11-29-mir",
     type: "mirac",
     name: "Miraç Kandili",
-    date: "2029-12-02",
+    date: "2029-11-29",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 02 Aralık -> 29 Kasım
   {
-    id: "2029-12-20-ber",
+    id: "2029-12-17-ber",
     type: "berat",
     name: "Berat Kandili",
-    date: "2029-12-20",
+    date: "2029-12-17",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 20 -> 17 Aralık
 
   // ─── 2030 ───────────────────────────────────────────────────────────────────
   {
-    id: "2030-01-05-ram",
+    id: "2030-01-03-ram",
     type: "ramazan",
     name: "Ramazan Başlangıcı",
-    date: "2030-01-05",
+    date: "2030-01-03",
     color: "#34d399",
-  },
+  }, // Düzenlendi: 05 -> 03 Ocak
   {
-    id: "2030-01-30-kad",
+    id: "2030-01-29-kad",
     type: "kadir",
     name: "Kadir Gecesi",
-    date: "2030-01-30",
+    date: "2030-01-29",
     color: "#f59e0b",
-  },
+  }, // Düzenlendi: 30 -> 29 Ocak
   {
-    id: "2030-02-04-rb",
+    id: "2030-02-02-rb",
     type: "ramazan_bayrami",
     name: "Ramazan Bayramı (1. Gün)",
-    date: "2030-02-04",
+    date: "2030-02-02",
     color: "#60a5fa",
-  },
+  }, // Düzenlendi: 04 -> 02 Şubat
   {
-    id: "2030-04-13-kb",
+    id: "2030-04-12-kb",
     type: "kurban_bayrami",
     name: "Kurban Bayramı (1. Gün)",
-    date: "2030-04-13",
+    date: "2030-04-12",
     color: "#818cf8",
-  },
+  }, // Düzenlendi: 13 -> 12 Nisan
   {
     id: "2030-05-03-hy",
     type: "hicri_yilbasi",
@@ -516,19 +520,19 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#f472b6",
   },
   {
-    id: "2030-07-12-mev",
+    id: "2030-07-11-mev",
     type: "mevlid",
     name: "Mevlid Kandili",
-    date: "2030-07-12",
+    date: "2030-07-11",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 12 -> 11 Temmuz
   {
-    id: "2030-10-28-uc",
+    id: "2030-10-26-uc",
     type: "uc_aylar",
     name: "Üç Aylar Başlangıcı",
-    date: "2030-10-28",
+    date: "2030-10-26",
     color: "#4ade80",
-  },
+  }, // Düzenlendi: 28 -> 26 Ekim
   {
     id: "2030-10-31-reg",
     type: "regaip",
@@ -537,12 +541,12 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#fbbf24",
   },
   {
-    id: "2030-11-22-mir",
+    id: "2030-11-21-mir",
     type: "mirac",
     name: "Miraç Kandili",
-    date: "2030-11-22",
+    date: "2030-11-21",
     color: "#fbbf24",
-  },
+  }, // Düzenlendi: 22 -> 21 Kasım
   {
     id: "2030-12-09-ber",
     type: "berat",
@@ -551,12 +555,12 @@ export const ISLAMIC_EVENTS: Omit<IslamicEvent, "description">[] = [
     color: "#fbbf24",
   },
   {
-    id: "2030-12-26-ram2",
+    id: "2030-12-24-ram2",
     type: "ramazan",
     name: "Ramazan Başlangıcı (2. Kez)",
-    date: "2030-12-26",
+    date: "2030-12-24",
     color: "#34d399",
-  },
+  }, // Düzenlendi: 26 -> 24 Aralık
 ];
 
 const generateFridays = (
@@ -564,15 +568,12 @@ const generateFridays = (
   endYear: number,
 ): Omit<IslamicEvent, "description">[] => {
   const fridays: Omit<IslamicEvent, "description">[] = [];
-  // Timezone (saat dilimi) kaymalarını önlemek için saati 12:00 yapıyoruz
   const d = new Date(startYear, 0, 1, 12, 0, 0);
 
-  // Yılın ilk cumasını bul (Pazar=0, ..., Cuma=5)
   while (d.getDay() !== 5) {
     d.setDate(d.getDate() + 1);
   }
 
-  // Belirtilen yıla kadar 7'şer gün atlayarak Cumaları ekle
   while (d.getFullYear() <= endYear) {
     const dateStr = d.toISOString().split("T")[0];
     fridays.push({
@@ -580,32 +581,29 @@ const generateFridays = (
       type: "cuma",
       name: "Cuma Günü",
       date: dateStr,
-      color: "#10b981", // Cuma günü takvimde yeşil görünsün (Rengini zevkine göre değiştirebilirsin)
+      color: "#10b981",
     });
     d.setDate(d.getDate() + 7);
   }
   return fridays;
 };
 
-// Performans için bir kere oluşturup değişkene alıyoruz
 const CACHED_FRIDAYS = generateFridays(2024, 2030);
 
-// 4. GÜNCELLENDİ: Ana fonksiyon
 export const getIslamicEvents = (): IslamicEvent[] => {
   const specialEvents = ISLAMIC_EVENTS.map((event) => ({
     ...event,
     description: descriptions[event.type],
   }));
 
-  // Eğer bir Cuma günü ile Kandil vs. çakışırsa, Kandil'in görünmesi daha önemlidir.
-  // Çakışmayı önlemek için özel günlerin tarihlerini listeliyoruz:
   const specialDates = new Set(specialEvents.map((e) => e.date));
 
-  const fridays = CACHED_FRIDAYS.filter((f) => !specialDates.has(f.date)) // Kandil'e denk gelen cumaları eliyoruz
-    .map((f) => ({
+  const fridays = CACHED_FRIDAYS.filter((f) => !specialDates.has(f.date)).map(
+    (f) => ({
       ...f,
       description: descriptions[f.type],
-    }));
+    }),
+  );
 
   return [...specialEvents, ...fridays];
 };
@@ -616,7 +614,6 @@ export const getEventByDate = (
   return getIslamicEvents().find((e) => e.date === dateString);
 };
 
-// 5. GÜNCELLENDİ: Yaklaşan Etkinlikler
 export const getUpcomingEvents = (monthsAhead = 3): IslamicEvent[] => {
   const today = new Date();
   const getLocalFormat = (d: Date) =>
@@ -628,13 +625,9 @@ export const getUpcomingEvents = (monthsAhead = 3): IslamicEvent[] => {
   limit.setMonth(limit.getMonth() + monthsAhead);
   const limitStr = getLocalFormat(limit);
 
-  return (
-    getIslamicEvents()
-      // ÖNEMLİ: e.type !== "cuma" diyerek Cumaları listeden saklıyoruz.
-      // Yoksa yaklaşan 3 etkinlik hep "Cuma" olur ve Kandiller altta kalır.
-      .filter(
-        (e) => e.date >= todayStr && e.date <= limitStr && e.type !== "cuma",
-      )
-      .sort((a, b) => a.date.localeCompare(b.date))
-  );
+  return getIslamicEvents()
+    .filter(
+      (e) => e.date >= todayStr && e.date <= limitStr && e.type !== "cuma",
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
 };

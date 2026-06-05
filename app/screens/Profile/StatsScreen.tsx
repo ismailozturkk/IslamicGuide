@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingTop: 8,
-    paddingBottom: 12,
+    paddingBottom: 28,
   },
   container: { gap: 8, width: "90%" },
 
@@ -474,10 +474,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    flex: 1,
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 4,
+    minHeight: 44,
   },
   cardLabel: { fontSize: 9, fontWeight: "700", letterSpacing: 1.2 },
   dotsRow: { flexDirection: "row", gap: 5, marginTop: 2 },
@@ -489,18 +489,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    flex: 1,
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 4,
+    minHeight: 44,
   },
   hadithText: { fontSize: 10, fontStyle: "italic", lineHeight: 15 },
   hadithSource: { fontSize: 9, fontWeight: "500" },
 
   // Alt satır
-  bottomRow: { flexDirection: "row", gap: 8, alignItems: "stretch" },
+  bottomRow: {
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "stretch",
+    minHeight: 138,
+  },
 
-  chartCard: { flex: 3, padding: 10 },
+  chartCard: { flex: 3, padding: 10, minHeight: 138 },
   tabs: {
     flexDirection: "row",
     borderRadius: 9,
@@ -510,11 +515,12 @@ const styles = StyleSheet.create({
   },
   tab: { flex: 1, paddingVertical: 4, borderRadius: 7, alignItems: "center" },
   tabText: { fontSize: 10, fontWeight: "600" },
-  chartScroll: { flex: 1 },
+  chartScroll: { flexGrow: 0, minHeight: 104 },
 
-  statsCol: { flex: 1, gap: 6 },
+  statsCol: { flex: 1, gap: 6, minHeight: 138 },
   miniCard: {
     flex: 1,
+    minHeight: 40,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: "center",

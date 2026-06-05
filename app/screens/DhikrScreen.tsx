@@ -1,45 +1,51 @@
 import { useTheme } from "@/hooks/useTheme";
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState, useEffect } from "react";
 import {
   Animated,
-  FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import * as Haptics from "expo-haptics";
 import * as Progress from "react-native-progress";
+import { useSettings } from "../../context/SettingsContext";
+import { TESBIHS, TESBIH_COLORS, saveDhikrCount } from "./TesbihScreen";
 
-const DHIKRS = [
-  { id: 0, name: "Sübhanallah", arabic: "سُبْحَانَ اللهِ", limit: 33 },
-  { id: 1, name: "Elhamdülillah", arabic: "الحَمْدُ للهِ", limit: 33 },
-  { id: 2, name: "Allahu Ekber", arabic: "اللهُ أَكْبَرُ", limit: 33 },
-  { id: 3, name: "La ilahe illallah", arabic: "لَا إِلَهَ إِلَّا اللهُ", limit: 100 },
-];
-
-const COLORS = ["#6366F1", "#10B981", "#F59E0B", "#EC4899"];
-
-export default function DhikrScreen() {
+export default function DhikrScreen({ compact = false }: { compact?: boolean }) {
   const theme = useTheme();
+  const { settingsState } = useSettings();
+
+  const selectedId = settingsState.tesbihSelectedId ?? 0;
+  const hapticEnabled = settingsState.tesbihHaptic ?? true;
+
+  const current = TESBIHS[selectedId] || TESBIHS[0];
+  const color = TESBIH_COLORS[selectedId] || TESBIH_COLORS[0];
+  const limit = current.limit;
+  const isFreeMode = limit === 0;
+
   const [count, setCount] = useState(0);
-  const [selectedId, setSelectedId] = useState(0);
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const rippleAnim = useRef(new Animated.Value(0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
 
-  const current = DHIKRS[selectedId];
-  const color = COLORS[selectedId];
-  const limit = current.limit;
-  const progress = Math.min(count / limit, 1);
+  const progress = isFreeMode ? 0 : Math.min(count / limit, 1);
+  const isDone = !isFreeMode && count >= limit;
 
-  const handlePress = () => {
-    const next = count + 1;
-    if (next > limit) {
+  const handlePress = useCallback(() => {
+    if (isDone) {
       setCount(0);
       return;
     }
+
+    const next = count + 1;
     setCount(next);
+
+    // Haptic
+    if (hapticEnabled) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
 
     // Tık animasyonu
     Animated.sequence([
@@ -54,74 +60,64 @@ export default function DhikrScreen() {
     // Glow pulse
     glowAnim.setValue(0);
     Animated.timing(glowAnim, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-  };
 
-  const handleReset = () => {
+    // Tur tamamlandıysa kaydet
+    if (!isFreeMode && next >= limit) {
+      saveDhikrCount(selectedId, next);
+    }
+  }, [count, isDone, selectedId, hapticEnabled, isFreeMode, limit]);
+
+  const handleReset = useCallback(() => {
+    if (count > 0 && (isFreeMode || !isDone)) {
+      saveDhikrCount(selectedId, count);
+    }
     setCount(0);
     rippleAnim.setValue(0);
     glowAnim.setValue(0);
-  };
+    if (hapticEnabled) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+    }
+  }, [count, selectedId, hapticEnabled, isFreeMode, isDone]);
 
-  const handleSelect = (id: number) => {
-    setSelectedId(id);
+  // selectedId değişince sıfırla
+  useEffect(() => {
+    if (count > 0) {
+      saveDhikrCount(selectedId, count);
+    }
     setCount(0);
-  };
+  }, [selectedId]);
 
-  const isDone = count >= limit;
+  const circleSize = compact ? 108 : 148;
+  const circleRadius = circleSize / 2;
+  const rippleSize = compact ? 96 : 130;
 
   return (
-    <View style={[styles.container, { backgroundColor: "transparent" }]}>
-      {/* ── Zikir seçici ─────────────────────────────────── */}
-      <FlatList
-        data={DHIKRS}
-        keyExtractor={(item) => item.id.toString()}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipList}
-        renderItem={({ item }) => {
-          const isActive = item.id === selectedId;
-          return (
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={() => handleSelect(item.id)}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: isActive ? COLORS[item.id] + "22" : theme.ui.level3,
-                  borderColor: isActive ? COLORS[item.id] : "transparent",
-                },
-              ]}
-            >
-              <Text
-                allowFontScaling={false}
-                style={[
-                  styles.chipText,
-                  { color: isActive ? COLORS[item.id] : theme.text.level4 },
-                ]}
-              >
-                {item.name}
-              </Text>
-            </TouchableOpacity>
-          );
-        }}
-      />
-
+    <View
+      style={[
+        styles.container,
+        compact && styles.compactContainer,
+        { backgroundColor: "transparent" },
+      ]}
+    >
       {/* ── Arapça metin ─────────────────────────────────── */}
       <Text
         allowFontScaling={false}
-        style={[styles.arabicText, { color: color }]}
+        style={[styles.arabicText, compact && styles.compactArabicText, { color }]}
       >
         {current.arabic}
       </Text>
 
       {/* ── Ana buton ─────────────────────────────────────── */}
-      <View style={styles.buttonArea}>
+      <View style={[styles.buttonArea, compact && styles.compactButtonArea]}>
         {/* Ripple halkası */}
         <Animated.View
           pointerEvents="none"
           style={[
             styles.ripple,
             {
+              width: rippleSize,
+              height: rippleSize,
+              borderRadius: rippleSize / 2,
               backgroundColor: color,
               opacity: rippleAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
               transform: [{ scale: rippleAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 3.2] }) }],
@@ -140,6 +136,9 @@ export default function DhikrScreen() {
             style={[
               styles.mainBtn,
               {
+                width: circleSize,
+                height: circleSize,
+                borderRadius: circleRadius,
                 backgroundColor: isDone ? color + "18" : theme.ui.level1,
                 borderColor: color + "55",
                 shadowColor: color,
@@ -147,26 +146,30 @@ export default function DhikrScreen() {
               },
             ]}
           >
-            <Progress.Circle
-              progress={progress}
-              borderWidth={0}
-              thickness={4}
-              color={color}
-              size={148}
-              style={styles.progressCircle}
-            />
+            {!isFreeMode && (
+              <Progress.Circle
+                progress={progress}
+                borderWidth={0}
+                thickness={compact ? 3 : 4}
+                color={color}
+                size={circleSize}
+                style={styles.progressCircle}
+              />
+            )}
             {isDone ? (
-              <Text allowFontScaling={false} style={[styles.doneText, { color }]}>
+              <Text allowFontScaling={false} style={[styles.doneText, compact && styles.compactDoneText, { color }]}>
                 ✓ Tamam
               </Text>
             ) : (
               <>
-                <Text allowFontScaling={false} style={[styles.countText, { color: theme.text.level1 }]}>
+                <Text allowFontScaling={false} style={[styles.countText, compact && styles.compactCountText, { color: theme.text.level1 }]}>
                   {count}
                 </Text>
-                <Text allowFontScaling={false} style={[styles.limitText, { color: color }]}>
-                  / {limit}
-                </Text>
+                {!isFreeMode && (
+                  <Text allowFontScaling={false} style={[styles.limitText, compact && styles.compactLimitText, { color }]}>
+                    / {limit}
+                  </Text>
+                )}
               </>
             )}
           </Animated.View>
@@ -176,7 +179,7 @@ export default function DhikrScreen() {
       {/* ── Alt bilgi ─────────────────────────────────────── */}
       <Text
         allowFontScaling={false}
-        style={[styles.hintText, { color: theme.text.level5 }]}
+        style={[styles.hintText, compact && styles.compactHintText, { color: theme.text.level5 }]}
       >
         {isDone ? "Yeni tur için dokun" : "Uzun bas → Sıfırla"}
       </Text>
@@ -191,19 +194,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 6,
   },
-  chipList: {
-    paddingHorizontal: 12,
-    gap: 6,
-  },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: "600",
+  compactContainer: {
+    paddingVertical: 8,
+    gap: 4,
   },
   arabicText: {
     fontSize: 22,
@@ -211,12 +204,21 @@ const styles = StyleSheet.create({
     marginTop: 4,
     letterSpacing: 0.5,
   },
+  compactArabicText: {
+    fontSize: 18,
+    marginTop: 2,
+  },
   buttonArea: {
     width: 170,
     height: 170,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 4,
+  },
+  compactButtonArea: {
+    width: 122,
+    height: 122,
+    marginTop: 0,
   },
   ripple: {
     position: "absolute",
@@ -248,17 +250,32 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     lineHeight: 56,
   },
+  compactCountText: {
+    fontSize: 38,
+    lineHeight: 42,
+  },
   limitText: {
     fontSize: 13,
     fontWeight: "600",
     marginTop: -4,
   },
+  compactLimitText: {
+    fontSize: 11,
+    marginTop: -3,
+  },
   doneText: {
     fontSize: 20,
     fontWeight: "800",
   },
+  compactDoneText: {
+    fontSize: 16,
+  },
   hintText: {
     fontSize: 10,
     marginTop: 2,
+  },
+  compactHintText: {
+    fontSize: 9,
+    marginTop: 0,
   },
 });

@@ -1,0 +1,1516 @@
+{
+  "categories": [
+    {
+      "id": "namaz",
+      "label": "Namaz",
+      "emoji": "🕌",
+      "color": "#6366F1",
+      "items": [
+        {
+          "q": "Günde kaç vakit namaz kılınır?",
+          "a": "Sabah, Öğle, İkindi, Akşam ve Yatsı olmak üzere günde beş vakit namaz kılınır. Bu beş vakit namaz İslam'ın beş şartından biridir ve her Müslüman'a farzdır."
+        },
+        {
+          "q": "Namazın farzları nelerdir?",
+          "a": "Namazın farzları iki kısımdır: Şartları (abdest, necasetten temizlik, setr-i avret, kıbleye yönelme, vakit, niyet) ve rükünleri (iftitah tekbiri, kıyam, kıraat, rükû, secde, son oturuş)."
+        },
+        {
+          "q": "Kaza namazı nasıl kılınır?",
+          "a": "Vaktinde kılınamamış namazlar kaza niyetiyle sonradan kılınır. Kazaya kalan namazların sayısı biliniyorsa tek tek, bilinmiyorsa 'ömrümde kılmadığım ilk öğle namazı' şeklinde niyet edilir."
+        },
+        {
+          "q": "Cuma namazı kimin üzerine farzdır?",
+          "a": "Mukîm (yolcu olmayan), akıl baliğ, hür olan her erkek Müslüman'a Cuma namazı farzdır. Kadınlar, yolcular, hastalar ve özürlüler için farz değildir ancak kılabilirler."
+        },
+        {
+          "q": "Vitir namazı nasıl kılınır?",
+          "a": "Vitir namazı üç rekattır. İlk iki rekatta Fatiha ve sure okunur, selam verilmez; üçüncü rekatta Fatiha ve sure okunduktan sonra 'Allahu Ekber' denilerek eller bağlanır ve kunut duası okunur."
+        },
+        {
+          "q": "Sehiv secdesi nedir ve nasıl yapılır?",
+          "a": "Namazdaki bir eksiklik veya fazlalık nedeniyle son oturuşta sadece sağa selam verip iki defa secdeye gitmek, ardından Tahiyyat, Salli, Barik ve Rabbena dualarını okuyarak tekrar selam vermektir."
+        },
+        {
+          "q": "Yolculukta (seferi) namaz nasıl kılınır?",
+          "a": "90 km ve üzeri mesafeye giden kişi seferi sayılır. Dört rekatlı farz namazları (öğle, ikindi, yatsı) iki rekat olarak kısaltarak kılar. Sünnetler vakit ve imkan varsa kılınabilir."
+        },
+        {
+          "q": "Namazı bozan şeyler nelerdir?",
+          "a": "Namazda konuşmak, gülmek, bir şey yiyip içmek, yönünü kıbleden çevirmek, abdestin bozulması ve namaz eylemleri dışında çokça hareket (amel-i kesir) etmek namazı bozar."
+        },
+        {
+          "q": "Cenaze namazı nasıl kılınır?",
+          "a": "Cenaze namazı rükû ve secdesi olmayan, dört tekbirle ayakta kılınan farz-ı kifaye bir namazdır. Tekbirler arası sırasıyla Sübhaneke (ve celle senauk ile), Salli-Barik ve Cenaze duası okunur."
+        },
+        {
+          "q": "Bayram namazı nasıl kılınır?",
+          "a": "İki rekattır ve cemaatle kılınır. İlk rekatta Sübhaneke'den sonra üç defa tekbir getirilip eller salınır, dördüncüde bağlanır. İkinci rekatta sure okunduktan sonra üç kez tekbirle eller salınır, dördüncüde rükûya gidilir."
+        },
+        {
+          "q": "Teravih namazı kaç rekattır ve nasıl kılınır?",
+          "a": "Ramazan ayına mahsus sünnet bir namazdır. Genellikle 20 rekat olarak, 2 veya 4 rekatta bir selam verilerek cemaatle veya tek başına yatsı namazından sonra kılınır."
+        },
+        {
+          "q": "Hastayken namaz nasıl kılınır?",
+          "a": "Ayakta duramayan kişi oturarak, oturamayan kişi yatarak veya ima (baş işareti) ile namazını kılar. Hastalık namazı tamamen terk etmeye mazeret değildir."
+        },
+        {
+          "q": "Tadil-i erkan ne demektir?",
+          "a": "Namazın rükünlerini (kıyam, rükû, secde) hakkını vererek, sakin ve acele etmeden, vücut sükunet bulacak şekilde yerine getirmektir. Hanefi mezhebine göre vaciptir."
+        },
+        {
+          "q": "Sünnet namazların dindeki yeri nedir?",
+          "a": "Farzları tamamlayan, Peygamber Efendimiz'in (SAV) uygulamaları olan namazlardır. Özellikle sabah, öğle ve akşamın sünnetleri gibi müekked sünnetlerin terk edilmesi hoş görülmez."
+        },
+        {
+          "q": "Namazda surelerin sırası önemli midir?",
+          "a": "Evet, Kur'an'daki sıraya (Mushaflara) göre okunması sünnettir. İlk rekatta okunan surenin, ikinci rekatta okunandan daha uzun olması da sünnete daha uygundur."
+        },
+        {
+          "q": "Tilavet secdesi nedir ve nasıl yapılır?",
+          "a": "Kur'an'daki secde ayetlerinden birini okuyan veya dinleyen kişinin yapması gereken secdedir. Niyet edilip tekbirle secdeye gidilir, üç kez 'Sübhâne Rabbiyel a'lâ' dendikten sonra tekbirle kalkılır."
+        },
+        {
+          "q": "Namazda gülmek abdesti bozar mı?",
+          "a": "Kendi duyacağı kadar gülmek namazı bozar, abdesti bozmaz. Ancak yanındakinin duyacağı kadar sesli (kahkaha) gülmek Hanefi mezhebine göre hem abdesti hem de namazı bozar."
+        },
+        {
+          "q": "Oje veya makyaj ile namaz kılınır mı?",
+          "a": "Oje suyu geçirmediği için abdest ve gusle engeldir, bu yüzden abdest alınmadan önce çıkarılmalıdır. Suyu geçiren makyaj ise abdeste ve namaza engel değildir."
+        },
+        {
+          "q": "Namazda niyet nasıl edilir?",
+          "a": "Kalben bilmek ve kastetmek asıldır, dille söylemek (örneğin 'Niyet ettim Allah rızası için sabah namazının farzını kılmaya') sünnettir. Hangi vaktin namazı kılındığı kesin olarak bilinmelidir."
+        },
+        {
+          "q": "Cemaatle namaz kılmanın fazileti nedir?",
+          "a": "Peygamber Efendimiz (SAV), cemaatle kılınan namazın, tek başına kılınan namazdan 27 derece daha faziletli olduğunu müjdelemiştir. Müslümanlar arası bağı ve dayanışmayı güçlendirir."
+        },
+        {
+          "q": "Nafile namaz nedir?",
+          "a": "Farz ve vacip dışında, kişinin kendi isteğiyle Allah'a yaklaşmak ve sevap kazanmak amacıyla kıldığı namazlardır. Teheccüd, işrak, kuşluk ve evvabin namazları buna örnektir."
+        },
+        {
+          "q": "Teheccüd namazı nedir ve ne zaman kılınır?",
+          "a": "Yatsı namazından sonra bir miktar uyuyup gecenin son üçte birinde uyanarak kılınan çok faziletli bir nafile namazdır. 2 ile 12 rekat arasında kılınabilir."
+        },
+        {
+          "q": "Namazı vaktinde kılamamanın günahı nedir?",
+          "a": "Namazı kasten vaktinden sonraya bırakmak büyük bir günahtır. Ancak unutma veya uyuyakalma gibi meşru bir mazeretle kaçırılan namaz, hatırlanınca kaza edilmeli ve tövbe edilmelidir."
+        },
+        {
+          "q": "Abdest alırken vesveseye düşen ne yapmalıdır?",
+          "a": "Abdest uzuvlarını yıkayıp yıkamadığı konusunda sürekli vesveseye düşen kişi, bu şüpheye itibar etmemeli, yıkadığına hükmederek ibadetine şüpheye düşmeden devam etmelidir."
+        },
+        {
+          "q": "Kadınlar namazı erkeklerden farklı mı kılar?",
+          "a": "Temel rükünler aynıdır. Ancak kadınlar rükûda biraz daha az eğilir, secdede kollarını vücutlarına yapıştırır ve oturuşta ayaklarını sağ tarafa yatırarak (teverrük) otururlar. Bu tesettüre daha uygun olması içindir."
+        }
+      ]
+    },
+    {
+      "id": "oruc",
+      "label": "Oruç",
+      "emoji": "🌙",
+      "color": "#F59E0B",
+      "items": [
+        {
+          "q": "Orucu bozan şeyler nelerdir?",
+          "a": "Bilerek yemek-içmek, cinsel ilişki, kasıtlı kusma (avuç dolusu), iğne ile ilaç almak (tartışmalı), sigaradır. Unutarak yenilip içilmesi veya uyumak orucu bozmaz."
+        },
+        {
+          "q": "Sahur ne zamana kadar yapılabilir?",
+          "a": "Sahur, fecr-i sadık yani sabah ezanı okunana kadar yapılabilir. Ezandan sonra sahur yapılmaz; ancak o an ağzında bulunan yiyeceği yutmamak gerekir."
+        },
+        {
+          "q": "Kefaret nedir?",
+          "a": "Ramazan orucunu özürsüz ve kasıtlı olarak bozan kişiye kefaret gerekir: ardı ardına 60 gün oruç tutmak veya 60 fakiri doyurmak ya da bir köle azat etmektir."
+        },
+        {
+          "q": "Fidye nedir?",
+          "a": "İleri yaşlılık, kronik hastalık gibi nedenlerle oruç tutamayan kişi, her gün için bir fakiri doyuracak kadar fidye öder. Bu miktar yaklaşık 1,5-2 kg buğday değeri kadardır."
+        },
+        {
+          "q": "Ramazan'da oruç tutmak neden farz?",
+          "a": "Kur'an-ı Kerim'de Bakara Suresi 183. ayette 'Ey iman edenler! Sizden öncekilere farz kılındığı gibi, Allah'a karşı gelmekten sakınmanız için oruç size de farz kılındı.' buyrulmuştur."
+        },
+        {
+          "q": "Unutarak yemek veya içmek orucu bozar mı?",
+          "a": "Unutarak yiyip içmek orucu bozmaz. Kişi durumu hatırladığı an yeme içmeyi bırakıp ağzını çalkalamalı ve orucuna devam etmelidir. Peygamberimiz (s.a.v) bunu Allah'ın bir ikramı olarak nitelemiştir."
+        },
+        {
+          "q": "Diş fırçalamak orucu bozar mı?",
+          "a": "Diş fırçalarken su ve diş macunu yutulmadığı sürece oruç bozulmaz. Ancak yutma ihtimaline karşı mekruh görülmüştür, bu sebeple imsaktan önce veya iftardan sonra fırçalanması tavsiye edilir."
+        },
+        {
+          "q": "Kan vermek orucu bozar mı?",
+          "a": "Kan vermek orucu bozmaz. Ancak kişiyi oruç tutamayacak kadar halsiz bırakacaksa kan vermek mekruh sayılmıştır."
+        },
+        {
+          "q": "İğne yaptırmak veya aşı olmak orucu bozar mı?",
+          "a": "Diyanet İşleri Başkanlığı'nın açıklamasına göre, besin ve vitamin değeri taşımayan, tedavi amaçlı yapılan iğneler ve aşılar orucu bozmaz. Ancak gıda veya vitamin takviyesi olan iğneler bozar."
+        },
+        {
+          "q": "Oruca ne zaman ve nasıl niyet edilir?",
+          "a": "Niyetin vakti güneşin batmasıyla başlar, ertesi gün kuşluk vaktine kadar devam eder. Kalben niyet etmek asıldır, sahura kalkmak da bir niyettir. Dil ile niyet etmek ise sünnettir."
+        },
+        {
+          "q": "Kusmak orucu bozar mı?",
+          "a": "Kendi isteği dışında (kendiliğinden) gelişen kusma orucu bozmaz. Ancak ağız dolusu, bilerek ve kasten kusmak orucu bozar ve kaza gerektirir."
+        },
+        {
+          "q": "Tükürük veya balgam yutmak orucu bozar mı?",
+          "a": "Ağız içinde biriken tükürüğü veya balgamı yutmak orucu bozmaz. Ancak ağızdan dışarı çıkmış bir tükürüğü tekrar içeri alıp yutmak orucu bozar."
+        },
+        {
+          "q": "Kimler oruç tutmakla yükümlü değildir?",
+          "a": "Ergenlik çağına girmemiş çocuklar, akli dengesi yerinde olmayanlar, hamileler, emziren anneler, aşırı yaşlılar ve hastalıkları nedeniyle tıbben oruç tutması sakıncalı olanlar yükümlü değildir."
+        },
+        {
+          "q": "Seferi (yolcu) olanlar oruç tutmak zorunda mı?",
+          "a": "90 km ve üzeri mesafeye yolculuk yapanlar (seferi) oruçlarını erteleyebilirler. Tutarlarsa geçerli olur, tutmazlarsa yolculuk bitiminde Ramazan'dan sonra gününe gün kaza ederler."
+        },
+        {
+          "q": "Sakız çiğnemek orucu bozar mı?",
+          "a": "Günümüzdeki sakızların çoğunda aroma, şeker ve katkı maddesi bulunduğu için yutulduklarında orucu bozarlar. Bu nedenle oruçluyken sakız çiğnemekten kaçınılmalıdır."
+        },
+        {
+          "q": "Duş almak, denize veya havuza girmek orucu bozar mı?",
+          "a": "Ağız ve burundan mideye su kaçırılmadığı sürece duş almak, denize veya havuza girmek orucu bozmaz. Sadece serinlemek amacıyla duş almakta sakınca yoktur."
+        },
+        {
+          "q": "Astım hastalarının kullandığı sprey orucu bozar mı?",
+          "a": "Nefes darlığı çeken hastaların ağza püskürterek kullandığı astım spreyi, akciğerlere hava olarak ulaştığı ve besin niteliği taşımadığı için Diyanet'e göre orucu bozmaz."
+        },
+        {
+          "q": "Göz, kulak ve burun damlası orucu bozar mı?",
+          "a": "Göz ve kulağa damlatılan ilaçlar çok küçük miktarlarda olduğu ve doğrudan mideye ulaşmadığı için orucu bozmaz. Burun damlası da boğazdan mideye inmediği sürece orucu bozmaz."
+        },
+        {
+          "q": "Kadınlar adet (hayız) dönemlerinde oruç tutabilir mi?",
+          "a": "Hayız (adet) ve nifas (loğusalık) dönemindeki kadınlar oruç tutmazlar ve bu günlerde oruç tutmaları haramdır. Tutamadıkları bu oruçları daha sonra kaza etmeleri gerekir."
+        },
+        {
+          "q": "Şevval orucu nedir?",
+          "a": "Ramazan Bayramı'ndan sonraki Şevval ayı içinde tutulan 6 günlük nafile (sünnet) oruçtur. Hadislere göre Ramazan orucunun peşine bu 6 günü ekleyen kişi tüm yılı oruçlu geçirmiş gibi sevap kazanır."
+        },
+        {
+          "q": "Sahura kalkamayan kişi oruç tutabilir mi?",
+          "a": "Sahura kalkmak zorunlu değildir, sünnettir. Sahura kalkamayan kişi, sabah uyandığında hiçbir şey yememiş ve içmemişse niyet ederek orucunu tutabilir."
+        },
+        {
+          "q": "Gündüz uyurken ihtilam olmak orucu bozar mı?",
+          "a": "Oruçluyken uykuda ihtilam olmak (cünüp olmak) kişinin kendi elinde olmayan bir durum olduğu için orucu bozmaz. Kişi uyanınca gusül abdesti alarak orucuna devam eder."
+        },
+        {
+          "q": "Krem veya merhem sürmek orucu bozar mı?",
+          "a": "Deri üzerindeki gözeneklerden vücuda nüfuz eden kremler, merhemler veya makyaj malzemeleri beslenme amacı taşımadıkları ve sindirim sistemine gitmedikleri için orucu bozmaz."
+        },
+        {
+          "q": "Ezan okunurken su içilmeye devam edilebilir mi?",
+          "a": "İmsak vakti, sabah ezanının okunmaya başlamasıyla (fecr-i sadık) girer. Ezan okunduğu an yeme içme kesilmelidir. Ağızda kalan su veya lokma hemen çıkarılmalıdır, yutulursa oruç bozulur."
+        },
+        {
+          "q": "Fitre (Fıtır Sadakası) nedir ve kime verilir?",
+          "a": "Ramazan ayına kavuşup temel ihtiyaçları dışında nisap miktarı mala sahip olanların vermesi vacip olan sadakadır. Bayram namazına kadar, yoksullara, ihtiyaç sahibi öğrencilere veya akrabalara (usul ve füru hariç) verilir."
+        }
+      ]
+    },
+    {
+      "id": "zekat",
+      "label": "Zekat",
+      "emoji": "💰",
+      "color": "#22C55E",
+      "items": [
+        {
+          "q": "Zekat kimlere farzdır?",
+          "a": "Müslüman, hür, akıl baliğ olan ve nisab miktarı mala sahip kişilerin, bu mal üzerinden bir hicri yıl (354 gün) geçmesi halinde zekat vermesi farzdır."
+        },
+        {
+          "q": "Nisab miktarı nedir?",
+          "a": "Altın için nisab 20 miskal (yaklaşık 80 gram), gümüş için 200 dirhem (yaklaşık 560 gram)dır. Bugün genellikle altın nisabı esas alınır."
+        },
+        {
+          "q": "Zekat kimlere verilir?",
+          "a": "Kur'an-ı Kerim'de sekiz sınıf sayılmıştır: fakirler, miskinler, zekat memurları, İslam'a ısındırılacaklar, köleler, borçlular, Allah yolundakiler ve yolda kalanlar."
+        },
+        {
+          "q": "Fitre (sadaka-ı fıtr) nedir?",
+          "a": "Ramazan Bayramı namazından önce, ailenin her ferdi için ödenen bir sadakadır. Miktarı yaklaşık 1,5-2 kg buğday veya eşdeğer bir gıda maddesidir."
+        },
+        {
+          "q": "Zekat ile sadakanın farkı?",
+          "a": "Zekat; nisaba sahip Müslümanlara farz olan, miktarı belirlenmiş zorunlu bir ibadettir. Sadaka ise gönüllü olup miktarı kişiye bırakılmıştır."
+        },
+        {
+          "q": "Zekat kimlere verilmez?",
+          "a": "Kişi bakmakla yükümlü olduğu kişilere zekat veremez. Bunlar; anne, baba, dede, nine, eş, çocuklar ve torunlardır. Ayrıca zenginlere ve gayrimüslimlere zekat verilmez."
+        },
+        {
+          "q": "Zekat oranı nedir?",
+          "a": "Altın, gümüş, nakit para ve ticaret mallarında zekat oranı kırkta birdir (%2,5). Toprak ürünlerinde ve hayvanlarda ise oranlar farklılık gösterir."
+        },
+        {
+          "q": "Oturulan ev ve binilen araba için zekat verilir mi?",
+          "a": "Hayır. Kişinin barındığı evi, bindiği arabası, ev eşyaları, giysileri ve mesleğini icra ettiği aletler 'asli ihtiyaçlar' (havâic-i asliyye) sayılır ve bunlardan zekat verilmez."
+        },
+        {
+          "q": "Zekat ne zaman verilir?",
+          "a": "Zekatın belirli bir ayı yoktur. Nisap miktarı mala sahip olduktan sonra üzerinden tam bir kameri yıl (354 gün) geçince ödenmesi farz olur. Ancak sevabının çokluğu sebebiyle genellikle Ramazan ayında verilir."
+        },
+        {
+          "q": "Borçlu olan kişi zekat verir mi?",
+          "a": "Kişinin elindeki mevcut maldan veya paradan, ödemesi gereken borçları düşülür. Geriye kalan miktar 80 gram altın (nisap) değerini aşıyorsa zekat verir, aşmıyorsa vermez."
+        },
+        {
+          "q": "Kadınların takı (ziynet) eşyalarından zekat verilir mi?",
+          "a": "Hanefi mezhebine göre, kadının sahip olduğu altın ve gümüş takılar 80 gramı aşıyorsa ve üzerinden bir yıl geçmişse %2,5 oranında zekatı verilmelidir."
+        },
+        {
+          "q": "Kardeş, amca, dayı ve teyzeye zekat verilir mi?",
+          "a": "Evet, bu akrabalar fakir ve muhtaç iseler kendilerine zekat verilebilir. Hatta muhtaç akrabaya zekat vermek, sıla-i rahim (akraba ziyareti/gözetmesi) de içerdiğinden daha faziletlidir."
+        },
+        {
+          "q": "Ticaret mallarının zekatı nasıl hesaplanır?",
+          "a": "Ticaret amacıyla alınıp satılan malların zekat hesaplama günü geldiğindeki güncel piyasa (satış) değeri hesaplanır ve toplam değer üzerinden kırkta bir (%2,5) zekat verilir."
+        },
+        {
+          "q": "Kiraya verilen evin veya dükkanın zekatı nasıl olur?",
+          "a": "Kiraya verilen gayrimenkullerin kendi değeri üzerinden zekat verilmez. Elde edilen kira gelirleri, kişinin diğer birikimleriyle toplanır ve nisap miktarını aşarsa gelir üzerinden %2,5 zekat verilir."
+        },
+        {
+          "q": "Hisse senedi, tahvil veya yatırım fonlarının zekatı verilir mi?",
+          "a": "Evet. Yatırım amacıyla alınan ve alım satımı yapılan hisse senetleri veya fonların zekat verme tarihi geldiğindeki güncel değerleri üzerinden %2,5 oranında zekat verilmesi gerekir."
+        },
+        {
+          "q": "Döviz (Dolar, Euro vb.) üzerinden zekat nasıl verilir?",
+          "a": "Sahip olunan dövizler nakit para hükmündedir. Zekat verileceği günkü kurlardan değeri hesaplanır ve 80 gram altın değerini aşıyorsa kırkta bir (%2,5) oranında zekatı ödenir."
+        },
+        {
+          "q": "Zekat taksitle ödenebilir mi?",
+          "a": "Evet, zekat borcu hesaplandıktan sonra tek seferde verilebileceği gibi, yıl içine yayılarak taksitler halinde veya aydan aya da ödenebilir."
+        },
+        {
+          "q": "Alacakların zekatı nasıl hesaplanır?",
+          "a": "Kesin geri döneceğine inanılan senetli veya sağlam alacaklar, mevcut mala eklenerek zekatı ödenir. İnkar edilen veya geri dönmesi şüpheli olan alacakların zekatı ise tahsil edildikten sonra ödenir."
+        },
+        {
+          "q": "Öşür (Toprak ürünlerinin zekatı) nedir ve oranı kaçtır?",
+          "a": "Toprak ürünlerinden alınan zekata öşür denir. Eğer arazi yağmur veya nehir suyuyla sulanıyorsa masrafsız olduğu için onda bir (1/10); motor, kuyu vb. masraflı yollarla sulanıyorsa yirmide bir (1/20) oranında verilir."
+        },
+        {
+          "q": "Bankadaki birikmiş paranın zekatı nasıl verilir?",
+          "a": "Banka hesaplarında bulunan, üzerinden bir yıl geçmiş ve nisap miktarını (80 gr altın değeri) aşan her türlü nakit ve vadeli/vadesiz birikim için %2,5 zekat verilmesi gerekir."
+        },
+        {
+          "q": "Zekat verirken 'bu zekattır' demek şart mıdır?",
+          "a": "Hayır, karşı tarafa bunun zekat olduğunu söylemek veya hissettirmek şart değildir. Kişinin kalben bunun zekat olduğuna niyet etmesi yeterlidir; fakiri incitmemek esastır."
+        },
+        {
+          "q": "Hayvanların zekatı nasıl hesaplanır?",
+          "a": "Yılın yarıdan fazlasını meralarda otlayarak geçiren (sâime) hayvanlar için zekat verilir. Koyun ve keçide oran 40'ta 1; sığır ve mandada 30'da 1; devede ise her 5 deve için 1 koyundur."
+        },
+        {
+          "q": "Öğrencilere zekat verilebilir mi?",
+          "a": "Eğer öğrenci ergenlik çağına ulaşmış, ailesinin desteğiyle veya kendi imkanlarıyla asgari ihtiyaçlarını karşılayamıyor ve nisap miktarı malı da yoksa, ona zekat verilebilir."
+        },
+        {
+          "q": "Vadesi gelmemiş borçlar zekat hesabından düşülür mü?",
+          "a": "Sadece o yıl içinde ödenmesi gereken muaccel (vadesi gelmiş veya 1 yıl içinde ödenecek) borçlar mevcut paradan düşülür. Gelecek yıllara yayılan uzun vadeli (örneğin 10 yıllık konut kredisi) borçların tamamı düşülmez."
+        },
+        {
+          "q": "Zekat kurumlara veya derneklere verilebilir mi?",
+          "a": "Zekat kural olarak doğrudan fakir şahıslara temlik edilmelidir (verilmelidir). Ancak toplanan zekatları kesin olarak zekat verilecek yerlere (fakirlere, muhtaçlara) ulaştırdığı bilinen güvenilir vakıf ve derneklere de vekalet yoluyla zekat verilebilir."
+        }
+      ]
+    },
+    {
+      "id": "hac",
+      "label": "Hac & Umre",
+      "emoji": "🕋",
+      "color": "#EF4444",
+      "items": [
+        {
+          "q": "Hac ile umrenin farkı nedir?",
+          "a": "Hac yalnızca Zilhicce ayında yapılan ve ömürde bir kez farz olan ibadettir. Umre ise yıl boyunca yapılabilir ve sünnet-i müekkededir; ihram, tavaf ve sa'yden oluşur."
+        },
+        {
+          "q": "İhram nedir?",
+          "a": "Hac veya umre niyetiyle harem bölgesine girerken dikilen yerden giyilen, iki parça beyaz örtüden oluşan giysinin adıdır. İhramlıyken saç-tırnak kesmek, koku sürünmek, cinsel ilişki haramdır."
+        },
+        {
+          "q": "Hacda tavaf nasıl yapılır?",
+          "a": "Kâbe etrafında Hacer-ül Esved hizasından başlayarak sola dönerek (saat yönünün tersine) yedi kez dönmektir. Mümkünse her turda Hacer-ül Esved'e dokunulur veya işaret edilir."
+        },
+        {
+          "q": "Sa'y nedir?",
+          "a": "Hz. Hacer'in oğlu İsmail için su arayışını anmak amacıyla Safa ile Merve tepeleri arasında yedi kez gidip gelmektir. Hac ve umrenin vaciblerinden biridir."
+        },
+        {
+          "q": "Arefe günü neden önemlidir?",
+          "a": "Zilhicce'nin 9. günüdür. Hacılar bu gün Arafat'ta vakfe yapar; bu hacın en önemli rüknüdür. Hz. Peygamber 'Hac, Arafat'tır' buyurmuştur."
+        },
+        {
+          "q": "Hac kimlere farzdır?",
+          "a": "Akıl baliğ, hür, sağlıklı, yol güvenliği bulunan ve hacca gidip dönecek kadar maddi imkana (asli ihtiyaçları ve geride bıraktığı ailesinin nafakası haricinde) sahip olan her Müslümana ömründe bir defa farzdır."
+        },
+        {
+          "q": "Haccın farzları nelerdir?",
+          "a": "Haccın farzı üçtür: İhrama girmek (şarttır), Arafat'ta vakfe yapmak ve Kâbe'yi tavaf etmek (Ziyaret tavafı)."
+        },
+        {
+          "q": "Umrenin farzları nelerdir?",
+          "a": "Umrenin iki farzı vardır: İhrama girmek ve Kâbe'yi tavaf etmektir. Sa'y yapmak ve saçları tıraş edip ihramdan çıkmak ise vaciptir."
+        },
+        {
+          "q": "Mikât nedir?",
+          "a": "Hac veya umre yapmak isteyenlerin, ihrama girmeden geçmemeleri gereken sınır yerleridir. Bu sınırları ihramsız geçmek cezayı (kurban kesmeyi) gerektirir."
+        },
+        {
+          "q": "İhram yasakları nelerdir?",
+          "a": "Dikişli elbise giymek (erkekler için), başı örtmek, tıraş olmak, tırnak kesmek, koku sürmek, bitki koparmak, avlanmak, tartışmak ve cinsel ilişkide bulunmak ihramlıyken yasaktır."
+        },
+        {
+          "q": "Şeytan taşlama (Cemerat) nerede ve ne zaman yapılır?",
+          "a": "Mina'da, Kurban Bayramı günlerinde yapılır. Hz. İbrahim'in şeytanı kovmasını sembolize eder. Küçük, orta ve büyük (Akabe) cemrelere belirli sayıda taş atılır."
+        },
+        {
+          "q": "Hac çeşitleri nelerdir?",
+          "a": "Üç çeşittir: İfrad (sadece hac niyetiyle), Temettu (önce umre yapıp ihramdan çıkıldıktan sonra hac vakti tekrar hac için ihrama girerek) ve Kıran (hac ve umreyi tek ihramla birleştirerek)."
+        },
+        {
+          "q": "Vakfe nedir ve nerelerde yapılır?",
+          "a": "Belirli bir süre bir yerde durmak demektir. Haccın farzı olan Arafat vakfesi arefe günü, vacibi olan Müzdelife vakfesi ise arefeyi bayrama bağlayan gece yapılır."
+        },
+        {
+          "q": "Hacer-ül Esved'in önemi nedir?",
+          "a": "Kâbe'nin köşesinde bulunan ve tavafın başlangıç noktasını belirleyen siyah taştır. Cennetten geldiğine inanılır ve Peygamber Efendimiz (sav) tarafından öpüldüğü için hürmet gösterilir."
+        },
+        {
+          "q": "Zemzem suyunun hikayesi nedir?",
+          "a": "Hz. Hacer'in oğlu İsmail için su ararken Allah'ın bir lütfu olarak Cebrail'in (as) vesilesiyle yerden fışkıran mübarek ve şifalı sudur. Hacıların içmesi ve ikram etmesi sünnettir."
+        },
+        {
+          "q": "Veda tavafı nedir?",
+          "a": "Afakî (Mekke sınırları dışından gelen) hacıların, memleketlerine dönmeden önce Kâbe'ye veda etmek amacıyla yaptıkları son tavaftır. Haccın vaciplerindendir."
+        },
+        {
+          "q": "Bedel (vekalet) haccı nedir?",
+          "a": "Kendisi hacca gidemeyecek kadar sürekli hasta veya yaşlı olan ya da vefat etmiş bir kişinin yerine, masrafları onun veya mirasçıları tarafından karşılanarak başkasının hac yapmasıdır."
+        },
+        {
+          "q": "Kadınlar mahremi olmadan hacca veya umreye gidebilir mi?",
+          "a": "Klasik fıkha göre kadınların yanında eşi veya mahremi olmalıdır. Ancak günümüzde can, mal ve namus güvenliğinin sağlandığı resmi ve güvenilir organizasyonlar (Diyanet vb.) ile gitmelerine cevaz verilmektedir."
+        },
+        {
+          "q": "Ziyaret tavafı nedir ve ne zaman yapılır?",
+          "a": "Haccın farzı olan tavaftır (Tavaf-ı İfada). Bayramın ilk günü Arafat'tan ve Müzdelife'den döndükten sonra yapılması en faziletli olanıdır."
+        },
+        {
+          "q": "Kudüm tavafı nedir?",
+          "a": "Mekke dışından gelenlerin (İfrad ve Kıran haccı yapanların) Mekke'ye vardıklarında Kâbe'yi selamlamak için yaptıkları ilk tavaftır. Sünnettir."
+        },
+        {
+          "q": "İhramdan nasıl çıkılır (Tahallül)?",
+          "a": "Umrenin veya haccın rükünleri tamamlandıktan sonra erkeklerin saçlarını dipten kazıtması veya kısaltması (halk veya taksir), kadınların ise saç uçlarından bir miktar kesmesi ile ihramdan çıkılır."
+        },
+        {
+          "q": "Hacda kurban kesmek kimlere zorunludur?",
+          "a": "Temettu veya Kıran haccı yapan hacıların, aynı yıl içinde hem umre hem de hac yapma nimetine şükür olarak 'Hedy' kurbanı kesmeleri vaciptir. İfrad haccı yapanlara vacip değildir."
+        },
+        {
+          "q": "Müzdelife vakfesi nedir?",
+          "a": "Arefe gününü bayrama bağlayan gece Arafat ile Mina arasındaki Müzdelife bölgesinde geçirilir ve burada kısa bir süre de olsa vakfe yapılır. Şeytan taşlamak için taşlar genellikle buradan toplanır."
+        },
+        {
+          "q": "Medine ziyareti (Mescid-i Nebevî) hacca dahil midir?",
+          "a": "Medine'deki Mescid-i Nebevî ve Peygamberimizin kabrini (Ravza-i Mutahhara) ziyaret etmek haccın farzlarından veya vaciplerinden değildir, ancak en büyük ve faziletli sünnetlerdendir."
+        },
+        {
+          "q": "Hac ve umrenin fazileti (sevabı) nedir?",
+          "a": "Peygamber Efendimiz (sav), 'Mebrur (kabul edilmiş) bir haccın karşılığı ancak cennettir' ve 'Umre, diğer umreye kadar olan günahlara kefarettir' buyurarak bu ibadetlerin faziletini müjdelemiştir."
+        }
+      ]
+    },
+    {
+      "id": "abdest",
+      "label": "Abdest & Gusül",
+      "emoji": "💧",
+      "color": "#0EA5E9",
+      "items": [
+        {
+          "q": "Abdestin farzları nelerdir?",
+          "a": "Dört farzı vardır: Yüzü yıkamak, elleri dirseklerle birlikte yıkamak, başın dörtte birini meshetmek, ayakları topuklarla birlikte yıkamak."
+        },
+        {
+          "q": "Abdesti bozan şeyler nelerdir?",
+          "a": "Küçük/büyük abdest bozma, yellenme, kan/irin/safra akması, ağız dolusu kusma, uyuma/bayılma, sarhoş olma ve namazda sesli gülme abdesti bozar."
+        },
+        {
+          "q": "Gusül ne zaman gerekir?",
+          "a": "Cünüplük (cinsel ilişki veya ihtilam), hayız ve nifas sona erince gusül (boy abdesti) almak farzdır. Cuma namazı için sünnet, ihrama girerken müstehaptır."
+        },
+        {
+          "q": "Teyemmüm nedir?",
+          "a": "Su bulunamadığında veya kullanılamadığında temiz toprak, kum ya da taşla yapılan sembolik temizliktir. Niyet edildikten sonra eller toprağa vurulur, yüz ve eller meshedilir."
+        },
+        {
+          "q": "Mesh (çoraplara mesh) nedir?",
+          "a": "Abdest alırken ayak yerine çorap veya deri mest üzerine ıslak elle meshetmektir. Mukim için 1 gün, yolcu için 3 gün geçerlidir. Çorapların temiz ve abdestli giyilmesi şarttır."
+        },
+        {
+          "q": "Guslün (boy abdestinin) farzları nelerdir?",
+          "a": "Guslün üç farzı vardır: Ağza su alıp çalkalamak (mazmaza), burna su çekip yıkamak (istinşak) ve bütün vücudu iğne ucu kadar kuru yer kalmayacak şekilde yıkamak."
+        },
+        {
+          "q": "Kan akması abdesti nasıl bozar?",
+          "a": "Hanefi mezhebine göre bedenden çıkan kan, irin veya sarı su çıktığı yerden etrafa yayılırsa abdesti bozar. Şafii mezhebinde ise kanama abdesti bozmaz."
+        },
+        {
+          "q": "Oje, jöle veya saç boyası abdeste ve gusle engel midir?",
+          "a": "Oje gibi suyun deriye veya tırnağa ulaşmasını engelleyen kalın tabakalar abdeste ve gusle engeldir. Su geçiren kına ve saç boyası ise engel değildir."
+        },
+        {
+          "q": "Diş dolgusu veya kaplaması varken gusül geçerli olur mu?",
+          "a": "Tedavi amacıyla yapılan diş dolgusu ve kaplaması, sabit ve zaruri olduğu için kendi dişimiz hükmündedir. Altlarına su geçmese dahi gusle engel değildir."
+        },
+        {
+          "q": "Uyumak abdesti bozar mı?",
+          "a": "Yan üstü yatarak veya bir yere dayanıp uyumak (dayandığı şey çekildiğinde düşecek kadar) abdesti bozar. Ancak namazda veya bir yere yaslanmadan oturarak uyuklamak bozmaz."
+        },
+        {
+          "q": "Ağlamak abdesti bozar mı?",
+          "a": "Kederden, üzüntüden veya Allah korkusundan dolayı ağlamak abdesti bozmaz. Ancak gözdeki bir hastalıktan dolayı akan sıvı abdesti bozar."
+        },
+        {
+          "q": "Tırnak kesmek veya tıraş olmak abdesti bozar mı?",
+          "a": "Abdestli iken tırnak kesmek, saç, sakal veya vücut tıraşı olmak abdesti bozmaz. Yeniden abdest almaya veya o bölgeleri tekrar yıkamaya gerek yoktur."
+        },
+        {
+          "q": "Abdest alırken konuşmak abdesti bozar mı?",
+          "a": "Abdest alırken konuşmak abdesti bozmaz. Ancak gereksiz yere dünya kelamı konuşmak mekruhtur. Abdest dualarıyla veya zikirle meşgul olmak sünnettir."
+        },
+        {
+          "q": "Kusmak abdesti bozar mı?",
+          "a": "Hanefi mezhebine göre ağız dolusu kusmak abdesti bozar. Ağız dolusu sayılmayan, az miktardaki kusmuk ise abdesti bozmaz."
+        },
+        {
+          "q": "Yara bandı veya sargı bezi varken abdest nasıl alınır?",
+          "a": "Yaranın yıkanması veya bandın çıkarılması zarar veriyorsa, sargı çözülmeden üzeri ıslak elle meshedilir (sıvazlanır). Mesh etmek de zarar veriyorsa o da terk edilir."
+        },
+        {
+          "q": "Teyemmüm hangi durumlarda bozulur?",
+          "a": "Su ile alınan abdesti bozan her şey teyemmümü de bozar. Ayrıca suyu görmek, suya ulaşmak ve onu kullanma imkanına sahip olmak teyemmümü anında bozar."
+        },
+        {
+          "q": "Şüphe etmek abdesti bozar mı?",
+          "a": "'Abdestim var mıydı?' veya 'Bozuldu mu?' diye şüpheye düşen kişi, eğer abdest aldığından eminse abdestli sayılır. Şüphe ile kesin olan durum (abdest) bozulmaz."
+        },
+        {
+          "q": "Çıplak ayakla yere basmak abdesti bozar mı?",
+          "a": "Temiz veya necis (pis) bir yere çıplak ayakla basmak abdesti bozmaz. Sadece necaset (pislik) bulaşmışsa namazdan önce o bölgeyi yıkamak yeterlidir."
+        },
+        {
+          "q": "Lens kullanmak gusle veya abdeste engel midir?",
+          "a": "Gözün içi bedenin dışından sayılmadığı için abdestte veya gusülde gözün içinin yıkanması farz değildir. Bu nedenle lens kullanmak abdeste ve gusle engel olmaz."
+        },
+        {
+          "q": "Bebek emzirmek veya altını değiştirmek abdesti bozar mı?",
+          "a": "Bebek emzirmek veya bebeğin altını değiştirmek kadının abdestini bozmaz. Sadece ele necaset bulaşırsa o bölgenin yıkanması namaz için şarttır."
+        },
+        {
+          "q": "Sünnete uygun abdest nasıl alınır?",
+          "a": "Niyet edip Besmele çekilir. Sırasıyla; eller yıkanır, ağza ve burna üçer kez su verilir, yüz yıkanır, kollar dirseklerle yıkanır, baş meshedilir, kulak ve boyun meshedilir, ayaklar yıkanır."
+        },
+        {
+          "q": "Namazda gülmek abdesti bozar mı?",
+          "a": "Namaz kılarken yanındakinin duyacağı kadar sesli gülmek (kahkaha), Hanefi mezhebine göre hem namazı hem de abdesti bozar. Sessizce tebessüm etmek ise namazı bozmaz."
+        },
+        {
+          "q": "Gusül abdestiyle namaz kılınır mı?",
+          "a": "Evet kılınır. Gusül abdesti alırken bütün vücut yıkandığı için normal abdestin farzları da yerine getirilmiş olur. Ayrıca namaz abdesti almaya gerek yoktur."
+        },
+        {
+          "q": "Kan aldırmak (hacamat) abdesti bozar mı?",
+          "a": "Hanefi mezhebine göre vücuttan kan çıkması abdesti bozduğundan, kan aldırmak ve hacamat yaptırmak abdesti bozar. Şafii mezhebine göre ise bozmaz."
+        },
+        {
+          "q": "Abdest alırken sırayı karıştırmak abdesti bozar mı?",
+          "a": "Abdest uzuvlarını sırasıyla (tertip) yıkamak Hanefi mezhebinde sünnettir, sırayı şaşırmak abdesti bozmaz ve geçerli olur. Şafii mezhebinde ise tertip farzdır."
+        }
+      ]
+    },
+    {
+      "id": "kuran",
+      "label": "Kur'an",
+      "emoji": "📖",
+      "color": "#10B981",
+      "items": [
+        {
+          "q": "Kur'an kaç sure ve ayetten oluşur?",
+          "a": "Kur'an-ı Kerim 114 sure ve 6236 ayetten oluşmaktadır. En uzun sure Bakara (286 ayet), en kısa sure Kevser (3 ayet)dir."
+        },
+        {
+          "q": "Kur'an ne zaman inmeye başladı?",
+          "a": "İlk vahiy M.610 yılında, Ramazan ayının Kadir Gecesi'nde Hira mağarasında Hz. Peygamber'e inmiştir. İlk inen ayet Alak suresinin ilk beş ayetidir."
+        },
+        {
+          "q": "Kur'an nasıl mushaf haline getirildi?",
+          "a": "Hz. Peygamber döneminde parça parça yazılan Kur'an, Hz. Ebu Bekir döneminde Zeyd bin Sabit başkanlığında bir araya getirildi. Hz. Osman döneminde ise standart nüshalar çoğaltıldı."
+        },
+        {
+          "q": "Tecvid nedir?",
+          "a": "Kur'an'ı doğru ve güzel okumak için uyulması gereken okuma kurallarının bütünüdür. Harflerin doğru çıkış noktaları, uzatma, genizden okuma gibi kuralları kapsar."
+        },
+        {
+          "q": "Meal ile tefsir arasındaki fark?",
+          "a": "Meal, Kur'an ayetlerinin başka bir dile yapılan tercümesidir. Tefsir ise ayetlerin anlamlarını, iniş sebeplerini ve derin yorumlarını açıklayan kapsamlı ilmi çalışmadır."
+        },
+        {
+          "q": "Kur'an-ı Kerim'in indirilişi kaç yıl sürmüştür?",
+          "a": "Yaklaşık 23 yıl sürmüştür. Bunun 13 yılı Mekke dönemi, 10 yılı ise Medine dönemi olarak adlandırılır."
+        },
+        {
+          "q": "Cüz nedir ve Kur'an'da kaç cüz vardır?",
+          "a": "Kur'an'ın eşit uzunluktaki 20 sayfalık her bir bölümüne cüz denir. Kur'an'da toplam 30 cüz bulunmaktadır."
+        },
+        {
+          "q": "Mekki ve Medeni sure ne demektir?",
+          "a": "Hicretten önce Mekke'de inen surelere Mekki, hicretten sonra Medine'de inen surelere ise Medeni sureler denir."
+        },
+        {
+          "q": "Vahiy nedir?",
+          "a": "Allah'ın emir, yasak ve öğütlerini peygamberlerine melek (Cebrail) aracılığıyla veya doğrudan, gizli ve hızlı bir şekilde bildirmesidir."
+        },
+        {
+          "q": "Kur'an'da ismi geçen tek kadın kimdir?",
+          "a": "Kur'an-ı Kerim'de ismi açıkça zikredilen tek kadın Hz. İsa'nın annesi olan Hz. Meryem'dir ve kendi adını taşıyan bir sure (Meryem Suresi) de vardır."
+        },
+        {
+          "q": "Kur'an'da besmele ile başlamayan tek sure hangisidir?",
+          "a": "Tevbe suresidir. Savaş ve ültimatom hükümleri içerdiği için besmele ile başlamadığı kabul edilir. (Neml suresinde ise iki besmele vardır.)"
+        },
+        {
+          "q": "Kur'an'da kaç peygamberin ismi geçmektedir?",
+          "a": "Kur'an'da ismi açıkça geçen 25 peygamber bulunmaktadır. Üzeyir, Lokman ve Zülkarneyn'in peygamber mi yoksa veli mi olduğu konusunda alimler arasında farklı görüşler vardır."
+        },
+        {
+          "q": "Kur'an-ı Kerim'in kalbi olarak nitelendirilen sure hangisidir?",
+          "a": "Yasin suresidir. Peygamber Efendimiz (sav) 'Her şeyin bir kalbi vardır, Kur'an'ın kalbi de Yasin'dir' buyurmuştur."
+        },
+        {
+          "q": "Hatim ve mukabele nedir?",
+          "a": "Hatim, Kur'an'ı başından sonuna kadar okuyup bitirmektir. Mukabele ise bir kişinin Kur'an'ı sesli okuması, diğerlerinin de onu kitaptan takip etmesi geleneğidir."
+        },
+        {
+          "q": "Hafız kime denir?",
+          "a": "Kur'an-ı Kerim'in tamamını (6236 ayeti) kelimesi kelimesine, baştan sona ezberleyen ve bu ezberini koruyan kişiye hafız denir."
+        },
+        {
+          "q": "Ayet'el Kürsi nerede geçer ve fazileti nedir?",
+          "a": "Bakara suresinin 255. ayetidir. Allah'ın yüce sıfatlarını anlatır. Her farz namazdan sonra ve yatmadan önce okunması tavsiye edilir, şeytandan ve kötülüklerden koruyucu fazileti vardır."
+        },
+        {
+          "q": "Tilavet secdesi nedir?",
+          "a": "Kur'an'da geçen 14 adet secde ayetinden birini okuyan veya dinleyen kişinin Allah'a saygı ve boyun eğme ifadesi olarak yapması gereken vacip bir secdedir."
+        },
+        {
+          "q": "Kur'an'ın en bilinen diğer isimleri nelerdir?",
+          "a": "Furkan (hak ile batılı ayıran), Zikir (öğüt, hatırlatıcı), Kitap, Nur (ışık), Şifa ve Huda (doğru yol rehberi) Kur'an'ın en bilinen diğer isimlerindendir."
+        },
+        {
+          "q": "Fatiha suresinin önemi nedir?",
+          "a": "Kur'an'ın ilk suresidir ve 'açılış' anlamına gelir. Namazların her rekatında okunması zorunludur. Tüm Kur'an'ın bir özeti niteliğinde olduğu için 'Ümmü'l-Kitap' (Kitabın Anası) da denir."
+        },
+        {
+          "q": "İhlas suresinin konusu nedir?",
+          "a": "İslam'ın temel inancı olan tevhid (Allah'ın birliği) inancını özetler. Allah'ın doğmadığını, doğurmadığını ve hiçbir denginin olmadığını en net şekilde açıklar."
+        },
+        {
+          "q": "Kur'an abdestsiz okunur mu?",
+          "a": "İslam alimlerinin genel görüşüne ve dört mezhebe göre Kur'an'ın aslına (mushafa) abdestsiz dokunulmaz. Ancak ezberden veya dijital ekranlardan/telefonlardan abdestsiz okunmasında sakınca görülmemiştir."
+        },
+        {
+          "q": "Hangi sure Kur'an'ın üçte birine denk kabul edilir?",
+          "a": "İhlas suresi, içerdiği derin tevhid inancı ve Allah'ın sıfatlarını anlatması sebebiyle hadis-i şeriflerde sevap ve mana bakımından Kur'an'ın üçte birine denk tutulmuştur."
+        },
+        {
+          "q": "İlk inen ve son inen ayetler hangileridir?",
+          "a": "İlk inen ayetler Alak suresinin ilk 5 ayeti ('Yaratan Rabbinin adıyla oku' ile başlar), son inen ayet ise genel kabule göre Bakara suresinin 281. ayetidir."
+        },
+        {
+          "q": "Kur'an'da en çok ismi geçen peygamber kimdir?",
+          "a": "Kur'an'da en çok adı geçen peygamber Hz. Musa'dır (136 defa). Firavun ile mücadelesi ve İsrailoğulları'nın kıssası çok detaylı anlatılır."
+        },
+        {
+          "q": "Muhkem ve Müteşabih ayet ne demektir?",
+          "a": "Muhkem, manası açık, net ve tek anlamlı ayetlerdir (helal, haram, namaz gibi). Müteşabih ise asıl manasını sadece Allah'ın bildiği, mecaz ve benzetmeler içeren, yoruma açık ayetlerdir."
+        }
+      ]
+    },
+    {
+      "id": "dua",
+      "label": "Dua & Zikir",
+      "emoji": "🤲",
+      "color": "#A855F7",
+      "items": [
+        {
+          "q": "Duanın kabul şartları nelerdir?",
+          "a": "İhlasla yalvarmak, helal kazanç, acele etmemek, dua ederken kıbleye yönelmek, abdestli olmak ve kesin kabulünü ummak duanın kabulüne vesile olur."
+        },
+        {
+          "q": "En faziletli dua vakitleri hangileridir?",
+          "a": "Seher vakti (gece son üçte bir), Cuma günü (öğleden sonra son saat), iftar anı, ezan ile kamet arası, secde hali ve yağmur anı en faziletli dua vakitleri arasındadır."
+        },
+        {
+          "q": "Subhanallah, Elhamdülillah, Allahu Ekber'in faziletleri?",
+          "a": "Hz. Peygamber bu zikirler için 'Dünya ve içindekilerden daha sevgilidir' buyurmuştur. Her namazdan sonra 33'er kez okunması tavsiye edilmiştir (Fatıma tesbihi)."
+        },
+        {
+          "q": "Kunut duası nedir?",
+          "a": "Vitir namazının üçüncü rekatında rükûdan önce okunan duadır. 'Allahümme inna nesteînüke...' diye başlar; Allah'tan yardım ve bağışlanma talep edilir."
+        },
+        {
+          "q": "İsm-i Azam nedir?",
+          "a": "Allah'ın en büyük ismi anlamına gelir. Hadislerde 'Bu isimle dua edilince Allah kesinlikle kabul eder' denilmiştir. Alimlerin büyük çoğunluğuna göre 'el-Hayyu'l-Kayyûm' ism-i azamdır."
+        },
+        {
+          "q": "Salavat getirmek ne demektir ve fazileti nedir?",
+          "a": "Peygamber Efendimiz'e (sav) dua ve selam etmektir. 'Allahümme salli alâ seyyidinâ Muhammed' en bilinenidir. Hadislerde salavat getirenin günahlarının bağışlanacağı ve derecesinin yükseleceği belirtilir."
+        },
+        {
+          "q": "İstiğfar nedir ve ne zaman çekilmelidir?",
+          "a": "Allah'tan günahların bağışlanmasını dilemektir. En kısa şekli 'Estağfirullah' demek olup, Peygamberimiz (sav) günde en az 70 veya 100 kere istiğfar ettiğini belirtmiştir."
+        },
+        {
+          "q": "Namazdan sonra tesbihat yapmanın önemi nedir?",
+          "a": "Farz namazların ardından Ayetel Kürsi okumak ve 33'er kez Subhanallah, Elhamdülillah, Allahu Ekber demek büyük bir sünnettir. Hadislerde bu tesbihatın deniz köpüğü kadar günahı affettireceği müjdelenmiştir."
+        },
+        {
+          "q": "Sıkıntı ve üzüntü anında hangi dua okunur?",
+          "a": "Hz. Yunus'un balığın karnında ettiği dua olan 'Lâ ilâhe illâ ente sübhâneke innî küntü minez-zâlimîn' ve İnşirah Suresi, sıkıntıların giderilmesi ve kalbe ferahlık gelmesi için çokça okunur."
+        },
+        {
+          "q": "Nazar (göz değmesi) duası var mıdır?",
+          "a": "Evet, nazara karşı Peygamberimiz (sav) Felak, Nas, İhlas sureleri ile Ayetel Kürsi'nin okunmasını tavsiye etmiştir. Ayrıca 'Kalem suresi 51-52. ayetleri' de nazar için sıklıkla okunur."
+        },
+        {
+          "q": "Seyyidü'l İstiğfar nedir?",
+          "a": "İstiğfarların en büyüğü ve en faziletlisidir. 'Allahümme ente Rabbî...' diye başlar. Peygamberimiz, bunu inanarak sabah okuyan o gün ölürse cennete, akşam okuyan o gece ölürse cennete gireceğini müjdelemiştir."
+        },
+        {
+          "q": "Beddua etmek günah mıdır?",
+          "a": "İslam'da haklı bile olunsa beddua (kötü dua) etmek hoş karşılanmaz. Peygamberimiz (sav) 'Ben lanetçi olarak değil, rahmet olarak gönderildim' buyurarak, beddua yerine islah olmaları için dua etmeyi tavsiye etmiştir."
+        },
+        {
+          "q": "Gıyabi dua nedir ve neden önemlidir?",
+          "a": "Bir Müslümanın, din kardeşinin arkasından (onun haberi yokken) yaptığı duadır. Hadis-i şerife göre gıyabında yapılan dua makbuldür ve başucundaki bir melek 'Amin, aynısı sana da verilsin' der."
+        },
+        {
+          "q": "Uyumadan önce hangi dualar okunmalıdır?",
+          "a": "Peygamberimiz (sav) uyumadan önce Ayetel Kürsi, İhlas, Felak, Nas ve Amenerrasulü'nü okumayı, avuçlarına üfleyerek vücuduna sürmeyi ve 'Bismikellahümme emûtü ve ahyâ' duasını okumayı tavsiye etmiştir."
+        },
+        {
+          "q": "Ezan duası nasıl yapılır ve fazileti nedir?",
+          "a": "Ezan bittikten sonra okunan 'Allahümme rabbe hâzihi'd-da'veti't-tâmmeh...' duasıdır. Peygamberimiz (sav), bu duayı okuyan kimseye kıyamet gününde şefaat etmesinin hak olacağını müjdelemiştir."
+        },
+        {
+          "q": "Yemek duası nasıl yapılır?",
+          "a": "Yemeğe başlarken 'Bismillah' denir, unutulursa 'Bismillahi evvelehü ve ahirahü' söylenir. Yemek bitince 'Bizi yediren, içiren ve Müslüman kılan Allah'a hamdolsun' şeklinde dua edilir."
+        },
+        {
+          "q": "Eve girerken ve evden çıkarken hangi dua okunur?",
+          "a": "Eve girerken selam verilir ve İhlas Suresi veya Besmele çekilir. Evden çıkarken 'Bismillâhi tevekkeltü alellâh, lâ havle velâ kuvvete illâ billâh' demek, kişiyi her türlü kazadan korur."
+        },
+        {
+          "q": "Şifa duası nasıldır?",
+          "a": "Peygamber Efendimiz hastalar için 'Ezhibil-be'se Rabben-nâsi eşfi enteş-şâfî...' (Ey insanların Rabbi! Hastalığı gider, şifa ver, sen Şafisin) diye dua etmiş ve Fatiha Suresi'nin şifa olduğunu belirtmiştir."
+        },
+        {
+          "q": "Yolculuğa çıkarken hangi dualar okunmalıdır?",
+          "a": "Yolculuğa çıkarken Ayetel Kürsi okunması, araca binerken 'Sübhânellezî sahhara lenâ hâzâ...' (Bunu bizim hizmetimize veren Allah'ı tesbih ederim) denmesi sünnettir."
+        },
+        {
+          "q": "Tuvalete girerken ve çıkarken okunacak dualar nelerdir?",
+          "a": "Girerken 'Allahümme innî eûzü bike minel hubsi vel habâis' (Pislikten ve cinlerden Allah'a sığınırım), çıkarken ise 'Gufrâneke' (Allah'ım affını dilerim) okunur."
+        },
+        {
+          "q": "Rızık ve bereket için hangi dualar okunur?",
+          "a": "Bereket için rızkı veren Allah'a şükretmek, Vakıa Suresi'ni okumak ve 'Allahümme innî es'elüke rızkan tayyiben...' (Allah'ım senden temiz bir rızık isterim) duasını yapmak tavsiye edilmiştir."
+        },
+        {
+          "q": "Lâ havle velâ kuvvete illâ billâh zikrinin anlamı nedir?",
+          "a": "'Güç ve kuvvet ancak Allah'a mahsustur' anlamına gelir. Peygamber Efendimiz (sav), bu zikir için 'Cennet hazinelerinden bir hazinedir' buyurmuş, zorluk anlarında çok okunmasını tavsiye etmiştir."
+        },
+        {
+          "q": "Sınava girerken, heyecana ve unutkanlığa karşı ne okunur?",
+          "a": "Zor işlerde Taha Suresi'nin 'Rabbişrah lî sadrî...' (Rabbim göğsümü genişlet, işimi kolaylaştır) ayetleri ve 'Rabbi zidnî ilmen' (Rabbim ilmimi artır) duaları ferahlık ve zihin açıklığı için okunabilir."
+        },
+        {
+          "q": "Esmaül Hüsna ile dua etmenin fazileti nedir?",
+          "a": "Esmaül Hüsna, Allah'ın 99 güzel ismidir. Kur'an-ı Kerim'de 'En güzel isimler Allah'ındır, O'na bu isimlerle dua edin' buyrulmuştur. Her bir ismin anlamına uygun olarak dua edilir."
+        },
+        {
+          "q": "Kabir ziyaretinde hangi dualar okunur?",
+          "a": "Kabristana girerken 'Esselâmü aleyküm dâra kavmin mü'minîn...' diye selam verilir. Ölülerin ruhuna bağışlanmak üzere Yasin, Mülk, İhlas ve Fatiha sureleri okunarak affedilmeleri dilenir."
+        }
+      ]
+    },
+    {
+      "id": "akaid",
+      "label": "Akaid & İman",
+      "emoji": "⭐",
+      "color": "#EC4899",
+      "items": [
+        {
+          "q": "İmanın şartları nelerdir?",
+          "a": "Allah'a, meleklere, kitaplara, peygamberlere, ahiret gününe ve kadere (hayır ve şerriyle) iman olmak üzere altı şarttır. Bunlara 'amentü esasları' da denir."
+        },
+        {
+          "q": "İslam'ın şartları nelerdir?",
+          "a": "Kelime-i şehadet getirmek, namaz kılmak, oruç tutmak, zekat vermek ve hacca gitmek olmak üzere beştir."
+        },
+        {
+          "q": "Kader inancı ne anlama gelir?",
+          "a": "Allah'ın olmuş ve olacak her şeyi önceden bilmesi, takdir etmesi ve yaratmasına kader denir. Kul kendi iradesini kullanır; ancak Allah her şeyi önceden bilir."
+        },
+        {
+          "q": "Büyük günah küçük günah farkı?",
+          "a": "Büyük günahlar (kebair): Allah'a ortak koşmak, cinayet, zina, faiz, içki gibi Kur'an veya hadislerde özellikle yasaklanan eylemlerdir. Küçük günahlar (sağair) tövbe ve ibadetlerle silinir."
+        },
+        {
+          "q": "Melekler kimlerdir?",
+          "a": "Allah'ın nurdan yarattığı, yemez içmez, günah işlemez varlıklardır. Cinsiyetleri yoktur. Cebrail (vahiy), Mikail (rızık), İsrafil (sur), Azrail (can alma) en bilinen meleklerdir."
+        },
+        {
+          "q": "Tevhid ne demektir?",
+          "a": "Allah'ın var ve bir olduğuna, eşi, benzeri ve ortağı bulunmadığına inanmaktır. İslam inancının en temel kavramı ve Kelime-i Tevhid'in (Lâ ilâhe illallah) özüdür."
+        },
+        {
+          "q": "Şirk nedir?",
+          "a": "Allah'a zatında, sıfatlarında veya fiillerinde ortak koşmak, O'ndan başkasına ilahlık atfetmektir. İslam'a göre tövbe edilmeden ölünürse affedilmeyen tek ve en büyük günahtır."
+        },
+        {
+          "q": "Kelime-i Şehadet'in anlamı nedir?",
+          "a": "'Ben şahitlik ederim ki Allah'tan başka ilah yoktur. Ve yine şahitlik ederim ki Muhammed (s.a.v.) O'nun kulu ve elçisidir.' anlamına gelir. İslam'a girişin ve imanın ilanıdır."
+        },
+        {
+          "q": "İcmali ve tafsili iman ne demektir?",
+          "a": "İcmali iman, inanılacak şeylere kısaca ve toptan inanmaktır (Kelime-i Tevhid'i kalben onaylamak). Tafsili iman ise inanç esaslarına (Amentü'ye) ayrıntılı olarak ve delilleriyle inanmaktır."
+        },
+        {
+          "q": "Ehl-i Sünnet (Sünnilik) ne demektir?",
+          "a": "Hz. Muhammed'in (s.a.v.) ve ashabının inanç, ibadet ve ahlak konusundaki yolunu (sünneti) takip eden, İslam ümmetinin büyük çoğunluğunu oluşturan ana yoldur."
+        },
+        {
+          "q": "Kaza ve Kader arasındaki fark nedir?",
+          "a": "Kader, Allah'ın her şeyi ezelde bilip takdir etmesi ve planlamasıdır. Kaza ise, kaderde planlanan bu olayların yeri ve zamanı geldiğinde Allah tarafından yaratılması (gerçekleşmesi)dır."
+        },
+        {
+          "q": "Cüzi irade ve Külli irade nedir?",
+          "a": "Külli irade, Allah'ın her şeyi kapsayan mutlak ve sınırsız iradesidir. Cüzi irade ise, Allah'ın insana verdiği sınırlı seçme özgürlüğüdür. İnsan cüzi iradesiyle yaptığı seçimlerden hesaba çekilecektir."
+        },
+        {
+          "q": "Dört büyük ilahi kitap hangileridir?",
+          "a": "Tevrat Hz. Musa'ya, Zebur Hz. Davud'a, İncil Hz. İsa'ya ve son hak kitap olan Kur'an-ı Kerim Peygamberimiz Hz. Muhammed'e (s.a.v.) indirilmiştir."
+        },
+        {
+          "q": "Peygamberlerin sıfatları nelerdir?",
+          "a": "Sıdk (doğruluk), Emanet (güvenilirlik), İsmet (günah işlememek), Fetanet (üstün zeka ve idrak) ve Tebliğ (Allah'tan aldıklarını aynen insanlara ulaştırmak) bütün peygamberlerin ortak sıfatlarıdır."
+        },
+        {
+          "q": "Mucize ile keramet arasındaki fark nedir?",
+          "a": "Mucize, peygamberlerin peygamberliklerini ispat etmek için Allah'ın izniyle gösterdikleri olağanüstü olaylardır. Keramet ise Allah'ın veli (salih) kullarında görülen olağanüstü hallerdir."
+        },
+        {
+          "q": "Ahiret gününe iman neleri kapsar?",
+          "a": "Ölümle başlayıp sonsuza kadar sürecek olan hayata inanmaktır. Kabir hayatı, kıyametin kopması, diriliş (ba's), toplanma (mahşer), hesap, mizan, cennet ve cehenneme imanı kapsar."
+        },
+        {
+          "q": "Mizan nedir?",
+          "a": "Ahirette mahşer yerinde insanların dünyadayken yaptıkları iyilik ve kötülüklerin (amellerin) hassas bir şekilde tartılacağı ilahi ve manevi adaletin terazisidir."
+        },
+        {
+          "q": "Sırat köprüsü nedir?",
+          "a": "Cehennemin üzerine kurulmuş olan ve ahirette herkesin üzerinden geçeceği köprüdür. Müminler amellerine göre bu köprüyü selametle geçerken, kafirler ve günahkarlar cehenneme düşecektir."
+        },
+        {
+          "q": "Şefaat haktır ne anlama gelir?",
+          "a": "Ahiret gününde günahkâr müminlerin affedilmesi veya derecelerinin yükseltilmesi için, başta Hz. Peygamber (s.a.v.) olmak üzere Allah'ın izin verdiği salih kişilerin aracılık etmesidir."
+        },
+        {
+          "q": "Berzah (Kabir) alemi nedir?",
+          "a": "Ölüm ile başlayıp kıyametin kopup insanların tekrar diriltilmesine (ba's) kadar geçen süredeki kabir hayatı ve bekleyiş alemidir."
+        },
+        {
+          "q": "Cinler gaybı (geleceği) bilir mi?",
+          "a": "İslam inancına göre gaybı (geleceği ve gizli olanı) mutlak anlamda sadece Allah bilir. Cinler, melekler veya peygamberler kendilerine Allah tarafından bildirilmedikçe gaybı bilemezler."
+        },
+        {
+          "q": "Fal baktırmak veya büyü yapmak günah mıdır?",
+          "a": "Gaybı bildiğini iddia edenlere (falcı, kahin, medyum) inanmak, büyü (sihir) yapmak veya yaptırmak İslam'da kesin olarak haram kılınmış ve insanı şirke götürebilen büyük günahlardan sayılmıştır."
+        },
+        {
+          "q": "Riya nedir?",
+          "a": "İbadetleri ve iyilikleri Allah rızası için değil, insanların beğenisini kazanmak, gösteriş veya çıkar sağlamak amacıyla yapmaktır. Gizli şirk (şirk-i hafi) olarak nitelendirilmiş ve haram kılınmıştır."
+        },
+        {
+          "q": "Tövbe nedir ve kabul olmasının şartları nelerdir?",
+          "a": "Tövbe, işlenen günahlardan pişmanlık duyup Allah'tan af dilemektir. Şartları; günahı derhal terk etmek, kalpten pişmanlık duymak, bir daha yapmamaya kararlı olmak ve kul hakkı varsa hak sahibiyle helalleşmektir."
+        },
+        {
+          "q": "Kıyametin büyük alametleri nelerdir?",
+          "a": "Deccal'in çıkması, Hz. İsa'nın yeryüzüne inmesi, Yecüc ve Mecüc'ün çıkması, Dabbetü'l-arz'ın zuhuru, güneşin batıdan doğması gibi dünyada yaşanacak büyük ve sıra dışı olaylardır."
+        }
+      ]
+    },
+    {
+      "id": "ahlak",
+      "label": "Ahlak",
+      "emoji": "🌹",
+      "color": "#F97316",
+      "items": [
+        {
+          "q": "İslam'da sabır neden bu kadar önemlidir?",
+          "a": "Kur'an'da 90'dan fazla ayette geçen sabır; musibetlere katlanmak, ibadette kararlı olmak ve günahlardan kaçınmak olmak üzere üç boyutu vardır. Allah sabredenleri sever."
+        },
+        {
+          "q": "Gıybet (dedikodu) neden haramdır?",
+          "a": "Kur'an-ı Kerim gıybeti ölü kardeşinin etini yemeye benzetir (Hucurat 49/12). Kişinin yokluğunda onu rahatsız edecek şekilde anmak haramdır."
+        },
+        {
+          "q": "Yalan söylemek İslam'da caiz midir?",
+          "a": "Yalan söylemek haramdır. Ancak üç durumda caiz görülmüştür: Savaşta düşmana karşı, eşler arasını bulmak için ve iki Müslümanı barıştırmak amacıyla."
+        },
+        {
+          "q": "Komşu hakkına İslam nasıl bakar?",
+          "a": "Hz. Peygamber 'Cebrail bana komşuyu o kadar tavsiye etti ki neredeyse ona miras verilecek sanacaktım' buyurmuştur. Komşuyu incitmemek, yardımına koşmak vaciptir."
+        },
+        {
+          "q": "İslam'da tevazu neden önemlidir?",
+          "a": "Hz. Peygamber 'Kim Allah için mütevazı olursa Allah onu yüceltir' buyurmuştur. Büyüklük taslama ve kibir, kalbi öldüren büyük günahlar arasında sayılmıştır."
+        },
+        {
+          "q": "Haset (kıskançlık) İslam'da neden yasaklanmıştır?",
+          "a": "Hz. Peygamber, 'Ateşin odunu yakıp tükettiği gibi, haset de iyilikleri yer bitirir' buyurmuştur. Başkasındaki nimeti çekememek, Allah'ın takdirine itiraz anlamına gelir."
+        },
+        {
+          "q": "Anne ve babaya itaat nereye kadar gereklidir?",
+          "a": "İslam'da anne babaya hürmet esastır ve onlara 'Öf' bile demek yasaklanmıştır. Ancak Allah'a isyan sayılan (haram olan) bir şeyi emrederlerse bu konuda onlara itaat edilmez."
+        },
+        {
+          "q": "Emanete hıyanet etmenin hükmü nedir?",
+          "a": "Emanete hıyanet etmek haramdır ve münafıklık (ikiyüzlülük) alametlerinden biri sayılmıştır. Mümin, kendisine güvenilen ve emaneti koruyan kişidir."
+        },
+        {
+          "q": "Riya (gösteriş) neden gizli şirk sayılmıştır?",
+          "a": "İbadetleri ve iyilikleri Allah'ın rızasını kazanmak yerine insanların beğenisini, övgüsünü toplamak için yapmak (riya), Allah'a ortak koşmak (şirk-i hafî) olarak değerlendirilmiştir."
+        },
+        {
+          "q": "İftira atmanın günahı nedir?",
+          "a": "Bir kimseye haksız yere suç isnat etmek, en büyük günahlardandır ve ağır bir kul hakkıdır. Kur'an, iftira atanların dünyada ve ahirette lanetlendiğini bildirir."
+        },
+        {
+          "q": "İslam'da öfke kontrolü için ne tavsiye edilir?",
+          "a": "Hz. Peygamber, gerçek güçlünün güreşte yenen değil, öfke anında kendine hakim olan kişi olduğunu belirtmiştir. Öfkelenince abdest almak, ayaktaysa oturmak tavsiye edilir."
+        },
+        {
+          "q": "Sıla-i rahim (akraba ziyareti) neden önemlidir?",
+          "a": "Akrabalık bağlarını gözetmek farzdır. Peygamberimiz, sıla-i rahmi gözetmeyenin cennete giremeyeceğini, akrabayı gözetmenin ise rızkı ve ömrü bereketlendireceğini müjdelemiştir."
+        },
+        {
+          "q": "Cimrilik İslam ahlakında nasıl değerlendirilir?",
+          "a": "İslam cimriliği şiddetle kınar ve cömertliği teşvik eder. Cimri kişinin Allah'tan, cennetten ve insanlardan uzak olduğu, cehenneme ise yakın olduğu bildirilmiştir."
+        },
+        {
+          "q": "Affetmek ve bağışlamak neden övülmüştür?",
+          "a": "Allah affedicidir ve affedenleri sever. İnsanların hatalarını bağışlamak büyük bir erdemdir ve ahirette kişinin kendi hatalarının da Allah tarafından affedilmesine vesile olur."
+        },
+        {
+          "q": "Sû-i zan ve hüsn-ü zan nedir?",
+          "a": "Sû-i zan, insanlar hakkında kesin bilgi olmadan kötü düşünmektir ve Hucurat suresinde yasaklanmıştır. Hüsn-ü zan ise olumlu düşünmektir ve Müslümanlar arası ilişkilerde esastır."
+        },
+        {
+          "q": "Kibir İslam'da neden büyük günahlardandır?",
+          "a": "Büyüklük (Kibriya) sadece Allah'a mahsustur. İnsanın böbürlenmesi, başkalarını küçümsemesi yasaklanmış; kalbinde zerre kadar kibir olanın cennete giremeyeceği bildirilmiştir."
+        },
+        {
+          "q": "İyiliği emretmek ve kötülükten alıkoymak zorunlu mudur?",
+          "a": "Emr-i bi'l ma'ruf nehy-i ani'l münker, her Müslümanın gücü ve ilmi nispetinde yapması gereken bir sorumluluktur. Toplumun ahlaki çöküşünü engellemek için hayati öneme sahiptir."
+        },
+        {
+          "q": "İslam'da hayvanlara muamele nasıl olmalıdır?",
+          "a": "İslam, hayvanlara merhametle yaklaşmayı emreder. Susuz bir köpeğe su veren kişinin günahlarının affedildiği, bir kediyi aç bırakarak ölümüne sebep olanın cehenneme girdiği hadislerle sabittir."
+        },
+        {
+          "q": "Yetim hakkı yemenin hükmü nedir?",
+          "a": "Kur'an-ı Kerim'de, yetimlerin mallarını haksız yere yiyenlerin aslında karınlarına sadece ateş doldurdukları ve alevli bir ateşe girecekleri çok sert bir dille ifade edilir."
+        },
+        {
+          "q": "Adalet kavramı İslam ahlakında ne kadar önemlidir?",
+          "a": "Adalet dinin temelidir. Kur'an, 'Bir topluluğa olan kininiz sizi adaletsizliğe sevk etmesin' diyerek düşmana karşı bile adil olmayı emreder."
+        },
+        {
+          "q": "Doğruluk (Sıdk) neden müminin en önemli özelliğidir?",
+          "a": "İslam'a göre mümin zaafları yüzünden günah işleyebilir ama yalancı olamaz. Doğruluk insanı iyiliğe ve cennete, yalan ise kötülüğe ve cehenneme götürür."
+        },
+        {
+          "q": "İslam'da işçi ve kul hakkına bakış nasıldır?",
+          "a": "İşçinin emeğine saygı esastır. Hz. Peygamber, 'İşçiye ücretini teri kurumadan veriniz' buyurmuştur. Kul hakkı, hak sahibi affetmedikçe Allah'ın affetmediği tek günahtır."
+        },
+        {
+          "q": "İslam'da israf neden haram kılınmıştır?",
+          "a": "'Yiyin, için fakat israf etmeyin' ayeti gereği nimeti boşa harcamak, nimeti verene karşı nankörlüktür. İsraf edenler Kur'an'da şeytanların kardeşleri olarak nitelendirilmiştir."
+        },
+        {
+          "q": "İnsanlarla alay etmek ve lakap takmak günah mıdır?",
+          "a": "Hucurat Suresi'nde insanların birbiriyle alay etmesi, birbirlerini ayıplamaları ve kötü lakap takmaları kesin bir dille haram kılınmış, büyük bir ahlaki zaaf olarak görülmüştür."
+        },
+        {
+          "q": "Hayâ (utanma duygusu) ile iman arasındaki bağ nedir?",
+          "a": "Hz. Peygamber 'Hayâ imandandır' buyurmuştur. Kötülüklerden, çirkin işlerden ve günahlardan utanıp çekinmek, kişinin imanının sağlamlığına ve ahlakının güzelliğine işaret eder."
+        }
+      ]
+    },
+    {
+      "id": "aile",
+      "label": "Aile & Evlilik",
+      "emoji": "👨‍👩‍👧",
+      "color": "#14B8A6",
+      "items": [
+        {
+          "q": "Evlilik İslam'da nasıl değerlendirilir?",
+          "a": "Evlilik, neslin devamı ve toplumun temel taşı olarak sünnet-i müekkededir. Hz. Peygamber 'Evlenin, çoğalın; çünkü ben kıyamette ümmetimin çokluğuyla övüneceğim' buyurmuştur."
+        },
+        {
+          "q": "Mahrem kimdir?",
+          "a": "Evlenilmesi ebediyen haram olan kişilerdir: anne, kız, kız kardeş, hala, teyze, erkek kardeşin kızı, kız kardeşin kızı, süt annesi, süt kardeşi, kayınvalide vb."
+        },
+        {
+          "q": "Mehir nedir?",
+          "a": "Evlilikte kocanın eşine vermesi zorunlu olan maddi değerdir. Nikah sırasında belirlenir, miktarı çift arasında serbestçe kararlaştırılır; ancak dinen vaciptir."
+        },
+        {
+          "q": "Çocuk eğitiminde İslam'ın önerileri?",
+          "a": "Yedi yaşında namaz öğretilmesi, on yaşında uygulatılması tavsiye edilir. Çocuğa güzel isim koymak, helal kazançla beslemek ve din eğitimi vermek ebeveyn sorumluluğundandır."
+        },
+        {
+          "q": "Anne-babaya saygı İslam'da neden çok önemli?",
+          "a": "Kur'an'da Allah'a şirk koşmama emrinin hemen ardından anne-babaya iyilik emredilmiştir (İsra 17/23). Onlara 'öf' bile demek yasaklanmıştır."
+        },
+        {
+          "q": "Süt kardeşliği (mahremiyet) nasıl oluşur?",
+          "a": "İki yaş (24 ay) içindeki bir bebeğin, kendi annesi dışında bir kadından (mezheplere göre şartları değişmekle birlikte) süt emmesiyle oluşur. Süt emen çocuk, emzirenin öz çocuğu hükmünde mahremi olur, evlilik haramdır."
+        },
+        {
+          "q": "Dini nikahın geçerlilik şartları nelerdir?",
+          "a": "İcap ve kabul (tarafların hür irade beyanı), şahitler (iki erkek veya bir erkek iki kadın), velinin izni (çoğunluk mezheplere göre), mehir ve taraflar arasında evlenme engeli bulunmamasıdır."
+        },
+        {
+          "q": "İslam'da boşanma (talak) nasıl değerlendirilir?",
+          "a": "Boşanma caiz olmakla birlikte Hz. Peygamber tarafından 'Allah'ın en sevmediği helal' olarak nitelendirilmiştir. Sadece zorunlu hallerde, belli kurallara ve iddet süresine uyularak yapılması tavsiye edilir."
+        },
+        {
+          "q": "İddet süresi nedir?",
+          "a": "Boşanan veya eşi vefat eden kadının, yeni bir evlilik yapabilmek için beklemesi gereken süredir. Eşi vefat edende 4 ay 10 gün, boşanan kadında ise 3 adet dönemi veya hamileyse doğum yapana kadardır."
+        },
+        {
+          "q": "Akraba evliliği İslam'da yasak mıdır?",
+          "a": "Kur'an'da evlenilmesi haram kılınanlar açıkça belirtilmiştir. Kuzenler (amca, dayı, hala, teyze çocukları) bu yasak listesinde yoktur, yani dince nikah düşer ancak tıbbi riskler gözetilmelidir."
+        },
+        {
+          "q": "İslam'da eşlerin birbirine karşı görevleri nelerdir?",
+          "a": "Sadakat, sevgi, saygı ve sırları korumak esastır. Erkeğin ailenin geçimini (nafaka) sağlaması, kadının ise aile mahremiyetini ve yuvasını koruması başlıca görevlerdendir."
+        },
+        {
+          "q": "Sırren (gizli) nikah kıymak caiz midir?",
+          "a": "Nikahın duyurulması ve ilan edilmesi esastır. Velilerden ve toplumdan gizlenerek sadece şahitler huzurunda kıyılan gizli nikah, İslam'ın nikah ruhuna aykırıdır ve mekruh/geçersiz sayılabilir."
+        },
+        {
+          "q": "Kadın evlenince kocasının soyadını almak zorunda mıdır?",
+          "a": "İslam fıkhında kadının evlenince kendi soyunu (baba adını) terk etmesi gibi bir kural yoktur; kendi soyadını kullanması asıldır. Ancak kocasının soyadını almasında dini bir sakınca da yoktur."
+        },
+        {
+          "q": "İslam'da çocuk aldırmak (kürtaj) günah mıdır?",
+          "a": "Annenin hayatını tehlikeye atan kesin bir tıbbi zorunluluk (zaruret) olmadıkça kürtaj haram kabul edilir. Anne karnındaki ceninin yaşam hakkı kutsaldır."
+        },
+        {
+          "q": "Hülle nedir, dinde yeri var mıdır?",
+          "a": "Üç talakla boşanan eşlerin tekrar evlenebilmesi için kadının bir başkasıyla formalite icabı evlenip boşanması işlemidir. Hz. Peygamber bu anlaşmalı hileyi lanetlemiş ve kesin olarak haram kılmıştır."
+        },
+        {
+          "q": "Aile planlaması (doğum kontrolü) caiz midir?",
+          "a": "Eşlerin ortak kararıyla, kalıcı kısırlığa yol açmayan, tıbbi ve meşru yöntemlerle gebeliği önlemek caiz görülmüştür. Ancak sadece rızık (geçim) korkusuyla çocuk sahibi olmaktan kaçınmak kınanmıştır."
+        },
+        {
+          "q": "Nafaka hakkı kime aittir?",
+          "a": "Evlilik süresince ailenin temel ihtiyaçlarını (barınma, yiyecek, giyecek, sağlık) karşılamak erkeğin (kocanın) görevidir. Kadın zengin olsa dahi kendi malından harcamak zorunda değildir."
+        },
+        {
+          "q": "Nişanlıyken dini nikah kıymak doğru mudur?",
+          "a": "Dini nikah mahremiyeti kaldırır ve karı-koca hakkı verir. Resmi nikah öncesi sadece 'rahat görüşmek' amacıyla kıyılan nikah, olası bir ayrılıkta mağduriyetlere yol açtığı için Diyanet tarafından tavsiye edilmez."
+        },
+        {
+          "q": "Çocuklar arasında ayrım yapmak caiz midir?",
+          "a": "Hz. Peygamber, çocuklara sevgi, ilgi ve maddi imkanlar (hediye vb.) konusunda adaletli davranılmasını emretmiş, kız-erkek veya büyük-küçük diye aralarında haksız ayrım yapmayı yasaklamıştır."
+        },
+        {
+          "q": "Eşini dövmek İslam'da meşru mudur?",
+          "a": "İslam şiddeti reddeder. Hz. Peygamber, eşlerini dövenler için 'Onlar sizin hayırlılarınız değildir' buyurmuş ve hayatında hiçbir kadına el kaldırmamıştır. Kadınlar Allah'ın emanetidir."
+        },
+        {
+          "q": "Gelin ve kayınvalide arası ilişkilerde dindeki sınır nedir?",
+          "a": "Gelin kayınvalidesine saygı göstermeli, kayınvalide de geline şefkatle yaklaşmalıdır. Ancak gelinin kayınbabasına veya kayınvalidesine hizmet etme gibi dince bir mecburiyeti (farziyeti) yoktur, bu örfi bir dayanışmadır."
+        },
+        {
+          "q": "Farklı dinden biriyle evlenmek caiz midir?",
+          "a": "Müslüman bir erkeğin Ehl-i Kitap (Yahudi veya Hristiyan) iffetli bir kadınla evlenmesi caizdir. Ancak Müslüman bir kadının gayrimüslim bir erkekle evlenmesi haramdır, nikah geçerli olmaz."
+        },
+        {
+          "q": "Evlat edinmek caiz midir?",
+          "a": "Kimsesiz çocukların bakımını üstlenmek (koruyucu aile olmak) büyük sevaptır. Ancak evlatlığın nesebini (soyunu) değiştirerek kendi öz çocuğu gibi nüfusa geçirmek ve mahremiyet kurallarını yok saymak İslam'a uygun değildir."
+        },
+        {
+          "q": "Mehir ödenmezse ne olur?",
+          "a": "Mehir, kadının en temel ve yasal hakkıdır, kocanın üzerinde bir kul borcudur. Eğer koca bu borcu ödemeden ve helallik almadan vefat ederse, ahirette bunun hesabını vermek zorundadır; mirastan ilk önce mehir ödenir."
+        },
+        {
+          "q": "İslam'da düğün ve eğlence nasıl olmalıdır?",
+          "a": "Nikahın topluma duyurulması amacıyla düğün yapmak ve ziyafet (velime) vermek sünnettir. Helal sınırlar içinde, israftan, kibirden ve mahremiyet ihlallerinden uzak, ölçülü bir şekilde eğlenmek caizdir."
+        }
+      ]
+    },
+    {
+      "id": "helalharam",
+      "label": "Helal & Haram",
+      "emoji": "⚖️",
+      "color": "#84CC16",
+      "items": [
+        {
+          "q": "Faiz (riba) neden haramdır?",
+          "a": "Faiz; sosyal adaletsizlik, sömürü ve ekonomik dengesizlik yarattığı için Kur'an'da kesinlikle yasaklanmıştır. Allah faizi haram, sadakayı helal kılmıştır (Bakara 2/275)."
+        },
+        {
+          "q": "Hangi hayvanların eti helal?",
+          "a": "Usulüne göre (besmele ile) boğazlanan evcil hayvanlar (domuz hariç), kanatlılar ve deniz hayvanları helaldır. Eşek, katır ve yırtıcı hayvanların eti haramdır."
+        },
+        {
+          "q": "Kumar neden yasak?",
+          "a": "Kumar; bağımlılık yaratması, mal israfı, toplumsal çatışma ve insanı Allah'ı anmaktan alıkoyması nedeniyle Kur'an'da şeytanın işi olarak nitelendirilmiş ve yasaklanmıştır (Maide 5/90)."
+        },
+        {
+          "q": "Müzik İslam'da helal mi haram mı?",
+          "a": "Alimler arasında tartışmalıdır. Çoğunluk; günah, içki, zina gibi haram unsurlar içermeyen ve insanı kötülüğe yöneltmeyen müziğin caiz olduğunu söyler."
+        },
+        {
+          "q": "Alkol içeren ürünler (parfüm, ilaç) kullanmak caiz mi?",
+          "a": "Çoğunluk görüşe göre dıştan kullanılan veya içinde çok az alkol bulunan ilaç ve parfümler muafiyet kapsamındadır; ancak içki (sarhoşluk) niyetiyle tüketilmeleri haramdır."
+        },
+        {
+          "q": "Dövme yaptırmak günah mıdır?",
+          "a": "Vücuda iğne batırılıp deri altına boya zerk edilmesi (kalıcı dövme) Hz. Peygamber tarafından yasaklanmıştır. Sağlığa zarar vermeyen geçici kına vb. uygulamalar ise helaldir."
+        },
+        {
+          "q": "Sigara içmenin dindeki hükmü nedir?",
+          "a": "Günümüzde tıp biliminin ispatladığı kesin zararlarından ve israf olmasından dolayı, birçok İslam alimi ve Diyanet tarafından haram (veya tahrimen mekruh) kabul edilmektedir."
+        },
+        {
+          "q": "Midye, kalamar, karides gibi deniz ürünleri helal midir?",
+          "a": "Şafii, Maliki ve Hanbeli mezheplerine göre denizden çıkan her şey helaldir. Hanefi mezhebinde ise balık dışındaki midye, karides, yengeç gibi deniz ürünlerinin yenmesi mekruh sayılır."
+        },
+        {
+          "q": "Erkeklerin altın takması ve ipek giymesi neden haramdır?",
+          "a": "Hz. Peygamber, altın yüzük takmayı ve ipek elbise giymeyi erkeklere haram, kadınlara ise helal kılmıştır. Bunun temel hikmeti kibir, gösteriş ve israftan uzak durmaktır."
+        },
+        {
+          "q": "Estetik ameliyat yaptırmak caiz midir?",
+          "a": "Doğuştan gelen bir anomaliyi, yanık veya kaza izini düzeltmek tedavi amaçlı olduğu için caizdir. Ancak sadece daha güzel görünmek amacıyla bedeni değiştirmek (fıtrata müdahale) haramdır."
+        },
+        {
+          "q": "Domuz eti neden haram kılınmıştır?",
+          "a": "Kur'an'da doğrudan yasaklanmıştır (Maide 3). Müslümanlar bu yasağa öncelikle Allah'ın emri olduğu için uyar; tıbbi ve hijyenik zararları ise bu emrin hikmet boyutudur."
+        },
+        {
+          "q": "Saç boyatmak caiz midir?",
+          "a": "Beyazlayan saçları kına gibi doğal boyalarla boyamak sünnettir. Ancak genç görünerek insanları aldatma amacı taşıdığı gerekçesiyle saçları tamamen siyaha boyamak çoğu alimce mekruh görülmüştür."
+        },
+        {
+          "q": "Kripto para (Bitcoin vb.) alım satımı helal midir?",
+          "a": "Diyanet'in güncel görüşüne göre; arkasında merkezi bir otorite/devlet olmayan, yüksek spekülasyon barındıran ve yasadışı işlere müsait olan mevcut kripto paraların alım-satımı şu an için caiz değildir."
+        },
+        {
+          "q": "Borsa ve hisse senedi yatırımı caiz midir?",
+          "a": "Borsada hisse senedi almak prensipte ticari ortaklıktır ve caizdir. Ancak ortak olunan (hissesi alınan) şirketin faaliyet alanı helal (faiz, alkol, kumar içermeyen) olmalıdır."
+        },
+        {
+          "q": "Helal kesim (Zebh) şartları nelerdir?",
+          "a": "Hayvanın canlıyken, Allah'ın adı anılarak (Besmele çekilerek), keskin bir bıçakla nefes borusu, yemek borusu ve iki şah damarının kesilip kanının akıtılması işlemidir."
+        },
+        {
+          "q": "Şans oyunları (Milli Piyango, iddaa vb.) haram mıdır?",
+          "a": "Taraflardan birinin kazanıp diğerlerinin kaybettiği, şansa dayalı para aktarımı sağlayan tüm çekiliş ve bahis oyunları kumar hükmündedir ve kesinlikle haramdır."
+        },
+        {
+          "q": "Sınavlarda kopya çekmek kul hakkı mıdır?",
+          "a": "Evet. Sınavlarda kopya çekmek hem başkalarının sıralamadaki hakkını gasp etmek (kul hakkı) hem de hak edilmeyen bir diplomayı/işi elde etmek olduğu için haramdır."
+        },
+        {
+          "q": "Organ bağışı dince uygun mudur?",
+          "a": "Kişinin hayattayken kendi rızasıyla, bir başkasının hayatını kurtarmak amacıyla organlarını bağışlaması (maddi menfaat gözetmemek şartıyla) Diyanet'e göre caiz ve büyük bir sevaptır (sadaka-i cariye)."
+        },
+        {
+          "q": "Sigorta (kasko, sağlık, hayat) helal midir?",
+          "a": "Yardımlaşma esasına dayanan katılım sigortacılığı (tekafül) caizdir. Geleneksel sigortalarda faiz ve garar (belirsizlik) tartışmaları bulunsa da, devletin zorunlu kıldığı (trafik, DASK) sigortalar caiz görülür."
+        },
+        {
+          "q": "Banka promosyonlarını kullanmak caiz midir?",
+          "a": "Maaş anlaşmaları gereği bankaların verdiği promosyonlar, kurumların bankadaki faizli işlemlerinden kaynaklanabildiği için şüphelidir. Kişinin bunu kendi ihtiyaçları için kullanmayıp yoksullara vermesi tavsiye edilir."
+        },
+        {
+          "q": "Büyü, sihir ve falcılık neden büyük günahtır?",
+          "a": "Gaybı (geleceği) sadece Allah bilir. Büyü yapmak, yaptırmak veya falcılara inanmak, Allah'ın mutlak ilmine ve iradesine karşı gelmek, şirke düşmek anlamına geldiği için büyük günahlardandır."
+        },
+        {
+          "q": "Korsan yazılım, film veya oyun kullanmak haram mıdır?",
+          "a": "Bir eseri üretenin izni ve rızası olmadan o eseri korsan yollarla çoğaltmak veya indirmek emek hırsızlığıdır. Bu durum kul/telif hakkı ihlali olduğu için caiz değildir."
+        },
+        {
+          "q": "Gıda katkı maddeleri (Jelatin, karmin vb.) helal midir?",
+          "a": "Katkı maddesinin kaynağı belirleyicidir. Helal kesilmiş hayvanlardan veya bitkilerden elde edilenler helaldir. Domuzdan veya besmelesiz kesilen hayvandan elde edilen katkı maddeleri ise haramdır."
+        },
+        {
+          "q": "Enflasyon farkı almak faiz midir?",
+          "a": "Borç verilen bir paranın geri ödenmesi geciktiğinde, paranın değer kaybını (sadece enflasyon oranı kadar) talep etmek faiz değil, hakkın ve alım gücünün korunması olarak değerlendirilir."
+        },
+        {
+          "q": "Evcil hayvanları kısırlaştırmak caiz midir?",
+          "a": "Toplum sağlığını korumak veya hayvanın kendi sağlığı açısından tıbbi bir gereklilik varsa, uzman veteriner hekim kontrolünde hayvanları kısırlaştırmakta dinen bir sakınca yoktur."
+        }
+      ]
+    },
+    {
+      "id": "siyer",
+      "label": "Siyer",
+      "emoji": "🌙✨",
+      "color": "#D946EF",
+      "items": [
+        {
+          "q": "Hz. Muhammed (s.a.v) ne zaman doğdu?",
+          "a": "M.571 yılında, Fil Yılı'nda Rebiülevvel ayının 12. gecesi Mekke'de doğdu. Babası Abdullah doğumundan önce, annesi Amine ise 6 yaşındayken vefat etti."
+        },
+        {
+          "q": "Hicret nedir ve neden önemlidir?",
+          "a": "M.622 yılında Hz. Peygamber ve Müslümanların Mekke'den Medine'ye göç etmesidir. İslam tarihinde önemli bir dönüm noktasıdır; İslam takviminin başlangıcı olarak kabul edilir."
+        },
+        {
+          "q": "Hz. Peygamber kaç yıl peygamberlik yaptı?",
+          "a": "40 yaşında peygamberliğe başladı ve 63 yaşında vefat etti. 23 yıl boyunca peygamberlik görevini sürdürdü; ilk 13 yıl Mekke'de, son 10 yıl Medine'de."
+        },
+        {
+          "q": "Dört büyük halife kimlerdir?",
+          "a": "Hz. Ebu Bekir (632-634), Hz. Ömer (634-644), Hz. Osman (644-656) ve Hz. Ali (656-661) İslam tarihinin ilk dört halifesidir. Bu döneme 'Hulefâ-yi Râşidîn' denir."
+        },
+        {
+          "q": "Miraç nedir?",
+          "a": "M.621 yılında bir gece Hz. Peygamber'in Mescid-i Haram'dan Mescid-i Aksa'ya, oradan da göklere yükseltildiği mucizevi yolculuktur. Bu gece beş vakit namaz farz kılınmıştır."
+        },
+        {
+          "q": "İlk vahiy nerede ve ne zaman gelmiştir?",
+          "a": "M. 610 yılı Ramazan ayında, Nur Dağı'ndaki Hira Mağarası'nda Cebrail (a.s) aracılığıyla gelmiştir. İlk inen ayetler Alak Suresi'nin 'Oku' emriyle başlayan ilk beş ayetidir."
+        },
+        {
+          "q": "Hz. Muhammed'in çocukları kimlerdir?",
+          "a": "Hz. Hatice'den Kasım, Zeyneb, Rukiye, Ümmü Gülsüm, Fatıma ve Abdullah; Hz. Mariye'den ise İbrahim olmak üzere 7 çocuğu olmuştur. Hz. Fatıma dışındakiler kendisinden önce vefat etmiştir."
+        },
+        {
+          "q": "İlk Müslümanlar kimlerdir?",
+          "a": "Kadınlardan eşi Hz. Hatice, çocuklardan amcasının oğlu Hz. Ali, azatlı kölelerden Hz. Zeyd b. Harise, yetişkin özgür erkeklerden ise yakın dostu Hz. Ebu Bekir'dir."
+        },
+        {
+          "q": "Hz. Muhammed'in 'Muhammedü'l-Emin' lakabı nereden gelir?",
+          "a": "'Güvenilir Muhammed' demektir. Peygamberlik verilmeden çok önce, dürüstlüğü, emanete ihanet etmemesi ve asla yalan söylememesi sebebiyle Mekkeliler tarafından ona verilen bir lakaptır."
+        },
+        {
+          "q": "Habeşistan'a Hicret neden yapılmıştır?",
+          "a": "Mekkeli müşriklerin Müslümanlara yönelik işkence ve zulümlerinin artması üzerine, adil bir Hristiyan hükümdar olan Necaşi'nin ülkesi Habeşistan'a (Etiyopya) 615 ve 616 yıllarında sığınılmıştır."
+        },
+        {
+          "q": "Hüzün Yılı (Senetü'l-Hüzün) nedir?",
+          "a": "Peygamberliğin 10. yılında (M. 620), Hz. Peygamber'i her zaman himaye eden amcası Ebu Talip'in ve en büyük destekçisi olan eşi Hz. Hatice'nin üç gün arayla vefat ettikleri yıla denir."
+        },
+        {
+          "q": "Taif Yolculuğu'nun amacı neydi?",
+          "a": "Hüzün Yılı'ndan sonra Mekke'de baskıların dayanılmaz hale gelmesi üzerine, Hz. Peygamber İslam'ı tebliğ etmek ve yeni bir sığınak bulmak için Taif'e gitmiş, ancak orada taşlanarak tepki görmüştür."
+        },
+        {
+          "q": "Akabe Biatları nedir?",
+          "a": "Medineli (Yesribli) Müslümanların, hac mevsiminde Mekke yakınlarındaki Akabe mevkiinde Hz. Peygamber ile gizlice görüşerek ona itaat ve koruma sözü verdikleri tarihi antlaşmalardır."
+        },
+        {
+          "q": "Muhacir ve Ensar kimlere denir?",
+          "a": "Muhacir, inançları uğruna Mekke'den Medine'ye göç eden Müslümanlardır. Ensar ise, hicret eden bu kardeşlerine kucak açıp mallarını paylaşan Medineli Müslümanlardır."
+        },
+        {
+          "q": "Mescid-i Nebevi nedir?",
+          "a": "Hicretten hemen sonra Medine'de Hz. Peygamber'in inşasına bizzat katıldığı 'Peygamber Mescidi'dir. İbadet yeri olmasının yanı sıra okul (Suffe), yönetim merkezi ve karargah olarak kullanılmıştır."
+        },
+        {
+          "q": "Bedir Savaşı (624) neden çok önemlidir?",
+          "a": "Müslümanlar ile Mekkeli müşrikler arasındaki ilk büyük savaştır. Müslümanların sayı ve silahça çok zayıf olmalarına rağmen kazandıkları bu zafer, İslam'ın bölgedeki gücünü kanıtlamıştır."
+        },
+        {
+          "q": "Uhud Savaşı'nda (625) ne olmuştur?",
+          "a": "Okçuların, savaşın kazanıldığını düşünerek Hz. Peygamber'in 'yerinizi terk etmeyin' emrine uymayıp tepeyi bırakmaları sonucu Müslümanların ağır kayıplar verdiği (Hz. Hamza şehit olmuştur) savaştır."
+        },
+        {
+          "q": "Hendek Savaşı'nın (627) taktiği kimin fikridir?",
+          "a": "İranlı bir sahabi olan Selman-ı Farisi'nin önerisiyle Medine'nin açık olan etrafına geniş ve derin hendekler kazılmıştır. Müşrik ordusu bu taktik karşısında şehri aşamamış ve geri dönmüştür."
+        },
+        {
+          "q": "Hudeybiye Antlaşması'nın (628) önemi nedir?",
+          "a": "Müslümanlar ile Müşrikler arasında yapılan barış antlaşmasıdır. Görünüşte Müslümanların aleyhine maddeler içerse de, Müşriklerin İslam devletini resmen tanıdığı büyük bir siyasi zafer (Feth-i Mübin) olmuştur."
+        },
+        {
+          "q": "Mekke'nin Fethi nasıl gerçekleşmiştir?",
+          "a": "M. 630 yılında müşriklerin Hudeybiye Antlaşması'nı bozması üzerine, Hz. Muhammed 10.000 kişilik bir orduyla Mekke'ye girmiştir. Kan dökülmeden şehir fethedilmiş ve Kâbe putlardan temizlenmiştir."
+        },
+        {
+          "q": "Veda Haccı ve Veda Hutbesi nedir?",
+          "a": "Hz. Peygamber'in 632 yılında yaptığı ilk ve son hacdır. Arafat'ta 100 bini aşkın sahabeye hitaben yaptığı; insan hakları, ırk eşitliği ve kadın haklarını vurgulayan evrensel konuşmaya Veda Hutbesi denir."
+        },
+        {
+          "q": "Hz. Peygamber ne zaman ve nerede vefat etmiştir?",
+          "a": "8 Haziran 632 (12 Rebiülevvel 11) tarihinde Medine'de vefat etmiştir. Kabri, vefat ettiği yer olan Mescid-i Nebevi içindeki Hz. Aişe'nin odasındadır (Ravza-i Mutahhara)."
+        },
+        {
+          "q": "Hz. Muhammed'in süt annesi kimdir?",
+          "a": "Mekke'nin havası bebekler için ağır olduğundan çocuklar çöl bedevilerine verilirdi. Hz. Muhammed'in süt annesi Halime'dir ve Peygamberimiz 4 yaşına kadar onun yanında kalmıştır."
+        },
+        {
+          "q": "Hz. Muhammed'in (s.a.v) anne ve babasının isimleri nedir?",
+          "a": "Babası, Kureyş kabilesinin Haşimoğulları kolundan Abdulmuttalip'in oğlu Abdullah'tır. Annesi ise Zühreoğulları kolundan Vehb'in kızı Amine'dir."
+        },
+        {
+          "q": "Hilye-i Şerif nedir?",
+          "a": "Hz. Muhammed'in (s.a.v) fiziksel özelliklerini (boyu, göz rengi, yüz hatları vb.), güzel ahlakını ve tavırlarını yazılı olarak tasvir eden ve genellikle hüsn-i hat sanatı ile levha haline getirilen eserlerdir."
+        }
+      ]
+    },
+    {
+      "id": "ahiret",
+      "label": "Ahiret",
+      "emoji": "🌟",
+      "color": "#8B5CF6",
+      "items": [
+        {
+          "q": "Berzah nedir?",
+          "a": "Ölümden kıyamete kadar geçen geçici hayattır. Ruhlar burada ya nimet içinde ya da azap içinde bekler. Kabir azabı ve genişliği berzah hayatının bir parçasıdır."
+        },
+        {
+          "q": "Kıyamet alametleri nelerdir?",
+          "a": "Küçük alametler: İlmin azalması, fitnelerin artması, zamanın kısalması. Büyük alametler: Mehdi'nin çıkışı, Deccal, Hz. İsa'nın yeryüzüne inmesi, Ye'cüc Me'cüc, güneşin batıdan doğması."
+        },
+        {
+          "q": "Mizan (terazi) nedir?",
+          "a": "Kıyamette amellerin tartılacağı ilahi adalet terazisidir. Kur'an'da 'O gün tartı haktır; kimin tartıları ağır basarsa kurtuluşa erer' (A'raf 7/8) buyrulmuştur."
+        },
+        {
+          "q": "Cennet kaç tabakadan oluşur?",
+          "a": "Sekiz tabakası olduğu hadislerde zikredilmiştir: Firdevs (en yüksek), Adn, Naim, Me'va, Dârüsselam, Dârü'l-Mukame, İlliyyûn ve Huld. Firdevs'in tavanı Allah'ın Arşı'dır."
+        },
+        {
+          "q": "Şefaat nedir?",
+          "a": "Kıyamette Hz. Peygamber'in Allah'ın izniyle günahkâr Müslümanların bağışlanması için dua etmesidir. Kur'an ve hadislerde Allah'ın izniyle şefaatin gerçekleşeceği bildirilmiştir."
+        },
+        {
+          "q": "Sırat köprüsü nedir?",
+          "a": "Cehennemin üzerine kurulan ve herkesin üzerinden geçeceği köprüdür. Kişiler dünyadaki iman ve amellerine göre bu köprüden şimşek gibi geçecek veya cehenneme düşecektir."
+        },
+        {
+          "q": "Mahşer nedir?",
+          "a": "Kıyamet koptuktan ve insanlar tekrar diriltildikten sonra, dünyadaki amellerinin hesabını vermek üzere toplanacakları büyük ve geniş alandır."
+        },
+        {
+          "q": "Ba's (Diriliş) ne demektir?",
+          "a": "İsrafil'in (a.s) Sûr'a ikinci kez üflemesiyle birlikte, ahiret hayatının başlaması için tüm ölülerin Allah tarafından yeniden diriltilmesidir."
+        },
+        {
+          "q": "Haşr ne demektir?",
+          "a": "Yeniden diriltilen insanların (ba's), hesap vermek üzere mahşer yerinde bir araya getirilip toplanmasına verilen isimdir."
+        },
+        {
+          "q": "Amel defteri nedir ve nasıl verilir?",
+          "a": "Kiramen Katibin meleklerinin dünyada yazdığı iyilik ve kötülük kayıtlarıdır. Hesap günü cennetliklere sağdan, cehennemliklere ise soldan veya arkadan verilecektir."
+        },
+        {
+          "q": "Kabir suali (Münker ve Nekir) nedir?",
+          "a": "Ölümden sonra kabre konulan kişiye Münker ve Nekir meleklerinin gelip 'Rabbin kim?', 'Dinin ne?', 'Peygamberin kim?' diye sorması ve kişinin inancına göre cevap vermesidir."
+        },
+        {
+          "q": "Cehennem kimler içindir ve ebedi midir?",
+          "a": "İnkarcılar, münafıklar ve müşrikler için ebedi azap yeridir. Günahkar Müslümanlar ise şirke düşmedikleri sürece günahları ölçüsünde ceza çektikten sonra cennete gireceklerdir."
+        },
+        {
+          "q": "Cennet nimetleri nelerdir?",
+          "a": "Kur'an'da altlarından ırmaklar akan köşkler, lezzetli yiyecekler, tertemiz eşler, hastalıksız, yaşlanmasız ve hüznün olmadığı sonsuz bir mutluluk yurdu olarak tarif edilir."
+        },
+        {
+          "q": "Kevser Havuzu nedir?",
+          "a": "Mahşer gününde Hz. Muhammed'e (s.a.v) ihsan edilecek olan, suyunun sütten beyaz ve baldan tatlı olduğu, ondan içenin bir daha susamayacağı kutlu havuzdur."
+        },
+        {
+          "q": "Sûr'a üflemek ne anlama gelir?",
+          "a": "İsrafil melek tarafından Sûr adı verilen araca birinci üfleyişte kıyametin kopması ve canlıların ölmesi, ikinci üfleyişte ise herkesin yeniden dirilmesidir."
+        },
+        {
+          "q": "A'râf neresidir ve kimler orada kalacaktır?",
+          "a": "Cennet ile cehennem arasında yer alan yüksek kısımdır. İyilikleri ve kötülükleri (sevap ve günahları) eşit olanların bir süre bekleyecekleri yer olduğuna inanılır."
+        },
+        {
+          "q": "Rüyetullah (Allah'ı görmek) ahirette mümkün müdür?",
+          "a": "Ehl-i Sünnet inancına göre müminler cennette Allah'ın cemalini mekandan ve yönden münezzeh olarak göreceklerdir. Bu, cennet nimetlerinin en büyüğüdür."
+        },
+        {
+          "q": "Ahirette hesap sorgusu nasıl olacaktır?",
+          "a": "Hiçbir şeyin gizli kalmayacağı, ağızların mühürlenip ellerin ve ayakların şahitlik edeceği, zerre kadar iyiliğin ve kötülüğün karşılığının adaletle verileceği bir sorgulamadır."
+        },
+        {
+          "q": "Günahkar Müslümanlar cehennemde sonsuza kadar kalacak mı?",
+          "a": "Hayır. Kalbinde zerre kadar iman olan ve Allah'a şirk koşmadan ölen her Müslüman, cehennemde günahının cezasını çekse bile eninde sonunda cennete girecektir."
+        },
+        {
+          "q": "Şehitlerin ahiretteki makamı nedir?",
+          "a": "Peygamberlikten sonraki en yüce makamdır. Şehitler cennete ilk girenlerden olacak, kabir azabı çekmeyecek, ahiret korkularından emin olacak ve ailelerine şefaat edebileceklerdir."
+        },
+        {
+          "q": "Ahirete imanın dünyadaki faydaları nelerdir?",
+          "a": "İnsana sorumluluk bilinci kazandırır, zorluklara karşı sabır ve dayanma gücü verir. Dünyadaki haksızlıkların karşılıksız kalmayacağı inancıyla kalbe huzur ve adalet duygusu aşılar."
+        },
+        {
+          "q": "Kul hakkı ahirette nasıl ödenecektir?",
+          "a": "Hakkı yiyen kişinin sevapları alınıp hakkı yenen kişiye verilecek, sevapları biterse hak sahibinin günahları hakkı yiyene yüklenecektir. Buna hadislerde 'Müflis' durumu denir."
+        },
+        {
+          "q": "Kıyametin ne zaman kopacağı bilinebilir mi?",
+          "a": "Kıyametin tam olarak ne zaman kopacağını (vaktini) sadece Allah bilir. Peygamberlere ve meleklere dahi sadece kıyametin alametleri bildirilmiştir."
+        },
+        {
+          "q": "Cehennemin tabakaları var mıdır?",
+          "a": "Evet, insanların inkar ve günah derecesine göre yedi tabakası (kapısı) vardır. En alt tabakası olan 'Derk-i Esfel' veya 'Hâviye', münafıklar (ikiyüzlüler) içindir."
+        },
+        {
+          "q": "Ölen kişinin ardından yapılan dualar ona ulaşır mı?",
+          "a": "Evet. İnsan öldüğünde ameli kesilir ancak üç şey hariç: Sadaka-i cariye (cami, okul vb.), kendisinden faydalanılan ilim ve ona dua eden hayırlı evlat. Bunların sevabı ölüye ulaşır."
+        }
+      ]
+    },
+    {
+      "id": "cennet-cehennem",
+      "label": "Cennet & Cehennem",
+      "emoji": "🌿",
+      "color": "#10B981",
+      "items": [
+        {
+          "q": "Cennet ve cehennem şu an yaratılmış mıdır?",
+          "a": "Ehl-i Sünnet inancına göre cennet ve cehennem şu an yaratılmış durumdadır ve mevcuttur. Hz. Adem'in yaratıldığı cennet ve Hz. Peygamber'in Miraç'ta buraları görmesi buna delildir."
+        },
+        {
+          "q": "Cennetin tabakaları nelerdir?",
+          "a": "Kur'an ve hadislerde cennetin dereceleri Firdevs, Adn, Naim, Me'va, Dârüsselam, Dârü'l-Mukame, İlliyyûn ve Huld olarak zikredilir. En yüksek mertebe Firdevs cennetidir."
+        },
+        {
+          "q": "Cehennemin tabakaları (isimleri) nelerdir?",
+          "a": "Cehennemin yedi kapısı (tabakası) vardır: Cehennem, Laza (alevli ateş), Hutame (yürekleri yakan ateş), Sair (çılgın ateş), Sakar (yakıp kavuran), Cahim ve Haviye (derin uçurum)."
+        },
+        {
+          "q": "Cennete ilk kim girecektir?",
+          "a": "Hadis-i şeriflere göre cennetin kapısını ilk çalacak ve cennete ilk girecek olan kişi Peygamber Efendimiz Hz. Muhammed'dir (s.a.v)."
+        },
+        {
+          "q": "Cehennemde azap sonsuz mudur?",
+          "a": "İnkarcılar, müşrikler (Allah'a ortak koşanlar) ve münafıklar için cehennem azabı ebedidir (sonsuzdur). Ancak kalbinde iman olup günahı sebebiyle cehenneme giren Müslümanlar, cezalarını çektikten sonra cennete alınacaktır."
+        },
+        {
+          "q": "Cennette yaşlanma, hastalık veya ölüm olacak mı?",
+          "a": "Hayır. Cennette ölüm tamamen yok edilecektir. İnsanlar hastalanmayacak, yaşlanmayacak, sakatlanmayacak ve sonsuza kadar genç, dinç ve sağlıklı kalacaklardır."
+        },
+        {
+          "q": "Cennetliklerin yaşı ve fiziksel özellikleri nasıl olacak?",
+          "a": "Hadislere göre cennete girenler Hz. Adem'in boyunda, Hz. Yusuf'un güzelliğinde ve Hz. İsa'nın yaşında (33 yaşında) olacaklar, bu yaşta sabit kalıp hiç yaşlanmayacaklardır."
+        },
+        {
+          "q": "Cennette insanlar aileleriyle birlikte olacak mı?",
+          "a": "Evet. Dünyada iken iman eden ve salih amel işleyen aile fertleri, eşler, çocuklar ve atalar cennette buluşturulacak ve sonsuz mutluluğu birlikte yaşayacaklardır."
+        },
+        {
+          "q": "Cehennem ateşi dünyadaki ateşle aynı mıdır?",
+          "a": "Peygamberimizin bildirdiğine göre cehennem ateşi, dünyadaki ateşten yetmiş kat daha şiddetlidir, rengi simsiyah bir karanlık içindedir ve yakıcılığı çok daha fazladır."
+        },
+        {
+          "q": "Cehennemin bekçisi ve melekleri kimlerdir?",
+          "a": "Cehennemin baş bekçisi (yöneticisi) 'Malik' adındaki melektir. Ayrıca cehennemde azap etmekle görevli, çok sert, acımasız ve tavizsiz olan 'Zebani' adında 19 baş melek vardır."
+        },
+        {
+          "q": "Cennetin bekçisi kimdir?",
+          "a": "Cennetin kapısında görevli olan meleklerin başı 'Rıdvan' isimli melektir. Cennetlikleri karşılarken güler yüzle, selam ve müjde ile karşılarlar."
+        },
+        {
+          "q": "Cennetteki en büyük nimet nedir?",
+          "a": "Cennetteki en büyük nimet, hiçbir dünyevi zevkle kıyaslanamayacak olan 'Rüyetullah'tır; yani müminlerin ahirette Allah'ın cemalini (yüzünü) yönden ve mekandan münezzeh olarak görmeleridir."
+        },
+        {
+          "q": "Cennette kin, kıskançlık ve üzüntü olacak mı?",
+          "a": "Hayır. Kur'an'da belirtildiği üzere Allah, cennetliklerin kalplerindeki her türlü kin, haset ve düşmanlığı söküp atacaktır. Orada sadece barış (selam), kardeşlik ve mutluluk vardır."
+        },
+        {
+          "q": "Cennette gece-gündüz veya uyku var mıdır?",
+          "a": "Cennette güneşin batmasıyla oluşan bir gece yoktur, daimi bir aydınlık vardır. Uyku 'ölümün kardeşi' olduğu için cennette uykuya, dinlenmeye ve yorulmaya yer yoktur."
+        },
+        {
+          "q": "Cehennemin en alt tabakası kimler içindir?",
+          "a": "Cehennemin 'Derk-i Esfel' (en alt, en derin, en şiddetli çukuru) adı verilen bölgesi münafıklar (inanmadığı halde dünyada Müslüman gibi görünen, dini kullanan ikiyüzlüler) içindir."
+        },
+        {
+          "q": "Cennette yeme-içme ve tuvalet ihtiyacı nasıl olacak?",
+          "a": "Cennette canın çektiği her türlü yiyecek vardır. Ancak dünyadaki gibi hazımsızlık, dışkı, idrar veya kötü koku olmayacaktır. Yenenler misk kokulu hafif bir terleme ile vücuttan atılacaktır."
+        },
+        {
+          "q": "Cehennemde sadece ateşle mi azap edilecek?",
+          "a": "Hayır. Ateş azabının yanı sıra 'Zemheri' denilen dondurucu soğuk azabı, kaynar su içirilmesi, irin yedirilmesi ve psikolojik olarak aşağılanma, sonsuz pişmanlık gibi manevi azaplar da vardır."
+        },
+        {
+          "q": "A'raf neresidir ve kimler içindir?",
+          "a": "Cennet ile cehennem arasındaki yüksek surlara (tepelere) A'raf denir. İyilikleri (sevapları) ve kötülükleri (günahları) tam eşit olanların, Allah'ın rahmetiyle cennete girmeden önce bir süre bekleyecekleri yerdir."
+        },
+        {
+          "q": "Dünyada evlenemeyenler cennette bekar mı kalacak?",
+          "a": "Hadislerde cennette bekar kimse kalmayacağı belirtilmiştir. Dünyada evlenemeyenler, eşinden erken ayrılanlar veya eşi ahireti kaybedenler, cennette kendilerine uygun eşlerle evlendirilecektir."
+        },
+        {
+          "q": "Cennette çocuk sahibi olunabilecek mi?",
+          "a": "Bazı İslam alimlerinin hadislere dayandırdığı görüşe göre, cennette bir kimse çocuk sahibi olmak isterse, hamileliği, doğumu ve çocuğun büyümesi hiçbir acı çekilmeden bir anda gerçekleşecektir."
+        },
+        {
+          "q": "Hayvanlar cennete girecek mi?",
+          "a": "Ahirette hesaplaşmadan sonra genel kural olarak hayvanlar toprak olacaktır. Ancak Ashab-ı Kehf'in köpeği (Kıtmir), Hz. Salih'in devesi gibi bazı istisnai sembol hayvanların cennete gireceği rivayet edilmiştir."
+        },
+        {
+          "q": "Cennette ibadet etmek (namaz, oruç) zorunlu mu?",
+          "a": "Cennet, bir imtihan veya sorumluluk (teklif) yeri değil, mükafat yeridir. Bu yüzden cennette namaz, oruç gibi zorunlu ibadetler yoktur; sadece Allah'ı tesbih etmek büyük bir manevi lezzet olarak yapılacaktır."
+        },
+        {
+          "q": "Cehennemlikler oradan çıkmak isteyecekler mi?",
+          "a": "Evet, azabın şiddetinden dayanamayıp cehennem bekçisi Malik'e 'Rabbine söyle bizi öldürsün' diyecekler, dünyadaki hayvanlar gibi toprak olmayı dileyecekler ancak bu istekleri reddedilecektir."
+        },
+        {
+          "q": "Tuba ağacı nedir?",
+          "a": "Kökü yukarıda, dalları aşağıda olan, tüm cenneti gölgeleyen ve cennetliklerin elbiselerinin/süslerinin ondan elde edildiğine inanılan devasa, eşsiz bir cennet ağacıdır."
+        },
+        {
+          "q": "Kevser ve Selsebil nedir?",
+          "a": "Kevser, Peygamberimize (s.a.v) mahşerde verilen ve içenin bir daha susamayacağı kutlu havuzun/nehrin adıdır. Selsebil ve Tesnim ise cennette müminlere sunulan en lezzetli içecek pınarlarının isimleridir."
+        }
+      ]
+    }
+  ]
+}

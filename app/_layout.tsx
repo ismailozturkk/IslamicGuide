@@ -1,5 +1,9 @@
+import PrayerTimeFloatingNotice from "@/components/PrayerTimeFloatingNotice";
+import QuranAudioMiniPlayer from "@/components/QuranAudioMiniPlayer";
 import { AppProviders } from "@/context/AppProviders";
+import { useSettings } from "@/context/SettingsContext";
 import { supabase } from "@/database/supabase";
+import type { Session } from "@supabase/supabase-js";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -9,8 +13,17 @@ import Toast from "react-native-toast-message";
 import AnimatedSplashScreen from "./AnimatedSplashScreen";
 
 export default function RootLayout() {
-  const [session, setSession] = useState(null);
+  return (
+    <AppProviders>
+      <RootNavigator />
+    </AppProviders>
+  );
+}
+
+function RootNavigator() {
+  const [session, setSession] = useState<Session | null>(null);
   const [initialized, setInitialized] = useState(false);
+  const { settingsState, loading: settingsLoading } = useSettings();
 
   // useEffect(() => {
   //   // Uygulama açıldığında kalıcı namaz vakti bildirimini başlat.
@@ -25,22 +38,22 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
 
-  const toastConfig = {
-    error: ({ text1, props }) => (
+  const toastConfig: any = {
+    error: ({ text1 }: { text1?: string }) => (
       <View style={styles.toastError}>
         <Text allowFontScaling={false} style={styles.toastText}>
           {text1}
         </Text>
       </View>
     ),
-    warning: ({ text1, props }) => (
+    warning: ({ text1 }: { text1?: string }) => (
       <View style={styles.toastWarning}>
         <Text allowFontScaling={false} style={styles.toastText}>
           {text1}
         </Text>
       </View>
     ),
-    success: ({ text1, props }) => (
+    success: ({ text1 }: { text1?: string }) => (
       <View style={styles.toastSuccess}>
         <Text allowFontScaling={false} style={styles.toastText}>
           {text1}
@@ -74,46 +87,68 @@ export default function RootLayout() {
     return () => authListener.subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    // 🌟 DEĞİŞTİ: Artık animasyonun (splashDone) bitmesini BEKLEMİYORUZ.
-    // Oturum (initialized) kontrolü biter bitmez arkada yönlendirme anında gerçekleşiyor.
-    if (!initialized) return;
+    // Oturum ve ayarlar hazır olduktan sonra ilk açılış, auth ve tab akışını yönet.
+    if (!initialized || settingsLoading) return;
 
     const rootSegment = segments[0];
     const isAuthGroup = rootSegment === "(auth)";
+    const isOnboarding = rootSegment === "onboarding";
+
+    if (settingsState.isFirstLaunch) {
+      if (!isOnboarding) {
+        router.replace("/onboarding");
+      }
+      return;
+    }
+
+    if (isOnboarding) {
+      router.replace(session ? "/(tabs)/MainScreen" : "/(auth)/LoginScreen");
+      return;
+    }
 
     if (!session && !isAuthGroup) {
       router.replace("/(auth)/LoginScreen");
     } else if (session && (isAuthGroup || !rootSegment)) {
       router.replace("/(tabs)/MainScreen");
     }
-  }, [session, initialized, segments]); // 🌟 splashDone buradan kaldırıldı
+  }, [
+    session,
+    initialized,
+    settingsLoading,
+    settingsState.isFirstLaunch,
+    segments,
+    router,
+  ]);
 
   return (
-    <AppProviders>
-      {/* 🌟 YENİ: Kapsayıcı View eklendi */}
-      <View style={{ flex: 1 }}>
-        {/* ALT KATMAN: Ana Uygulama (Arka planda sessizce yüklenir ve yönlenir) */}
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: "transparent" },
-          }}
-        >
-          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        </Stack>
+    <View style={{ flex: 1 }}>
+      {/* ALT KATMAN: Ana Uygulama (Arka planda sessizce yüklenir ve yönlenir) */}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: "transparent" },
+        }}
+      >
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
 
-        {/* ÜST KATMAN: Animasyon bitene kadar her şeyin üstünü örter */}
-        {!splashDone && (
-          <View style={[StyleSheet.absoluteFill, { zIndex: 9999 }]}>
-            <AnimatedSplashScreen onFinish={() => setSplashDone(true)} />
-          </View>
-        )}
+      {/* ÜST KATMAN: Animasyon bitene kadar her şeyin üstünü örter */}
+      {!splashDone && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 9999 }]}>
+          <AnimatedSplashScreen
+            isLoaded={initialized && !settingsLoading}
+            onFinish={() => setSplashDone(true)}
+          />
+        </View>
+      )}
 
-        <Toast visibilityTime={5000} config={toastConfig} position="top" />
-        <StatusBar style="light" />
-      </View>
-    </AppProviders>
+      <Toast visibilityTime={5000} config={toastConfig} position="top" />
+      <PrayerTimeFloatingNotice />
+      <QuranAudioMiniPlayer />
+      <StatusBar style="light" />
+    </View>
   );
 }
 

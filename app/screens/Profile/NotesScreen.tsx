@@ -3,7 +3,7 @@ import RamadanPattern from "@/components/RamadanPattern";
 import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/database/supabase";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import AddReminderModal from "@/components/AddReminderModal";
 import { useReminders } from "@/context/RemindersContext";
@@ -427,29 +427,36 @@ const EditModal: React.FC<EditModalProps> = ({
 
   const handleSave = async () => {
     const now = Date.now();
+
+    // Tipe göre gereksiz alanları temizle
+    const cleanContent = type === "note" ? content : "";
+    const cleanTodos = type === "todo" ? todos : [];
+    const cleanDueDate = type === "todo" ? dueDate : undefined;
+
     const note: Note = initialNote
-      ? { ...initialNote, title, content, todos, color, type, updatedAt: now, dueDate }
+      ? { ...initialNote, title, content: cleanContent, todos: cleanTodos, color, type, updatedAt: now, dueDate: cleanDueDate }
       : {
           id: uid(),
           type,
           title,
-          content,
-          todos,
+          content: cleanContent,
+          todos: cleanTodos,
           color,
           createdAt: now,
           updatedAt: now,
-          dueDate,
+          dueDate: cleanDueDate,
         };
 
-    // dueDate değiştiyse eski reminder'i kaldır
+    // dueDate değiştiyse veya tip note'a çevrildiyse eski reminder'i kaldır
     if (initialNote?.reminderId) {
       await removeReminder(initialNote.reminderId);
+      note.reminderId = undefined;
     }
-    // Yeni dueDate varsa reminder ekle
-    if (dueDate) {
+    // Yeni dueDate varsa ve todo tipiyse reminder ekle
+    if (cleanDueDate && type === "todo") {
       const r = await addReminder({
         title: title || "Yapılacak",
-        date: dueDate,
+        date: cleanDueDate,
         color,
         type: "todo",
         noteId: note.id,
@@ -764,6 +771,7 @@ const EditModal: React.FC<EditModalProps> = ({
 
 const NotesScreen = () => {
   const theme = useTheme();
+  const { removeReminder } = useReminders();
   const [notes, setNotes] = useState<Note[]>([]);
   const [tab, setTab] = useState<NoteType>("note");
   const [modalVisible, setModalVisible] = useState(false);
@@ -771,13 +779,17 @@ const NotesScreen = () => {
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadNotes().then(setNotes);
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadNotes().then(setNotes);
+    }, []),
+  );
 
   const persist = useCallback((updated: Note[]) => {
     setNotes(updated);
-    saveNotes(updated);
+    saveNotes(updated).catch((e) =>
+      console.error("Not kaydı başarısız:", e),
+    );
   }, []);
 
   const handleSave = (note: Note) => {
@@ -796,6 +808,11 @@ const NotesScreen = () => {
 
   const confirmDelete = () => {
     if (deleteTargetId) {
+      // İlişkili hatırlatıcıyı da temizle
+      const target = notes.find((n) => n.id === deleteTargetId);
+      if (target?.reminderId) {
+        removeReminder(target.reminderId).catch(() => {});
+      }
       persist(notes.filter((n) => n.id !== deleteTargetId));
     }
     setDeleteModalVisible(false);

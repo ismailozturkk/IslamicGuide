@@ -1,0 +1,71 @@
+# 🚀 Islamic Guide - Kapsamlı Uygulama Analizi ve Yol Haritası
+
+Projeyi ve mevcut kod yapısını inceledim. Uygulama oldukça geniş ve zengin bir İslami araç seti sunuyor (Kur'an, Namaz Vakitleri, Dualar, İmam Robo AI, Tesbih, Ayarlar, Tema sistemi vs.). Supabase, Expo Router, Reanimated ve Adhan gibi modern araçlarla inşa edilmiş. 
+
+Kullanıcı deneyimini mükemmelleştirmek, performans sorunlarını kökünden çözmek ve uygulamayı "Premium" seviyesine taşımak için yapılabilecek tüm iyileştirmeleri ve yeni özellik önerilerini aşağıda maddeler halinde özetledim:
+
+---
+
+## 1. 🌟 Yeni Özellik Önerileri (Feature List)
+
+### A. Kişiselleştirilmiş Ana Ekran (Dashboard)
+- **Modüler Ana Ekran:** Kullanıcılar hava durumunu, sıradaki namazı, Kaza tablosunu veya Hadis alanını basılı tutarak sürükleyip sıralamasını değiştirebilmeli.
+- **Günlük Hedef & İstatistik (Gamification):** "Bugün 5 sayfa Kuran okudun", "Namazlarını vaktinde kıldın" gibi günlük seriler (streak) oluşturarak kullanıcıyı motive eden rozet/puan sistemi eklenebilir.
+- **Özel Gün ve İslami Takvim:** "Yarın Berat Kandili" gibi uyarıların ana ekranda çok daha şık bir "Event Card" içinde gösterilmesi.
+
+### B. Zikirmatik (Tesbih) Geliştirmeleri
+- **Özel Zikir Ekleme:** Kullanıcıların kendi zikir metinlerini (Arapça/Türkçe) ve hedeflerini (ör. 1000 defa) kaydedebileceği bir liste ekranı.
+- **Zincir/Seri Hedefler:** Kullanıcının 33, 66, 99 sınırlarına ulaştığında farklı seviyelerde (haptic) titreşim ve ses çalması (Ekrana bakmadan zikir çekebilmek için).
+
+### C. Kur'an-ı Kerim ve Sesli Tilavet
+- **Offline Okuma ve Kesintisiz Ses (Cache):** Sesli indirmelerin (Download Manager) yapılması ve "Uyku Zamanlayıcısı" (Örn: 30 dk sonra ses kapansın).
+- **Notlar, Etiketler ve Yer İmleri:** Kullanıcıların belli ayetlere klasörler/etiketler (Örn: Şifa ayetleri, Sabır ayetleri) halinde ayraçlar ve kişisel notlar koyması.
+
+### D. Ramazan Özel Modu
+- **Ramazan Arayüzü:** Ramazan ayı geldiğinde veya ayarlardan aktif edildiğinde uygulamanın üst kısmına devasa bir "İftara / Sahura Kalan Süre" sayacı gelmesi.
+- **Teravih ve Oruç Kaza Takibi:** Namaz kazası gibi, kişinin oruç borçlarını takip edip girebildiği özel bir sayaç.
+
+### E. Dua Topluluğu ve Etkileşim
+- **Anlık Bildirimler (Push Notifications):** Biri dua isteğinize "Amin" dediğinde telefonunuza "Dualarına Amin denildi" şeklinde bildirim gelmesi.
+- **Kategorize Dua Panosu:** Sağlık, Sınav, Vefat gibi kategoriler (Filtreleme özelliği ile listelerin temizlenmesi).
+
+### F. İşletim Sistemi Entegrasyonları (OS Native)
+- **Home Screen & Lock Screen Widget (iOS/Android):** Uygulamaya girmeden Ana Ekran (Home) ve Kilit ekranında sıradaki namaz vaktini veya günlük güncel hadisi görebilme. (Expo Widgets kütüphanesi ile).
+- **Apple Watch / Wear OS Desteği:** Bilekten titreşimle namaz hatırlatıcısı veya zikirmatik sayacı olarak çalışma.
+
+---
+
+## 2. 🎨 UI / UX (Arayüz ve Kullanıcı Deneyimi) İyileştirmeleri
+
+- **Shared Element Transitions (Geçiş Animasyonları):** Sayfalar arası geçişte, örneğin "Kaza Namazı" kartına tıklandığında o kartın büyüyerek tam ekran olması (`react-native-reanimated` shared transitions) çok daha modern hissettirir.
+- **Kıble İçin Harita Desteği:** Sensörlerin kalibrasyon bozukluğu ihtimaline karşı sadece ok değil, alt kısımda bir "Harita (Map)" çıkarılarak kullanıcının Kabe çizgisine göre evini hizalaması sağlanmalı.
+- **Bottom Sheet Standartlaştırması:** SSS veya ekstra ayarlar sayfaya geçerek değil, aşağıdan yukarı açılan (Bottom Sheet) "swipe to close" pencerelerde çıkmalı.
+- **Dinamik Tema (Gün Doğumu/Gün Batımı):** Kullanıcının sabah ayrı bir aydınlık tema (Mushaf, Beyaz), akşam ayrı bir karanlık tema (Gece, Medine) kullanması için "Otomatik Tema Değişimi" opsiyonu.
+
+---
+
+## 3. 🛠 Teknik Altyapı ve Kod İyileştirmeleri (Refactoring & Architecture)
+
+- **Dosya Büyüklükleri (Spaghetti Code Temizliği):** 
+  - Örneğin `SettingScreen.tsx` 2700 satır. Bu çok büyük bir sayı. Kaza Namaz Takibi, Kerahat Vakti, Temalar gibi kısımlar ayrı bileşenlere (`components/Settings/KazaCard.tsx` vb.) bölünmelidir.
+- **Depolama Performansı (MMKV):** 
+  - Şu an `AsyncStorage` kullanılıyor. Devasa obje güncellemelerinde performans darboğazı yaşatabilir. React Native dünyasının en hızlı depolaması olan `react-native-mmkv`'ye geçiş yapılmalı (AsyncStorage'dan 30 kat daha hızlıdır).
+- **Ağ İstekleri Yönetimi (TanStack Query):** 
+  - Supabase'den veya Hadis/Hava Durumu API'sinden veri çekerken cache, loading state ve refresh işlemlerini manuel `useState` ile yapmak yerine `react-query` kullanılmalı. Bu hem internet yokken (offline) en son veriyi gösterir hem de çok fazla kod tasarrufu sağlar.
+- **TypeScript Katı Kuralları (Strict Mode):** 
+  - Kod bloklarında `any` tanımlamaları görülebiliyor. Gelecekte çıkabilecek "undefined" çökmelerini engellemek için veri tiplerinin kesin olarak (strict) tanımlanması şart.
+- **Supabase Güvenliği (Row Level Security - RLS):** 
+  - Dua Topluluğunda yazılan mesajların başkası tarafından silinmemesi için Supabase tarafında kesin RLS policy kurallarının check edilmesi ve moderasyon flagleri eklenmesi gerekir.
+- **Arka Plan (Background) Çalışma Stabilizasyonu:**
+  - `expo-task-manager` kullanarak, uygulamanın arka planda her 1 saatte bir konumu yenileyerek (pil tüketmeden) bir sonraki günün namaz vakitlerini lokal bildirimlere tetiklemesi ve planlaması gerekir.
+
+---
+
+## 💡 Nereden Başlamalıyız? (Önceliklendirme)
+
+1. **Önce Teknik Borçlar (Refactoring):** `SettingScreen` ve `MainScreen`'i parçalayarak projenin yönetilebilirliğini artırmak.
+2. **Performans Yükseltmesi:** `AsyncStorage` kullanımını gözden geçirmek ve bildirim altyapısının kesin/hatasız çalışmasını sağlamak.
+3. **Yeni Büyük Özellikler:** Kullanıcıyı uygulamada tutacak "Kişiselleştirilmiş Günlük Takip Tablosu" ve "Özel Zikir Ekleme" ekranlarını yapmak.
+4. **Widget ve UI:** Telefonun ana ekranına widget ekleyip uygulamanın erişilebilirliğini dışarıya taşırmak.
+
+**Siz hangi maddeden başlamak istersiniz? Fikirlerinizi belirtirseniz hemen kollarımızı sıvayıp kodlamaya geçebilirim!**

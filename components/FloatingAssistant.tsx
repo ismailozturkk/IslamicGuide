@@ -11,7 +11,7 @@ type Props = {
 
 export default function FloatingAssistant({
   onPress,
-  size = 90,
+  size = 72,
   color = "#1e293b8e",
 }: Props) {
   return (
@@ -33,8 +33,8 @@ export default function FloatingAssistant({
           autoPlay
           loop
           style={{
-            width: 160,
-            height: 160,
+            width: 132,
+            height: 132,
           }}
           // Yerel dosya (Önerilen)
           source={require("../lottie/Chatbot.json")}
@@ -47,8 +47,8 @@ export default function FloatingAssistant({
 const styles = StyleSheet.create({
   wrapper: {
     position: "absolute",
-    right: 18,
-    bottom: Platform.OS === "ios" ? 130 : 100, // tab bar üstünde konumlandır
+    right: 48,
+    bottom: Platform.OS === "ios" ? 110 : 80, // tab bar üstünde konumlandır
     zIndex: 9999,
     elevation: 8,
   },

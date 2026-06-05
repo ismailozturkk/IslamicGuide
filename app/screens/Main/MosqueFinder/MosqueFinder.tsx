@@ -1,8 +1,14 @@
 import IconSymbol from "@/components/IconSymbol";
 import { useWorship } from "@/context/WorshipContext";
-import { router } from "expo-router";
 import { useTheme } from "@/hooks/useTheme";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { router } from "expo-router";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -15,40 +21,36 @@ import {
 import MapView, { Callout, Marker } from "react-native-maps";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const GOOGLE_API_KEY = "AIzaSyAAYuT9Vd0s-Hwjff7XoeMRsbo9h4aDzEA";
+import {
+  formatDistance,
+  haversineDistance,
+  Mosque,
+  useMosqueStore,
+} from "@/services/mosqueFinderStore";
 
-/* ─── Types ────────────────────────────────────────────────────── */
-interface Mosque {
-  place_id: string;
-  name: string;
-  vicinity: string;
-  geometry: { location: { lat: number; lng: number } };
-  distance?: number; // metre cinsinden
+const FETCH_RADIUS_METERS = 500;
+const MIN_SEARCH_MOVE_METERS = 100;
+const INITIAL_VISIBLE_RADIUS_METERS = 500;
+const METERS_PER_LATITUDE_DEGREE = 111320;
+
+type Coordinate = {
+  latitude: number;
+  longitude: number;
+};
+
+function getRegionForRadius(center: Coordinate, radiusMeters: number) {
+  const diameterMeters = radiusMeters * 2;
+  const latitudeDelta = diameterMeters / METERS_PER_LATITUDE_DEGREE;
+  const latitudeRad = (center.latitude * Math.PI) / 180;
+  const longitudeScale = Math.max(Math.cos(latitudeRad), 0.25);
+
+  return {
+    ...center,
+    latitudeDelta,
+    longitudeDelta: latitudeDelta / longitudeScale,
+  };
 }
 
-/* ─── Haversine distance (metre) ───────────────────────────────── */
-function haversine(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number
-): number {
-  const R = 6371000; // metre
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function formatDistance(m: number): string {
-  if (m < 1000) return `${Math.round(m)} m`;
-  return `${(m / 1000).toFixed(1)} km`;
-}
-
-/* ─── Custom map style ─────────────────────────────────────────── */
 const customDarkMapStyle = [
   { elementType: "geometry", stylers: [{ color: "#1d2c4e" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#cbd5e1" }] },
@@ -115,136 +117,321 @@ const customDarkMapStyle = [
   },
 ];
 
-/* ─── Marker component ─────────────────────────────────────────── */
-const MosqueMarker = ({ theme, selected }: { theme: any; selected: boolean }) => {
-  const styles = getStyles(theme);
-  return (
-    <View style={styles.markerContainer}>
-      <View
-        style={[
-          styles.markerBubble,
-          selected && { borderColor: theme.success, backgroundColor: theme.success + "33" },
-        ]}
-      >
-        <IconSymbol
-          family="FontAwesome5"
-          name="mosque"
-          size={12}
-          color={theme.success}
+const MosqueMarker = React.memo(function MosqueMarker({
+  theme,
+  selected,
+}: {
+  theme: any;
+  selected: boolean;
+}) {
+    const styles = getStyles(theme);
+
+    return (
+      <View style={styles.markerContainer}>
+        <View
+          style={[
+            styles.markerBubble,
+            selected && {
+              borderColor: theme.success,
+              backgroundColor: theme.success + "33",
+            },
+          ]}
+        >
+          <IconSymbol
+            family="FontAwesome5"
+            name="mosque"
+            size={12}
+            color={theme.success}
+          />
+        </View>
+        <View
+          style={[
+            styles.markerTail,
+            selected && { borderTopColor: theme.success },
+          ]}
         />
       </View>
-      <View
-        style={[
-          styles.markerTail,
-          selected && { borderTopColor: theme.success },
-        ]}
-      />
-    </View>
-  );
-};
+    );
+});
 
-/* ─── Main Screen ──────────────────────────────────────────────── */
 export default function MosqueFinder() {
   const theme = useTheme();
-  const styles = getStyles(theme);
-  const { worshipState } = useWorship();
+  const styles = useMemo(() => getStyles(theme), [theme]);
+  const {
+    worshipState,
+    loading: worshipLoading,
+    refreshLocation,
+  } = useWorship();
   const mapRef = useRef<MapView>(null);
+  const lastSearchCenterRef = useRef<Coordinate | null>(null);
 
-  const [mosques, setMosques] = useState<Mosque[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [userCenter, setUserCenter] = useState<Coordinate | null>(null);
   const [selected, setSelected] = useState<Mosque | null>(null);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [refreshingLocation, setRefreshingLocation] = useState(false);
 
-  /* ── Fetch ── */
-  const fetchNearbyMosques = async (lat: number, lng: number) => {
-    try {
-      setLoading(true);
-      setFetchError(null);
+  const mosques = useMosqueStore((state) => state.mosques);
+  const cacheHydrated = useMosqueStore((state) => state.hydrated);
+  const loading = useMosqueStore((state) => state.loading);
+  const fetchError = useMosqueStore((state) => state.error);
+  const fetchMosquesAround = useMosqueStore((state) => state.fetchMosquesAround);
+  const clearError = useMosqueStore((state) => state.clearError);
 
-      // keyword=cami: Türkiye'deki camiler her zaman type=mosque ile eşleşmeyebilir
-      const url =
-        `https://maps.googleapis.com/maps/api/place/nearbysearch/json` +
-        `?location=${lat},${lng}` +
-        `&radius=5000` +
-        `&keyword=cami%7Cmosque` +
-        `&type=place_of_worship` +
-        `&key=${GOOGLE_API_KEY}`;
+  const visibleMosques = useMemo(() => {
+    if (!userCenter) return [];
 
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return mosques
+      .map((mosque) => ({
+        ...mosque,
+        distance: haversineDistance(
+          userCenter.latitude,
+          userCenter.longitude,
+          mosque.latitude,
+          mosque.longitude,
+        ),
+      }))
+      .filter((mosque) => mosque.distance <= FETCH_RADIUS_METERS)
+      .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+  }, [mosques, userCenter]);
 
-      const data = await response.json();
+  const nearest = visibleMosques[0] ?? null;
 
-      if (data.status === "REQUEST_DENIED") {
-        throw new Error(data.error_message ?? "API anahtarı reddedildi.");
+  const fetchMosquesIfNeeded = useCallback(
+    async (center: Coordinate, force = false) => {
+      const lastSearchCenter = lastSearchCenterRef.current;
+
+      if (!force && lastSearchCenter) {
+        const movement = haversineDistance(
+          lastSearchCenter.latitude,
+          lastSearchCenter.longitude,
+          center.latitude,
+          center.longitude,
+        );
+
+        if (movement < MIN_SEARCH_MOVE_METERS) {
+          return;
+        }
       }
-      if (data.status === "OVER_QUERY_LIMIT") {
-        throw new Error("API sorgu limiti aşıldı.");
-      }
-      if (data.status === "ZERO_RESULTS" || !data.results?.length) {
-        setMosques([]);
-        setLoading(false);
-        return;
-      }
-      if (data.status !== "OK") {
-        throw new Error(data.error_message ?? `Beklenmeyen durum: ${data.status}`);
-      }
 
-      const withDistance: Mosque[] = data.results.map((m: Mosque) => ({
-        ...m,
-        distance: haversine(lat, lng, m.geometry.location.lat, m.geometry.location.lng),
-      }));
-      withDistance.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+      lastSearchCenterRef.current = center;
+      await fetchMosquesAround(center, FETCH_RADIUS_METERS);
+    },
+    [fetchMosquesAround],
+  );
 
-      setMosques(withDistance);
-      if (withDistance.length > 0) setSelected(withDistance[0]);
-    } catch (err: any) {
-      console.error("Camiler alınamadı:", err);
-      setFetchError(err?.message ?? "Camiler yüklenemedi.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const centerFromStoredLocation = useCallback((): Coordinate | null => {
+    const storedLocation = worshipState.lastKnownLocation;
+    if (!storedLocation) return null;
 
-  useEffect(() => {
-    if (worshipState.lastKnownLocation) {
-      fetchNearbyMosques(
-        worshipState.lastKnownLocation.lat,
-        worshipState.lastKnownLocation.lng
-      );
-    }
+    return {
+      latitude: storedLocation.lat,
+      longitude: storedLocation.lng,
+    };
   }, [worshipState.lastKnownLocation]);
 
-  /* ── Cami seçilince haritayı odakla ── */
-  const handleSelect = (mosque: Mosque) => {
+  const loadMosquesFromStoredLocation = useCallback(async () => {
+    const center = centerFromStoredLocation();
+
+    if (!cacheHydrated) {
+      return;
+    }
+
+    if (!center) {
+      if (!worshipLoading) {
+        setLocationError(
+          "Kayıtlı konum bulunamadı. Ayarlardan konumu güncelleyip tekrar deneyin.",
+        );
+      }
+      return;
+    }
+
+    setLocationError(null);
+    clearError();
+    setUserCenter(center);
+    mapRef.current?.animateToRegion(
+      getRegionForRadius(center, INITIAL_VISIBLE_RADIUS_METERS),
+      350,
+    );
+    await fetchMosquesIfNeeded(center);
+  }, [
+    centerFromStoredLocation,
+    cacheHydrated,
+    clearError,
+    fetchMosquesIfNeeded,
+    worshipLoading,
+  ]);
+
+  const requestCurrentLocation = useCallback(async () => {
+    setRefreshingLocation(true);
+    setLocationError(null);
+    clearError();
+
+    try {
+      const result = await refreshLocation();
+      if (!result.success) {
+        throw new Error(result.error ?? "Konum güncellenemedi.");
+      }
+    } catch (error) {
+      console.error("Konum alınamadı:", error);
+      setLocationError(
+        error instanceof Error
+          ? error.message
+          : "Konum alınırken bir sorun oluştu.",
+      );
+    } finally {
+      setRefreshingLocation(false);
+    }
+  }, [clearError, refreshLocation]);
+
+  useEffect(() => {
+    loadMosquesFromStoredLocation();
+  }, [loadMosquesFromStoredLocation]);
+
+  useEffect(() => {
+    if (!nearest) {
+      setSelected(null);
+      return;
+    }
+
+    if (!selected || !visibleMosques.some((mosque) => mosque.id === selected.id)) {
+      setSelected(nearest);
+    }
+  }, [nearest, selected, visibleMosques]);
+
+  const handleSelect = useCallback((mosque: Mosque) => {
     setSelected(mosque);
     mapRef.current?.animateToRegion(
       {
-        latitude: mosque.geometry.location.lat,
-        longitude: mosque.geometry.location.lng,
+        latitude: mosque.latitude,
+        longitude: mosque.longitude,
         latitudeDelta: 0.008,
         longitudeDelta: 0.008,
       },
-      500
+      450,
     );
-  };
+  }, []);
 
-  /* ── Yol tarifi ── */
-  const openDirections = (mosque: Mosque) => {
-    const { lat, lng } = mosque.geometry.location;
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${mosque.place_id}`;
-    Linking.openURL(url);
-  };
+  const openDirections = useCallback((mosque: Mosque) => {
+    const destination = `${mosque.latitude},${mosque.longitude}`;
+    Linking.openURL(
+      `https://www.google.com/maps/dir/?api=1&destination=${destination}`,
+    );
+  }, []);
 
-  /* ── En yakın cami özeti ── */
-  const nearest = useMemo(() => mosques[0] ?? null, [mosques]);
+  const retryFetch = useCallback(() => {
+    if (userCenter) {
+      fetchMosquesIfNeeded(userCenter, true);
+    } else {
+      requestCurrentLocation();
+    }
+  }, [fetchMosquesIfNeeded, requestCurrentLocation, userCenter]);
 
-  if (!worshipState.lastKnownLocation) {
+  const markers = useMemo(
+    () =>
+      visibleMosques.map((mosque) => (
+        <Marker
+          key={mosque.id}
+          coordinate={{
+            latitude: mosque.latitude,
+            longitude: mosque.longitude,
+          }}
+          onPress={() => handleSelect(mosque)}
+        >
+          <MosqueMarker theme={theme} selected={selected?.id === mosque.id} />
+          <Callout onPress={() => openDirections(mosque)}>
+            <View style={styles.callout}>
+              <View style={styles.calloutHeader}>
+                <IconSymbol
+                  family="FontAwesome5"
+                  name="mosque"
+                  size={14}
+                  color={theme.ui.level1}
+                />
+                <Text
+                  allowFontScaling={false}
+                  style={styles.calloutName}
+                  numberOfLines={2}
+                >
+                  {mosque.name}
+                </Text>
+              </View>
+              <Text
+                allowFontScaling={false}
+                style={styles.calloutAddress}
+                numberOfLines={2}
+              >
+                {mosque.address}
+              </Text>
+              {mosque.distance !== undefined && (
+                <Text allowFontScaling={false} style={styles.calloutDist}>
+                  {formatDistance(mosque.distance)}
+                </Text>
+              )}
+              <View style={styles.calloutButton}>
+                <Text
+                  allowFontScaling={false}
+                  style={styles.calloutButtonText}
+                >
+                  Yol Tarifi Al
+                </Text>
+              </View>
+            </View>
+          </Callout>
+        </Marker>
+      )),
+    [
+      handleSelect,
+      openDirections,
+      selected?.id,
+      styles,
+      theme,
+      visibleMosques,
+    ],
+  );
+
+  if (locationError) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={router.back} style={styles.backBtn}>
+            <IconSymbol
+              family="Ionicons"
+              name="arrow-back"
+              size={20}
+              color={theme.success}
+            />
+          </TouchableOpacity>
+          <Text allowFontScaling={false} style={styles.headerTitle}>
+            Yakınındaki Camiler
+          </Text>
+          <View style={styles.backBtn} />
+        </View>
+        <View style={styles.center}>
+          <IconSymbol
+            family="Ionicons"
+            name="location-outline"
+            size={34}
+            color={theme.warning}
+          />
+          <Text allowFontScaling={false} style={styles.emptyText}>
+            {locationError}
+          </Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={requestCurrentLocation}>
+            <Text allowFontScaling={false} style={styles.retryBtnText}>
+              Konumu Güncelle
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (worshipLoading || !cacheHydrated || !userCenter) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.success} />
         <Text allowFontScaling={false} style={styles.loadingText}>
-          Konum bekleniyor...
+          Konum alınıyor...
         </Text>
       </View>
     );
@@ -252,7 +439,6 @@ export default function MosqueFinder() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* ── Header ── */}
       <View style={styles.header}>
         <TouchableOpacity onPress={router.back} style={styles.backBtn}>
           <IconSymbol
@@ -267,90 +453,44 @@ export default function MosqueFinder() {
           <Text allowFontScaling={false} style={styles.headerTitle}>
             Yakınındaki Camiler
           </Text>
-          {nearest && (
-            <Text allowFontScaling={false} style={styles.headerSub}>
-              En yakın: {formatDistance(nearest.distance!)} uzakta
-            </Text>
-          )}
+          <Text allowFontScaling={false} style={styles.headerSub}>
+            {nearest
+              ? `En yakın: ${formatDistance(nearest.distance ?? 0)}`
+              : "Konumunun 500 m çevresi"}
+          </Text>
         </View>
 
-        <View style={styles.backBtn}>
-          <IconSymbol
-            family="FontAwesome5"
-            name="map-marked-alt"
-            size={18}
-            color={theme.success}
-          />
-        </View>
+        <TouchableOpacity style={styles.backBtn} onPress={requestCurrentLocation}>
+          {refreshingLocation ? (
+            <ActivityIndicator size="small" color={theme.success} />
+          ) : (
+            <IconSymbol
+              family="Ionicons"
+              name="locate"
+              size={19}
+              color={theme.success}
+            />
+          )}
+        </TouchableOpacity>
       </View>
 
-      {/* ── Map ── */}
       <View style={styles.mapWrapper}>
         <MapView
           ref={mapRef}
           style={styles.map}
-          region={{
-            latitude: worshipState.lastKnownLocation.lat,
-            longitude: worshipState.lastKnownLocation.lng,
-            latitudeDelta: 0.02,
-            longitudeDelta: 0.02,
+          initialRegion={{
+            ...getRegionForRadius(userCenter, INITIAL_VISIBLE_RADIUS_METERS),
           }}
           customMapStyle={customDarkMapStyle}
           showsUserLocation
           showsMyLocationButton
         >
-          {mosques.map((mosque) => (
-            <Marker
-              key={mosque.place_id}
-              coordinate={{
-                latitude: mosque.geometry.location.lat,
-                longitude: mosque.geometry.location.lng,
-              }}
-              onPress={() => handleSelect(mosque)}
-            >
-              <MosqueMarker
-                theme={theme}
-                selected={selected?.place_id === mosque.place_id}
-              />
-              <Callout onPress={() => openDirections(mosque)}>
-                <View style={styles.callout}>
-                  <View style={styles.calloutHeader}>
-                    <IconSymbol
-                      family="FontAwesome5"
-                      name="mosque"
-                      size={14}
-                      color={theme.ui.level1}
-                    />
-                    <Text allowFontScaling={false} style={styles.calloutName}>
-                      {mosque.name}
-                    </Text>
-                  </View>
-                  <Text allowFontScaling={false} style={styles.calloutAddress}>
-                    {mosque.vicinity}
-                  </Text>
-                  {mosque.distance !== undefined && (
-                    <Text allowFontScaling={false} style={styles.calloutDist}>
-                      📍 {formatDistance(mosque.distance)}
-                    </Text>
-                  )}
-                  <View style={styles.calloutButton}>
-                    <Text
-                      allowFontScaling={false}
-                      style={styles.calloutButtonText}
-                    >
-                      Yol Tarifi Al ➔
-                    </Text>
-                  </View>
-                </View>
-              </Callout>
-            </Marker>
-          ))}
+          {markers}
         </MapView>
 
-        {/* Loading overlay */}
         {loading && (
           <View style={styles.loadingBadge}>
-            <ActivityIndicator size="small" color="white" />
+            <ActivityIndicator size="small" color={theme.ui.level1} />
             <Text allowFontScaling={false} style={styles.loadingBadgeText}>
               Camiler aranıyor...
             </Text>
@@ -358,8 +498,7 @@ export default function MosqueFinder() {
         )}
       </View>
 
-      {/* ── Hata / Boş durum ── */}
-      {!loading && (fetchError || mosques.length === 0) && (
+      {!loading && visibleMosques.length === 0 && (
         <View style={styles.emptySheet}>
           <IconSymbol
             family="Ionicons"
@@ -367,66 +506,96 @@ export default function MosqueFinder() {
             size={28}
             color={fetchError ? theme.warning : theme.text.level4}
           />
-          <Text allowFontScaling={false} style={[styles.emptyText, fetchError && { color: theme.warning }]}>
-            {fetchError ?? "5 km içinde cami bulunamadı."}
-          </Text>
-          <TouchableOpacity
-            style={styles.retryBtn}
-            onPress={() =>
-              fetchNearbyMosques(
-                worshipState.lastKnownLocation!.lat,
-                worshipState.lastKnownLocation!.lng,
-              )
-            }
+          <Text
+            allowFontScaling={false}
+            style={[styles.emptyText, fetchError && { color: theme.warning }]}
           >
-            <Text allowFontScaling={false} style={styles.retryBtnText}>Tekrar Dene</Text>
+            {fetchError ?? "500 m içinde cami bulunamadı."}
+          </Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={retryFetch}>
+            <Text allowFontScaling={false} style={styles.retryBtnText}>
+              Tekrar Dene
+            </Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {/* ── Bottom Sheet ── */}
-      {!loading && mosques.length > 0 && (
+      {!loading && visibleMosques.length > 0 && (
         <View style={styles.bottomSheet}>
-          {/* Handle bar */}
           <View style={styles.handleBar} />
 
           <Text allowFontScaling={false} style={styles.bottomSheetTitle}>
-            {mosques.length} Cami Bulundu
+            {visibleMosques.length} Cami Bulundu
           </Text>
 
           <FlatList
-            data={mosques.slice(0, 15)}
-            keyExtractor={(item) => item.place_id}
+            data={visibleMosques.slice(0, 20)}
+            keyExtractor={(item) => item.id}
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.listContent}
             renderItem={({ item, index }) => {
-              const isSelected = selected?.place_id === item.place_id;
+              const isSelected = selected?.id === item.id;
+
               return (
                 <TouchableOpacity
-                  style={[styles.mosqueCard, isSelected && styles.mosqueCardSelected]}
+                  style={[
+                    styles.mosqueCard,
+                    isSelected && styles.mosqueCardSelected,
+                  ]}
                   onPress={() => handleSelect(item)}
-                  activeOpacity={0.8}
+                  activeOpacity={0.82}
                 >
-                  {/* Sıra + mesafe */}
                   <View style={styles.cardTopRow}>
-                    <View style={[styles.rankBadge, { backgroundColor: index === 0 ? theme.success : theme.ui.level3 }]}>
-                      <Text allowFontScaling={false} style={[styles.rankText, { color: index === 0 ? theme.ui.level1 : theme.text.level3 }]}>
+                    <View
+                      style={[
+                        styles.rankBadge,
+                        {
+                          backgroundColor:
+                            index === 0 ? theme.success : theme.ui.level3,
+                        },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[
+                          styles.rankText,
+                          {
+                            color:
+                              index === 0
+                                ? theme.ui.level1
+                                : theme.text.level3,
+                          },
+                        ]}
+                      >
                         #{index + 1}
                       </Text>
                     </View>
+
                     {item.distance !== undefined && (
                       <View style={styles.distBadge}>
-                        <IconSymbol family="Ionicons" name="navigate" size={9} color={theme.success} />
-                        <Text allowFontScaling={false} style={[styles.distText, { color: theme.success }]}>
+                        <IconSymbol
+                          family="Ionicons"
+                          name="navigate"
+                          size={9}
+                          color={theme.success}
+                        />
+                        <Text
+                          allowFontScaling={false}
+                          style={[styles.distText, { color: theme.success }]}
+                        >
                           {formatDistance(item.distance)}
                         </Text>
                       </View>
                     )}
                   </View>
 
-                  {/* İkon */}
-                  <View style={[styles.cardIconWrapper, isSelected && { backgroundColor: theme.success + "22" }]}>
+                  <View
+                    style={[
+                      styles.cardIconWrapper,
+                      isSelected && { backgroundColor: theme.success + "22" },
+                    ]}
+                  >
                     <IconSymbol
                       family="FontAwesome5"
                       name="mosque"
@@ -435,19 +604,52 @@ export default function MosqueFinder() {
                     />
                   </View>
 
-                  <Text allowFontScaling={false} style={[styles.cardName, isSelected && { color: theme.success }]} numberOfLines={1}>
+                  <Text
+                    allowFontScaling={false}
+                    style={[
+                      styles.cardName,
+                      isSelected && { color: theme.success },
+                    ]}
+                    numberOfLines={1}
+                  >
                     {item.name}
                   </Text>
-                  <Text allowFontScaling={false} style={styles.cardAddress} numberOfLines={2}>
-                    {item.vicinity}
+                  <Text
+                    allowFontScaling={false}
+                    style={styles.cardAddress}
+                    numberOfLines={2}
+                  >
+                    {item.address}
                   </Text>
 
                   <TouchableOpacity
-                    style={[styles.dirButton, { backgroundColor: isSelected ? theme.success : theme.ui.level3 }]}
+                    style={[
+                      styles.dirButton,
+                      {
+                        backgroundColor: isSelected
+                          ? theme.success
+                          : theme.ui.level3,
+                      },
+                    ]}
                     onPress={() => openDirections(item)}
                   >
-                    <IconSymbol family="Ionicons" name="navigate-circle" size={13} color={isSelected ? theme.ui.level1 : theme.text.level3} />
-                    <Text allowFontScaling={false} style={[styles.dirButtonText, { color: isSelected ? theme.ui.level1 : theme.text.level3 }]}>
+                    <IconSymbol
+                      family="Ionicons"
+                      name="navigate-circle"
+                      size={13}
+                      color={isSelected ? theme.ui.level1 : theme.text.level3}
+                    />
+                    <Text
+                      allowFontScaling={false}
+                      style={[
+                        styles.dirButtonText,
+                        {
+                          color: isSelected
+                            ? theme.ui.level1
+                            : theme.text.level3,
+                        },
+                      ]}
+                    >
                       Yol Tarifi
                     </Text>
                   </TouchableOpacity>
@@ -461,14 +663,19 @@ export default function MosqueFinder() {
   );
 }
 
-/* ─── Styles ───────────────────────────────────────────────────── */
 const getStyles = (theme: any) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: theme.ui.level1 },
-    center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, backgroundColor: theme.ui.level1 },
+    center: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      gap: 12,
+      paddingHorizontal: 28,
+      backgroundColor: theme.ui.level1,
+    },
     loadingText: { color: theme.text.level3, fontSize: 14 },
 
-    /* Header */
     header: {
       flexDirection: "row",
       alignItems: "center",
@@ -498,11 +705,14 @@ const getStyles = (theme: any) =>
       fontWeight: "600",
     },
 
-    /* Map */
-    mapWrapper: { flex: 1, marginHorizontal: 10, borderRadius: 20, overflow: "hidden" },
+    mapWrapper: {
+      flex: 1,
+      marginHorizontal: 10,
+      borderRadius: 20,
+      overflow: "hidden",
+    },
     map: { flex: 1 },
 
-    /* Marker */
     markerContainer: {},
     markerBubble: {
       width: 28,
@@ -528,24 +738,37 @@ const getStyles = (theme: any) =>
       alignSelf: "center",
     },
 
-    /* Callout */
     callout: { padding: 10, width: 190 },
     calloutHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-    calloutName: { fontWeight: "bold", fontSize: 13, flex: 1, color: theme.ui.level1 },
+    calloutName: {
+      fontWeight: "bold",
+      fontSize: 13,
+      flex: 1,
+      color: theme.ui.level1,
+    },
     calloutAddress: { fontSize: 11, color: "#666", marginTop: 4 },
-    calloutDist: { fontSize: 11, color: "#3e5791", marginTop: 3, fontWeight: "600" },
+    calloutDist: {
+      fontSize: 11,
+      color: "#3e5791",
+      marginTop: 3,
+      fontWeight: "600",
+    },
     calloutButton: {
       marginTop: 8,
       backgroundColor: theme.ui.level2,
       padding: 6,
       borderRadius: 6,
     },
-    calloutButtonText: { color: "white", textAlign: "center", fontSize: 11, fontWeight: "600" },
+    calloutButtonText: {
+      color: "white",
+      textAlign: "center",
+      fontSize: 11,
+      fontWeight: "600",
+    },
 
-    /* Loading badge */
     loadingBadge: {
       position: "absolute",
-      backgroundColor: "#3e5791d8",
+      backgroundColor: theme.success + "dd",
       top: 12,
       alignSelf: "center",
       paddingVertical: 8,
@@ -556,9 +779,12 @@ const getStyles = (theme: any) =>
       gap: 8,
       elevation: 4,
     },
-    loadingBadgeText: { fontSize: 12, color: "white", fontWeight: "500" },
+    loadingBadgeText: {
+      fontSize: 12,
+      color: theme.ui.level1,
+      fontWeight: "700",
+    },
 
-    /* Bottom sheet */
     bottomSheet: {
       backgroundColor: theme.ui.level1,
       paddingTop: 8,
@@ -587,7 +813,6 @@ const getStyles = (theme: any) =>
     },
     listContent: { paddingHorizontal: 16, gap: 10 },
 
-    /* Mosque card */
     mosqueCard: {
       width: 155,
       backgroundColor: theme.ui.level2,
@@ -650,7 +875,12 @@ const getStyles = (theme: any) =>
       alignItems: "center",
       gap: 10,
     },
-    emptyText: { color: theme.text.level4, fontSize: 13, textAlign: "center" },
+    emptyText: {
+      color: theme.text.level4,
+      fontSize: 13,
+      textAlign: "center",
+      lineHeight: 19,
+    },
     retryBtn: {
       marginTop: 4,
       backgroundColor: theme.ui.level3,
@@ -658,5 +888,9 @@ const getStyles = (theme: any) =>
       paddingVertical: 8,
       borderRadius: 10,
     },
-    retryBtnText: { color: theme.text.level2, fontSize: 13, fontWeight: "700" },
+    retryBtnText: {
+      color: theme.text.level2,
+      fontSize: 13,
+      fontWeight: "700",
+    },
   });

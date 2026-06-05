@@ -1,5 +1,6 @@
 import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
+import { useHaptics } from "@/hooks/useHaptics";
 import React, { useRef, useState } from "react";
 import {
   Animated,
@@ -7,6 +8,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Modal,
+  Pressable,
 } from "react-native";
 import { LocaleConfig } from "react-native-calendars";
 import { useWorship } from "../../../context/WorshipContext";
@@ -166,17 +169,22 @@ const VakitButton = ({
   vakit,
   done,
   index,
+  isNext,
+  disabled,
   onToggle,
 }: {
   vakit: (typeof VAKITS)[0];
   done: boolean;
   index: number;
+  isNext?: boolean;
+  disabled?: boolean;
   onToggle: () => void;
 }) => {
   const theme = useTheme();
   const scaleValue = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
+    if (disabled) return;
     Animated.timing(scaleValue, {
       toValue: 0.9,
       duration: 100,
@@ -185,6 +193,7 @@ const VakitButton = ({
   };
 
   const handlePressOut = () => {
+    if (disabled) return;
     Animated.timing(scaleValue, {
       toValue: 1,
       duration: 100,
@@ -201,6 +210,7 @@ const VakitButton = ({
       onPress={onToggle}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
+      disabled={disabled}
       activeOpacity={0.7}
       style={[
         {
@@ -214,6 +224,13 @@ const VakitButton = ({
         done && {
           backgroundColor: `${theme.success}40`,
           borderColor: theme.success,
+        },
+        !done && isNext && {
+          backgroundColor: `${theme.brand.gold}22`,
+          borderColor: theme.brand.gold,
+        },
+        disabled && {
+          opacity: 0.45,
         },
         index === 0
           ? {
@@ -243,6 +260,7 @@ const VakitButton = ({
             padding: 3,
           },
           done && { borderColor: theme.success },
+          !done && isNext && { borderColor: theme.brand.gold },
         ]}
       >
         <View
@@ -254,6 +272,7 @@ const VakitButton = ({
               backgroundColor: theme.ui.level4,
             },
             done && { backgroundColor: theme.success },
+            !done && isNext && { backgroundColor: theme.brand.gold },
           ]}
         />
       </View>
@@ -262,6 +281,7 @@ const VakitButton = ({
         style={[
           { fontSize: 11, color: theme.text.level4 },
           done && { color: theme.success },
+          !done && isNext && { color: theme.brand.gold, fontWeight: "700" },
         ]}
       >
         {vakit.label}
@@ -276,10 +296,12 @@ const BulkBar = ({
   label,
   onMarkAll,
   onClearAll,
+  disabledMarkAll,
 }: {
   label: string;
   onMarkAll: () => void;
   onClearAll: () => void;
+  disabledMarkAll?: boolean;
 }) => {
   const theme = useTheme();
   return (
@@ -295,17 +317,21 @@ const BulkBar = ({
         {label}
       </Text>
       <TouchableOpacity
-        style={{
-          flex: 1,
-          paddingVertical: 7,
-          paddingHorizontal: 6,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: theme.ui.level3,
-          backgroundColor: theme.ui.level2,
-          alignItems: "center",
-        }}
+        style={[
+          {
+            flex: 1,
+            paddingVertical: 7,
+            paddingHorizontal: 6,
+            borderRadius: 10,
+            borderWidth: 1,
+            borderColor: theme.ui.level3,
+            backgroundColor: theme.ui.level2,
+            alignItems: "center",
+          },
+          disabledMarkAll && { opacity: 0.45 },
+        ]}
         onPress={onMarkAll}
+        disabled={disabledMarkAll}
         activeOpacity={0.7}
       >
         <Text
@@ -342,6 +368,7 @@ const BulkBar = ({
 
 const CalendarTrackerScreen = () => {
   const theme = useTheme();
+  const { triggerHaptic } = useHaptics();
   const {
     worshipState,
     toggleWorship,
@@ -353,6 +380,100 @@ const CalendarTrackerScreen = () => {
 
   const history = worshipState.worshipHistory || {};
 
+  const isFutureDate = (d: Date) => {
+    const copy = new Date(d);
+    copy.setHours(0, 0, 0, 0);
+    return copy.getTime() > today.getTime();
+  };
+
+  const isVakitDisabled = (vakitId: number, offset: number, currentTimes: any): boolean => {
+    if (offset > 0) return true; // Gelecek tarihler tamamen pasif
+    if (offset < 0) return false; // Geçmiş tarihler tamamen aktif
+    if (!currentTimes) return false; // Eğer vakitler yüklenemediyse fallback olarak izin ver
+
+    const now = new Date();
+    const formatliSaat = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+
+    if (vakitId === 0) return formatliSaat < currentTimes.Fajr;
+    if (vakitId === 1) return formatliSaat < currentTimes.Dhuhr;
+    if (vakitId === 2) return formatliSaat < currentTimes.Asr;
+    if (vakitId === 3) return formatliSaat < currentTimes.Maghrib;
+    if (vakitId === 4) return formatliSaat < currentTimes.Isha;
+
+    return false;
+  };
+
+  const safeMarkRange = (keys: string[]) => {
+    triggerHaptic();
+    const todayKeyStr = dateKey(today);
+    const pastKeys = keys.filter((k) => {
+      const parts = k.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime() < today.getTime();
+    });
+
+    if (pastKeys.length > 0) {
+      markRangeWorship(pastKeys);
+    }
+
+    if (keys.includes(todayKeyStr)) {
+      const enteredVakits = [0, 1, 2, 3, 4].filter(id => !isVakitDisabled(id, 0, worshipState.prayerTimes));
+      enteredVakits.forEach(vakitId => {
+        markVakitRange(vakitId, [todayKeyStr]);
+      });
+    }
+  };
+
+  const safeClearRange = (keys: string[]) => {
+    triggerHaptic();
+    clearRangeWorship(keys);
+  };
+
+  const safeMarkVakitRange = (vakitId: number, keys: string[]) => {
+    triggerHaptic();
+    const todayKeyStr = dateKey(today);
+    const pastKeys = keys.filter((k) => {
+      const parts = k.split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime() < today.getTime();
+    });
+
+    if (pastKeys.length > 0) {
+      markVakitRange(vakitId, pastKeys);
+    }
+
+    if (keys.includes(todayKeyStr) && !isVakitDisabled(vakitId, 0, worshipState.prayerTimes)) {
+      markVakitRange(vakitId, [todayKeyStr]);
+    }
+  };
+
+  const safeClearVakitRange = (vakitId: number, keys: string[]) => {
+    triggerHaptic();
+    clearVakitRange(vakitId, keys);
+  };
+
+  function getNextVakitId(currentTimes: any): number | null {
+    if (!currentTimes) return null;
+    const now = new Date();
+    const formatliSaat = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+
+    if (formatliSaat >= currentTimes.Fajr && formatliSaat < currentTimes.Dhuhr) {
+      return 1; // Öğle
+    }
+    if (formatliSaat >= currentTimes.Dhuhr && formatliSaat < currentTimes.Asr) {
+      return 2; // İkindi
+    }
+    if (formatliSaat >= currentTimes.Asr && formatliSaat < currentTimes.Maghrib) {
+      return 3; // Akşam
+    }
+    if (formatliSaat >= currentTimes.Maghrib && formatliSaat < currentTimes.Isha) {
+      return 4; // Yatsı
+    }
+    return 0; // Sabah (Yatsı vaktinden sonra gece veya imsaktan önce)
+  }
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
@@ -361,6 +482,7 @@ const CalendarTrackerScreen = () => {
   const [weekOffset, setWeekOffset] = useState(0);
   const [monthOffset, setMonthOffset] = useState(0);
   const [yearOffset, setYearOffset] = useState(0);
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const getArr = (key: string): number[] => history[key] || [];
 
@@ -384,6 +506,8 @@ const CalendarTrackerScreen = () => {
   const dailyKey = dateKey(dailyDate);
   const dailyArr = getArr(dailyKey);
   const isToday = dailyOffset === 0;
+  const isFuture = dailyOffset > 0;
+  const nextVakitId = dailyOffset === 0 ? getNextVakitId(worshipState.prayerTimes) : null;
 
   const renderDaily = () => (
     <View>
@@ -453,10 +577,40 @@ const CalendarTrackerScreen = () => {
         </View>
       </View>
 
+      {!isToday && (
+        <TouchableOpacity
+          style={{
+            alignSelf: "center",
+            backgroundColor: `${theme.accent}15`,
+            borderColor: `${theme.accent}33`,
+            borderWidth: 1,
+            borderRadius: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            marginBottom: 8,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 4,
+          }}
+          onPress={() => setDailyOffset(0)}
+        >
+          <IconSymbol
+            family="MaterialIcons"
+            name="today"
+            size={14}
+            color={theme.accent}
+          />
+          <Text style={{ fontSize: 11, fontWeight: "600", color: theme.accent }}>
+            Bugüne Dön
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <BulkBar
         label="Gün:"
-        onMarkAll={() => markRangeWorship([dailyKey])}
-        onClearAll={() => clearRangeWorship([dailyKey])}
+        onMarkAll={() => safeMarkRange([dailyKey])}
+        onClearAll={() => safeClearRange([dailyKey])}
+        disabledMarkAll={isFuture || [0, 1, 2, 3, 4].every(id => isVakitDisabled(id, dailyOffset, worshipState.prayerTimes))}
       />
 
       <View style={{ flexDirection: "row", gap: 5, marginBottom: 10 }}>
@@ -469,7 +623,13 @@ const CalendarTrackerScreen = () => {
             vakit={v}
             index={index}
             done={dailyArr.includes(v.id)}
-            onToggle={() => toggleWorship(dailyKey, v.id)}
+            isNext={v.id === nextVakitId}
+            disabled={isVakitDisabled(v.id, dailyOffset, worshipState.prayerTimes)}
+            onToggle={() => {
+              if (isVakitDisabled(v.id, dailyOffset, worshipState.prayerTimes)) return;
+              triggerHaptic();
+              toggleWorship(dailyKey, v.id);
+            }}
           />
         ))}
       </View>
@@ -544,10 +704,40 @@ const CalendarTrackerScreen = () => {
         </TouchableOpacity>
       </View>
 
+      {weekOffset !== 0 && (
+        <TouchableOpacity
+          style={{
+            alignSelf: "center",
+            backgroundColor: `${theme.accent}15`,
+            borderColor: `${theme.accent}33`,
+            borderWidth: 1,
+            borderRadius: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            marginBottom: 8,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 4,
+          }}
+          onPress={() => setWeekOffset(0)}
+        >
+          <IconSymbol
+            family="MaterialIcons"
+            name="today"
+            size={14}
+            color={theme.accent}
+          />
+          <Text style={{ fontSize: 11, fontWeight: "600", color: theme.accent }}>
+            Bu Haftaya Dön
+          </Text>
+        </TouchableOpacity>
+      )}
+
       <BulkBar
         label="Hafta:"
-        onMarkAll={() => markRangeWorship(weekKeys)}
-        onClearAll={() => clearRangeWorship(weekKeys)}
+        onMarkAll={() => safeMarkRange(weekKeys)}
+        onClearAll={() => safeClearRange(weekKeys)}
+        disabledMarkAll={weekDays.every(isFutureDate)}
       />
 
       <View style={{ flexDirection: "row", gap: 4, marginBottom: 10 }}>
@@ -556,6 +746,7 @@ const CalendarTrackerScreen = () => {
           const arr = getArr(key);
           const pct = arr.length / 5;
           const isT = key === dateKey(today);
+          const isFutureDay = isFutureDate(d);
           return (
             <TouchableOpacity
               key={i}
@@ -570,12 +761,14 @@ const CalendarTrackerScreen = () => {
                   borderColor: theme.ui.level3,
                 },
                 isT && { borderColor: theme.success },
+                isFutureDay && { opacity: 0.45 },
               ]}
               onPress={() => {
                 setDailyOffset(
                   Math.round((d.getTime() - today.getTime()) / 86400000),
                 );
                 setActiveTab("Günlük");
+                setIsModalVisible(false);
               }}
             >
               <Text
@@ -621,9 +814,12 @@ const CalendarTrackerScreen = () => {
       </View>
 
       {VAKITS.map((v) => {
-        const allDone = weekDays.every((d) =>
+        const nonFutureWeekDays = weekDays.filter(d => !isFutureDate(d));
+        const allDone = nonFutureWeekDays.length > 0 && nonFutureWeekDays.every((d) =>
           getArr(dateKey(d)).includes(v.id),
         );
+        const allDisabled = nonFutureWeekDays.length === 0;
+
         return (
           <View
             key={v.id}
@@ -658,6 +854,7 @@ const CalendarTrackerScreen = () => {
               {weekDays.map((d, i) => {
                 const key = dateKey(d);
                 const done = getArr(key).includes(v.id);
+                const isFutureDay = isFutureDate(d);
                 return (
                   <TouchableOpacity
                     key={i}
@@ -679,8 +876,13 @@ const CalendarTrackerScreen = () => {
                             backgroundColor: theme.ui.level3,
                             borderColor: theme.ui.level5,
                           },
+                      isFutureDay && { opacity: 0.45 },
                     ]}
-                    onPress={() => toggleWorship(key, v.id)}
+                    disabled={isFutureDay}
+                    onPress={() => {
+                      if (isFutureDay) return;
+                      toggleWorship(key, v.id);
+                    }}
                   >
                     <Text
                       style={[
@@ -714,11 +916,13 @@ const CalendarTrackerScreen = () => {
                         backgroundColor: `${theme.success}14`,
                         borderColor: theme.success,
                       },
+                  allDisabled && { opacity: 0.45 },
                 ]}
+                disabled={allDisabled}
                 onPress={() =>
                   allDone
-                    ? clearVakitRange(v.id, weekKeys)
-                    : markVakitRange(v.id, weekKeys)
+                    ? safeClearVakitRange(v.id, weekKeys)
+                    : safeMarkVakitRange(v.id, weekKeys)
                 }
               >
                 <Text
@@ -825,10 +1029,44 @@ const CalendarTrackerScreen = () => {
           </Text>
         </View>
 
+        {monthOffset !== 0 && (
+          <TouchableOpacity
+            style={{
+              alignSelf: "center",
+              backgroundColor: `${theme.accent}15`,
+              borderColor: `${theme.accent}33`,
+              borderWidth: 1,
+              borderRadius: 12,
+              paddingHorizontal: 12,
+              paddingVertical: 4,
+              marginBottom: 8,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+            }}
+            onPress={() => setMonthOffset(0)}
+          >
+            <IconSymbol
+              family="MaterialIcons"
+              name="today"
+              size={14}
+              color={theme.accent}
+            />
+            <Text style={{ fontSize: 11, fontWeight: "600", color: theme.accent }}>
+              Bu Aya Dön
+            </Text>
+          </TouchableOpacity>
+        )}
+
         <BulkBar
           label="Ay:"
-          onMarkAll={() => markRangeWorship(monthDates)}
-          onClearAll={() => clearRangeWorship(monthDates)}
+          onMarkAll={() => safeMarkRange(monthDates)}
+          onClearAll={() => safeClearRange(monthDates)}
+          disabledMarkAll={monthDates.every((k) => {
+            const parts = k.split("-").map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return isFutureDate(d);
+          })}
         />
 
         <ScrollView
@@ -838,7 +1076,14 @@ const CalendarTrackerScreen = () => {
         >
           <View style={{ flexDirection: "row", gap: 6, paddingBottom: 2 }}>
             {VAKITS.map((v) => {
-              const allDone = monthDates.every((k) => getArr(k).includes(v.id));
+              const nonFutureMonthDates = monthDates.filter((k) => {
+                const parts = k.split("-").map(Number);
+                const d = new Date(parts[0], parts[1] - 1, parts[2]);
+                return !isFutureDate(d);
+              });
+              const allDone = nonFutureMonthDates.length > 0 && nonFutureMonthDates.every((k) => getArr(k).includes(v.id));
+              const allDisabled = nonFutureMonthDates.length === 0;
+
               return (
                 <TouchableOpacity
                   key={v.id}
@@ -855,12 +1100,15 @@ const CalendarTrackerScreen = () => {
                       backgroundColor: `${theme.error}14`,
                       borderColor: `${theme.error}44`,
                     },
+                    allDisabled && { opacity: 0.45 },
                   ]}
-                  onPress={() =>
+                  disabled={allDisabled}
+                  onPress={() => {
+                    if (allDisabled) return;
                     allDone
-                      ? clearVakitRange(v.id, monthDates)
-                      : markVakitRange(v.id, monthDates)
-                  }
+                      ? safeClearVakitRange(v.id, monthDates)
+                      : safeMarkVakitRange(v.id, monthDates);
+                  }}
                   activeOpacity={0.7}
                 >
                   <Text
@@ -918,6 +1166,7 @@ const CalendarTrackerScreen = () => {
             const key = dateKey(d);
             const arr = getArr(key);
             const isT = key === dateKey(today);
+            const isFutureDay = isFutureDate(d);
             return (
               <TouchableOpacity
                 key={day}
@@ -935,12 +1184,14 @@ const CalendarTrackerScreen = () => {
                     backgroundColor: theme.ui.level2,
                   },
                   isT && { borderColor: theme.success },
+                  isFutureDay && { opacity: 0.45 },
                 ]}
                 onPress={() => {
                   setDailyOffset(
                     Math.round((d.getTime() - today.getTime()) / 86400000),
                   );
                   setActiveTab("Günlük");
+                  setIsModalVisible(false);
                 }}
               >
                 <Text
@@ -1094,10 +1345,44 @@ const CalendarTrackerScreen = () => {
           </View>
         </View>
 
+        {yearOffset !== 0 && (
+          <TouchableOpacity
+            style={{
+              alignSelf: "center",
+              backgroundColor: `${theme.accent}15`,
+              borderColor: `${theme.accent}33`,
+              borderWidth: 1,
+              borderRadius: 12,
+              paddingHorizontal: 12,
+              paddingVertical: 4,
+              marginBottom: 8,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+            }}
+            onPress={() => setYearOffset(0)}
+          >
+            <IconSymbol
+              family="MaterialIcons"
+              name="today"
+              size={14}
+              color={theme.accent}
+            />
+            <Text style={{ fontSize: 11, fontWeight: "600", color: theme.accent }}>
+              Bu Yıla Dön
+            </Text>
+          </TouchableOpacity>
+        )}
+
         <BulkBar
           label="Yıl:"
-          onMarkAll={() => markRangeWorship(yearDates)}
-          onClearAll={() => clearRangeWorship(yearDates)}
+          onMarkAll={() => safeMarkRange(yearDates)}
+          onClearAll={() => safeClearRange(yearDates)}
+          disabledMarkAll={yearDates.every((k) => {
+            const parts = k.split("-").map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return isFutureDate(d);
+          })}
         />
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -1162,56 +1447,406 @@ const CalendarTrackerScreen = () => {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
-    <ScrollView
-      style={{
-        flex: 1, //backgroundColor: theme.ui.level1
-      }}
-    >
+    <View style={{ paddingHorizontal: 14, paddingTop: 4 }}>
+      {/* Simple Daily Header with day switcher, progress badge and details modal button */}
       <View
         style={{
           flexDirection: "row",
+          alignItems: "center",
           backgroundColor: theme.ui.level2,
-          marginHorizontal: 14,
-          marginTop: 10,
-          marginBottom: 10,
           borderRadius: 14,
-          padding: 4,
-          gap: 4,
+          paddingHorizontal: 10,
+          paddingVertical: 8,
+          marginBottom: 8,
+          gap: 8,
+          borderWidth: 1,
+          borderColor: theme.ui.level3,
         }}
       >
-        {TABS.map((tab) => (
-          <TouchableOpacity
-            key={tab}
-            style={[
-              {
-                flex: 1,
-                paddingVertical: 7,
-                borderRadius: 10,
-                alignItems: "center",
-              },
-              activeTab === tab && { backgroundColor: theme.ui.level3 },
-            ]}
-            onPress={() => setActiveTab(tab)}
-          >
-            <Text
-              style={[
-                { fontSize: 13, fontWeight: "500", color: theme.text.level4 },
-                activeTab === tab && { color: theme.text.level1 },
-              ]}
-            >
-              {tab}
-            </Text>
-          </TouchableOpacity>
+        <TouchableOpacity
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 8,
+            backgroundColor: theme.ui.level3,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          onPress={() => setDailyOffset((o) => o - 1)}
+        >
+          <IconSymbol
+            family="MaterialIcons"
+            name="keyboard-arrow-left"
+            size={20}
+            color={theme.text.level3}
+          />
+        </TouchableOpacity>
+        <Text
+          style={{
+            flex: 1,
+            fontSize: 14,
+            fontWeight: "700",
+            color: theme.text.level1,
+            textAlign: "center",
+          }}
+        >
+          {isToday
+            ? "Bugün"
+            : `${dailyDate.getDate()} ${MONTHS[dailyDate.getMonth()]} ${dailyDate.getFullYear()}`}
+        </Text>
+        <TouchableOpacity
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 8,
+            backgroundColor: theme.ui.level3,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          onPress={() => setDailyOffset((o) => o + 1)}
+        >
+          <IconSymbol
+            family="MaterialIcons"
+            name="keyboard-arrow-right"
+            size={20}
+            color={theme.text.level3}
+          />
+        </TouchableOpacity>
+
+        {/* Completion badge */}
+        <StatusBadge count={dailyArr.length} />
+
+        {/* Details & Advanced Options Modal Trigger */}
+        <TouchableOpacity
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 8,
+            backgroundColor: theme.accent + "22",
+            alignItems: "center",
+            justifyContent: "center",
+            marginLeft: 4,
+          }}
+          onPress={() => setIsModalVisible(true)}
+        >
+          <IconSymbol
+            family="Ionicons"
+            name="options-outline"
+            size={18}
+            color={theme.accent}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {!isToday && (
+        <TouchableOpacity
+          style={{
+            alignSelf: "center",
+            backgroundColor: `${theme.accent}15`,
+            borderColor: `${theme.accent}33`,
+            borderWidth: 1,
+            borderRadius: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            marginBottom: 8,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 4,
+          }}
+          onPress={() => setDailyOffset(0)}
+        >
+          <IconSymbol
+            family="MaterialIcons"
+            name="today"
+            size={14}
+            color={theme.accent}
+          />
+          <Text style={{ fontSize: 11, fontWeight: "600", color: theme.accent }}>
+            Bugüne Dön
+          </Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Main Prayer Checklist (Very Simple & Clean) */}
+      <View style={{ flexDirection: "row", gap: 5, marginBottom: 10 }}>
+        {(dailyDate.getDay() === 5
+          ? VAKITS.map((v) => (v.id === 1 ? { ...v, label: "Cuma" } : v))
+          : VAKITS
+        ).map((v, index) => (
+          <VakitButton
+            key={v.id}
+            vakit={v}
+            index={index}
+            done={dailyArr.includes(v.id)}
+            isNext={v.id === nextVakitId}
+            disabled={isVakitDisabled(v.id, dailyOffset, worshipState.prayerTimes)}
+            onToggle={() => {
+              if (isVakitDisabled(v.id, dailyOffset, worshipState.prayerTimes)) return;
+              toggleWorship(dailyKey, v.id);
+            }}
+          />
         ))}
       </View>
 
-      <View style={{ paddingHorizontal: 14, paddingTop: 4 }}>
-        {activeTab === "Günlük" && renderDaily()}
-        {activeTab === "Haftalık" && renderWeekly()}
-        {activeTab === "Aylık" && renderMonthly()}
-        {activeTab === "Yıllık" && renderYearly()}
-      </View>
-    </ScrollView>
+      {/* Advanced Details Modal */}
+      <Modal
+        visible={isModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsModalVisible(false)}
+        statusBarTranslucent
+      >
+        <Pressable
+          style={{
+            flex: 1,
+            backgroundColor: "#00000080",
+            justifyContent: "flex-end",
+          }}
+          onPress={() => setIsModalVisible(false)}
+        >
+          <Pressable
+            style={{
+              backgroundColor: theme.ui.level2,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              paddingHorizontal: 16,
+              paddingBottom: 40,
+              maxHeight: "85%",
+            }}
+            onPress={(e) => e.stopPropagation()}
+          >
+            {/* Handle */}
+            <View
+              style={{
+                width: 40,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: theme.ui.level4,
+                alignSelf: "center",
+                marginTop: 12,
+                marginBottom: 16,
+              }}
+            />
+
+            {/* Modal Header */}
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 16,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: "800",
+                  color: theme.text.level1,
+                }}
+              >
+                Gelişmiş Namaz Takip Merkezi
+              </Text>
+              <TouchableOpacity
+                onPress={() => setIsModalVisible(false)}
+                style={{
+                  padding: 4,
+                  borderRadius: 12,
+                  backgroundColor: theme.ui.level3,
+                }}
+              >
+                <IconSymbol
+                  family="Ionicons"
+                  name="close"
+                  size={20}
+                  color={theme.text.level2}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Segmented tabs selector bar inside modal */}
+            <View
+              style={{
+                flexDirection: "row",
+                backgroundColor: theme.ui.level3,
+                borderRadius: 12,
+                padding: 4,
+                gap: 4,
+                marginBottom: 16,
+              }}
+            >
+              {TABS.map((tab) => (
+                <TouchableOpacity
+                  key={tab}
+                  style={[
+                    {
+                      flex: 1,
+                      paddingVertical: 7,
+                      borderRadius: 10,
+                      alignItems: "center",
+                    },
+                    activeTab === tab && { backgroundColor: theme.ui.level2 },
+                  ]}
+                  onPress={() => setActiveTab(tab)}
+                >
+                  <Text
+                    style={[
+                      {
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: theme.text.level4,
+                      },
+                      activeTab === tab && { color: theme.text.level1 },
+                    ]}
+                  >
+                    {tab}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* Scrollable advanced contents */}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+              nestedScrollEnabled
+            >
+              {activeTab === "Günlük" && (
+                <View style={{ paddingBottom: 20 }}>
+                  {/* Modal Day Switcher Header */}
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      backgroundColor: theme.ui.level3,
+                      borderRadius: 14,
+                      paddingHorizontal: 10,
+                      paddingVertical: 8,
+                      marginBottom: 12,
+                      gap: 8,
+                    }}
+                  >
+                    <TouchableOpacity
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        backgroundColor: theme.ui.level2,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      onPress={() => setDailyOffset((o) => o - 1)}
+                    >
+                      <IconSymbol
+                        family="MaterialIcons"
+                        name="keyboard-arrow-left"
+                        size={20}
+                        color={theme.text.level3}
+                      />
+                    </TouchableOpacity>
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontSize: 14,
+                        fontWeight: "600",
+                        color: theme.text.level1,
+                        textAlign: "center",
+                      }}
+                    >
+                      {isToday
+                        ? "Bugün"
+                        : `${dailyDate.getDate()} ${MONTHS[dailyDate.getMonth()]} ${dailyDate.getFullYear()}`}
+                    </Text>
+                    <TouchableOpacity
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        backgroundColor: theme.ui.level2,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      onPress={() => setDailyOffset((o) => o + 1)}
+                    >
+                      <IconSymbol
+                        family="MaterialIcons"
+                        name="keyboard-arrow-right"
+                        size={20}
+                        color={theme.text.level3}
+                      />
+                    </TouchableOpacity>
+                    <StatusBadge count={dailyArr.length} />
+                  </View>
+
+                  {!isToday && (
+                    <TouchableOpacity
+                      style={{
+                        alignSelf: "center",
+                        backgroundColor: `${theme.accent}15`,
+                        borderColor: `${theme.accent}33`,
+                        borderWidth: 1,
+                        borderRadius: 12,
+                        paddingHorizontal: 12,
+                        paddingVertical: 4,
+                        marginBottom: 12,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                      }}
+                      onPress={() => setDailyOffset(0)}
+                    >
+                      <IconSymbol
+                        family="MaterialIcons"
+                        name="today"
+                        size={14}
+                        color={theme.accent}
+                      />
+                      <Text style={{ fontSize: 11, fontWeight: "600", color: theme.accent }}>
+                        Bugüne Dön
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+
+                  <Text style={{ fontSize: 13, color: theme.text.level3, marginBottom: 12 }}>
+                    Günlük namaz vakitlerinizi buradan da işaretleyebilir veya toplu işlemler yapabilirsiniz:
+                  </Text>
+
+                  {/* Daily Prayer Checklist Buttons inside Modal */}
+                  <View style={{ flexDirection: "row", gap: 5, marginBottom: 16 }}>
+                    {(dailyDate.getDay() === 5
+                      ? VAKITS.map((v) => (v.id === 1 ? { ...v, label: "Cuma" } : v))
+                      : VAKITS
+                    ).map((v, index) => (
+                      <VakitButton
+                        key={v.id}
+                        vakit={v}
+                        index={index}
+                        done={dailyArr.includes(v.id)}
+                        isNext={v.id === nextVakitId}
+                        disabled={isVakitDisabled(v.id, dailyOffset, worshipState.prayerTimes)}
+                        onToggle={() => {
+                          if (isVakitDisabled(v.id, dailyOffset, worshipState.prayerTimes)) return;
+                          toggleWorship(dailyKey, v.id);
+                        }}
+                      />
+                    ))}
+                  </View>
+
+                  <BulkBar
+                    label="Gün:"
+                    onMarkAll={() => safeMarkRange([dailyKey])}
+                    onClearAll={() => safeClearRange([dailyKey])}
+                    disabledMarkAll={isFuture || [0, 1, 2, 3, 4].every(id => isVakitDisabled(id, dailyOffset, worshipState.prayerTimes))}
+                  />
+                </View>
+              )}
+              {activeTab === "Haftalık" && renderWeekly()}
+              {activeTab === "Aylık" && renderMonthly()}
+              {activeTab === "Yıllık" && renderYearly()}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
   );
 };
 
