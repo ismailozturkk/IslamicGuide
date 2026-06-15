@@ -4,7 +4,7 @@
 import { useTheme } from "@/hooks/useTheme";
 import { AIDuaCollection } from "@/lib/aiTypes";
 import { Ionicons } from "@expo/vector-icons";
-import { parseQuranReference } from "@/lib/aiHelpers";
+import { parseQuranReference, detectSourceType } from "@/lib/aiHelpers";
 import { router } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
@@ -145,34 +145,35 @@ export default function DuaCollectionCard({
               <View style={s.metaRow}>
                 {dua.source && (() => {
                   const raw = dua.source as any;
-                  const src =
+                  const reference =
+                    typeof raw === "string" ? raw : String(raw?.reference ?? "");
+                  let srcType =
                     typeof raw === "string"
-                      ? {
-                          type: raw.toLowerCase().includes("suresi") || raw.toLowerCase().includes("ayet") ? "quran" : 
-                                raw.toLowerCase().includes("buhari") || raw.toLowerCase().includes("müslim") || raw.toLowerCase().includes("hadis") ? "hadis" : "general",
-                          reference: raw,
-                        }
-                      : (dua.source as any);
+                      ? detectSourceType(raw)
+                      : String(raw?.type ?? "").toLowerCase() ||
+                        detectSourceType(reference);
+                  if (srcType === "hadis") srcType = "hadith";
 
                   let sColor = theme.success;
                   let sBg = `${theme.success}18`;
                   let sIcon: keyof typeof Ionicons.glyphMap = "book";
 
-                  if (src.type === "quran") {
+                  if (srcType === "quran") {
                     sColor = "#00C9A7";
                     sBg = "#00C9A718";
                     sIcon = "book-outline";
-                  } else if (src.type === "hadith") {
+                  } else if (srcType === "hadith") {
                     sColor = "#4FC3F7";
                     sBg = "#4FC3F718";
                     sIcon = "chatbubbles-outline";
-                  } else if (src.type === "scholar") {
+                  } else if (srcType === "scholar") {
                     sColor = "#9B94FF";
                     sBg = "#9B94FF18";
                     sIcon = "person-outline";
                   }
 
-                  const parsedRef = src.type === "quran" ? parseQuranReference(src.reference) : null;
+                  const parsedRef =
+                    srcType === "quran" ? parseQuranReference(reference) : null;
 
                   const BadgeContent = (
                     <View
@@ -190,7 +191,7 @@ export default function DuaCollectionCard({
                         allowFontScaling={false}
                         style={[s.metaText, { color: sColor }]}
                       >
-                        {src.reference}
+                        {reference}
                       </Text>
                       {parsedRef && (
                         <Ionicons

@@ -5,7 +5,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { AIKnowledge, AISource } from "@/lib/aiTypes";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { parseQuranReference } from "@/lib/aiHelpers";
+import { parseQuranReference, detectSourceType } from "@/lib/aiHelpers";
 import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
@@ -113,23 +113,28 @@ export default function KnowledgeCard({
           </View>
           <View style={s.sourcesCol}>
             {data.sources.map((srcRaw, idx) => {
-              // Geriye uyumluluk: Favorilerden gelen eski string veriler için
+              // Tip belirleme: AI'ın bildirdiği `type` esastır. Yalnızca tip yoksa
+              // (eski string/Favori kayıtları) metinden çıkarılır. Böylece hadis
+              // kaynağı yanlışlıkla Kur'an gibi gösterilip yanlış yönlendirilmez.
               const raw = srcRaw as any;
-              const rawReference =
+              const reference =
                 typeof raw === "string" ? raw : String(raw?.reference ?? "");
-              const parsedReference = parseQuranReference(rawReference);
-              const src =
+
+              let sourceType =
                 typeof raw === "string"
-                  ? {
-                      type: parsedReference ? "quran" :
-                            raw.toLowerCase().includes("buhari") || raw.toLowerCase().includes("müslim") || raw.toLowerCase().includes("hadis") ? "hadith" : "general",
-                      reference: raw,
-                      quote: undefined,
-                    }
-                  : (srcRaw as AISource);
-              const sourceType = String((src as any).type ?? "").toLowerCase();
-              const isQuranSource = sourceType === "quran" || !!parsedReference;
-              const isHadithSource = sourceType === "hadith" || sourceType === "hadis";
+                  ? detectSourceType(raw)
+                  : String(raw?.type ?? "").toLowerCase() ||
+                    detectSourceType(reference);
+              if (sourceType === "hadis") sourceType = "hadith";
+
+              const src: AISource = {
+                type: sourceType as AISource["type"],
+                reference,
+                quote: typeof raw === "string" ? undefined : raw?.quote,
+              };
+
+              const isQuranSource = sourceType === "quran";
+              const isHadithSource = sourceType === "hadith";
 
               // Tip bazlı tema ayarları
               let sColor = theme.text.level3;
@@ -158,7 +163,11 @@ export default function KnowledgeCard({
                 sTitle = "Alim / Eser";
               }
 
-              const parsedRef = parsedReference ?? (isQuranSource ? parseQuranReference(src.reference) : null);
+              // Yönlendirme YALNIZCA gerçek Kur'an kaynağında ve referans geçerli
+              // bir sure/ayete ayrışırsa yapılır.
+              const parsedRef = isQuranSource
+                ? parseQuranReference(reference)
+                : null;
 
               const BlockContent = (
                 <View

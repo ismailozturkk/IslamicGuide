@@ -1,8 +1,30 @@
 // lib/aiHelpers.ts
 // IslamicGuide — AI Cevap Yardımcı Fonksiyonları
 
-import { AIResponse, AI_RESPONSE_TYPES } from "./aiTypes";
+import { AIResponse, AISource, AI_RESPONSE_TYPES } from "./aiTypes";
 import quranInfo from "@/json/quran/core/QuranInfo.json";
+
+// ─── KAYNAK TİPİ TESPİTİ ─────────────────────────────────────────
+// Hadis kaynak/koleksiyon işaretleri. Bölüm adları (Hac, Talak, Nur, Nikah...)
+// sure adlarıyla çakışabildiği için Kur'an ayrıştırmasından ÖNCE kontrol edilir.
+const HADITH_PATTERN =
+  /(buhari|buhârî|müslim|muslim|tirmizi|tirmizî|ebu davud|ebû dâvûd|nesai|nesâî|ibn mace|ibn mâce|muvatta|darimi|dârimî|müsned|musned|sünen|sunen|hadis|hadîs|rivayet|sahih|sahîh)/i;
+const QURAN_PATTERN = /(sures[iî]|sûre|ayet[iî]?|âyet|kur'?an|kuran|surah|ayah)/i;
+
+/**
+ * Bir kaynak referansının türünü tespit eder. AI yapılandırılmış `type`
+ * vermediğinde (eski string kayıtlar) veya tip eksikse kullanılır.
+ */
+export function detectSourceType(text: string): AISource["type"] {
+  const t = (text ?? "").toString();
+  if (!t.trim()) return "general";
+  // Önce hadis: bölüm adları sure adlarıyla çakışabildiği için öncelik hadiste.
+  if (HADITH_PATTERN.test(t)) return "hadith";
+  // Kur'an: anahtar kelime ya da geçerli bir sure/ayet referansı (parse hadisi
+  // zaten eler, bu yüzden burada güvenle kullanılır).
+  if (QURAN_PATTERN.test(t) || parseQuranReference(t)) return "quran";
+  return "general";
+}
 
 /**
  * Gemini çıktısından JSON bloğunu çıkarır.
@@ -107,12 +129,13 @@ export function parseAIResponse(rawText: string): AIResponse | null {
   // Geriye uyumluluk: sources string[] ise AISource[] yap
   if (candidate.type === "knowledge" && Array.isArray(candidate.sources)) {
     candidate.sources = candidate.sources.map((src: any) => {
+      // Eski string kayıt → yapılandırılmış kaynağa çevir.
       if (typeof src === "string") {
-        return {
-          type: src.toLowerCase().includes("suresi") || src.toLowerCase().includes("ayet") ? "quran" : 
-                src.toLowerCase().includes("buhari") || src.toLowerCase().includes("müslim") || src.toLowerCase().includes("tirmizi") || src.toLowerCase().includes("hadis") ? "hadis" : "general",
-          reference: src
-        };
+        return { type: detectSourceType(src), reference: src };
+      }
+      // Nesne ama type eksik/geçersizse referans metninden tamamla.
+      if (src && (typeof src.type !== "string" || !src.type)) {
+        return { ...src, type: detectSourceType(String(src.reference ?? "")) };
       }
       return src;
     });
@@ -275,6 +298,10 @@ export function aiResponseToText(data: AIResponse): string {
 // ─── KUR'AN REFERANSLARINI PARSE ETME (Deep Link için) ───────────
 export function parseQuranReference(ref: string): { suraIndex: string; targetAyah: string } | null {
   if (!ref) return null;
+
+  // Hadis kaynaklarını Kur'an gibi ayrıştırma — bölüm adları sure adlarıyla
+  // çakışıp (ör. "Buhari, Hac 5" → Hac suresi) yanlış yönlendirmeye yol açıyordu.
+  if (HADITH_PATTERN.test(ref)) return null;
 
   const normalizeStr = (str: string) =>
     str
