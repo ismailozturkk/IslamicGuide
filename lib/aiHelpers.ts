@@ -16,13 +16,15 @@ const QURAN_PATTERN = /(sures[iî]|sûre|ayet[iî]?|âyet|kur'?an|kuran|surah|ay
  * vermediğinde (eski string kayıtlar) veya tip eksikse kullanılır.
  */
 export function detectSourceType(text: string): AISource["type"] {
-  const t = (text ?? "").toString();
-  if (!t.trim()) return "general";
+  const raw = (text ?? "").toString();
+  if (!raw.trim()) return "general";
+  // Türkçe büyük-İ (İbn Mâce vb.) ASCII case-fold ile kaçtığı için tr-TR küçült.
+  const t = raw.toLocaleLowerCase("tr-TR");
   // Önce hadis: bölüm adları sure adlarıyla çakışabildiği için öncelik hadiste.
   if (HADITH_PATTERN.test(t)) return "hadith";
   // Kur'an: anahtar kelime ya da geçerli bir sure/ayet referansı (parse hadisi
   // zaten eler, bu yüzden burada güvenle kullanılır).
-  if (QURAN_PATTERN.test(t) || parseQuranReference(t)) return "quran";
+  if (QURAN_PATTERN.test(t) || parseQuranReference(raw)) return "quran";
   return "general";
 }
 
@@ -301,7 +303,7 @@ export function parseQuranReference(ref: string): { suraIndex: string; targetAya
 
   // Hadis kaynaklarını Kur'an gibi ayrıştırma — bölüm adları sure adlarıyla
   // çakışıp (ör. "Buhari, Hac 5" → Hac suresi) yanlış yönlendirmeye yol açıyordu.
-  if (HADITH_PATTERN.test(ref)) return null;
+  if (HADITH_PATTERN.test(ref.toLocaleLowerCase("tr-TR"))) return null;
 
   const normalizeStr = (str: string) =>
     str
