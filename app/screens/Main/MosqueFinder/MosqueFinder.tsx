@@ -18,7 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import MapView, { Callout, Marker } from "react-native-maps";
+import { WebView } from "react-native-webview";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
@@ -30,129 +30,117 @@ import {
 
 const FETCH_RADIUS_METERS = 500;
 const MIN_SEARCH_MOVE_METERS = 100;
-const INITIAL_VISIBLE_RADIUS_METERS = 500;
-const METERS_PER_LATITUDE_DEGREE = 111320;
+const INITIAL_ZOOM = 15;
 
 type Coordinate = {
   latitude: number;
   longitude: number;
 };
 
-function getRegionForRadius(center: Coordinate, radiusMeters: number) {
-  const diameterMeters = radiusMeters * 2;
-  const latitudeDelta = diameterMeters / METERS_PER_LATITUDE_DEGREE;
-  const latitudeRad = (center.latitude * Math.PI) / 180;
-  const longitudeScale = Math.max(Math.cos(latitudeRad), 0.25);
+// Anahtarsız, ücretsiz harita: WebView içinde Leaflet + OpenStreetMap/CARTO koyu
+// tile'ları. Google Maps SDK'sı (ve API anahtarı) gerektirmez. Marker/seçim/yol
+// tarifi RN ile postMessage + injectJavaScript üzerinden iki yönlü konuşur.
+function buildLeafletHtml(accent: string): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #0a101f; }
+  .leaflet-container { background: #0a101f; }
+  .mq { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #0f172a; border: 2px solid ${accent}; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+  .mq.sel { background: ${accent}; transform: scale(1.18); border-color: #ffffff; }
+  .leaflet-popup-content-wrapper { background: #0f172a; color: #e2e8f0; border-radius: 12px; }
+  .leaflet-popup-content { margin: 10px 12px; }
+  .leaflet-popup-tip { background: #0f172a; }
+  .pp { width: 190px; font-family: -apple-system, Roboto, sans-serif; }
+  .pp h4 { margin: 0 0 4px; font-size: 13px; color: #ffffff; }
+  .pp p { margin: 0 0 6px; font-size: 11px; color: #94a3b8; }
+  .pp .d { font-size: 11px; color: ${accent}; font-weight: 700; margin-bottom: 8px; }
+  .pp button { width: 100%; background: ${accent}; color: #06281d; border: none; border-radius: 8px; padding: 7px; font-size: 12px; font-weight: 700; }
+  .leaflet-control-attribution { font-size: 9px; background: rgba(15,23,42,0.7); color: #94a3b8; }
+  .leaflet-control-attribution a { color: #cbd5e1; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+  var map = L.map('map', { zoomControl: false, attributionControl: true }).setView([0, 0], ${INITIAL_ZOOM});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    subdomains: 'abcd',
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap, &copy; CARTO'
+  }).addTo(map);
 
-  return {
-    ...center,
-    latitudeDelta,
-    longitudeDelta: latitudeDelta / longitudeScale,
+  var markers = {};
+  var userMarker = null;
+  var didFit = false;
+
+  function send(obj) {
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(obj));
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function fmtDist(d) {
+    if (d == null) return '';
+    return d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km';
+  }
+  function buildIcon(sel) {
+    return L.divIcon({
+      className: '',
+      html: '<div class="mq' + (sel ? ' sel' : '') + '">🕌</div>',
+      iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
+    });
+  }
+
+  window.__setData = function (data) {
+    if (data.user) {
+      var ll = [data.user.lat, data.user.lng];
+      if (!userMarker) {
+        userMarker = L.circleMarker(ll, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#3b82f6', fillOpacity: 1 }).addTo(map);
+      } else {
+        userMarker.setLatLng(ll);
+      }
+      if (!didFit) { map.setView(ll, ${INITIAL_ZOOM}); didFit = true; }
+    }
+    for (var k in markers) { map.removeLayer(markers[k]); }
+    markers = {};
+    (data.mosques || []).forEach(function (m) {
+      var mk = L.marker([m.lat, m.lng], { icon: buildIcon(data.selectedId === m.id) }).addTo(map);
+      var dist = fmtDist(m.distance);
+      mk.bindPopup('<div class="pp"><h4>' + esc(m.name) + '</h4><p>' + esc(m.address) + '</p>' +
+        (dist ? '<div class="d">' + dist + '</div>' : '') +
+        '<button data-id="' + esc(m.id) + '">Yol Tarifi Al</button></div>');
+      mk.on('click', function () { send({ type: 'select', id: m.id }); });
+      markers[m.id] = mk;
+    });
   };
+
+  window.__setSelected = function (id) {
+    for (var k in markers) { markers[k].setIcon(buildIcon(k === id)); }
+  };
+
+  window.__select = function (id) {
+    var mk = markers[id];
+    if (mk) { map.setView(mk.getLatLng(), 16, { animate: true }); mk.openPopup(); }
+  };
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[data-id]') : null;
+    if (b) { send({ type: 'directions', id: b.getAttribute('data-id') }); }
+  });
+
+  send({ type: 'ready' });
+</script>
+</body>
+</html>`;
 }
-
-const customDarkMapStyle = [
-  { elementType: "geometry", stylers: [{ color: "#1d2c4e" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#cbd5e1" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#1d2c4e" }] },
-  {
-    featureType: "landscape.natural",
-    elementType: "geometry",
-    stylers: [{ color: "#17233d" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "geometry",
-    stylers: [{ color: "#283d6a" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#cbd5e1" }],
-  },
-  {
-    featureType: "poi.park",
-    elementType: "geometry.fill",
-    stylers: [{ color: "#1c3842" }],
-  },
-  {
-    featureType: "road",
-    elementType: "geometry",
-    stylers: [{ color: "#3e5791" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#ffffff" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.text.stroke",
-    stylers: [{ color: "#1d2c4e" }],
-  },
-  {
-    featureType: "road.highway",
-    elementType: "geometry",
-    stylers: [{ color: "#4b6b9e" }],
-  },
-  {
-    featureType: "road.highway",
-    elementType: "geometry.stroke",
-    stylers: [{ color: "#3e5791" }],
-  },
-  {
-    featureType: "road.arterial",
-    elementType: "geometry",
-    stylers: [{ color: "#374d82" }],
-  },
-  {
-    featureType: "water",
-    elementType: "geometry",
-    stylers: [{ color: "#0a101f" }],
-  },
-  {
-    featureType: "water",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#515c6d" }],
-  },
-];
-
-const MosqueMarker = React.memo(function MosqueMarker({
-  theme,
-  selected,
-}: {
-  theme: any;
-  selected: boolean;
-}) {
-    const styles = getStyles(theme);
-
-    return (
-      <View style={styles.markerContainer}>
-        <View
-          style={[
-            styles.markerBubble,
-            selected && {
-              borderColor: theme.success,
-              backgroundColor: theme.success + "33",
-            },
-          ]}
-        >
-          <IconSymbol
-            family="FontAwesome5"
-            name="mosque"
-            size={12}
-            color={theme.success}
-          />
-        </View>
-        <View
-          style={[
-            styles.markerTail,
-            selected && { borderTopColor: theme.success },
-          ]}
-        />
-      </View>
-    );
-});
 
 export default function MosqueFinder() {
   const theme = useTheme();
@@ -162,13 +150,17 @@ export default function MosqueFinder() {
     loading: worshipLoading,
     refreshLocation,
   } = useWorship();
-  const mapRef = useRef<MapView>(null);
+  const webViewRef = useRef<WebView>(null);
   const lastSearchCenterRef = useRef<Coordinate | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
 
   const [userCenter, setUserCenter] = useState<Coordinate | null>(null);
   const [selected, setSelected] = useState<Mosque | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [refreshingLocation, setRefreshingLocation] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+
+  const mapHtml = useMemo(() => buildLeafletHtml(theme.success), [theme.success]);
 
   const mosques = useMosqueStore((state) => state.mosques);
   const cacheHydrated = useMosqueStore((state) => state.hydrated);
@@ -248,10 +240,6 @@ export default function MosqueFinder() {
     setLocationError(null);
     clearError();
     setUserCenter(center);
-    mapRef.current?.animateToRegion(
-      getRegionForRadius(center, INITIAL_VISIBLE_RADIUS_METERS),
-      350,
-    );
     await fetchMosquesIfNeeded(center);
   }, [
     centerFromStoredLocation,
@@ -300,14 +288,8 @@ export default function MosqueFinder() {
 
   const handleSelect = useCallback((mosque: Mosque) => {
     setSelected(mosque);
-    mapRef.current?.animateToRegion(
-      {
-        latitude: mosque.latitude,
-        longitude: mosque.longitude,
-        latitudeDelta: 0.008,
-        longitudeDelta: 0.008,
-      },
-      450,
+    webViewRef.current?.injectJavaScript(
+      `window.__select(${JSON.stringify(mosque.id)}); true;`,
     );
   }, []);
 
@@ -326,68 +308,54 @@ export default function MosqueFinder() {
     }
   }, [fetchMosquesIfNeeded, requestCurrentLocation, userCenter]);
 
-  const markers = useMemo(
-    () =>
-      visibleMosques.map((mosque) => (
-        <Marker
-          key={mosque.id}
-          coordinate={{
-            latitude: mosque.latitude,
-            longitude: mosque.longitude,
-          }}
-          onPress={() => handleSelect(mosque)}
-        >
-          <MosqueMarker theme={theme} selected={selected?.id === mosque.id} />
-          <Callout onPress={() => openDirections(mosque)}>
-            <View style={styles.callout}>
-              <View style={styles.calloutHeader}>
-                <IconSymbol
-                  family="FontAwesome5"
-                  name="mosque"
-                  size={14}
-                  color={theme.ui.level1}
-                />
-                <Text
-                  allowFontScaling={false}
-                  style={styles.calloutName}
-                  numberOfLines={2}
-                >
-                  {mosque.name}
-                </Text>
-              </View>
-              <Text
-                allowFontScaling={false}
-                style={styles.calloutAddress}
-                numberOfLines={2}
-              >
-                {mosque.address}
-              </Text>
-              {mosque.distance !== undefined && (
-                <Text allowFontScaling={false} style={styles.calloutDist}>
-                  {formatDistance(mosque.distance)}
-                </Text>
-              )}
-              <View style={styles.calloutButton}>
-                <Text
-                  allowFontScaling={false}
-                  style={styles.calloutButtonText}
-                >
-                  Yol Tarifi Al
-                </Text>
-              </View>
-            </View>
-          </Callout>
-        </Marker>
-      )),
-    [
-      handleSelect,
-      openDirections,
-      selected?.id,
-      styles,
-      theme,
-      visibleMosques,
-    ],
+  const onMapMessage = useCallback(
+    (event: { nativeEvent: { data: string } }) => {
+      try {
+        const msg = JSON.parse(event.nativeEvent.data);
+        if (msg.type === "ready") {
+          setMapReady(true);
+        } else if (msg.type === "select") {
+          const found = visibleMosques.find((m) => m.id === msg.id);
+          if (found) setSelected(found);
+        } else if (msg.type === "directions") {
+          const found = visibleMosques.find((m) => m.id === msg.id);
+          if (found) openDirections(found);
+        }
+      } catch {
+        // hatalı mesaj — yoksay
+      }
+    },
+    [visibleMosques, openDirections],
   );
+
+  // Liste/konum değiştiğinde haritadaki marker'ları yeniden çiz.
+  useEffect(() => {
+    if (!mapReady || !userCenter || !webViewRef.current) return;
+    const payload = {
+      user: { lat: userCenter.latitude, lng: userCenter.longitude },
+      mosques: visibleMosques.map((m) => ({
+        id: m.id,
+        name: m.name,
+        address: m.address,
+        lat: m.latitude,
+        lng: m.longitude,
+        distance: m.distance ?? null,
+      })),
+      selectedId: selectedIdRef.current,
+    };
+    webViewRef.current.injectJavaScript(
+      `window.__setData(${JSON.stringify(payload)}); true;`,
+    );
+  }, [mapReady, userCenter, visibleMosques]);
+
+  // Yalnızca seçim değiştiğinde vurguyu güncelle (marker'ları silmeden).
+  useEffect(() => {
+    selectedIdRef.current = selected?.id ?? null;
+    if (!mapReady || !webViewRef.current) return;
+    webViewRef.current.injectJavaScript(
+      `window.__setSelected(${JSON.stringify(selected?.id ?? null)}); true;`,
+    );
+  }, [mapReady, selected]);
 
   if (locationError) {
     return (
@@ -475,18 +443,24 @@ export default function MosqueFinder() {
       </View>
 
       <View style={styles.mapWrapper}>
-        <MapView
-          ref={mapRef}
+        <WebView
+          ref={webViewRef}
+          source={{ html: mapHtml }}
           style={styles.map}
-          initialRegion={{
-            ...getRegionForRadius(userCenter, INITIAL_VISIBLE_RADIUS_METERS),
-          }}
-          customMapStyle={customDarkMapStyle}
-          showsUserLocation
-          showsMyLocationButton
-        >
-          {markers}
-        </MapView>
+          originWhitelist={["*"]}
+          javaScriptEnabled
+          domStorageEnabled
+          onMessage={onMapMessage}
+          onLoadStart={() => setMapReady(false)}
+          androidLayerType="hardware"
+          setSupportMultipleWindows={false}
+          startInLoadingState
+          renderLoading={() => (
+            <View style={styles.center}>
+              <ActivityIndicator size="large" color={theme.success} />
+            </View>
+          )}
+        />
 
         {loading && (
           <View style={styles.loadingBadge}>
