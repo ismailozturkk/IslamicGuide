@@ -185,6 +185,29 @@ object PrayerNotificationManager {
       .build()
   }
 
+  /**
+   * result hesaplanamadığında (vakitler henüz prefs'te yokken) foreground service
+   * kontratını sağlamak için minimal "yer tutucu" bildirim. Servis ilk açılışta
+   * ~5sn içinde startForeground() çağırmak zorunda; gerçek içerik bir sonraki
+   * refresh'te yerine geçer.
+   */
+  fun buildPlaceholder(context: Context): Notification {
+    ensureChannel(context)
+    return NotificationCompat.Builder(context, CHANNEL_ID)
+      .setSmallIcon(R.drawable.notification_icon)
+      .setContentTitle("Namaz vakitleri")
+      .setContentText("Güncelleniyor…")
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setLocalOnly(true)
+      .setShowWhen(false)
+      .setCategory(NotificationCompat.CATEGORY_STATUS)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+      .setPriority(NotificationCompat.PRIORITY_LOW)
+      .setContentIntent(openAppIntent(context))
+      .build()
+  }
+
   fun show(context: Context, prefs: SharedPreferences, r: PrayerTimeCalculator.Result) {
     try {
       NotificationManagerCompat.from(context).notify(NOTIF_ID, build(context, prefs, r))

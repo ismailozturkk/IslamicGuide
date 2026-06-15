@@ -55,8 +55,49 @@ class PrayerPersistentService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    // Foreground service kontratı: startForegroundService() çağrıldıysa ~5sn içinde
+    // startForeground() çağrılmalı; yoksa ForegroundServiceDidNotStartInTimeException
+    // ile uygulama çöker. Bu yüzden burada KOŞULSUZ ve HEMEN foreground'a girip
+    // içeriği sonra refresh ile tazeliyoruz.
+    promoteToForeground()
     PrayerWidgetRefresher.refresh(applicationContext)
     return START_STICKY
+  }
+
+  private fun promoteToForeground() {
+    val prefs = applicationContext.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, 0)
+    val result = runCatching {
+      PrayerTimeCalculator.compute(
+        mapOf(
+          "Fajr" to prefs.getString("fajr", null),
+          "Sunrise" to prefs.getString("sunrise", null),
+          "Dhuhr" to prefs.getString("dhuhr", null),
+          "Asr" to prefs.getString("asr", null),
+          "Maghrib" to prefs.getString("maghrib", null),
+          "Isha" to prefs.getString("isha", null)
+        )
+      )
+    }.getOrNull()
+
+    val notification = if (result != null) {
+      PrayerNotificationManager.build(this, prefs, result)
+    } else {
+      PrayerNotificationManager.buildPlaceholder(this)
+    }
+
+    try {
+      startForeground(PrayerNotificationManager.NOTIF_ID, notification)
+    } catch (_: Exception) {
+      stopSelf()
+      return
+    }
+
+    // Kullanıcı kalıcı bildirimi kapattıysa (ör. START_STICKY ile null intent'le
+    // yeniden başlatıldıysa) kontratı sağladıktan sonra temiz kapan.
+    if (!prefs.getBoolean("persistentEnabled", false)) {
+      stopForeground(STOP_FOREGROUND_REMOVE)
+      stopSelf()
+    }
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
