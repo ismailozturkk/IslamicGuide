@@ -41,4 +41,17 @@ app-example
 
 # generated native folders
 /ios
-/android
+
+# Android — bare workflow: native kaynak commit edilir, yalnızca build çıktıları yok sayılır
+/android/build/
+/android/.gradle/
+/android/.idea/
+/android/.cxx/
+/android/local.properties
+/android/app/build/
+/android/app/.cxx/
+*.iml
+*.hprof
+# debug.keystore commit edilir; gerçek imza anahtarları edilmez
+*.keystore
+!/android/app/debug.keystore

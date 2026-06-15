@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide 3x1 widget önizlemesi: üstte Şimdi/Sıradaki vakit + amber geri sayım çipi,
+     altta 6 vaktin listelendiği panel. Renkler prayer_compact_widget_3x1.xml ile birebir
+     (arka plan #0F172A→#064E3B degrade, panel #260F172A, çip amber çerçeve). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="270dp"
+    android:height="92dp"
+    android:viewportWidth="270"
+    android:viewportHeight="92">
+
+    <!-- Arka plan (degrade taklidi: koyu taban + yeşil örtü) -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M18,0 L252,0 Q270,0 270,18 L270,74 Q270,92 252,92 L18,92 Q0,92 0,74 L0,18 Q0,0 18,0 Z" />
+    <path
+        android:fillColor="#064E3B"
+        android:fillAlpha="0.7"
+        android:pathData="M18,0 L252,0 Q270,0 270,18 L270,74 Q270,92 252,92 L18,92 Q0,92 0,74 L0,18 Q0,0 18,0 Z" />
+
+    <!-- Sütun 1: Şimdi / Yatsı / 22:31 -->
+    <path
+        android:fillColor="#A7F3D0"
+        android:pathData="M12,12 L44,12 L44,19 L12,19 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,23 L56,23 L56,36 L12,36 Z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M12,40 L48,40 L48,47 L12,47 Z" />
+
+    <!-- Sütun 2: Sıradaki / İmsak / 03:29 -->
+    <path
+        android:fillColor="#A7F3D0"
+        android:pathData="M90,12 L132,12 L132,19 L90,19 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M90,23 L134,23 L134,36 L90,36 Z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M90,40 L126,40 L126,47 L90,47 Z" />
+
+    <!-- Sütun 3: amber geri sayım çipi (Kalan / 48:24) -->
+    <path
+        android:fillColor="#1A0F172A"
+        android:pathData="M182,9 L246,9 Q258,9 258,21 L258,37 Q258,49 246,49 L182,49 Q170,49 170,37 L170,21 Q170,9 182,9 Z" />
+    <path
+        android:strokeColor="#99FBBF24"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M182,9 L246,9 Q258,9 258,21 L258,37 Q258,49 246,49 L182,49 Q170,49 170,37 L170,21 Q170,9 182,9 Z" />
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M188,15 L240,15 L240,21 L188,21 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M186,27 L242,27 L242,44 L186,44 Z" />
+
+    <!-- Alt panel (6 vakit) #260F172A + #5534D399 çerçeve -->
+    <path
+        android:fillColor="#260F172A"
+        android:pathData="M22,54 L248,54 Q260,54 260,66 L260,74 Q260,86 248,86 L22,86 Q10,86 10,74 L10,66 Q10,54 22,54 Z" />
+    <path
+        android:strokeColor="#5534D399"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M22,54 L248,54 Q260,54 260,66 L260,74 Q260,86 248,86 L22,86 Q10,86 10,74 L10,66 Q10,54 22,54 Z" />
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M20,61 L86,61 L86,67 L20,67 Z M20,73 L86,73 L86,79 L20,79 Z M96,61 L162,61 L162,67 L96,67 Z M96,73 L162,73 L162,79 L96,79 Z M172,61 L238,61 L238,67 L172,67 Z M172,73 L238,73 L238,79 L172,79 Z" />
+</vector>

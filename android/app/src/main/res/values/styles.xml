@@ -1,0 +1,39 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:enforceNavigationBarContrast" tools:targetApi="29">true</item>
+    <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    <item name="colorPrimary">@color/colorPrimary</item>
+    <item name="android:statusBarColor">#0F172A</item>
+  </style>
+  <style name="PrayerWidgetTimeCell">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">match_parent</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:background">@drawable/prayer_widget_chip</item>
+    <item name="android:gravity">center</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:lineSpacingExtra">0dp</item>
+    <item name="android:paddingHorizontal">2dp</item>
+    <item name="android:paddingVertical">2dp</item>
+    <item name="android:textColor">#CBD5E1</item>
+    <item name="android:textSize">8sp</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+  <style name="PrayerWidgetAction">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">34dp</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:background">@drawable/prayer_widget_action</item>
+    <item name="android:gravity">center</item>
+    <item name="android:includeFontPadding">false</item>
+    <item name="android:textColor">#FFFFFF</item>
+    <item name="android:textSize">11sp</item>
+    <item name="android:textStyle">bold</item>
+  </style>
+  <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo</item>
+    <item name="postSplashScreenTheme">@style/AppTheme</item>
+    <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+  </style>
+</resources>

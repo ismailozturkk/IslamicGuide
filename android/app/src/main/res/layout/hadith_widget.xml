@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/hadith_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/hadith_widget_bg"
+  android:orientation="vertical"
+  android:padding="16dp">
+
+  <!-- Header: Title and Category -->
+  <RelativeLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_alignParentStart="true"
+      android:layout_centerVertical="true"
+      android:orientation="horizontal"
+      android:gravity="bottom">
+      
+      <TextView
+        android:id="@+id/hadith_id_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="1"
+        android:textColor="#FBBF24"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+        
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=". Günün Hadisi"
+        android:textColor="#F8FAFC"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginStart="2dp"
+        android:layout_marginBottom="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_alignParentEnd="true"
+      android:layout_centerVertical="true"
+      android:background="@drawable/hadith_category_bg"
+      android:paddingHorizontal="6dp"
+      android:paddingVertical="2dp">
+      <TextView
+        android:id="@+id/hadith_category_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Sahih"
+        android:textColor="#06B6D4"
+        android:textSize="10sp"
+        android:textStyle="bold" />
+    </LinearLayout>
+  </RelativeLayout>
+
+  <!-- Hadith Text -->
+  <TextView
+    android:id="@+id/hadith_body_text"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:text="&quot;Ameller niyetlere göredir.&quot;"
+    android:textColor="#10B981"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:ellipsize="end"
+    android:maxLines="6"
+    android:layout_marginBottom="12dp" />
+
+  <!-- Footer: Source and Rumor -->
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:baselineAligned="false">
+
+    <!-- Source -->
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:background="@drawable/hadith_source_bg"
+      android:orientation="vertical"
+      android:padding="6dp"
+      android:layout_marginEnd="6dp">
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Kaynak"
+        android:textColor="#F43F5E"
+        android:textSize="8sp" />
+      <TextView
+        android:id="@+id/hadith_source_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Buhari"
+        android:textColor="#F8FAFC"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    </LinearLayout>
+
+    <!-- Rumor -->
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:background="@drawable/hadith_rumor_bg"
+      android:orientation="vertical"
+      android:padding="6dp"
+      android:layout_marginStart="6dp">
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Rivayet"
+        android:textColor="#A855F7"
+        android:textSize="8sp" />
+      <TextView
+        android:id="@+id/hadith_rumor_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Hz. Ömer"
+        android:textColor="#F8FAFC"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    </LinearLayout>
+  </LinearLayout>
+
+</LinearLayout>

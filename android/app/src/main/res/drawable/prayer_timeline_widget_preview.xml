@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Timeline 4x2 widget önizlemesi: üst ince ilerleme çubuğu, tarih hapları
+     (mavi/altın), şimdiki vakit, sağda büyük geri sayım; altta 6 vakitli yatay
+     çizelge (ilk halka aktif/mavi). Renkler prayer_timeline_widget.xml ile birebir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="150dp"
+    android:viewportWidth="360"
+    android:viewportHeight="150">
+
+    <!-- Arka plan #1E293B r20 + #334155 çerçeve -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M32,0 L328,0 Q360,0 360,32 L360,118 Q360,150 328,150 L32,150 Q0,150 0,118 L0,32 Q0,0 32,0 Z" />
+    <path
+        android:strokeColor="#334155"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:pathData="M32,0 L328,0 Q360,0 360,32 L360,118 Q360,150 328,150 L32,150 Q0,150 0,118 L0,32 Q0,0 32,0 Z" />
+
+    <!-- Üst ilerleme çubuğu (track + mavi dolu) -->
+    <path
+        android:fillColor="#142033"
+        android:pathData="M14,7 L346,7 L346,10 L14,10 Z" />
+    <path
+        android:fillColor="#82B1FF"
+        android:pathData="M14,7 L170,7 L170,10 L14,10 Z" />
+
+    <!-- Tarih hapı (mavi çerçeve) -->
+    <path
+        android:strokeColor="#527EAE"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M23,18 L67,18 Q74,18 74,25 Q74,32 67,32 L23,32 Q16,32 16,25 Q16,18 23,18 Z" />
+    <path
+        android:fillColor="#82B1FF"
+        android:pathData="M22,22 L66,22 L66,28 L22,28 Z" />
+
+    <!-- Hicri tarih hapı (altın çerçeve) -->
+    <path
+        android:strokeColor="#947847"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M87,18 L121,18 Q128,18 128,25 Q128,32 121,32 L87,32 Q80,32 80,25 Q80,18 87,18 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M86,22 L122,22 L122,28 L86,28 Z" />
+
+    <!-- Şimdiki vakit ikon (mavi) + "YATSI" -->
+    <path
+        android:fillColor="#82B1FF"
+        android:pathData="M19,50 Q19,45 24,45 Q29,45 29,50 Q29,55 24,55 Q19,55 19,50 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,42 L118,42 L118,60 L34,60 Z" />
+
+    <!-- Sağ: "KALAN SÜRE" + büyük geri sayım -->
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M252,20 L344,20 L344,27 L252,27 Z" />
+    <path
+        android:fillColor="#82B1FF"
+        android:pathData="M250,32 L344,32 L344,57 L250,57 Z" />
+
+    <!-- Alt çizelge bağlantı çizgisi -->
+    <path
+        android:fillColor="#173C38"
+        android:pathData="M34,112 L326,112 L326,114 L34,114 Z" />
+
+    <!-- Aktif halka (mavi) -->
+    <path
+        android:fillColor="#1A82B1FF"
+        android:pathData="M25,108 Q25,95 38,95 Q51,95 51,108 Q51,121 38,121 Q25,121 25,108 Z" />
+    <path
+        android:strokeColor="#82B1FF"
+        android:strokeWidth="3.5"
+        android:fillColor="#00000000"
+        android:pathData="M25,108 Q25,95 38,95 Q51,95 51,108 Q51,121 38,121 Q25,121 25,108 Z" />
+    <path
+        android:fillColor="#82B1FF"
+        android:pathData="M34.5,108 Q34.5,104 38,104 Q41.5,104 41.5,108 Q41.5,112 38,112 Q34.5,112 34.5,108 Z" />
+
+    <!-- Normal halkalar (5 adet) -->
+    <path
+        android:strokeColor="#173C38"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M82,108 Q82,95 95,95 Q108,95 108,108 Q108,121 95,121 Q82,121 82,108 Z M139,108 Q139,95 152,95 Q165,95 165,108 Q165,121 152,121 Q139,121 139,108 Z M196,108 Q196,95 209,95 Q222,95 222,108 Q222,121 209,121 Q196,121 196,108 Z M253,108 Q253,95 266,95 Q279,95 279,108 Q279,121 266,121 Q253,121 253,108 Z M309,108 Q309,95 322,95 Q335,95 335,108 Q335,121 322,121 Q309,121 309,108 Z" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M91.5,108 Q91.5,104 95,104 Q98.5,104 98.5,108 Q98.5,112 95,112 Q91.5,112 91.5,108 Z M148.5,108 Q148.5,104 152,104 Q155.5,104 155.5,108 Q155.5,112 152,112 Q148.5,112 148.5,108 Z M205.5,108 Q205.5,104 209,104 Q212.5,104 212.5,108 Q212.5,112 209,112 Q205.5,112 205.5,108 Z M262.5,108 Q262.5,104 266,104 Q269.5,104 269.5,108 Q269.5,112 266,112 Q262.5,112 262.5,108 Z M318.5,108 Q318.5,104 322,104 Q325.5,104 325.5,108 Q325.5,112 322,112 Q318.5,112 318.5,108 Z" />
+
+    <!-- Halka altı etiket + saat (6 sütun) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,128 L50,128 L50,135 L26,135 Z M83,128 L107,128 L107,135 L83,135 Z M140,128 L164,128 L164,135 L140,135 Z M197,128 L221,128 L221,135 L197,135 Z M254,128 L278,128 L278,135 L254,135 Z M310,128 L334,128 L334,135 L310,135 Z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M27,139 L49,139 L49,145 L27,145 Z M84,139 L106,139 L106,145 L84,145 Z M141,139 L163,139 L163,145 L141,145 Z M198,139 L220,139 L220,145 L198,145 Z M255,139 L277,139 L277,145 L255,145 Z M311,139 L333,139 L333,145 L311,145 Z" />
+</vector>

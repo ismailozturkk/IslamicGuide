@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/trackingWidgetRoot"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/prayer_widget_background"
+  android:orientation="vertical"
+  android:paddingHorizontal="9dp"
+  android:paddingVertical="7dp">
+
+  <!-- Header: Prev, Date, Next, Count -->
+  <LinearLayout
+    android:id="@+id/trackingHeaderRow"
+    android:layout_width="match_parent"
+    android:layout_height="26dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:layout_marginBottom="7dp">
+
+    <TextView
+      android:id="@+id/btnPrevDay"
+      android:layout_width="26dp"
+      android:layout_height="26dp"
+      android:background="@drawable/prayer_widget_chip"
+      android:gravity="center"
+      android:text="‹"
+      android:textColor="#94A3B8"
+      android:textSize="17sp"
+      android:includeFontPadding="false"
+      android:layout_marginEnd="6dp" />
+
+    <TextView
+      android:id="@+id/trackingDateText"
+      android:layout_width="0dp"
+      android:layout_weight="1"
+      android:layout_height="wrap_content"
+      android:text="Namaz Takip · Bugün"
+      android:textColor="#FFFFFF"
+      android:textSize="12sp"
+      android:textStyle="bold"
+      android:includeFontPadding="false" />
+
+    <TextView
+      android:id="@+id/btnNextDay"
+      android:layout_width="26dp"
+      android:layout_height="26dp"
+      android:background="@drawable/prayer_widget_chip"
+      android:gravity="center"
+      android:text="›"
+      android:textColor="#94A3B8"
+      android:textSize="17sp"
+      android:includeFontPadding="false"
+      android:layout_marginEnd="8dp" />
+
+    <TextView
+      android:id="@+id/trackingCountText"
+      android:layout_width="42dp"
+      android:layout_height="24dp"
+      android:background="@drawable/prayer_widget_chip"
+      android:gravity="center"
+      android:paddingHorizontal="8dp"
+      android:text="0/5"
+      android:textColor="#10B981"
+      android:textSize="10sp"
+      android:textStyle="bold"
+      android:includeFontPadding="false" />
+  </LinearLayout>
+
+  <!-- 5 Vakit container -->
+  <LinearLayout
+    android:id="@+id/trackingPrayerRow"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:baselineAligned="false">
+
+    <!-- Sabah -->
+    <LinearLayout
+      android:id="@+id/btnFajr"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:orientation="vertical"
+      android:gravity="center"
+      android:background="@drawable/prayer_widget_chip"
+      android:layout_marginEnd="4dp"
+      android:paddingHorizontal="2dp"
+      android:paddingVertical="5dp">
+      <TextView
+        android:id="@+id/iconFajr"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="○"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="3dp" />
+      <TextView
+        android:id="@+id/textFajr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Sabah"
+        android:textColor="#CBD5E1"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
+    </LinearLayout>
+
+    <!-- Öğle -->
+    <LinearLayout
+      android:id="@+id/btnDhuhr"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:orientation="vertical"
+      android:gravity="center"
+      android:background="@drawable/prayer_widget_chip"
+      android:layout_marginEnd="4dp"
+      android:paddingHorizontal="2dp"
+      android:paddingVertical="5dp">
+      <TextView
+        android:id="@+id/iconDhuhr"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="○"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="3dp" />
+      <TextView
+        android:id="@+id/textDhuhr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Öğle"
+        android:textColor="#CBD5E1"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
+    </LinearLayout>
+
+    <!-- İkindi -->
+    <LinearLayout
+      android:id="@+id/btnAsr"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:orientation="vertical"
+      android:gravity="center"
+      android:background="@drawable/prayer_widget_chip"
+      android:layout_marginEnd="4dp"
+      android:paddingHorizontal="2dp"
+      android:paddingVertical="5dp">
+      <TextView
+        android:id="@+id/iconAsr"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="○"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="3dp" />
+      <TextView
+        android:id="@+id/textAsr"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="İkindi"
+        android:textColor="#CBD5E1"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
+    </LinearLayout>
+
+    <!-- Akşam -->
+    <LinearLayout
+      android:id="@+id/btnMaghrib"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:orientation="vertical"
+      android:gravity="center"
+      android:background="@drawable/prayer_widget_chip"
+      android:layout_marginEnd="4dp"
+      android:paddingHorizontal="2dp"
+      android:paddingVertical="5dp">
+      <TextView
+        android:id="@+id/iconMaghrib"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="○"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="3dp" />
+      <TextView
+        android:id="@+id/textMaghrib"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Akşam"
+        android:textColor="#CBD5E1"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
+    </LinearLayout>
+
+    <!-- Yatsı -->
+    <LinearLayout
+      android:id="@+id/btnIsha"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:orientation="vertical"
+      android:gravity="center"
+      android:background="@drawable/prayer_widget_chip"
+      android:paddingHorizontal="2dp"
+      android:paddingVertical="5dp">
+      <TextView
+        android:id="@+id/iconIsha"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="○"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="3dp" />
+      <TextView
+        android:id="@+id/textIsha"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="Yatsı"
+        android:textColor="#CBD5E1"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        android:includeFontPadding="false" />
+    </LinearLayout>
+
+  </LinearLayout>
+
+</LinearLayout>

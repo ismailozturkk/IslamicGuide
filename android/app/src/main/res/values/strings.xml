@@ -1,0 +1,20 @@
+<resources>
+  <string name="app_name">Islamic Guide</string>
+  <string name="prayer_widget_label">Tüm Vakitler 4x1</string>
+  <string name="prayer_compact_widget_label">Sıradaki Vakit 2x1</string>
+  <string name="prayer_wide_widget_label">Vakit Özeti 3x1</string>
+  <string name="prayer_modern_widget_label">Modern Tasarım 4x2</string>
+  <string name="prayer_timeline_widget_label">Zaman Çizelgesi 4x2</string>
+  <string name="prayer_tracking_widget_label">Namaz Takip</string>
+  <string name="prayer_widget_description">Güncel namaz vakti ve sıradaki vakti ana ekranda gösterir.</string>
+  <string name="prayer_compact_widget_description">Sıradaki namaz vaktini ve kalan süreyi 2x1 olarak gösterir.</string>
+  <string name="prayer_wide_widget_description">Şimdiki vakti, sıradaki vakti ve kalan süreyi 3x1 olarak gösterir.</string>
+  <string name="prayer_modern_widget_description">Tüm vakitleri gösteren yeni nesil modern tasarım widget\'ı.</string>
+  <string name="prayer_timeline_widget_description">Ana ekrandaki yatay zaman çizelgesi tasarımını sunar.</string>
+  <string name="prayer_tracking_widget_description">Günlük namaz vakit takibinizi ana ekrandan yapmanızı sağlar.</string>
+  <string name="hadith_widget_label">Günün Hadisi</string>
+  <string name="hadith_widget_description">Her gün değişen günün hadisini ana ekranda gösterir.</string>
+  <string name="expo_system_ui_user_interface_style" translatable="false">automatic</string>
+  <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
+  <string name="expo_splash_screen_status_bar_translucent" translatable="false">false</string>
+</resources>

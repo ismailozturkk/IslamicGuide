@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Akşam (Maghrib): ufukta batan güneş + aşağı ok -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,20H21V22H3V20ZM7,19A5,5 0 0 1 17,19Z M11,2H13V6H16L12,10L8,6H11Z" />
+</vector>

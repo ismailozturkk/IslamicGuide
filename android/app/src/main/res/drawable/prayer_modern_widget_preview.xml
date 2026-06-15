@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modern 4x2 widget önizlemesi: sol tarafta "Sonraki" hap + büyük saat +
+     konum + "Namazı takip et" butonu; sağ tarafta 6 vakit listesi (ilki vurgulu).
+     Renkler gerçek layout (prayer_modern_widget.xml) ile birebir. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="150dp"
+    android:viewportWidth="360"
+    android:viewportHeight="150">
+
+    <!-- Arka plan #0B221E r24 -->
+    <path
+        android:fillColor="#0B221E"
+        android:pathData="M26,0 L334,0 Q360,0 360,26 L360,124 Q360,150 334,150 L26,150 Q0,150 0,124 L0,26 Q0,0 26,0 Z" />
+
+    <!-- Sağ sütun vurgulu satır (sıradaki) #153229 -->
+    <path
+        android:fillColor="#153229"
+        android:pathData="M208,18 L338,18 Q346,18 346,26 L346,32 Q346,40 338,40 L208,40 Q200,40 200,32 L200,26 Q200,18 208,18 Z" />
+
+    <!-- SOL: "Sonraki" hap (kapsül #1A332C) -->
+    <path
+        android:fillColor="#1A332C"
+        android:pathData="M27,18 L61,18 Q70,18 70,27 Q70,36 61,36 L27,36 Q18,36 18,27 Q18,18 27,18 Z" />
+    <!-- SOL: "Sabah" yazısı -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,22 L138,22 L138,33 L78,33 Z" />
+
+    <!-- SOL: Büyük saat 04:00 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,52 L40,52 L40,84 L18,84 Z M44,52 L66,52 L66,84 L44,84 Z M80,52 L102,52 L102,84 L80,84 Z M106,52 L128,52 L128,84 L106,84 Z M71,61 L77,61 L77,66 L71,66 Z M71,70 L77,70 L77,75 L71,75 Z" />
+
+    <!-- SOL: Konum -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,99 L118,99 L118,109 L18,109 Z" />
+
+    <!-- SOL: "Namazı takip et" butonu (kapsül) -->
+    <path
+        android:fillColor="#1A332C"
+        android:pathData="M30,122 L158,122 Q170,122 170,134 Q170,146 158,146 L30,146 Q18,146 18,134 Q18,122 30,122 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,131 L150,131 L150,138 L40,138 Z" />
+
+    <!-- SAĞ: 6 vakit satırı (etiket + saat) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M210,24 L258,24 L258,32 L210,32 Z M210,45 L254,45 L254,53 L210,53 Z M210,66 L250,66 L250,74 L210,74 Z M210,87 L256,87 L256,95 L210,95 Z M210,108 L256,108 L256,116 L210,116 Z M210,129 L252,129 L252,137 L210,137 Z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M314,24 L342,24 L342,32 L314,32 Z M314,45 L342,45 L342,53 L314,53 Z M314,66 L342,66 L342,74 L314,74 Z M314,87 L342,87 L342,95 L314,95 Z M314,108 L342,108 L342,116 L314,116 Z M314,129 L342,129 L342,137 L314,137 Z" />
+</vector>

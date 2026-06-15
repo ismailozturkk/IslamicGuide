@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Kalıcı namaz bildirimi — DARALTILMIŞ görünüm (DecoratedCustomViewStyle içeriği).
+  Sistem; küçük ikon, uygulama adı, saat ve genişletme okunu kendisi ekler.
+  Metin renkleri ?android:attr/textColor* ile açık/koyu temaya otomatik uyar.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/notifCollRoot"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="horizontal"
+  android:gravity="center_vertical"
+  android:paddingTop="2dp"
+  android:paddingBottom="2dp">
+
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+
+    <TextView
+      android:id="@+id/notifCollTitle"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:ellipsize="end"
+      android:textColor="?android:attr/textColorPrimary"
+      android:textSize="15sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/notifCollSub"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:ellipsize="end"
+      android:textColor="?android:attr/textColorSecondary"
+      android:textSize="12sp" />
+  </LinearLayout>
+
+  <Chronometer
+    android:id="@+id/notifCollChrono"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="8dp"
+    android:textColor="?android:attr/textColorPrimary"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+</LinearLayout>

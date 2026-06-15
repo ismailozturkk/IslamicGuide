@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Timeline widget kart köşe yarıçapı. Üstteki progress bar bu değer kadar
+         içeri alınır; böylece bar düz üst kenar boyunca (yuvarlaklığın bittiği
+         yerden başladığı yere kadar) uzanır ve taşmaz. Tek yerden değiştirilir. -->
+    <dimen name="timeline_card_radius">48dp</dimen>
+</resources>
