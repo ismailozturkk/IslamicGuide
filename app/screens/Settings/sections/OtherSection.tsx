@@ -1,14 +1,17 @@
 import IconSymbol from "@/components/IconSymbol";
+import { useAuth } from "@/context/AuthContext";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useTheme } from "@/hooks/useTheme";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
 import * as MailComposer from "expo-mail-composer";
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import Collapsible from "react-native-collapsible";
 import Toast from "react-native-toast-message";
 import { supabase } from "../../../../database/supabase";
+
+const APP_VERSION = Constants.expoConfig?.version ?? "";
 
 const FAQ = [
   { q: "Namaz vakitleri neden yanlış görünüyor?", a: "Konum iznini verdiğinizden emin olun ve Ayarlar → Konumu Güncelle butonuna basın." },
@@ -23,19 +26,50 @@ const FAQ = [
 const OtherSection = ({ sectionStyle }: { sectionStyle: any }) => {
   const theme = useTheme();
   const { triggerHaptic } = useHaptics();
+  const { signOut } = useAuth();
   const [otherModalVisible, setOtherModalVisible] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const handleLogout = async () => {
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      await signOut();
     } catch (e) {
       console.error("Logout error:", e);
     } finally {
-      await AsyncStorage.removeItem("sb-rocqhchktqbuiizlutum-auth-token").catch(() => {});
       router.replace("/(auth)/LoginScreen");
     }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      // Sunucu tarafı: database/account_deletion.sql içindeki RPC kullanıcının
+      // tüm verisini ve auth hesabını siler.
+      const { error } = await supabase.rpc("delete_user_account");
+      if (error) {
+        Toast.show({ type: "error", text1: "Hesap silinemedi. Lütfen tekrar deneyin." });
+        setDeleting(false);
+        return;
+      }
+      await signOut().catch(() => {});
+      setDeleteModalVisible(false);
+      Toast.show({ type: "success", text1: "Hesabınız kalıcı olarak silindi." });
+      router.replace("/(auth)/LoginScreen");
+    } catch (e) {
+      console.error("Delete account error:", e);
+      Toast.show({ type: "error", text1: "Hesap silinemedi. Lütfen tekrar deneyin." });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const openLegal = (doc: "privacy" | "terms") => {
+    triggerHaptic();
+    setOtherModalVisible(false);
+    router.push({ pathname: "/screens/Legal/LegalScreen", params: { doc } } as any);
   };
 
   const handleEmail = async () => {
@@ -77,6 +111,17 @@ const OtherSection = ({ sectionStyle }: { sectionStyle: any }) => {
           <IconSymbol family="AntDesign" name="logout" size={24} color={`${theme.text.level4}`} />
           <Text allowFontScaling={false} style={{ color: theme.error, fontSize: 16, fontWeight: "bold" }}>Çıkış Yap</Text>
         </TouchableOpacity>
+
+        {/* Hesabı Sil */}
+        <TouchableOpacity
+          style={{ marginTop: 12, paddingVertical: 8, paddingHorizontal: 16 }}
+          onPress={() => { triggerHaptic(); setDeleteModalVisible(true); }}
+          activeOpacity={0.7}
+        >
+          <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 13, fontWeight: "600", textDecorationLine: "underline" }}>
+            Hesabı Sil
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Destek & Bilgi Modalı */}
@@ -91,8 +136,8 @@ const OtherSection = ({ sectionStyle }: { sectionStyle: any }) => {
             </View>
 
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>
-                Geri Bildirim & İletişim
+              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, fontWeight: "700", letterSpacing: 0.5, marginBottom: 10 }}>
+                GERİ BİLDİRİM & İLETİŞİM
               </Text>
               <TouchableOpacity style={{ backgroundColor: theme.ui.level3, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: theme.ui.level4, marginBottom: 24 }} onPress={handleEmail} activeOpacity={0.75}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -110,8 +155,8 @@ const OtherSection = ({ sectionStyle }: { sectionStyle: any }) => {
                 </View>
               </TouchableOpacity>
 
-              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 10 }}>
-                Sıkça Sorulan Sorular
+              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, fontWeight: "700", letterSpacing: 0.5, marginBottom: 10 }}>
+                SIKÇA SORULAN SORULAR
               </Text>
               <View style={{ gap: 8, marginBottom: 24 }}>
                 {FAQ.map((item, idx) => {
@@ -138,17 +183,81 @@ const OtherSection = ({ sectionStyle }: { sectionStyle: any }) => {
                 })}
               </View>
 
+              {/* Yasal */}
+              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, fontWeight: "700", letterSpacing: 0.5, marginBottom: 10 }}>
+                YASAL
+              </Text>
+              <View style={{ gap: 8, marginBottom: 24 }}>
+                <TouchableOpacity
+                  style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: theme.ui.level3, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: theme.ui.level4 }}
+                  onPress={() => openLegal("privacy")}
+                  activeOpacity={0.75}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <IconSymbol family="Feather" name="shield" size={18} color={theme.accent} />
+                    <Text allowFontScaling={false} style={{ color: theme.text.level2, fontSize: 13, fontWeight: "600" }}>Gizlilik Politikası</Text>
+                  </View>
+                  <IconSymbol name="chevron-right" family="FontAwesome" size={14} color={theme.text.level4} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: theme.ui.level3, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: theme.ui.level4 }}
+                  onPress={() => openLegal("terms")}
+                  activeOpacity={0.75}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <IconSymbol family="Feather" name="file-text" size={18} color={theme.accent} />
+                    <Text allowFontScaling={false} style={{ color: theme.text.level2, fontSize: 13, fontWeight: "600" }}>Kullanım Koşulları</Text>
+                  </View>
+                  <IconSymbol name="chevron-right" family="FontAwesome" size={14} color={theme.text.level4} />
+                </TouchableOpacity>
+              </View>
+
               <View style={{ alignItems: "center", paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: theme.ui.level3 }}>
                 <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: `${theme.accent}18`, alignItems: "center", justifyContent: "center", marginTop: 10 }}>
                   <Image source={require("@/assets/images/android-icon-foreground.png")} style={{ width: 48, height: 48, borderRadius: 20 }} />
                 </View>
                 <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "800", fontSize: 16, letterSpacing: 0.3 }}>İslami Rehber</Text>
-                <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 12 }}>Sürüm 1.0.7</Text>
+                <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 12 }}>Sürüm {APP_VERSION}</Text>
                 <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 11, textAlign: "center", lineHeight: 17, marginTop: 6 }}>
                   © 2025 Islamic Guide. Tüm haklar saklıdır.{"\n"}Bu uygulama yalnızca bilgi amaçlıdır; fetva niteliği taşımaz.
                 </Text>
               </View>
             </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Hesap Silme Onay Modalı */}
+      <Modal visible={deleteModalVisible} animationType="fade" transparent onRequestClose={() => !deleting && setDeleteModalVisible(false)}>
+        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", alignItems: "center", padding: 24 }}>
+          <View style={{ width: "100%", maxWidth: 360, backgroundColor: theme.ui.level2, borderRadius: 22, borderWidth: 1, borderColor: theme.ui.level3, padding: 22, alignItems: "center", gap: 10 }}>
+            <View style={{ width: 58, height: 58, borderRadius: 16, backgroundColor: `${theme.error}18`, alignItems: "center", justifyContent: "center" }}>
+              <IconSymbol family="Ionicons" name="trash-outline" size={28} color={theme.error} />
+            </View>
+            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 18, fontWeight: "800" }}>Hesabı Sil</Text>
+            <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 14, textAlign: "center", lineHeight: 20 }}>
+              Hesabınız ve tüm verileriniz (dua istekleri, notlar, favoriler, hatırlatıcılar ve ibadet kayıtları) kalıcı olarak silinecek. Bu işlem geri alınamaz.
+            </Text>
+            <View style={{ flexDirection: "row", gap: 10, width: "100%", marginTop: 6 }}>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: "center", backgroundColor: theme.ui.level3 }}
+                onPress={() => setDeleteModalVisible(false)}
+                disabled={deleting}
+              >
+                <Text allowFontScaling={false} style={{ color: theme.text.level2, fontWeight: "700", fontSize: 15 }}>İptal</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 13, borderRadius: 12, alignItems: "center", backgroundColor: theme.error, opacity: deleting ? 0.7 : 1 }}
+                onPress={handleDeleteAccount}
+                disabled={deleting}
+              >
+                {deleting ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text allowFontScaling={false} style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>Kalıcı Olarak Sil</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>

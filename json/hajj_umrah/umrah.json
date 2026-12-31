@@ -1,0 +1,189 @@
+[
+  {
+    "sectionId": "umrah_phase_1",
+    "title": "1. Aşama: İhram ve Niyet (Mikat)",
+    "description": "Umre yolculuğunun başlangıcı ve dünyevi yasakların devreye girdiği manevi arınma evresi.",
+    "data": [
+      {
+        "stepId": "umrah_1_1",
+        "title": "Gusül, Temizlik ve İhrama Girme",
+        "location": "Mikat Sınırları (Zülhuleyfe, Cuhfe, Karnül-Menazil vb.)",
+        "coordinates": { "lat": 24.4121, "lng": 39.5441 },
+        "fikhStatus": "Sünnet",
+        "isCompleted": false,
+        "details": "Mikat sınırını geçmeden önce tırnaklar kesilir, boy abdesti (gusül) alınır. Erkekler dikişsiz iki parça (izar ve rida) beyaz ihram havlusuna bürünür. Kadınlar kendi günlük temiz, bol kıyafetleriyle kalırlar; yüzleri ve elleri açık olmalıdır. Bu aşamada vücuda güzel koku sürülebilir ancak ihrama sürülemez.",
+        "duas": []
+      },
+      {
+        "stepId": "umrah_1_2",
+        "title": "İhram Namazı",
+        "location": "Mikat Sınırları Mescidi",
+        "fikhStatus": "Sünnet",
+        "isCompleted": false,
+        "details": "Mikat mescidinde (veya bulunulan yerde) kerahet vakti değilse 2 rekat ihram namazı kılınır. Birinci rekatta Fatiha'dan sonra Kafirun, ikinci rekatta ise İhlas suresinin okunması efdaldir.",
+        "duas": []
+      },
+      {
+        "stepId": "umrah_1_3",
+        "title": "Umre Niyeti ve Telbiye",
+        "location": "Mikat Sınırları",
+        "fikhStatus": "Farz",
+        "isCompleted": false,
+        "details": "Namazdan sonra kıbleye dönülerek Umre niyet edilir ve peşinden üç kez Telbiye duası okunur. Telbiye yüksek sesle (kadınlar kendi duyacakları bir sesle) getirilir. Niyet ve Telbiye ile birlikte 'İhram Yasakları' (saç kesmemek, bitki koparmamak, koku sürmemek, avlanmamak vb.) resmen başlamış olur.",
+        "duas": [
+          {
+            "type": "Umre Niyeti",
+            "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ الْعُمْرَةَ فَيَسِّرْهَا لِي وَتَقَبَّلْهَا مِنِّي",
+            "pronunciation": "Allahümme inni uridül-umrete feyessirhâ lî ve tekabbelhâ minnî.",
+            "translation": "Allah’ım! Umre yapmak istiyorum. Onu bana kolaylaştır ve benden kabul eyle."
+          },
+          {
+            "type": "Telbiye",
+            "arabic": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ، وَالنِّعْمَةَ، لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ",
+            "pronunciation": "Lebbeyk, Allahümme lebbeyk, lebbeyke lâ şerîke leke lebbeyk. İnnel-hamde ven-ni'mete leke vel-mülk, lâ şerîke lek.",
+            "translation": "Buyur Allah’ım buyur! Emrindeyim buyur! Senin hiçbir ortağın yoktur. Emrindeyim buyur! Şüphesiz hamd sana mahsustur. Nimet de senin, mülk de senindir. Senin hiçbir ortağın yoktur."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sectionId": "umrah_phase_2",
+    "title": "2. Aşama: Umre Tavafı (Mescid-i Haram)",
+    "description": "Kabe'nin etrafında 7 şavttan oluşan, umrenin temel iki rüknünden ilki.",
+    "data": [
+      {
+        "stepId": "umrah_2_1",
+        "title": "Mescid-i Haram'a Giriş ve Kabe'yi Görme",
+        "location": "Mescid-i Haram",
+        "coordinates": { "lat": 21.4225, "lng": 39.8262 },
+        "fikhStatus": "Sünnet / Müstehap",
+        "isCompleted": false,
+        "details": "Mekke'ye varıldığında eşyalar otele bırakılır, abdest tazelenir ve Mescid-i Haram'a Babü's-Selam (Selam Kapısı) yönünden girilmesi sünnettir. Kabe ilk görüldüğünde yapılan dua reddolunmaz, bu an değerlendirilmelidir. Kabe görülünce Telbiye kesilir.",
+        "duas": [
+          {
+            "type": "Kabe'yi İlk Görünce Okunacak Dua",
+            "arabic": "اللَّهُمَّ زِدْ هَذَا الْبَيْتَ تَشْرِيفًا وَتَعْظِيمًا وَتَكْرِيمًا وَمَهَابَةً",
+            "pronunciation": "Allahümme zid hâzel-beyte teşrîfen ve ta'zîmen ve tekrîmen ve mehâbeten.",
+            "translation": "Allah'ım! Bu Beyt'in şerefini, azametini, saygınlığını ve heybetini artır."
+          }
+        ]
+      },
+      {
+        "stepId": "umrah_2_2",
+        "title": "Iztıba ve Hacer-ül Esved'i Selamlama (İstislam)",
+        "location": "Kabe (Hacer-ül Esved Hızası)",
+        "coordinates": { "lat": 21.4225, "lng": 39.8263 },
+        "fikhStatus": "Sünnet",
+        "isCompleted": false,
+        "details": "Erkekler tavafa başlamadan önce üst ihram havlusunun (rida) sağ ucunu sağ koltuğun altından geçirip sol omuza atarak sağ omuzu açıkta bırakır (Iztıba). Hacer-ül Esved'in hizasına gelinir, eller kulak hizasına kaldırılarak Kabe'ye yönelinir, 'Bismillahi Allahu Ekber' denilerek selamlanır. Eğer imkan varsa (kalabalık değilse) Hacer-ül Esved öpülür, yoksa uzaktan el ile işaret edilerek selamlanır.",
+        "duas": [
+          {
+            "type": "İstislam (Selamlama)",
+            "arabic": "بِسْمِ اللهِ اَللهُ أَكْبَرُ",
+            "pronunciation": "Bismillahi Allahu Ekber.",
+            "translation": "Allah'ın adıyla, Allah en büyüktür."
+          }
+        ]
+      },
+      {
+        "stepId": "umrah_2_3",
+        "title": "Umre Tavafı (7 Şavt) ve Hervele",
+        "location": "Kabe Etrafı",
+        "fikhStatus": "Farz",
+        "isCompleted": false,
+        "details": "Tavaf niyet edilerek Kabe sol tarafa alınarak dönüşe başlanır. Her bir tam dönüşe 'Şavt' denir. Toplam 7 şavt yapılır. Erkekler ilk 3 şavtta adımlarını kısaltıp omuzlarını silkerek çalımlı ve hızlı bir şekilde yürürler (Hervele). Kabe'nin Rükn-ü Yemani ile Hacer-ül Esved köşesi arasında 'Rabbena Atina' duası okunur.",
+        "duas": [
+          {
+            "type": "Tavaf Niyeti",
+            "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ طَوَافَ بَيْتِكَ الْحَرَامِ فَيَسِّرْهُ لِي وَتَقَبَّلْهُ مِنِّي",
+            "pronunciation": "Allahümme inni uridü tavafe beytikel-harami feyessirhu li ve tekabbelhu minni.",
+            "translation": "Allah’ım! Senin mukaddes evini tavaf etmek istiyorum. Onu bana kolaylaştır ve kabul eyle."
+          },
+          {
+            "type": "Rükn-ü Yemani ile Hacer-ül Esved Arasında Okunacak",
+            "arabic": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+            "pronunciation": "Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhirati haseneten ve kınâ azâben-nâr.",
+            "translation": "Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi cehennem azabından koru."
+          }
+        ]
+      },
+      {
+        "stepId": "umrah_2_4",
+        "title": "Tavaf Namazı ve Zemzem",
+        "location": "Makam-ı İbrahim ve Zemzem Çeşmeleri",
+        "coordinates": { "lat": 21.4227, "lng": 39.8264 },
+        "fikhStatus": "Vacip / Sünnet",
+        "isCompleted": false,
+        "details": "7 şavt bitip tavaf tamamlandıktan sonra sağ omuz kapatılır (Iztıba biter). Kalabalık engel değilse Makam-ı İbrahim'in arkasında, değilse Mescid-i Haram'ın uygun bir yerinde 2 rekat tavaf namazı kılınır (Vaciptir). Namazdan sonra kana kana Zemzem içilmesi ve yüze sürülmesi sünnettir.",
+        "duas": [
+          {
+            "type": "Zemzem İçerken",
+            "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا وَاسِعًا، وَشِفَاءً مِنْ كُلِّ دَاءٍ",
+            "pronunciation": "Allahümme inni es'elüke ilmen nâfian ve rizkan vâsian ve şifâen min külli dâin.",
+            "translation": "Allah’ım! Senden faydalı ilim, bol rızık ve her türlü hastalıktan şifa dilerim."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sectionId": "umrah_phase_3",
+    "title": "3. Aşama: Umre Sa'y'ı (Safa ve Merve)",
+    "description": "Hz. Hacer'in teslimiyetini sembolize eden iki tepe arasındaki yürüyüş.",
+    "data": [
+      {
+        "stepId": "umrah_3_1",
+        "title": "Safa Tepesine Çıkış ve Niyet",
+        "location": "Safa Tepesi",
+        "coordinates": { "lat": 21.4221, "lng": 39.8273 },
+        "fikhStatus": "Vacip",
+        "isCompleted": false,
+        "details": "Zemzem içildikten sonra tekrar Hacer-ül Esved selamlanır ve Sa'y yapmak üzere Safa tepesine yönelinir. Safa tepesinden Kabe'ye dönülür, eller dua için açılır, tekbir ve tehlil getirilir. Umre Sa'y'ı için niyet edilir.",
+        "duas": [
+          {
+            "type": "Sa'y Niyeti",
+            "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ السَّعْيَ بَيْنَ الصَّفَا وَالْمَرْوَةِ سَبْعَةَ أَشْوَاطٍ سَعْيَ الْعُمْرَةِ فَيَسِّرْهُ لِي وَتَقَبَّلْهُ مِنِّي",
+            "pronunciation": "Allahümme inni uridüs-sa'ye beynes-safa vel-merveti seb'ate eşvatin sa'yel-umreti feyessirhu li ve tekabbelhu minni.",
+            "translation": "Allah’ım! Safa ile Merve arasında 7 şavt olarak Umre sa'yını yapmak istiyorum. Bunu bana kolaylaştır ve kabul eyle."
+          }
+        ]
+      },
+      {
+        "stepId": "umrah_3_2",
+        "title": "Sa'y İbadeti (7 Şavt) ve Hervele",
+        "location": "Safa ile Merve Arası Mas'a",
+        "fikhStatus": "Vacip",
+        "isCompleted": false,
+        "details": "Safa'dan başlanarak Merve'ye gidilir (1. Şavt). Merve'den Safa'ya dönülür (2. Şavt). Bu şekilde 4 gidiş ve 3 dönüş ile 7 şavt Merve tepesinde tamamlanır. Erkekler iki yeşil ışıklı direk arasına geldiklerinde adımlarını hızlandırarak koşar adımlarla yürürler (Hervele). Geri kalan kısımlarda normal yürünür. Yol boyunca bol bol dua edilir ve Kur'an okunur.",
+        "duas": []
+      }
+    ]
+  },
+  {
+    "sectionId": "umrah_phase_4",
+    "title": "4. Aşama: Tıraş ve İhramdan Çıkış",
+    "description": "Umrenin son rüknü ve ihram yasaklarının kalkması.",
+    "data": [
+      {
+        "stepId": "umrah_4_1",
+        "title": "Saç Kesimi (Halk veya Taksir)",
+        "location": "Merve Tepesi veya Berberler",
+        "coordinates": { "lat": 21.4248, "lng": 39.8276 },
+        "fikhStatus": "Vacip",
+        "isCompleted": false,
+        "details": "Sa'y Merve tepesinde tamamlandıktan sonra, ihramdan çıkmak için saçların kesilmesi gerekir. Erkekler saçlarını tamamen dipten kazıtır (Halk - Sünnete en uygun olanıdır) veya her tarafından en az bir parmak boğumu uzunluğunda kısaltır (Taksir). Kadınlar ise saçlarının herhangi bir yerinden (genellikle uçlarından) bir parmak boğumu kadar keserler.",
+        "duas": []
+      },
+      {
+        "stepId": "umrah_4_2",
+        "title": "Tahallül (İhram Yasaklarının Bitmesi)",
+        "location": "Mekke",
+        "fikhStatus": "Tamamlanma",
+        "isCompleted": false,
+        "details": "Saç kesiminin (tıraşın) ardından ihramdan çıkılmış olur (Tahallül). Giyilen dikişsiz ihram havluları çıkartılıp normal kıyafetlere dönülür. Koku sürmek, tıraş olmak ve eşle ilişki dâhil olmak üzere niyetle birlikte başlayan tüm ihram yasakları tamamen kalkar. Umre ibadeti eksiksiz olarak tamamlanmıştır.",
+        "duas": []
+      }
+    ]
+  }
+]

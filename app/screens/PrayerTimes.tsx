@@ -1,14 +1,17 @@
+import { formatGregorianLabel, formatHijriLabel } from "@/utils/prayerDateLabel";
 import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
 import PrayerTimeSkeleton from "@/module/PrayerTimeSkeleton";
+import { isJumuahPrayer } from "@/services/prayerTimeUtils";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Animated,
   Dimensions,
   Easing,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -220,12 +223,13 @@ const RollingCountdownChar = ({
       return;
     }
 
+    anim.stopAnimation();
     setPreviousValue(displayValue);
     setDisplayValue(value);
     anim.setValue(0);
     Animated.timing(anim, {
       toValue: 1,
-      duration: 280,
+      duration: 250,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -571,10 +575,9 @@ const PrayerTimes = () => {
   const times: PrayerTimesData | null = worshipState.prayerTimes;
   const date: DateData | null = worshipState.prayerDate;
 
-  // Cuma günü Öğle → Cuma olarak göster
-  const isFriday = new Date().getDay() === 5;
+  // Cuma günleri öğle vakti Cuma namazıdır (ekrandaki vakitler bugüne aittir).
   const prayerLabel = (key: string, label: string) =>
-    key === "Dhuhr" && isFriday ? "CUMA" : label;
+    isJumuahPrayer(key) ? "CUMA" : label;
 
   const [timeValue, setTimeValue] = useState<TimeValue>({
     current: "",
@@ -590,9 +593,52 @@ const PrayerTimes = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const timeValueRef = useRef(timeValue);
-  useEffect(() => {
-    timeValueRef.current = timeValue;
-  }, [timeValue]);
+  useEffect(() => { timeValueRef.current = timeValue; }, [timeValue]);
+
+  // Ref'ler — doTick'in closure'ı bayatlamasın diye her değişkeni ref üzerinden okur
+  const timesRef = useRef(times);
+  useEffect(() => { timesRef.current = times; }, [times]);
+
+  const worshipStateRef = useRef(worshipState);
+  useEffect(() => { worshipStateRef.current = worshipState; }, [worshipState]);
+
+  const settingsRef = useRef(settingsState);
+  useEffect(() => { settingsRef.current = settingsState; }, [settingsState]);
+
+  const loadPrayerTimesRef = useRef(loadPrayerTimes);
+  useEffect(() => { loadPrayerTimesRef.current = loadPrayerTimes; }, [loadPrayerTimes]);
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastRolloverDateRef = useRef<string | null>(null);
+
+  // Saat sınırına senkronize sayaç — setInterval gibi drift etmez
+  const doTick = useCallback(() => {
+    const t = timesRef.current;
+    if (!t) return;
+
+    const todayStr = new Date().toDateString();
+    if (
+      worshipStateRef.current.lastFetchDate &&
+      worshipStateRef.current.lastFetchDate !== todayStr &&
+      lastRolloverDateRef.current !== todayStr
+    ) {
+      lastRolloverDateRef.current = todayStr;
+      loadPrayerTimesRef.current();
+    }
+
+    const newPeriod = getCurrentPeriod(t);
+    if (newPeriod) {
+      if (newPeriod.current !== timeValueRef.current.current) {
+        setTimeValue(newPeriod);
+      }
+      setTimeLeft(calculateTimeLeft(newPeriod.nextTime, newPeriod.current));
+      setProgress(calculateProgress(t[newPeriod.current], newPeriod.nextTime));
+      setIsKerahat((settingsRef.current.kerahatEnabled ?? true) ? checkKerahat(t, settingsRef.current.kerahatDuration ?? 45) : false);
+    }
+
+    // Bir sonraki saniye sınırına kadar bekle (drift sıfırlanır)
+    timerRef.current = setTimeout(doTick, 1000 - (Date.now() % 1000));
+  }, []); // deps boş — sadece ref'ler kullanılıyor, tamamen kararlı
 
   const getCurrentPeriod = (
     currentTimes: PrayerTimesData,
@@ -631,9 +677,11 @@ const PrayerTimes = () => {
         next: "Maghrib",
         nextTime: currentTimes.Maghrib,
       };
+    const isPostMidnightIsha = currentTimes.Isha < currentTimes.Maghrib;
     if (
-      formatliSaat >= currentTimes.Maghrib &&
-      formatliSaat < currentTimes.Isha
+      isPostMidnightIsha
+        ? formatliSaat >= currentTimes.Maghrib || formatliSaat < currentTimes.Isha
+        : formatliSaat >= currentTimes.Maghrib && formatliSaat < currentTimes.Isha
     )
       return { current: "Maghrib", next: "Isha", nextTime: currentTimes.Isha };
 
@@ -703,88 +751,108 @@ const PrayerTimes = () => {
   // --- YENİ: Manuel Yenileme Fonksiyonu ---
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    try {
-      await refreshLocation(settingsState.calculationMethod);
-    } catch {
-      Alert.alert(
-        "Hata",
-        "Vakitler güncellenemedi. İnternet bağlantınızı kontrol edin.",
-      );
-    } finally {
-      setIsRefreshing(false);
-    }
+    // refreshLocation hata fırlatmaz, sonucu döner; önceden başarısızlık hiç
+    // gösterilmiyordu.
+    const result = await refreshLocation();
+    setIsRefreshing(false);
+    if (result.success) return;
+    Alert.alert(
+      "Vakitler Güncellenemedi",
+      result.error,
+      result.needsSettings
+        ? [
+            { text: "Vazgeç", style: "cancel" },
+            { text: "Ayarları Aç", onPress: () => Linking.openSettings() },
+          ]
+        : [{ text: "Tamam" }],
+    );
   };
 
   useEffect(() => {
     if (!worshipLoading && !times) {
-      loadPrayerTimes().catch((error) => {
-        console.error("Namaz vakitleri yüklenemedi:", error);
-      });
+      loadPrayerTimesRef.current().catch((e) =>
+        console.error("Namaz vakitleri yüklenemedi:", e),
+      );
+    }
+    if (!times) return;
+
+    const initial = getCurrentPeriod(times);
+    if (initial) {
+      setTimeValue(initial);
+      setTimeLeft(calculateTimeLeft(initial.nextTime, initial.current));
+      setProgress(calculateProgress(times[initial.current], initial.nextTime));
+      setIsKerahat((settingsState.kerahatEnabled ?? true) ? checkKerahat(times, settingsState.kerahatDuration ?? 45) : false);
     }
 
-    let timer: any;
-    if (times) {
-      const initial = getCurrentPeriod(times);
-      if (initial) {
-        setTimeValue(initial);
-        const initTimeLeft = calculateTimeLeft(
-          initial.nextTime,
-          initial.current,
-        );
-        setTimeLeft(initTimeLeft);
-        setProgress(
-          calculateProgress(times[initial.current], initial.nextTime),
-        );
-
-        // Kerahat kontrolü
-        setIsKerahat(checkKerahat(times, settingsState.kerahatDuration ?? 45));
-      }
-
-      timer = setInterval(() => {
-        const todayStr = new Date().toDateString();
-        if (
-          worshipState.lastFetchDate &&
-          worshipState.lastFetchDate !== todayStr
-        ) {
-          loadPrayerTimes();
-          clearInterval(timer);
-          return;
-        }
-
-        const newPeriod = getCurrentPeriod(times);
-        if (newPeriod) {
-          if (newPeriod.current !== timeValueRef.current.current) {
-            setTimeValue(newPeriod);
-          }
-          const newTimeLeft = calculateTimeLeft(
-            newPeriod.nextTime,
-            newPeriod.current,
-          );
-          setTimeLeft(newTimeLeft);
-          setProgress(
-            calculateProgress(times[newPeriod.current], newPeriod.nextTime),
-          );
-
-          // Kerahat kontrolü
-          setIsKerahat(
-            checkKerahat(times, settingsState.kerahatDuration ?? 45),
-          );
-        }
-      }, 1000);
-    }
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(doTick, 1000 - (Date.now() % 1000));
 
     return () => {
-      if (timer) clearInterval(timer);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
     };
   }, [
     times,
     worshipLoading,
-    loadPrayerTimes,
-    worshipState.lastFetchDate,
+    doTick,
+    settingsState.kerahatEnabled,
     settingsState.kerahatDuration,
   ]);
 
   if (worshipLoading || settingsLoading) return <PrayerTimeSkeleton />;
+  // Konum izni yok ya da ilk açılış çevrimdışı: boşluk yerine ne yapılacağını söyle.
+  if (!times) {
+    return (
+      <View
+        style={[
+          styles.container,
+          {
+            backgroundColor: theme.ui.level2,
+            borderColor: theme.ui.level4,
+            shadowColor: theme.shadow,
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 12,
+            paddingVertical: 24,
+            paddingHorizontal: 24,
+          },
+        ]}
+      >
+        <Ionicons name="location-outline" size={32} color={theme.accent} />
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.text.level2, fontSize: 13, lineHeight: 19, textAlign: "center" }}
+        >
+          Namaz vakitlerini gösterebilmek için konumunuza ve ilk seferde internet
+          bağlantısına ihtiyaç var.
+        </Text>
+        <TouchableOpacity
+          onPress={handleRefresh}
+          disabled={isRefreshing}
+          accessibilityRole="button"
+          style={{
+            minHeight: 44,
+            minWidth: 180,
+            paddingHorizontal: 20,
+            borderRadius: 14,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: theme.accent,
+          }}
+        >
+          {isRefreshing ? (
+            <ActivityIndicator size="small" color={theme.ui.level1} />
+          ) : (
+            <Text allowFontScaling={false} style={{ color: theme.ui.level1, fontWeight: "800", fontSize: 14 }}>
+              Vakitleri Getir
+            </Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    );
+  }
   if (!timeValue.current) return null;
 
   const accentColor = isKerahat ? theme.error : theme.accent;
@@ -841,7 +909,7 @@ const PrayerTimes = () => {
                   allowFontScaling={false}
                   style={[styles.badgeTextLight, { color: theme.accent }]}
                 >
-                  {date?.readable}
+                  {formatGregorianLabel(date?.readable)}
                 </Text>
               </View>
               <View
@@ -857,7 +925,7 @@ const PrayerTimes = () => {
                   allowFontScaling={false}
                   style={[styles.badgeTextWhite, { color: theme.text.level1 }]}
                 >
-                  {date?.hijri.date}
+                  {formatHijriLabel(date?.hijri.date)}
                 </Text>
               </View>
 

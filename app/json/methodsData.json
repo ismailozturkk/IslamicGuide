@@ -275,5 +275,13 @@
       "latitude": 31.9461222,
       "longitude": 35.923844
     }
+  },
+  "CUSTOM": {
+    "id": 99,
+    "name": "Custom",
+    "params": {
+      "Fajr": 15,
+      "Isha": 15
+    }
   }
 }

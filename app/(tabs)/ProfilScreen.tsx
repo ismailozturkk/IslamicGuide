@@ -1,13 +1,27 @@
 import AgePickerModal from "@/components/AgePickerModal";
 import IconSymbol from "@/components/IconSymbol";
+import TabScrollMarker from "@/components/navigation/TabScrollMarker";
 import NotesCard from "@/components/NotesCard"; // ← yeni bileşen
 import RamadanPattern from "@/components/RamadanPattern";
+import { useSettings } from "@/context/SettingsContext";
+import { useUserContent } from "@/context/UserContentContext";
+import { useWorship } from "@/context/WorshipContext";
+import { useReminders } from "@/context/RemindersContext";
+import { supabase } from "@/database/supabase";
 import { useKazaStats } from "@/hooks/useKazaStats";
+import { useTabBarScrollSync } from "@/hooks/useTabBarScrollSync";
 import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { useEffect, useMemo, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  computeChangedCategories,
+  forceRestoreUserData,
+  type SyncCategory,
+} from "@/services/CloudSyncService";
 import {
   ActivityIndicator,
+  Alert,
   Animated,
   Image,
   Modal,
@@ -18,19 +32,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Toast from "react-native-toast-message";
 import StatsScreen from "../screens/Profile/StatsScreen";
 
 const AVATARS = [
   require("@/assets/avatars/0.png"),
   require("@/assets/avatars/1.png"),
 ];
-
-import { useSettings } from "@/context/SettingsContext";
-import { useUserContent } from "@/context/UserContentContext";
-
-import { supabase } from "@/database/supabase";
-import { router } from "expo-router";
-import Toast from "react-native-toast-message";
 
 const MONTHS = [
   "Ocak",
@@ -91,10 +99,13 @@ const ScalePressable = ({
 
 const ProfilScreen = () => {
   const theme = useTheme();
+  const { onScroll, contentBottom } = useTabBarScrollSync();
   const {
     favorites,
+    setFavorites,
     displayName,
     email,
+    userId,
     syncCloudManualWithAd,
     userContentState,
     userMeta,
@@ -102,16 +113,43 @@ const ProfilScreen = () => {
   } = useUserContent();
 
   const { settingsState: settings } = useSettings();
+  const { updateWorshipState } = useWorship();
+  const { replaceAllReminders } = useReminders();
   const [syncing, setSyncing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  // Buluta göre değişmiş (yedeklenmemiş) veri alanları
+  const [changedAreas, setChangedAreas] = useState<SyncCategory[]>([]);
+  const hasChanges = changedAreas.length > 0;
+
+  const refreshChangedAreas = useCallback(() => {
+    if (!userId) {
+      setChangedAreas([]);
+      return;
+    }
+    computeChangedCategories(userId)
+      .then(setChangedAreas)
+      .catch(() => {});
+  }, [userId]);
+
+  // Ekran her odaklandığında ve favoriler değiştiğinde yeniden hesapla
+  useFocusEffect(
+    useCallback(() => {
+      refreshChangedAreas();
+    }, [refreshChangedAreas]),
+  );
+  useEffect(() => {
+    refreshChangedAreas();
+  }, [favorites, refreshChangedAreas]);
 
   // userMeta'dan türetilen doğum tarihi
-  const currentBirthDate = userMeta.birthDay
-    ? {
-        day: userMeta.birthDay,
-        month: userMeta.birthMonth!,
-        year: userMeta.birthYear!,
-      }
-    : null;
+  const currentBirthDate =
+    userMeta.birthDay && userMeta.birthMonth && userMeta.birthYear
+      ? {
+          day: userMeta.birthDay,
+          month: userMeta.birthMonth,
+          year: userMeta.birthYear,
+        }
+      : null;
   const gender = userMeta.gender;
   const [avatarIndex, setAvatarIndex] = useState<number | null>(null);
   const [avatarLoaded, setAvatarLoaded] = useState(false);
@@ -144,7 +182,7 @@ const ProfilScreen = () => {
       setAvatarIndex(defaultIdx);
       AsyncStorage.setItem("avatar_index", String(defaultIdx));
     }
-  }, [gender, avatarLoaded]);
+  }, [gender, avatarLoaded, avatarIndex]);
 
   const handleAvatarSelect = async (idx: number) => {
     setAvatarIndex(idx);
@@ -217,11 +255,13 @@ const ProfilScreen = () => {
     };
     if (showPasswordEdit) updates.password = newPassword;
 
-    const { error } = await supabase.auth.updateUser(updates);
+    const { error } = await supabase.auth
+      .updateUser(updates)
+      .catch((e: Error) => ({ error: e }));
     setEditLoading(false);
 
     if (error) {
-      Toast.show({ type: "error", text1: "Hata", text2: error.message });
+      Toast.show({ type: "error", text1: "Profil güncellenemedi", text2: error.message });
     } else {
       // Context'i yenile — ProfilScreen'e girmeden önce de veriler hazır olacak
       await refreshUserMeta();
@@ -244,21 +284,83 @@ const ProfilScreen = () => {
     let suraCount = 0;
     let ayahCount = 0;
     let aiCount = 0;
+    let hadithCount = 0;
     (favorites || []).forEach((fav) => {
       if (fav.item_type === "ayah_group" && Array.isArray(fav.content)) {
         suraCount += 1;
         ayahCount += fav.content.length;
       } else if (fav.item_type === "chatbot") {
         aiCount += 1;
+      } else if (fav.item_type === "hadith") {
+        hadithCount += 1;
       }
     });
-    return { suraCount, ayahCount, aiCount };
+    return { suraCount, ayahCount, aiCount, hadithCount };
   }, [favorites]);
 
   const handleManualSync = async () => {
+    if (syncing) return;
     setSyncing(true);
-    await syncCloudManualWithAd();
+    const { ok, failed } = await syncCloudManualWithAd();
     setSyncing(false);
+    refreshChangedAreas();
+    if (ok) {
+      Toast.show({ type: "success", text1: "Verileriniz buluta yedeklendi ✓" });
+    } else {
+      Toast.show({
+        type: "error",
+        text1: "Yedekleme tamamlanamadı",
+        text2: failed.length
+          ? `Yedeklenemeyen: ${failed.map((c) => c.label).join(", ")}. Bağlantınızı kontrol edip tekrar deneyin.`
+          : "Lütfen tekrar deneyin.",
+      });
+    }
+  };
+
+  const runRestore = async () => {
+    if (!userId) return;
+    setRestoring(true);
+    try {
+      const res = await forceRestoreUserData(userId);
+      // Canlı context'leri anında tazele (geri kalanlar ekran açılınca güncellenir)
+      if (res.favorites) setFavorites(res.favorites);
+      if (res.worship) await updateWorshipState({ worshipHistory: res.worship });
+      if (res.reminders) replaceAllReminders(res.reminders as any);
+
+      if (res.failed.length > 0) {
+        Toast.show({
+          type: "error",
+          text1: "Bazı veriler geri yüklenemedi",
+          text2: `${res.failed.map((c) => c.label).join(", ")}. Bağlantınızı kontrol edip tekrar deneyin.`,
+        });
+      } else if (res.restored.length > 0) {
+        Toast.show({
+          type: "success",
+          text1: `Geri yüklendi: ${res.restored.map((c) => c.label).join(", ")}`,
+        });
+      } else {
+        Toast.show({
+          type: "warning",
+          text1: "Bulutta geri yüklenecek farklı veri yok.",
+        });
+      }
+    } catch {
+      Toast.show({ type: "error", text1: "Geri yükleme başarısız oldu." });
+    } finally {
+      setRestoring(false);
+      refreshChangedAreas();
+    }
+  };
+
+  const handleRestore = () => {
+    Alert.alert(
+      "Buluttan Geri Yükle",
+      "Buluttaki veriler cihazınıza indirilecek ve farklı olan alanların üzerine yazılacak. Devam edilsin mi?",
+      [
+        { text: "Vazgeç", style: "cancel" },
+        { text: "Geri Yükle", style: "destructive", onPress: runRestore },
+      ],
+    );
   };
 
   const SectionHeader = ({
@@ -310,7 +412,12 @@ const ProfilScreen = () => {
   return (
     <View style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
+      <TabScrollMarker>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: Math.max(120, contentBottom) }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         {/* ── Header ── */}
         <View
           style={{
@@ -674,11 +781,10 @@ const ProfilScreen = () => {
                       color: theme.text.level4,
                       fontSize: 11,
                       fontWeight: "900",
-                      textTransform: "uppercase",
                       letterSpacing: 0.2,
                     }}
                   >
-                    Profil tipi
+                    PROFİL TİPİ
                   </Text>
                   <View style={{ flexDirection: "row", gap: 10 }}>
                     {[
@@ -1035,8 +1141,9 @@ const ProfilScreen = () => {
             theme={theme}
           />
         </Modal>
+
         {/* ── Bulut Senkronizasyon ── */}
-        {!userContentState.isPremium && (
+        {Boolean(userId) && (
           <>
             <SectionHeader
               icon="cloud-upload"
@@ -1049,15 +1156,13 @@ const ProfilScreen = () => {
                 disabled={syncing}
                 style={{
                   width: "90%",
-                  backgroundColor: userContentState.hasUnsyncedChanges
+                  backgroundColor: hasChanges
                     ? `${theme.error}1E`
                     : `${theme.success}1E`,
                   padding: 12,
                   borderRadius: 15,
                   borderWidth: 1,
-                  borderColor: userContentState.hasUnsyncedChanges
-                    ? theme.error
-                    : theme.success,
+                  borderColor: hasChanges ? theme.error : theme.success,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -1073,72 +1178,162 @@ const ProfilScreen = () => {
                 >
                   <IconSymbol
                     family="Ionicons"
-                    name={
-                      userContentState.hasUnsyncedChanges
-                        ? "cloud-upload"
-                        : "cloud-done"
-                    }
+                    name={hasChanges ? "cloud-upload" : "cloud-done"}
                     size={24}
-                    color={
-                      userContentState.hasUnsyncedChanges
-                        ? theme.error
-                        : theme.success
-                    }
+                    color={hasChanges ? theme.error : theme.success}
                   />
                   <View style={{ flex: 1 }}>
                     <Text
                       allowFontScaling={false}
                       style={{
-                        color: userContentState.hasUnsyncedChanges
-                          ? theme.error
-                          : theme.success,
+                        color: hasChanges ? theme.error : theme.success,
                         fontWeight: "bold",
                         fontSize: 14,
                       }}
                     >
-                      {userContentState.hasUnsyncedChanges
+                      {hasChanges
                         ? "Buluta Yedeklenmemiş Veriler Var!"
                         : "Tüm Veriler Buluta Yedeklendi!"}
                     </Text>
-                    <Text
-                      allowFontScaling={false}
-                      style={{
-                        color: userContentState.hasUnsyncedChanges
-                          ? theme.error
-                          : theme.success,
-                        fontSize: 11,
-                        opacity: 0.7,
-                      }}
-                    >
-                      {userContentState.hasUnsyncedChanges
-                        ? "Verileriniz güvende değil, kaybetmemek için hemen yedekleyin!"
-                        : "Tebrikler! Verileriniz güvende"}
-                    </Text>
+                    {/* Değişiklik varsa yalnızca başlık gösterilir; detay alt
+                        kısımdaki çiplerde. Senkronken açıklama satırı kalır. */}
+                    {!hasChanges && (
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          color: theme.success,
+                          fontSize: 11,
+                          opacity: 0.7,
+                        }}
+                      >
+                        Tebrikler! Verileriniz güvende
+                      </Text>
+                    )}
                   </View>
                 </View>
                 {syncing ? (
                   <ActivityIndicator
-                    color={
-                      userContentState.hasUnsyncedChanges
-                        ? theme.error
-                        : theme.success
-                    }
+                    color={hasChanges ? theme.error : theme.success}
                     size="small"
                   />
                 ) : (
                   <IconSymbol
                     family="Ionicons"
-                    name={
-                      userContentState.hasUnsyncedChanges
-                        ? "play-circle"
-                        : "checkmark-done-circle"
-                    }
+                    name={hasChanges ? "play-circle" : "checkmark-done-circle"}
                     size={28}
-                    color={
-                      userContentState.hasUnsyncedChanges
-                        ? theme.error
-                        : theme.success
-                    }
+                    color={hasChanges ? theme.error : theme.success}
+                  />
+                )}
+              </TouchableOpacity>
+
+              {/* Değişen alanlar — çip olarak (Hadis, Namaz Takibi, ...) */}
+              {hasChanges && (
+                <View
+                  style={{
+                    width: "90%",
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    marginTop: 10,
+                  }}
+                >
+                  {changedAreas.map((area) => (
+                    <View
+                      key={area.key}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 5,
+                        backgroundColor: `${theme.error}1A`,
+                        borderWidth: 1,
+                        borderColor: `${theme.error}66`,
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                        borderRadius: 999,
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: 3,
+                          backgroundColor: theme.error,
+                        }}
+                      />
+                      <Text
+                        allowFontScaling={false}
+                        style={{
+                          color: theme.error,
+                          fontSize: 12,
+                          fontWeight: "600",
+                        }}
+                      >
+                        {area.label}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              {/* ── Buluttan Geri Yükle ── */}
+              <TouchableOpacity
+                onPress={handleRestore}
+                disabled={restoring || syncing}
+                style={{
+                  width: "90%",
+                  marginTop: 10,
+                  backgroundColor: `${theme.accent}14`,
+                  padding: 12,
+                  borderRadius: 15,
+                  borderWidth: 1,
+                  borderColor: `${theme.accent}66`,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  opacity: restoring || syncing ? 0.6 : 1,
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                    flex: 1,
+                  }}
+                >
+                  <IconSymbol
+                    family="Ionicons"
+                    name="cloud-download"
+                    size={24}
+                    color={theme.accent}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      allowFontScaling={false}
+                      style={{
+                        color: theme.accent,
+                        fontWeight: "bold",
+                        fontSize: 14,
+                      }}
+                    >
+                      Buluttan Geri Yükle
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      style={{ color: theme.accent, fontSize: 11, opacity: 0.7 }}
+                    >
+                      Yeni cihaz / yeniden kurulum sonrası verilerini indir
+                    </Text>
+                  </View>
+                </View>
+                {restoring ? (
+                  <ActivityIndicator color={theme.accent} size="small" />
+                ) : (
+                  <IconSymbol
+                    family="Ionicons"
+                    name="download-outline"
+                    size={28}
+                    color={theme.accent}
                   />
                 )}
               </TouchableOpacity>
@@ -1219,6 +1414,7 @@ const ProfilScreen = () => {
                   color: theme.brand.cyan,
                 },
                 { label: "Ayet", value: stats.ayahCount, color: theme.success },
+                { label: "Hadis", value: stats.hadithCount, color: theme.brand.gold },
                 { label: "Sohbet", value: stats.aiCount, color: theme.warning },
               ].map((item, idx) => (
                 <React.Fragment key={item.label}>
@@ -1597,6 +1793,7 @@ const ProfilScreen = () => {
           <StatsScreen />
         </View>
       </ScrollView>
+      </TabScrollMarker>
     </View>
   );
 };

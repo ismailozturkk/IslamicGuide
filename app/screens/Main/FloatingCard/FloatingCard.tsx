@@ -17,108 +17,122 @@ import {
 } from "react-native";
 import Ayet from "./Ayet.json";
 const { width } = Dimensions.get("window");
-// Kart genişliğini ayarlıyoruz: Ekranın yarısı - kenar boşlukları
 const CARD_WIDTH = width / 2 - 20;
+
+const FloatingCardItem = React.memo(function FloatingCardItem({
+  item,
+  paused,
+  theme,
+  onSelect,
+}: {
+  item: any;
+  paused: boolean;
+  theme: any;
+  onSelect: (item: any) => void;
+}) {
+  const floatY = useRef(new Animated.Value(0)).current;
+  const floatX = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const durationY = 3000 + Math.random() * 2000;
+    const durationX = 4000 + Math.random() * 3000;
+    const delay = Math.random() * 1000;
+
+    const loopY = Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatY, {
+          toValue: 1,
+          duration: durationY,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(floatY, {
+          toValue: 0,
+          duration: durationY,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+
+    const loopX = Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatX, {
+          toValue: 1,
+          duration: durationX,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(floatX, {
+          toValue: 0,
+          duration: durationX,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+
+    const timer = setTimeout(() => {
+      if (paused) {
+        loopY.stop();
+        loopX.stop();
+      } else {
+        loopY.start();
+        loopX.start();
+      }
+    }, delay);
+
+    return () => {
+      clearTimeout(timer);
+      loopY.stop();
+      loopX.stop();
+    };
+  }, [paused, floatX, floatY]);
+
+  const translateY = floatY.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -15],
+  });
+
+  const translateX = floatX.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [0, 10, -10],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        styles.cardContainer,
+        {
+          transform: [{ translateY }, { translateX }],
+        },
+      ]}
+    >
+      <TouchableOpacity
+        style={styles.glassCard}
+        activeOpacity={0.9}
+        onPress={() => onSelect(item)}
+      >
+        <Text
+          allowFontScaling={false}
+          style={[styles.ayetText, { color: theme.text.level1 }]}
+        >
+          “{item.text}”
+        </Text>
+        <Text
+          allowFontScaling={false}
+          style={[styles.surahText, { color: theme.text.level3 }]}
+        >
+          — {item.surah}
+        </Text>
+      </TouchableOpacity>
+    </Animated.View>
+  );
+});
+
 export default function App() {
   const [ayetItem, setAyetItem] = React.useState<any>(null);
   const theme = useTheme();
-
-  const FloatingCard = ({ item, index }: { item: any; index: number }) => {
-    // index'i aldık (farklı animasyon süresi için)
-    const floatY = useRef(new Animated.Value(0)).current;
-    const floatX = useRef(new Animated.Value(0)).current;
-
-    useEffect(() => {
-      const durationY = 3000 + Math.random() * 2000;
-      const durationX = 4000 + Math.random() * 3000;
-      const delay = Math.random() * 1000;
-
-      const loopY = Animated.loop(
-        Animated.sequence([
-          Animated.timing(floatY, {
-            toValue: 1,
-            duration: durationY,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-          Animated.timing(floatY, {
-            toValue: 0,
-            duration: durationY,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-      );
-
-      const loopX = Animated.loop(
-        Animated.sequence([
-          Animated.timing(floatX, {
-            toValue: 1,
-            duration: durationX,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(floatX, {
-            toValue: 0,
-            duration: durationX,
-            easing: Easing.inOut(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ]),
-      );
-
-      setTimeout(() => {
-        if (ayetItem) {
-          loopY.stop();
-          loopX.stop();
-        } else {
-          loopY.start();
-          loopX.start();
-        }
-      }, delay);
-    }, [ayetItem]);
-
-    // İkili görünümde kartlar birbirine girmesin diye hareket aralığını biraz azalttım
-    const translateY = floatY.interpolate({
-      inputRange: [0, 1],
-      outputRange: [0, -15], // 20 yerine 15 yaptım
-    });
-
-    const translateX = floatX.interpolate({
-      inputRange: [0, 0.5, 1],
-      outputRange: [0, 10, -10], // 20 yerine 10 yaptım (yan yana çarpışmasınlar)
-    });
-
-    return (
-      <Animated.View
-        style={[
-          styles.cardContainer,
-          {
-            transform: [{ translateY }, { translateX }],
-          },
-        ]}
-      >
-        <TouchableOpacity
-          style={styles.glassCard}
-          activeOpacity={0.9}
-          onPress={() => setAyetItem(item)}
-        >
-          <Text
-            allowFontScaling={false}
-            style={[styles.ayetText, { color: theme.text.level1 }]}
-          >
-            "{item.text}"
-          </Text>
-          <Text
-            allowFontScaling={false}
-            style={[styles.surahText, { color: theme.text.level3 }]}
-          >
-            — {item.surah}
-          </Text>
-        </TouchableOpacity>
-      </Animated.View>
-    );
-  };
 
   const renderHeader = () => (
     <View style={{ marginBottom: 20 }}>
@@ -150,7 +164,7 @@ export default function App() {
             allowFontScaling={false}
             style={[styles.headerSubtitle, { color: theme.text.level3 }]}
           >
-            Allah'a iman, Allah'a güven...
+            Allah’a iman, Allah’a güven...
           </Text>
         </View>
         <IconSymbol
@@ -165,22 +179,25 @@ export default function App() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.ui.level1 }]}>
-      <StatusBar style="light" />
+      <StatusBar style={theme.statusBar} />
       <LinearGradient
         colors={[theme.ui.level5, theme.ui.level3, theme.ui.level1]}
         style={styles.background}
       />
       <FlatList
-        // HATA ÇÖZÜMÜ BURADA:
-        // key prop'u ekleyerek FlatList'in kendini yenilemesini sağlıyoruz.
         key={"grid-view"}
         data={Ayet}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item, index }) => (
-          <FloatingCard item={item} index={index} />
+        renderItem={({ item }) => (
+          <FloatingCardItem
+            item={item}
+            paused={Boolean(ayetItem)}
+            theme={theme}
+            onSelect={setAyetItem}
+          />
         )}
-        numColumns={2} // İkili Sütun
-        columnWrapperStyle={styles.row} // Sütunların yatay hizalaması
+        numColumns={2}
+        columnWrapperStyle={styles.row}
         ListHeaderComponent={renderHeader}
         ListFooterComponent={<View style={{ height: 50 }} />}
         contentContainerStyle={styles.scrollContent}
@@ -205,9 +222,9 @@ export default function App() {
           }}
         >
           <BlurView
-            tint="dark"
+            tint={theme.statusBar === "dark" ? "light" : "dark"}
             intensity={50}
-            experimentalBlurMethod="dimezisBlurView"
+            blurMethod="dimezisBlurViewSdk31Plus"
             style={StyleSheet.absoluteFill}
           />
           <Text
@@ -219,7 +236,7 @@ export default function App() {
               fontStyle: "italic",
             }}
           >
-            " {ayetItem?.text} "
+            “{ayetItem?.text}”
           </Text>
           <Text
             allowFontScaling={false}
@@ -253,10 +270,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingBottom: 40,
   },
-  // --- YENİ STİL: SATIR DÜZENİ ---
   row: {
-    justifyContent: "space-between", // Kartları iki yana yaslar
-    paddingHorizontal: 0, // Kenarlardan hafif boşluk
+    justifyContent: "space-between",
+    paddingHorizontal: 0,
   },
   headerTitle: {
     fontSize: 28,
@@ -277,10 +293,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   glassCard: {
-    // --- GÜNCELLENEN STİL: GENİŞLİK ---
-    width: CARD_WIDTH, // Dinamik genişlik (Yarım ekran)
-    //height: 180, // Sabit yükseklik vermek, ikili düzende hizalamayı düzeltir
-    justifyContent: "center", // İçindeki yazıyı ortala
+    width: CARD_WIDTH,
+    justifyContent: "center",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
@@ -289,7 +303,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   ayetText: {
-    fontSize: 14, // Yazı boyutunu biraz küçülttüm sığması için
+    fontSize: 14,
     color: "#fff",
     fontStyle: "italic",
     textAlign: "center",

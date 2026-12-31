@@ -77,7 +77,7 @@ const THEME_OPTIONS: {
 const normalizeSearchText = (text: string) =>
   text
     .toLocaleLowerCase("tr-TR")
-    .replace(/[’'`´]/g, "")
+    .replace(/[’‘'`´]/g, "")
     .replace(/â/g, "a")
     .replace(/î/g, "i")
     .replace(/û/g, "u")
@@ -114,19 +114,26 @@ const findSuraBySearchText = (rawQuery: string) => {
 
   if (!query) return null;
 
-  return quranInfo.sura.find((sura) => {
-    const aliases = [
-      sura.turkishName,
-      sura.englishName,
-      sura.meaning,
-      `${sura.turkishName} suresi`,
-      `${sura.englishName} surah`,
-    ]
-      .filter(Boolean)
-      .map((value) => normalizeSearchText(String(value)));
+  // Kelime bütünü aranır ve en uzun eşleşme kazanır; aksi hâlde "Kâfirûn"
+  // yazınca önce Kâf suresi bulunuyordu.
+  let best: { sura: (typeof quranInfo.sura)[number]; length: number } | null = null;
+  for (const sura of quranInfo.sura) {
+    for (const name of [sura.turkishName, sura.englishName, sura.meaning]) {
+      const alias = normalizeSearchText(String(name ?? ""));
+      if (!alias || alias.length <= (best?.length ?? 0)) continue;
+      if (` ${query} `.includes(` ${alias} `)) best = { sura, length: alias.length };
+    }
+  }
+  if (best) return best.sura;
 
-    return aliases.some((alias) => query.includes(alias));
-  });
+  // Tam ad yazılmadıysa ("baka") başlangıcı uyan ilk sure
+  const prefix = query.replace(/\d+/g, "").trim();
+  if (prefix.length < 3) return null;
+  return (
+    quranInfo.sura.find((sura) =>
+      normalizeSearchText(sura.turkishName).startsWith(prefix),
+    ) ?? null
+  );
 };
 
 // ─── FullMushaf ──────────────────────────────────────────

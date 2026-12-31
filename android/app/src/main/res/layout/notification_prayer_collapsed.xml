@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Kalıcı namaz bildirimi — DARALTILMIŞ görünüm (DecoratedCustomViewStyle içeriği).
-  Sistem; küçük ikon, uygulama adı, saat ve genişletme okunu kendisi ekler.
-  Metin renkleri ?android:attr/textColor* ile açık/koyu temaya otomatik uyar.
+  Sistem; küçük ikon, uygulama adı ve genişletme okunu kendisi ekler.
+  Metin renkleri sistem temasına göre çözülen @color/prayer_notif_* kaynaklarıdır;
+  PrayerNotificationManager her güncellemede bunları yeniden uygular.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/notifCollRoot"
@@ -25,7 +26,7 @@
       android:layout_height="wrap_content"
       android:maxLines="1"
       android:ellipsize="end"
-      android:textColor="?android:attr/textColorPrimary"
+      android:textColor="@color/prayer_notif_text_primary"
       android:textSize="15sp"
       android:textStyle="bold" />
 
@@ -35,7 +36,7 @@
       android:layout_height="wrap_content"
       android:maxLines="1"
       android:ellipsize="end"
-      android:textColor="?android:attr/textColorSecondary"
+      android:textColor="@color/prayer_notif_text_secondary"
       android:textSize="12sp" />
   </LinearLayout>
 
@@ -44,7 +45,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginStart="8dp"
-    android:textColor="?android:attr/textColorPrimary"
+    android:textColor="@color/prayer_notif_text_primary"
     android:textSize="16sp"
     android:textStyle="bold" />
 </LinearLayout>

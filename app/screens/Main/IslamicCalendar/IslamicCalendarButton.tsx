@@ -1,10 +1,11 @@
+import { fromDateKey } from "@/utils/dateKey";
 import IconSymbol from "@/components/IconSymbol";
 import { useReminders } from "@/context/RemindersContext";
 import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React, { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
-import { getUpcomingEvents } from "../../../data/islamic-events";
+import { getUpcomingEvents } from "@/data/islamic-events";
 
 // ─── Hicri tarih ────────────────────────────────────────────────────────────
 const toHijriShort = (date: Date): string => {
@@ -40,7 +41,7 @@ const getTodayStr = (): string => {
 const daysUntil = (dateStr: string): number => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const target = new Date(dateStr);
+  const target = fromDateKey(dateStr);
   target.setHours(0, 0, 0, 0);
   return Math.ceil((target.getTime() - today.getTime()) / 86_400_000);
 };
@@ -53,7 +54,7 @@ const IslamicCalendarButton: React.FC = () => {
   const hijri = toHijriShort(new Date());
   const gregorian = toGregorianShort(new Date());
   const nextEvent = getUpcomingEvents(3)[0] ?? null;
-  const nextEventDate = nextEvent ? toGregorianShort(new Date(nextEvent.date)) : "";
+  const nextEventDate = nextEvent ? toGregorianShort(fromDateKey(nextEvent.date)) : "";
   const days = nextEvent ? daysUntil(nextEvent.date) : null;
 
   // Bugünün hatırlatıcıları (maks 2 önizleme)
@@ -80,7 +81,7 @@ const IslamicCalendarButton: React.FC = () => {
   // Parlama animasyonu
   const glow = useRef(new Animated.Value(0.4)).current;
   useEffect(() => {
-    Animated.loop(
+    const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(glow, {
           toValue: 1,
@@ -93,8 +94,10 @@ const IslamicCalendarButton: React.FC = () => {
           useNativeDriver: true,
         }),
       ]),
-    ).start();
-  }, []);
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [glow]);
 
   const handlePress = () =>
     router.push("../screens/Main/IslamicCalendar/IslamicCalendar");

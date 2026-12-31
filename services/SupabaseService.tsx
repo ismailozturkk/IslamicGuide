@@ -2,7 +2,12 @@
 import { supabase } from "../database/supabase"; // Supabase bağlantı dosyan
 
 // Favori ekle/çıkar (Toggle)
-export const toggleFavorite = async (userId, itemType, itemId, contentData) => {
+export const toggleFavorite = async (
+  userId: string,
+  itemType: string,
+  itemId: string,
+  contentData: unknown,
+) => {
   try {
     // Önce bu favori veritabanında var mı diye bak
     const { data: existing } = await supabase
@@ -34,7 +39,7 @@ export const toggleFavorite = async (userId, itemType, itemId, contentData) => {
     return null;
   }
 };
-export const getAllFavorites = async (userId, itemType = "ayah") => {
+export const getAllFavorites = async (userId: string, itemType = "ayah") => {
   try {
     const { data, error } = await supabase
       .from("favorites")
@@ -54,7 +59,7 @@ export const getAllFavorites = async (userId, itemType = "ayah") => {
 };
 
 // Kullanıcının belirli bir suredeki favori ayetlerini getir
-export const getFavoritedAyahs = async (userId, suraIndex) => {
+export const getFavoritedAyahs = async (userId: string, suraIndex: number) => {
   try {
     const { data, error } = await supabase
       .from("favorites")

@@ -1,3 +1,4 @@
+import { trUpper } from "@/utils/turkishText";
 import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
 import { ThemePalette, Themes } from "@/theme/Theme";
@@ -228,7 +229,7 @@ const ThemeCreatorModal: React.FC<CreatorModalProps> = ({
   );
 
   const sLabel = (txt: string) => (
-    <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 11, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" as const }}>{txt}</Text>
+    <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 11, fontWeight: "700", letterSpacing: 0.8 }}>{trUpper(txt)}</Text>
   );
 
   const statusBarH = Platform.OS === "ios" ? 54 : (StatusBar.currentHeight ?? 24) + 14;

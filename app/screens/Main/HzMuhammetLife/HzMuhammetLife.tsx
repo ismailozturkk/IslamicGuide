@@ -204,6 +204,8 @@ const HzMuhammetLife = () => {
                   color: theme.text.level1,
                   fontSize: 20,
                   fontWeight: "bold",
+                  // Sağ üstteki yıl / kategori etiketinin altına girmesin
+                  paddingRight: 96,
                 }}
               >
                 {item.title}

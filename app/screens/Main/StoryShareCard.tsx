@@ -45,7 +45,7 @@ const StoryShareCard = ({ theme }: { theme: any }) => (
         <View style={styles.storyEyebrowRow}>
           <Ionicons name="sparkles-outline" size={13} color={theme.accent} />
           <Text allowFontScaling={false} style={[styles.storyEyebrow, { color: theme.accent }]}>
-            Story tasarım aracı
+            STORY TASARIM ARACI
           </Text>
         </View>
         <Text allowFontScaling={false} style={[styles.storyTitle, { color: theme.text.level1 }]}>
@@ -103,14 +103,14 @@ const styles = StyleSheet.create({
   storyPreviewMoon: { width: 16, height: 16, borderRadius: 8, marginBottom: 18 },
   storyPreviewLineLong: { width: "86%", height: 3, borderRadius: 2, backgroundColor: "#ffffffcc", marginBottom: 5 },
   storyPreviewLineShort: { width: "58%", height: 3, borderRadius: 2, backgroundColor: "#ffffff88" },
-  storyPreviewScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: "#00000030" },
+  storyPreviewScrim: { ...StyleSheet.absoluteFill, backgroundColor: "#00000030" },
   storyPreviewDiagonalGradient: { opacity: 0.9 },
-  storyPreviewImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  storyPreviewImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   storyPreviewTextBox: { position: "absolute", left: 7, right: 7, bottom: 12, padding: 5, borderRadius: 7, backgroundColor: "#00000066", gap: 4 },
   storyPreviewTextLine: { width: "100%", height: 3, borderRadius: 2, backgroundColor: "#fff" },
   storyCopy: { flex: 1, gap: 4, minWidth: 0 },
   storyEyebrowRow: { flexDirection: "row", alignItems: "center", gap: 5 },
-  storyEyebrow: { fontSize: 10, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.2 },
+  storyEyebrow: { fontSize: 10, fontWeight: "900", letterSpacing: 0.2 },
   storyTitle: { fontSize: 17, fontWeight: "900" },
   storySub: { fontSize: 12, lineHeight: 17 },
   storyBottomRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 12 },

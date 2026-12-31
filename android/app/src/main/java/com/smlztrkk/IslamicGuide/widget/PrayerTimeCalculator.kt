@@ -1,26 +1,23 @@
 package com.smlztrkk.IslamicGuide.widget
 
 import java.util.Calendar
+import java.util.Locale
 
 /**
- * Namaz vakti hesaplama motoru — TAMAMEN NATIVE.
+ * Namaz vakti hesaplama motoru — saf Kotlin (Android API'si kullanmaz; JVM
+ * birim testleriyle doğrulanır, bkz. PrayerTimeCalculatorTest).
  *
- * Kalıcı bildirim ve tüm widget'ların "şimdiki / sıradaki vakit" ve kalan süre
- * mantığı burada toplanır. Eskiden bu hesap JS tarafında (NotifeeService.ts /
- * PrayerWidgetService.ts) yapılıyor, sonuç prefs'e yazılıyordu. Sorun: vakit
- * geçişinde "sıradaki vakte devretme" yalnızca uygulama açıkken (JS çalışırken)
- * gerçekleşiyordu; arka planda kronometre eksiye düşüyor ya da donuyordu.
+ * Kalıcı bildirim ve tüm widget'ların "şimdiki / sıradaki vakit", kalan süre ve
+ * ilerleme hesabı burada toplanır. Girdi yalnızca "HH:mm" ham vakitlerdir.
  *
- * Artık JS yalnızca HAM vakitleri (fajr..isha + konum/tarih) prefs'e yazar;
- * şimdiki/sıradaki/kalan süre native hesaplanır ve AlarmManager her geçişte
- * yeniden tetikleyerek devretmeyi garanti eder.
- *
- * Algoritma JS'teki computeCurrentAndNext ile birebir aynıdır.
+ * Gün kaydırmaları Calendar alanlarıyla yapılır (sabit 24 saat eklenmez); yaz
+ * saati geçiş gecelerinde de sıradaki vaktin anı doğru bulunur.
  */
 object PrayerTimeCalculator {
-  private val ORDER = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
+  /** Günün vakit sırası; widget'lar satır/sütun eşlemesini bu anahtarlarla yapar. */
+  val ORDER = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
 
-  val LABELS = mapOf(
+  private val LABELS = mapOf(
     "Fajr" to "İmsak",
     "Sunrise" to "Güneş",
     "Dhuhr" to "Öğle",
@@ -29,7 +26,23 @@ object PrayerTimeCalculator {
     "Isha" to "Yatsı"
   )
 
-  // Vakit dönemine göre dinamik vurgu rengi (NotifeeService PRAYER_COLORS ile aynı)
+  /** Cuma günleri öğle vakti Cuma namazıdır. */
+  const val JUMUAH_LABEL = "Cuma"
+
+  /**
+   * Vaktin, [atMillis] anının ait olduğu güne göre adı: Cuma günleri öğle
+   * vakti "Cuma"dır. Gün, "bugün"e göre değil vaktin kendi tarihine göre
+   * belirlenir — ör. perşembe yatsıdan sonra sıradaki vakit cuma günü İmsak'tır.
+   */
+  fun labelFor(prayerKey: String, atMillis: Long = System.currentTimeMillis()): String {
+    if (prayerKey == "Dhuhr" && isFriday(atMillis)) return JUMUAH_LABEL
+    return LABELS[prayerKey] ?: prayerKey
+  }
+
+  private fun isFriday(atMillis: Long): Boolean =
+    Calendar.getInstance().apply { timeInMillis = atMillis }
+      .get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+
   private val COLORS = mapOf(
     "Fajr" to "#60a5fa",
     "Sunrise" to "#fbbf24",
@@ -38,9 +51,12 @@ object PrayerTimeCalculator {
     "Maghrib" to "#f472b6",
     "Isha" to "#a78bfa"
   )
+  private const val DEFAULT_COLOR = "#10b981"
 
-  private const val DAY_MS = 86_400_000L
   private val TIME_REGEX = Regex("(\\d{1,2}):(\\d{2})")
+
+  /** Vakte ait vurgu rengi (ezan uyarı bildirimi de bunu kullanır). */
+  fun colorOf(prayerKey: String): String = COLORS[prayerKey] ?: DEFAULT_COLOR
 
   data class Result(
     val currentKey: String,
@@ -60,107 +76,105 @@ object PrayerTimeCalculator {
     val m = TIME_REGEX.find(timeStr) ?: return null
     val h = m.groupValues[1].toIntOrNull() ?: return null
     val min = m.groupValues[2].toIntOrNull() ?: return null
-    if (h < 0 || h > 23 || min < 0 || min > 59) return null
+    if (h !in 0..23 || min !in 0..59) return null
     return Pair(h, min)
   }
 
-  private fun toMinutes(timeStr: String?): Int? {
-    val p = parts(timeStr) ?: return null
-    return p.first * 60 + p.second
-  }
+  private fun toMinutes(timeStr: String?): Int? =
+    parts(timeStr)?.let { (h, m) -> h * 60 + m }
 
   fun format(timeStr: String?): String {
-    val p = parts(timeStr) ?: return "--:--"
-    return "%02d:%02d".format(p.first, p.second)
+    val (h, m) = parts(timeStr) ?: return "--:--"
+    // Cihaz dili Arapça vb. olsa da rakamlar ASCII kalsın (JS tarafıyla aynı biçim).
+    return "%02d:%02d".format(Locale.US, h, m)
   }
 
-  /** Verilen "HH:mm" değerini bugünün o saatine ait millis'e çevirir. */
-  private fun millisToday(timeStr: String?): Long {
-    val p = parts(timeStr) ?: Pair(0, 0)
-    val cal = Calendar.getInstance()
-    cal.set(Calendar.HOUR_OF_DAY, p.first)
-    cal.set(Calendar.MINUTE, p.second)
-    cal.set(Calendar.SECOND, 0)
-    cal.set(Calendar.MILLISECOND, 0)
-    return cal.timeInMillis
+  /** [now] anının takvim gününe [dayOffset] gün ekleyip saati [timeStr] yapar. */
+  private fun instantOf(now: Long, dayOffset: Int, timeStr: String?): Long? {
+    val (hour, minute) = parts(timeStr) ?: return null
+    return Calendar.getInstance().apply {
+      timeInMillis = now
+      if (dayOffset != 0) add(Calendar.DAY_OF_YEAR, dayOffset)
+      set(Calendar.HOUR_OF_DAY, hour)
+      set(Calendar.MINUTE, minute)
+      set(Calendar.SECOND, 0)
+      set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
   }
 
   /**
-   * Geçerli ve sıradaki vakti, sıradaki vakte kalan süreyi ve ilerlemeyi hesaplar.
-   * Vakitlerden en az biri parse edilemiyorsa null döner (widget/bildirim eski
-   * değeriyle kalır, hatalı veri yazılmaz).
+   * @param times Bugünün ham vakitleri.
+   * @param tomorrowTimes Yarının ham vakitleri (cihazdaki takvimden). Sıradaki
+   *   vakit yarına düştüğünde (yatsıdan sonra İmsak) o günün GERÇEK saati
+   *   kullanılır; yoksa bugünün saati yarına taşınır.
+   * @return Vakitler hesap için yetersizse null — widget/bildirim önceki hâliyle
+   *   kalır, hatalı veri yazılmaz.
    */
-  fun compute(times: Map<String, String?>): Result? {
-    // Tüm vakitler eksik/bozuksa hesap anlamsız.
-    if (ORDER.all { toMinutes(times[it]) == null }) return null
+  fun compute(
+    times: Map<String, String?>,
+    tomorrowTimes: Map<String, String?>? = null,
+    now: Long = System.currentTimeMillis(),
+  ): Result? {
+    val nowCal = Calendar.getInstance().apply { timeInMillis = now }
+    val nowMinutes = nowCal.get(Calendar.HOUR_OF_DAY) * 60 + nowCal.get(Calendar.MINUTE)
 
-    val cal = Calendar.getInstance()
-    val nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-    val now = System.currentTimeMillis()
-
-    var currentKey = "Isha"
-    var nextKey = "Fajr"
-
+    var currentKey: String? = null
+    var nextKey: String? = null
     for (i in ORDER.indices) {
       val key = ORDER[i]
-      val nextK = ORDER[(i + 1) % ORDER.size]
+      val following = ORDER[(i + 1) % ORDER.size]
       val start = toMinutes(times[key]) ?: continue
-      val end = toMinutes(times[nextK]) ?: continue
-
+      val end = toMinutes(times[following]) ?: continue
       val inRange = if (end > start) {
         nowMinutes in start until end
       } else {
-        // Yatsı -> İmsak gibi gece yarısını aşan aralık
+        // Yatsı → İmsak gibi gece yarısını aşan aralık.
         nowMinutes >= start || nowMinutes < end
       }
       if (inRange) {
         currentKey = key
-        nextKey = nextK
+        nextKey = following
         break
       }
     }
+    // Vakitler sıralı değilse (bozuk veri) hiçbir aralık eşleşmeyebilir.
+    val current = currentKey ?: "Isha"
+    val next = nextKey ?: "Fajr"
 
-    var nextAt = millisToday(times[nextKey])
-    if (nextAt <= now) nextAt += DAY_MS
-    val msLeft = nextAt - now
-
-    val progress = computeProgress(times, currentKey, nextKey, now)
-
-    return Result(
-      currentKey = currentKey,
-      nextKey = nextKey,
-      currentLabel = LABELS[currentKey] ?: currentKey,
-      nextLabel = LABELS[nextKey] ?: nextKey,
-      currentTime = format(times[currentKey]),
-      nextTime = format(times[nextKey]),
-      nextAtMillis = nextAt,
-      msLeft = msLeft,
-      progress = progress,
-      accentColor = COLORS[currentKey] ?: "#10b981"
-    )
-  }
-
-  /** 0–100: mevcut vakit başından sonraki vakit başına kadar geçilen oran. */
-  private fun computeProgress(
-    times: Map<String, String?>,
-    currentKey: String,
-    nextKey: String,
-    now: Long
-  ): Int {
-    val curMin = toMinutes(times[currentKey]) ?: return 0
-    val nxtMin = toMinutes(times[nextKey]) ?: return 0
-
-    var cur = millisToday(times[currentKey])
-    var nxt = millisToday(times[nextKey])
-
-    if (nxtMin <= curMin) {
-      if (now < nxt) cur -= DAY_MS else nxt += DAY_MS
+    val nextToday = instantOf(now, 0, times[next])
+    val nextTimeStr: String?
+    val nextAt: Long
+    if (nextToday != null && nextToday > now) {
+      nextAt = nextToday
+      nextTimeStr = times[next]
+    } else {
+      nextTimeStr = tomorrowTimes?.get(next)?.takeIf { parts(it) != null } ?: times[next]
+      nextAt = instantOf(now, 1, nextTimeStr) ?: return null
     }
 
-    val total = nxt - cur
-    if (total <= 0) return 0
-    val elapsed = now - cur
-    return ((elapsed.toDouble() / total) * 100).toInt().coerceIn(0, 100)
+    // Gece yarısından sonra "şimdiki vakit" dünkü yatsıdır.
+    val startToday = instantOf(now, 0, times[current]) ?: return null
+    val startAt = if (startToday <= now) startToday else instantOf(now, -1, times[current]) ?: return null
+
+    val total = nextAt - startAt
+    val progress = if (total > 0) {
+      (((now - startAt).toDouble() / total) * 100).toInt().coerceIn(0, 100)
+    } else {
+      0
+    }
+
+    return Result(
+      currentKey = current,
+      nextKey = next,
+      currentLabel = labelFor(current, startAt),
+      nextLabel = labelFor(next, nextAt),
+      currentTime = format(times[current]),
+      nextTime = format(nextTimeStr),
+      nextAtMillis = nextAt,
+      msLeft = nextAt - now,
+      progress = progress,
+      accentColor = colorOf(current)
+    )
   }
 
   /** Kalan süreyi kısa okunur metne çevirir. ASLA eksiye düşmez. */

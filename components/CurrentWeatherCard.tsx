@@ -1,3 +1,4 @@
+import { toDateKey } from "@/utils/dateKey";
 import IconSymbol from "@/components/IconSymbol";
 import { DailyWeather, WeatherData } from "@/services/weatherService";
 import { LinearGradient } from "expo-linear-gradient";
@@ -188,7 +189,7 @@ export const CurrentWeatherCard = memo(function CurrentWeatherCard({
       {forecast.length > 0 && (
         <View style={styles.forecastRow}>
           {forecast.slice(0, 5).map((item) => {
-            const isToday = item.date === new Date().toISOString().slice(0, 10);
+            const isToday = item.date === toDateKey();
             return (
               <View
                 key={item.date}

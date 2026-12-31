@@ -1,54 +1,61 @@
 import IconSymbol from "@/components/IconSymbol";
+import {
+  autoMethodFor,
+  CALCULATION_METHOD_DESCRIPTIONS,
+} from "@/constants/prayerMethod";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import Modal from "react-native-modal";
+import Toast from "react-native-toast-message";
 import { useWorship } from "../../../../context/WorshipContext";
 import methodsData from "../../../json/methodsData.json";
+
+type MethodParamValue = number | string;
 
 interface MethodData {
   id: number;
   name: string;
-  params?: { Fajr?: number; Isha?: number };
+  params?: Record<string, MethodParamValue>;
 }
 
-const METHOD_DESC: Record<number, string> = {
-  1: "Avrupa, Uzak Doğu",
-  2: "ABD ve Kanada",
-  3: "Afrika, Suriye, Lübnan, Malezya",
-  4: "Arabistan Yarımadası",
-  5: "Pakistan, Bangladeş, Hindistan",
-  7: "İran ve Şii topluluklar",
-  8: "Körfez bölgesi",
-  9: "Kuveyt",
-  10: "Katar",
-  11: "Singapur",
-  12: "Fransa",
-  13: "Türkiye — Diyanet İşleri Başkanlığı",
-  14: "Rusya",
-  15: "Dünya geneli (Ay takvimine dayalı)",
+const PARAM_LABELS: Record<string, string> = {
+  Fajr: "İmsak",
+  Isha: "Yatsı",
+  Maghrib: "Akşam",
+  Midnight: "Gece yarısı",
+  shafaq: "Şafak",
 };
 
-const suggestMethodForLocation = (locationName: string | null | undefined): number | null => {
-  if (!locationName) return null;
-  const loc = locationName.toLowerCase();
-  if (loc.includes(", tr") || loc.includes("turkey") || loc.includes("türkiye") ||
-      loc.includes("istanbul") || loc.includes("ankara") || loc.includes("izmir") ||
-      loc.includes("bursa") || loc.includes("antalya") || loc.includes("konya")) return 13;
-  if (loc.includes("makkah") || loc.includes("mecca") || loc.includes("medina") ||
-      loc.includes(", sa") || loc.includes("saudi")) return 4;
-  if (loc.includes("karachi") || loc.includes(", pk") || loc.includes("pakistan") ||
-      loc.includes(", bd") || loc.includes("bangladesh") || loc.includes(", in") ||
-      loc.includes("india")) return 5;
-  if (loc.includes(", us") || loc.includes(", ca") || loc.includes("united states") ||
-      loc.includes("canada")) return 2;
-  if (loc.includes(", eg") || loc.includes("egypt") || loc.includes("cairo")) return 3;
-  if (loc.includes(", ir") || loc.includes("iran") || loc.includes("tehran")) return 7;
-  if (loc.includes(", kw") || loc.includes("kuwait")) return 9;
-  if (loc.includes(", sg") || loc.includes("singapore")) return 11;
-  if (loc.includes(", fr") || loc.includes("france") || loc.includes("paris")) return 12;
-  if (loc.includes(", ru") || loc.includes("russia") || loc.includes("moscow")) return 14;
-  return null;
+const PARAM_ORDER = ["Fajr", "Isha", "Maghrib", "Midnight", "shafaq"];
+
+const formatParamValue = (value: MethodParamValue) => {
+  if (typeof value === "number") return `${value}°`;
+  const normalized = value.replace(/\bmin\b/i, "dk");
+  if (normalized.toLowerCase() === "jafari") return "Caferi";
+  if (normalized.toLowerCase() === "general") return "genel";
+  return normalized;
+};
+
+const formatMethodParams = (params?: Record<string, MethodParamValue>) => {
+  if (!params) return null;
+  const orderedKeys = [
+    ...PARAM_ORDER.filter((key) => params[key] != null),
+    ...Object.keys(params).filter((key) => !PARAM_ORDER.includes(key)),
+  ];
+
+  if (orderedKeys.length === 0) return null;
+
+  return orderedKeys
+    .map((key) => {
+      const value = params[key];
+      if (value == null) return null;
+      const label = PARAM_LABELS[key] ?? key;
+      return `${label} ${formatParamValue(value)}`;
+    })
+    .filter((item): item is string => item != null)
+    .join(" · ");
 };
 
 const PrayerMethodSection = ({ sectionStyle }: { sectionStyle: any }) => {
@@ -57,6 +64,7 @@ const PrayerMethodSection = ({ sectionStyle }: { sectionStyle: any }) => {
   const { worshipState, loadPrayerTimes } = useWorship();
   const [loading, setLoading] = useState(true);
   const [methods, setMethods] = useState<MethodData[]>([]);
+  const [isModalVisible, setModalVisible] = useState(false);
 
   useEffect(() => {
     try {
@@ -70,109 +78,191 @@ const PrayerMethodSection = ({ sectionStyle }: { sectionStyle: any }) => {
     }
   }, []);
 
-  const handleSelectMethod = async (id: number) => {
-    await updateSetting("calculationMethod", id);
-    await loadPrayerTimes(id);
+  const isAuto = settings.calculationMethodAuto ?? true;
+  // Otomatik modun konumdan türettiği yöntem (yoksa kayıtlı yönteme düşer)
+  const autoResolvedId =
+    autoMethodFor({
+      countryCode: worshipState.countryCode,
+      locationName: worshipState.locationName,
+    }) ?? settings.calculationMethod;
+  // Şu an etkin olan yöntem (otomatikse türetilen, manuelse seçilen)
+  const activeMethodId = isAuto ? autoResolvedId : settings.calculationMethod;
+
+  const notifyIfFailed = (ok: boolean) => {
+    if (ok) return;
+    Toast.show({
+      type: "error",
+      text1: "Vakitler yeniden hesaplanamadı",
+      text2: "Yöntem kaydedildi; bağlantı gelince vakitleri yenileyin.",
+    });
   };
 
-  const suggested = suggestMethodForLocation(worshipState.locationName);
+  const handleSelectMethod = async (id: number) => {
+    await updateSetting("calculationMethodAuto", false);
+    await updateSetting("calculationMethod", id);
+    // Aynı konumda yeni yöntemle anında yeniden hesapla (varsa son bilinen
+    // konumu kullan, yoksa loadPrayerTimes GPS'e düşer).
+    notifyIfFailed(await loadPrayerTimes(id, worshipState.lastKnownLocation));
+    setModalVisible(false);
+  };
+
+  const handleSelectAuto = async () => {
+    await updateSetting("calculationMethodAuto", true);
+    // Konumdan türetilen yöntemle anında yeniden hesapla.
+    notifyIfFailed(await loadPrayerTimes(autoResolvedId, worshipState.lastKnownLocation));
+    setModalVisible(false);
+  };
+
+  const suggested = autoResolvedId;
+  const selectedMethod = methods.find((m) => m.id === activeMethodId);
 
   return (
-    <View style={sectionStyle}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <IconSymbol name="field-time" family="AntDesign" size={18} color={theme.accent} />
-        <View style={{ flex: 1 }}>
-          <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "600", fontSize: 14 }}>
-            Vakit Hesaplama Yöntemi
-          </Text>
-          <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 11, marginTop: 1 }}>
-            Namaz vakitlerinin hesaplanma açılarını belirler
-          </Text>
-        </View>
-      </View>
-
-      {(() => {
-        const selected = methods.find((m) => m.id === settings.calculationMethod);
-        return (
-          <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: `${theme.success}12`, borderColor: `${theme.success}30`, borderWidth: 1, borderRadius: 10, padding: 10, marginBottom: 10, gap: 8 }}>
-            <IconSymbol name="check-circle" family="Feather" size={14} color={theme.success} />
-            <View style={{ flex: 1 }}>
-              <Text allowFontScaling={false} style={{ color: theme.success, fontWeight: "700", fontSize: 12 }}>
-                {selected?.name ?? `#${settings.calculationMethod}`}
+    <>
+      <TouchableOpacity 
+        activeOpacity={0.7} 
+        onPress={() => setModalVisible(true)}
+        style={[sectionStyle, { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 14 }]}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 14, flex: 1 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${theme.accent}15`, alignItems: "center", justifyContent: "center" }}>
+            <IconSymbol name="earth" family="Ionicons" size={20} color={theme.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "700", fontSize: 14 }}>
+              Vakit Hesaplama Yöntemi
+            </Text>
+            {loading ? (
+              <ActivityIndicator size="small" color={theme.accent} style={{ alignSelf: 'flex-start', marginTop: 4 }} />
+            ) : (
+              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
+                {isAuto
+                  ? `Otomatik · ${selectedMethod?.name ?? "Konuma göre"}`
+                  : (selectedMethod?.name ?? "Seçim Yapın")}
               </Text>
-              <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 11, marginTop: 1 }}>
-                {METHOD_DESC[settings.calculationMethod] ?? ""}
-              </Text>
-            </View>
-            {suggested !== null && suggested !== settings.calculationMethod && (
-              <TouchableOpacity onPress={() => handleSelectMethod(suggested)}
-                style={{ backgroundColor: theme.accent, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-                <Text allowFontScaling={false} style={{ color: "#fff", fontSize: 10, fontWeight: "700" }}>Konuma Göre</Text>
-              </TouchableOpacity>
             )}
           </View>
-        );
-      })()}
+        </View>
+        <IconSymbol name="chevron-forward" family="Ionicons" size={20} color={theme.text.level4} />
+      </TouchableOpacity>
 
-      <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 10, marginBottom: 8, lineHeight: 15 }}>
-        {`Türkiye'de iseniz "Diyanet İşleri" (13) önerilir.`}
-      </Text>
+      <Modal
+        isVisible={isModalVisible}
+        onBackdropPress={() => setModalVisible(false)}
+        onBackButtonPress={() => setModalVisible(false)}
+        style={{ margin: 0, justifyContent: "flex-end" }}
+        backdropOpacity={0.6}
+        animationInTiming={400}
+        animationOutTiming={300}
+        useNativeDriver
+        hideModalContentWhileAnimating
+      >
+        <View style={{ backgroundColor: theme.ui.level1, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40, maxHeight: "85%" }}>
+          <View style={{ width: 44, height: 5, backgroundColor: theme.ui.level4, borderRadius: 3, alignSelf: "center", marginBottom: 24 }} />
+          
+          <Text allowFontScaling={false} style={{ color: theme.text.level1, fontSize: 18, fontWeight: "800", marginBottom: 6 }}>
+            Hesaplama Yöntemi Seçin
+          </Text>
+          <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 13, marginBottom: 20, lineHeight: 18 }}>
+            Bulunduğunuz bölgeye en uygun namaz vakitleri hesaplama otoritesini seçebilirsiniz. Türkiye için Diyanet İşleri (13) önerilir.
+          </Text>
 
-      {loading ? (
-        <ActivityIndicator color={theme.success} />
-      ) : (
-        <FlatList
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          data={methods}
-          keyExtractor={(item) => item.id.toString()}
-          contentContainerStyle={{ paddingHorizontal: 10 }}
-          renderItem={({ item }) => {
-            const isSelected = settings.calculationMethod === item.id;
-            const isSuggested = suggested === item.id;
-            return (
-              <TouchableOpacity
-                style={[styles.card(theme), isSelected && styles.selectedCard(theme)]}
-                onPress={() => handleSelectMethod(item.id)}
-              >
-                {isSuggested && !isSelected && (
-                  <View style={{ backgroundColor: `${theme.accent}22`, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2, alignSelf: "flex-start", marginBottom: 4 }}>
-                    <Text allowFontScaling={false} style={{ color: theme.accent, fontSize: 9, fontWeight: "700" }}>ÖNERİLEN</Text>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingBottom: 20 }}>
+            {/* Otomatik (konuma göre) seçeneği */}
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={handleSelectAuto}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                padding: 16,
+                borderRadius: 18,
+                backgroundColor: isAuto ? `${theme.accent}12` : theme.ui.level2,
+                borderWidth: 1.5,
+                borderColor: isAuto ? theme.accent : theme.ui.level3,
+              }}
+            >
+              <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: `${theme.accent}18`, alignItems: "center", justifyContent: "center", marginRight: 12 }}>
+                <IconSymbol name="locate" family="Ionicons" size={20} color={theme.accent} />
+              </View>
+              <View style={{ flex: 1, paddingRight: 10 }}>
+                <Text allowFontScaling={false} style={{ color: isAuto ? theme.accent : theme.text.level1, fontSize: 14, fontWeight: "700", marginBottom: 4 }}>
+                  Otomatik (Konuma Göre)
+                </Text>
+                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, lineHeight: 16 }}>
+                  {isAuto
+                    ? `Konumunuza göre seçiliyor: ${methods.find((m) => m.id === autoResolvedId)?.name ?? "—"}`
+                    : "Bulunduğunuz ülkeye uygun yöntemi otomatik seçer"}
+                </Text>
+              </View>
+              <View style={{
+                width: 24, height: 24, borderRadius: 12,
+                borderWidth: 2, borderColor: isAuto ? theme.accent : theme.ui.level4,
+                alignItems: "center", justifyContent: "center",
+                backgroundColor: isAuto ? theme.accent : "transparent"
+              }}>
+                {isAuto && <IconSymbol name="checkmark" family="Ionicons" size={14} color="#fff" />}
+              </View>
+            </TouchableOpacity>
+
+            <Text allowFontScaling={false} style={{ color: theme.text.level5, fontSize: 11, fontWeight: "800", letterSpacing: 0, marginTop: 4, marginLeft: 4 }}>
+              VEYA MANUEL SEÇİN
+            </Text>
+
+            {methods.map((item) => {
+              const isSelected = !isAuto && settings.calculationMethod === item.id;
+              const isSuggested = suggested === item.id;
+              const paramsText = formatMethodParams(item.params);
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  activeOpacity={0.7}
+                  onPress={() => handleSelectMethod(item.id)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    padding: 16,
+                    borderRadius: 18,
+                    backgroundColor: isSelected ? `${theme.accent}12` : theme.ui.level2,
+                    borderWidth: 1.5,
+                    borderColor: isSelected ? theme.accent : theme.ui.level3,
+                  }}
+                >
+                  <View style={{ flex: 1, paddingRight: 10 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                      <Text allowFontScaling={false} style={{ color: isSelected ? theme.accent : theme.text.level1, fontSize: 14, fontWeight: "700", flexShrink: 1 }}>
+                        {item.name}
+                      </Text>
+                      {isSuggested && (
+                        <View style={{ backgroundColor: theme.success, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 }}>
+                          <Text allowFontScaling={false} style={{ color: "#fff", fontSize: 9, fontWeight: "800", letterSpacing: 0 }}>ÖNERİLEN</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 12, lineHeight: 16 }}>
+                      {CALCULATION_METHOD_DESCRIPTIONS[item.id] ?? ""}
+                    </Text>
+                    {paramsText && (
+                      <Text allowFontScaling={false} style={{ color: theme.text.level4, fontSize: 11, marginTop: 6 }}>
+                        {paramsText}
+                      </Text>
+                    )}
                   </View>
-                )}
-                <Text allowFontScaling={false} style={[{ color: theme.text.level1, fontSize: 13, fontWeight: "600" }, isSelected && { color: theme.success }]}>
-                  {item.name}
-                </Text>
-                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 10, marginTop: 3 }}>
-                  {METHOD_DESC[item.id] ?? ""}
-                </Text>
-                <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 10, marginTop: 2, opacity: 0.7 }}>
-                  İmsak {item.params?.Fajr}° · Yatsı {item.params?.Isha}°
-                </Text>
-              </TouchableOpacity>
-            );
-          }}
-        />
-      )}
-    </View>
+                  <View style={{
+                    width: 24, height: 24, borderRadius: 12,
+                    borderWidth: 2, borderColor: isSelected ? theme.accent : theme.ui.level4,
+                    alignItems: "center", justifyContent: "center",
+                    backgroundColor: isSelected ? theme.accent : "transparent"
+                  }}>
+                    {isSelected && <IconSymbol name="checkmark" family="Ionicons" size={14} color="#fff" />}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      </Modal>
+    </>
   );
 };
 
 export default PrayerMethodSection;
-
-const styles = {
-  card: (theme: any) => ({
-    backgroundColor: theme.ui.level3,
-    marginRight: 10,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: theme.ui.level4,
-  }),
-  selectedCard: (theme: any) => ({
-    borderColor: theme.success,
-    backgroundColor: theme.ui.level2,
-    borderWidth: 2,
-  }),
-};

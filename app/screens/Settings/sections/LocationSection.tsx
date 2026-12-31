@@ -1,24 +1,27 @@
 import IconSymbol from "@/components/IconSymbol";
-import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import React, { useState } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Text, TouchableOpacity, View } from "react-native";
 import Toast from "react-native-toast-message";
 import { useWorship } from "../../../../context/WorshipContext";
 
 const LocationSection = ({ sectionStyle }: { sectionStyle: any }) => {
   const theme = useTheme();
-  const { settingsState: settings } = useSettings();
   const { worshipState, refreshLocation } = useWorship();
   const [locationRefreshing, setLocationRefreshing] = useState(false);
 
   const handleRefresh = async () => {
     if (locationRefreshing) return;
     setLocationRefreshing(true);
-    const result = await refreshLocation(settings.calculationMethod);
+    const result = await refreshLocation();
     setLocationRefreshing(false);
     if (result.success) {
       Toast.show({ type: "success", text1: "Konum Güncellendi ✓", text2: "Namaz vakitleri ve kıble yönü yenilendi." });
+    } else if (result.needsSettings) {
+      Alert.alert("Konum İzni Gerekli", "Konum iznini uygulama ayarlarından açabilirsiniz.", [
+        { text: "Vazgeç", style: "cancel" },
+        { text: "Ayarları Aç", onPress: () => Linking.openSettings() },
+      ]);
     } else {
       Toast.show({ type: "error", text1: "Konum Alınamadı", text2: result.error ?? "Bilinmeyen hata" });
     }

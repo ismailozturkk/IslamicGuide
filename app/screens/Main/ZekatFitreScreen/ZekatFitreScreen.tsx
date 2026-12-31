@@ -1,5 +1,7 @@
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
+import { parseAmount } from "@/utils/parseAmount";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   FontAwesome5,
   Ionicons,
@@ -25,6 +27,9 @@ import {
 // ─── Sabitler ────────────────────────────────────────────
 const TROY_OZ = 31.1035;
 const NISAP_G = 80.18;
+const RATES_URL =
+  "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/try.json";
+const RATES_CACHE_KEY = "zakat_rates_cache";
 
 const DISPLAY_CURRENCIES = [
   { code: "try", symbol: "₺", label: "TRY" },
@@ -94,7 +99,7 @@ const InputRow = ({
 const AssetInputRow = ({ asset, updateAsset, removeAsset }: any) => {
   const theme = useTheme();
   const styles = getStyles(theme);
-  const amount = parseFloat(asset.amount) || 0;
+  const amount = parseAmount(asset.amount);
   const totalTRY = amount * asset.priceTRY;
 
   return (
@@ -153,6 +158,9 @@ const ZakatFitreScreen = () => {
   const [rates, setRates] = useState<Record<string, number>>({});
   const [goldPriceTRY, setGoldPriceTRY] = useState(0); // TL / gram
 
+  // İnternet yokken kullanılan kayıtlı kurların tarihi (güncelse null)
+  const [ratesDate, setRatesDate] = useState<string | null>(null);
+
   // Offline mod
   const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [manualGoldPrice, setManualGoldPrice] = useState("");
@@ -181,74 +189,71 @@ const ZakatFitreScreen = () => {
   useEffect(() => { fetchRates(); }, []);
 
   // ─── Kurları çek ─────────────────────────────────────
+  const applyRates = (r: Record<string, number>) => {
+    // 1 TRY = r.xau troy oz → 1 gram = 1 / (r.xau × TROY_OZ) TRY
+    const gpt = 1 / (r.xau * TROY_OZ);
+    const usdPrice = r.usd ? 1 / r.usd : 0;
+    setRates(r);
+    setGoldPriceTRY(gpt);
+    setIsOfflineMode(false);
+    // Kullanıcının girdiği miktarlar korunur, yalnızca fiyatlar yenilenir.
+    setAssets((prev) => {
+      const priceOf = (key: string) =>
+        key === "xau" || key === "xau-gram"
+          ? gpt
+          : key === "xag"
+            ? 1 / (r.xag * TROY_OZ)
+            : 1 / r[key];
+      const kept = prev.map((a) => (a.isManual ? a : { ...a, priceTRY: priceOf(a.key) }));
+      const defaults = [
+        { id: "def-tl", key: "try", name: "Nakit Para (TL)", unit: "TL", amount: "", priceTRY: 1, isManual: true },
+        { id: "def-usd", key: "usd", name: "Amerikan Doları", unit: "USD", amount: "", priceTRY: usdPrice, isManual: false },
+        { id: "def-gold", key: "xau", name: "Altın", unit: "Gram", amount: "", priceTRY: gpt, isManual: false },
+      ];
+      return [...kept, ...defaults.filter((d) => !kept.some((a) => a.id === d.id))];
+    });
+  };
+
   const fetchRates = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     try {
       setLoading(true);
-      const res = await fetch(
-        "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/try.json",
-      );
+      const res = await fetch(RATES_URL, { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const r: Record<string, number> = data.try;
-
-      if (!r?.xau) throw new Error("Altın verisi bulunamadı");
-
-      // 1 TRY = r.xau troy oz → 1 gram = 1 / (r.xau × TROY_OZ) TRY
-      const gpt = 1 / (r.xau * TROY_OZ);
-
-      setRates(r);
-      setGoldPriceTRY(gpt);
-      setIsOfflineMode(false);
-      setAssets([
-        {
-          id: "def-tl",
-          key: "try",
-          name: "Nakit Para (TL)",
-          unit: "TL",
-          amount: "",
-          priceTRY: 1,
-          isManual: true,
-        },
-        {
-          id: "def-usd",
-          key: "usd",
-          name: "Amerikan Doları",
-          unit: "USD",
-          amount: "",
-          priceTRY: r.usd ? 1 / r.usd : 0,
-          isManual: false,
-        },
-        {
-          id: "def-gold",
-          key: "xau",
-          name: "Altın",
-          unit: "Gram",
-          amount: "",
-          priceTRY: gpt,
-          isManual: false,
-        },
-      ]);
-      setLoading(false);
+      if (!data.try?.xau) throw new Error("Altın verisi bulunamadı");
+      applyRates(data.try);
+      setRatesDate(null);
+      AsyncStorage.setItem(
+        RATES_CACHE_KEY,
+        JSON.stringify({ rates: data.try, savedAt: Date.now() }),
+      ).catch(() => {});
     } catch (e) {
-      console.log("Kurlar alınamadı:", e);
-      setIsOfflineMode(true);
-      setAssets([
-        {
-          id: "def-tl",
-          key: "try",
-          name: "Nakit Para (TL)",
-          unit: "TL",
-          amount: "",
-          priceTRY: 1,
-          isManual: true,
-        },
-      ]);
+      if (__DEV__) console.log("Kurlar alınamadı:", e);
+      const cached = await AsyncStorage.getItem(RATES_CACHE_KEY)
+        .then((raw) => (raw ? JSON.parse(raw) : null))
+        .catch(() => null);
+      if (cached?.rates?.xau) {
+        applyRates(cached.rates);
+        setRatesDate(new Date(cached.savedAt).toLocaleDateString("tr-TR"));
+      } else {
+        setIsOfflineMode(true);
+        setAssets((prev) =>
+          prev.length > 0
+            ? prev
+            : [{ id: "def-tl", key: "try", name: "Nakit Para (TL)", unit: "TL", amount: "", priceTRY: 1, isManual: true }],
+        );
+      }
+    } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };
 
   // ─── Türetilmiş değerler ──────────────────────────────
   const effectiveGoldPrice = isOfflineMode
-    ? parseFloat(manualGoldPrice) || 0
+    ? parseAmount(manualGoldPrice)
     : goldPriceTRY;
 
   const nisapTRY = NISAP_G * effectiveGoldPrice;
@@ -265,12 +270,12 @@ const ZakatFitreScreen = () => {
     v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const totalAssetsTRY = assets.reduce(
-    (sum, asset) => sum + (parseFloat(asset.amount) || 0) * asset.priceTRY,
+    (sum, asset) => sum + parseAmount(asset.amount) * asset.priceTRY,
     0,
   );
-  const usdDebtTRY = (parseFloat(debtUSD) || 0) * (rates.usd ? 1 / rates.usd : 0);
-  const goldDebtTRY = (parseFloat(debtGold) || 0) * effectiveGoldPrice;
-  const debtsTRY = (parseFloat(debtTRY) || 0) + usdDebtTRY + goldDebtTRY;
+  const usdDebtTRY = parseAmount(debtUSD) * (rates.usd ? 1 / rates.usd : 0);
+  const goldDebtTRY = parseAmount(debtGold) * effectiveGoldPrice;
+  const debtsTRY = parseAmount(debtTRY) + usdDebtTRY + goldDebtTRY;
   const netPreviewTRY = totalAssetsTRY - debtsTRY;
   const nisapProgress = nisapTRY > 0
     ? Math.min(Math.max(netPreviewTRY / nisapTRY, 0), 1)
@@ -311,7 +316,7 @@ const ZakatFitreScreen = () => {
       return;
     }
     let totalTRY = 0;
-    assets.forEach(a => { totalTRY += (parseFloat(a.amount) || 0) * a.priceTRY; });
+    assets.forEach(a => { totalTRY += parseAmount(a.amount) * a.priceTRY; });
     const netTRY = totalTRY - debtsTRY;
     const eligible = netTRY >= nisapTRY;
     setZakatResult({
@@ -324,7 +329,7 @@ const ZakatFitreScreen = () => {
 
   const calculateFitre = () => {
     const m = parseInt(familyMembers) || 0;
-    const r = parseFloat(fitreRate) || 0;
+    const r = parseAmount(fitreRate);
     setFitreResult(m > 0 && r > 0 ? m * r : 0);
   };
 
@@ -456,7 +461,7 @@ const ZakatFitreScreen = () => {
           />
         </TouchableOpacity>
         <View style={styles.headerTextWrap}>
-          <Text allowFontScaling={false} style={styles.headerEyebrow}>Hesaplama</Text>
+          <Text allowFontScaling={false} style={styles.headerEyebrow}>HESAPLAMA</Text>
           <Text allowFontScaling={false} style={styles.headerTitle}>Zekat & Fitre</Text>
         </View>
         <View style={styles.headerIcon}>
@@ -551,6 +556,7 @@ const ZakatFitreScreen = () => {
                   </Text>
                   <Text allowFontScaling={false} style={styles.infoMuted}>
                     1 gr altın ≈ {fmt(goldPriceTRY)} ₺
+                    {ratesDate ? `  •  Çevrimdışı: ${ratesDate} kurları` : ""}
                   </Text>
                 </View>
               </View>
@@ -574,7 +580,7 @@ const ZakatFitreScreen = () => {
                     allowFontScaling={false}
                     style={{ color: theme.text.level4, fontSize: 12, marginTop: -8, marginBottom: 4 }}
                   >
-                    Nisap: {fmt(NISAP_G * (parseFloat(manualGoldPrice) || 0))} ₺
+                    Nisap: {fmt(NISAP_G * parseAmount(manualGoldPrice))} ₺
                   </Text>
                 )}
               </View>
@@ -966,7 +972,6 @@ const getStyles = (theme: any) =>
       color: theme.accent,
       fontSize: 12,
       fontWeight: "800",
-      textTransform: "uppercase",
     },
     headerTitle: {
       color: theme.text.level1,

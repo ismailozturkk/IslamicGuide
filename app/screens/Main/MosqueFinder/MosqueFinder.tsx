@@ -28,7 +28,9 @@ import {
   useMosqueStore,
 } from "@/services/mosqueFinderStore";
 
-const FETCH_RADIUS_METERS = 500;
+const RADIUS_OPTIONS = [500, 1000, 2000, 5000];
+const radiusLabel = (meters: number) =>
+  meters < 1000 ? `${meters} m` : `${meters / 1000} km`;
 const MIN_SEARCH_MOVE_METERS = 100;
 const INITIAL_ZOOM = 15;
 
@@ -37,8 +39,9 @@ type Coordinate = {
   longitude: number;
 };
 
-// Anahtarsız, ücretsiz harita: WebView içinde Leaflet + OpenStreetMap/CARTO koyu
-// tile'ları. Google Maps SDK'sı (ve API anahtarı) gerektirmez. Marker/seçim/yol
+// Anahtarsız, ücretsiz harita: WebView içinde Leaflet + OpenFreeMap koyu stili
+// (CARTO artık anahtar istiyor ve haritaya "API KEY REQUIRED" basıyor). WebGL yoksa
+// OpenStreetMap karoları koyulaştırılarak kullanılır. Marker/seçim/yol
 // tarifi RN ile postMessage + injectJavaScript üzerinden iki yönlü konuşur.
 function buildLeafletHtml(accent: string): string {
   return `<!DOCTYPE html>
@@ -48,9 +51,13 @@ function buildLeafletHtml(accent: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #0a101f; }
   .leaflet-container { background: #0a101f; }
+  .osm-dark { filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9); }
   .mq { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #0f172a; border: 2px solid ${accent}; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
   .mq.sel { background: ${accent}; transform: scale(1.18); border-color: #ffffff; }
   .leaflet-popup-content-wrapper { background: #0f172a; color: #e2e8f0; border-radius: 12px; }
@@ -69,15 +76,26 @@ function buildLeafletHtml(accent: string): string {
 <div id="map"></div>
 <script>
   var map = L.map('map', { zoomControl: false, attributionControl: true }).setView([0, 0], ${INITIAL_ZOOM});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap, &copy; CARTO'
-  }).addTo(map);
+  function hasWebGL() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch (e) { return false; }
+  }
+  function addRasterMap() {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, className: 'osm-dark', attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+  }
+  try {
+    if (!L.maplibreGL || !hasWebGL()) throw new Error('no-webgl');
+    L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/dark' }).addTo(map);
+    map.attributionControl.addAttribution('OpenFreeMap &copy; OpenMapTiles &copy; OpenStreetMap');
+  } catch (e) { addRasterMap(); }
 
   var markers = {};
   var userMarker = null;
-  var didFit = false;
+  var fitRadius = 0;
 
   function send(obj) {
     if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(obj));
@@ -107,7 +125,11 @@ function buildLeafletHtml(accent: string): string {
       } else {
         userMarker.setLatLng(ll);
       }
-      if (!didFit) { map.setView(ll, ${INITIAL_ZOOM}); didFit = true; }
+      // İlk açılışta ve yarıçap değişince arama alanının tamamı görünür.
+      if (fitRadius !== data.radius) {
+        map.fitBounds(L.latLng(ll).toBounds(data.radius * 2), { animate: false });
+        fitRadius = data.radius;
+      }
     }
     for (var k in markers) { map.removeLayer(markers[k]); }
     markers = {};
@@ -159,6 +181,7 @@ export default function MosqueFinder() {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [refreshingLocation, setRefreshingLocation] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [radius, setRadius] = useState(RADIUS_OPTIONS[0]);
 
   const mapHtml = useMemo(() => buildLeafletHtml(theme.success), [theme.success]);
 
@@ -182,11 +205,12 @@ export default function MosqueFinder() {
           mosque.longitude,
         ),
       }))
-      .filter((mosque) => mosque.distance <= FETCH_RADIUS_METERS)
+      .filter((mosque) => mosque.distance <= radius)
       .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
-  }, [mosques, userCenter]);
+  }, [mosques, radius, userCenter]);
 
   const nearest = visibleMosques[0] ?? null;
+  const nextRadius = RADIUS_OPTIONS.find((option) => option > radius);
 
   const fetchMosquesIfNeeded = useCallback(
     async (center: Coordinate, force = false) => {
@@ -206,10 +230,16 @@ export default function MosqueFinder() {
       }
 
       lastSearchCenterRef.current = center;
-      await fetchMosquesAround(center, FETCH_RADIUS_METERS);
+      await fetchMosquesAround(center, radius);
     },
-    [fetchMosquesAround],
+    [fetchMosquesAround, radius],
   );
+
+  // Yarıçap değişince konum aynı kalsa da yeniden aranır.
+  const changeRadius = useCallback((next: number) => {
+    lastSearchCenterRef.current = null;
+    setRadius(next);
+  }, []);
 
   const centerFromStoredLocation = useCallback((): Coordinate | null => {
     const storedLocation = worshipState.lastKnownLocation;
@@ -342,11 +372,12 @@ export default function MosqueFinder() {
         distance: m.distance ?? null,
       })),
       selectedId: selectedIdRef.current,
+      radius,
     };
     webViewRef.current.injectJavaScript(
       `window.__setData(${JSON.stringify(payload)}); true;`,
     );
-  }, [mapReady, userCenter, visibleMosques]);
+  }, [mapReady, radius, userCenter, visibleMosques]);
 
   // Yalnızca seçim değiştiğinde vurguyu güncelle (marker'ları silmeden).
   useEffect(() => {
@@ -424,7 +455,7 @@ export default function MosqueFinder() {
           <Text allowFontScaling={false} style={styles.headerSub}>
             {nearest
               ? `En yakın: ${formatDistance(nearest.distance ?? 0)}`
-              : "Konumunun 500 m çevresi"}
+              : `Konumunun ${radiusLabel(radius)} çevresi`}
           </Text>
         </View>
 
@@ -442,12 +473,38 @@ export default function MosqueFinder() {
         </TouchableOpacity>
       </View>
 
+      <View style={styles.radiusRow}>
+        {RADIUS_OPTIONS.map((option) => {
+          const active = option === radius;
+          return (
+            <TouchableOpacity
+              key={option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${radiusLabel(option)} çevrede ara`}
+              onPress={() => changeRadius(option)}
+              disabled={active}
+              hitSlop={{ top: 6, bottom: 6 }}
+              style={[styles.radiusChip, active && styles.radiusChipActive]}
+            >
+              <Text
+                allowFontScaling={false}
+                style={[styles.radiusText, active && styles.radiusTextActive]}
+              >
+                {radiusLabel(option)}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
       <View style={styles.mapWrapper}>
         <WebView
           ref={webViewRef}
           source={{ html: mapHtml }}
           style={styles.map}
           originWhitelist={["*"]}
+          applicationNameForUserAgent="IslamicGuide"
           javaScriptEnabled
           domStorageEnabled
           onMessage={onMapMessage}
@@ -484,13 +541,24 @@ export default function MosqueFinder() {
             allowFontScaling={false}
             style={[styles.emptyText, fetchError && { color: theme.warning }]}
           >
-            {fetchError ?? "500 m içinde cami bulunamadı."}
+            {fetchError ?? `${radiusLabel(radius)} içinde cami bulunamadı.`}
           </Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={retryFetch}>
-            <Text allowFontScaling={false} style={styles.retryBtnText}>
-              Tekrar Dene
-            </Text>
-          </TouchableOpacity>
+          {!fetchError && nextRadius ? (
+            <TouchableOpacity
+              style={styles.retryBtn}
+              onPress={() => changeRadius(nextRadius)}
+            >
+              <Text allowFontScaling={false} style={styles.retryBtnText}>
+                {radiusLabel(nextRadius)} Çevrede Ara
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity style={styles.retryBtn} onPress={retryFetch}>
+              <Text allowFontScaling={false} style={styles.retryBtnText}>
+                Tekrar Dene
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       )}
 
@@ -499,7 +567,7 @@ export default function MosqueFinder() {
           <View style={styles.handleBar} />
 
           <Text allowFontScaling={false} style={styles.bottomSheetTitle}>
-            {visibleMosques.length} Cami Bulundu
+            {visibleMosques.length} CAMİ BULUNDU
           </Text>
 
           <FlatList
@@ -672,6 +740,28 @@ const getStyles = (theme: any) =>
       fontWeight: "800",
       color: theme.text.level1,
     },
+    radiusRow: {
+      flexDirection: "row",
+      gap: 8,
+      paddingHorizontal: 16,
+      paddingBottom: 10,
+    },
+    radiusChip: {
+      flex: 1,
+      minHeight: 34,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.ui.level4,
+      backgroundColor: theme.ui.level2,
+    },
+    radiusChipActive: {
+      backgroundColor: theme.success,
+      borderColor: theme.success,
+    },
+    radiusText: { fontSize: 12, fontWeight: "700", color: theme.text.level3 },
+    radiusTextActive: { color: theme.ui.level1 },
     headerSub: {
       fontSize: 11,
       color: theme.success,
@@ -782,7 +872,6 @@ const getStyles = (theme: any) =>
       color: theme.success,
       paddingHorizontal: 20,
       marginBottom: 10,
-      textTransform: "uppercase",
       letterSpacing: 0.5,
     },
     listContent: { paddingHorizontal: 16, gap: 10 },

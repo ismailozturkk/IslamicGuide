@@ -1,3 +1,4 @@
+import { authErrorMessage } from "@/utils/authErrors";
 import AgePickerModal from "@/components/AgePickerModal";
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
@@ -60,19 +61,36 @@ const RegisterScreen = () => {
     month: today.getMonth() + 1,
     year: today.getFullYear() - 18,
   });
+  // Hazır gelen tarih fark edilmeden kaydedilmesin (kaza hesabı buna dayanıyor).
+  const [birthDateChosen, setBirthDateChosen] = useState(false);
   const [agePickerVisible, setAgePickerVisible] = useState(false);
   const [gender, setGender] = useState<"erkek" | "kadın" | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const birthDateLabel = `${String(birthDate.day).padStart(2, "0")} ${MONTHS[birthDate.month - 1]} ${birthDate.year}`;
+  const birthDateLabel = !birthDateChosen
+    ? "Seçin"
+    : `${String(birthDate.day).padStart(2, "0")} ${MONTHS[birthDate.month - 1]} ${birthDate.year}`;
 
   const handleSignUp = async () => {
-    if (!email || !password || !displayName) {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !password || !displayName.trim()) {
       Toast.show({ type: "warning", text1: "Lütfen tüm alanları doldurun." });
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      Toast.show({ type: "warning", text1: "Geçerli bir e-posta adresi girin." });
+      return;
+    }
+    if (password.length < 6) {
+      Toast.show({ type: "warning", text1: "Şifre en az 6 karakter olmalı." });
       return;
     }
     if (!gender) {
       Toast.show({ type: "warning", text1: "Lütfen cinsiyetinizi seçin." });
+      return;
+    }
+    if (!birthDateChosen) {
+      Toast.show({ type: "warning", text1: "Lütfen doğum tarihinizi seçin." });
       return;
     }
     if (password !== confirmPassword) {
@@ -82,31 +100,41 @@ const RegisterScreen = () => {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          display_name: displayName,
-          birth_day: birthDate.day,
-          birth_month: birthDate.month,
-          birth_year: birthDate.year,
-          gender,
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+        options: {
+          data: {
+            display_name: displayName.trim(),
+            birth_day: birthDate.day,
+            birth_month: birthDate.month,
+            birth_year: birthDate.year,
+            gender,
+          },
         },
-      },
-    });
-
-    if (error) {
-      Toast.show({ type: "warning", text1: `Kayıt Hatası: ${error.message}` });
-    } else {
+      });
+      if (error) throw error;
+      // Supabase, kayıtlı e-postada hata yerine boş kimlik listesi döndürür.
+      if (data.user && data.user.identities?.length === 0) {
+        throw new Error("User already registered");
+      }
       Toast.show({
         type: "success",
-        text1: "Kayıt oluşturuldu! Giriş yapabilirsiniz.",
+        text1: "Kayıt oluşturuldu!",
+        text2: data.session
+          ? undefined
+          : "E-postanıza gelen bağlantıyla hesabınızı doğrulayıp giriş yapın.",
       });
       router.replace("/(auth)/LoginScreen");
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: authErrorMessage(error, "Kayıt oluşturulamadı"),
+      });
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   const renderInput = ({
@@ -200,7 +228,7 @@ const RegisterScreen = () => {
 
             <View style={styles.profileTypeBox}>
               <Text allowFontScaling={false} style={styles.profileTypeLabel}>
-                Profil tipi
+                PROFİL TİPİ
               </Text>
               <View style={styles.genderRow}>
                 {[
@@ -373,6 +401,7 @@ const RegisterScreen = () => {
         value={birthDate}
         onConfirm={(date) => {
           setBirthDate(date);
+          setBirthDateChosen(true);
           setAgePickerVisible(false);
         }}
         onClose={() => setAgePickerVisible(false)}
@@ -486,7 +515,6 @@ const getStyles = (theme: any) =>
       color: theme.text.level4,
       fontSize: 11,
       fontWeight: "900",
-      textTransform: "uppercase",
       letterSpacing: 0.2,
     },
     genderRow: {

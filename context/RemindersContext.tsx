@@ -5,13 +5,17 @@
  * IslamicCalendar ve NotesScreen bu context'i kullanarak ortak veriyi okur/yazar.
  */
 
-import { supabase } from "@/database/supabase";
+import { useAuth } from "@/context/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { onReminderAdded, onReminderRemoved } from "@/services/NotificationManager";
+import { loadUserList, remindersKey } from "@/services/CloudSyncService";
 import React, {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -32,6 +36,8 @@ interface RemindersContextType {
   addReminder: (r: Omit<Reminder, "id">) => Promise<Reminder>;
   removeReminder: (id: string) => Promise<void>;
   updateReminder: (id: string, updates: Partial<Reminder>) => Promise<void>;
+  /** Tüm hatırlatıcıları topluca değiştirir (örn. buluttan geri yükleme). */
+  replaceAllReminders: (list: Reminder[]) => void;
   getRemindersForDate: (date: string) => Reminder[];
   getMarkedDates: () => Record<string, { dots: { key: string; color: string }[] }>;
 }
@@ -42,70 +48,72 @@ const RemindersContext = createContext<RemindersContextType>({
   addReminder: async () => ({ id: "", title: "", date: "", color: "", type: "event" }),
   removeReminder: async () => {},
   updateReminder: async () => {},
+  replaceAllReminders: () => {},
   getRemindersForDate: () => [],
   getMarkedDates: () => ({}),
 });
 
-const BASE_KEY = "@reminders";
-
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-async function getUserId(): Promise<string> {
-  try {
-    const { data } = await supabase.auth.getUser();
-    return data.user?.id || "anonymous";
-  } catch {
-    return "anonymous";
-  }
+/** Zamanı gelmemiş hatırlatıcıların bildirimlerini yeniden planlar. */
+function rescheduleFuture(list: Reminder[]) {
+  const now = new Date();
+  list.forEach((r) => {
+    if (!r.time || !r.date) return;
+    const [h, m] = r.time.split(":").map(Number);
+    const [yr, mo, dy] = r.date.split("-").map(Number);
+    if (new Date(yr, mo - 1, dy, h, m) > now) onReminderAdded(r).catch(() => {});
+  });
 }
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
 export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { ready, storageUserId } = useAuth();
   const [reminders, setReminders] = useState<Reminder[]>([]);
-  const [storageKey, setStorageKey] = useState(BASE_KEY + "_anonymous");
+  // Bellekteki listenin ait olduğu kullanıcı; null = henüz yüklenmedi.
+  const [owner, setOwner] = useState<string | null>(null);
+  // updateReminder içinde güncel state'e erişmek için ref
+  const remindersRef = useRef<Reminder[]>([]);
+  useEffect(() => { remindersRef.current = reminders; }, [reminders]);
 
-  // userId gelince key'i güncelle ve verileri yükle
+  // Kullanıcı değişince önceki kullanıcının listesini ve bildirimlerini bırak,
+  // yenisini yükle.
   useEffect(() => {
-    const init = async () => {
-      const userId = await getUserId();
-      const key = `${BASE_KEY}_${userId}`;
-      setStorageKey(key);
-
-      try {
-        const raw = await AsyncStorage.getItem(key);
-        if (raw) setReminders(JSON.parse(raw));
-      } catch {}
+    if (!ready) return;
+    let cancelled = false;
+    loadUserList<Reminder>("reminders", storageUserId)
+      .catch(() => [] as Reminder[])
+      .then((loaded) => {
+        if (cancelled) return;
+        // Yükleme sürerken eklenen hatırlatıcılar korunur.
+        setReminders((added) => {
+          const known = new Set(loaded.map((r) => r.id));
+          return [...loaded, ...added.filter((r) => !known.has(r.id))];
+        });
+        setOwner(storageUserId);
+        rescheduleFuture(loaded);
+      });
+    return () => {
+      cancelled = true;
+      remindersRef.current.forEach((r) => onReminderRemoved(r.id).catch(() => {}));
+      setOwner(null);
+      setReminders([]);
     };
-    init();
+  }, [ready, storageUserId]);
 
-    // Auth değişimi izle
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_e, session) => {
-        const uid2 = session?.user?.id || "anonymous";
-        const key = `${BASE_KEY}_${uid2}`;
-        setStorageKey(key);
-        try {
-          const raw = await AsyncStorage.getItem(key);
-          setReminders(raw ? JSON.parse(raw) : []);
-        } catch {
-          setReminders([]);
-        }
-      }
-    );
-    return () => subscription.unsubscribe();
-  }, []);
-
-  // State değişince kaydet
+  // State değişince kaydet (yalnızca o kullanıcının listesi yüklendikten sonra)
   useEffect(() => {
-    AsyncStorage.setItem(storageKey, JSON.stringify(reminders)).catch(() => {});
-  }, [reminders, storageKey]);
+    if (owner === null) return;
+    AsyncStorage.setItem(remindersKey(owner), JSON.stringify(reminders)).catch(() => {});
+  }, [reminders, owner]);
 
   const addReminder = useCallback(
     async (r: Omit<Reminder, "id">): Promise<Reminder> => {
       const newReminder: Reminder = { ...r, id: uid() };
       setReminders((prev) => [...prev, newReminder]);
+      onReminderAdded(newReminder).catch(() => {});
       return newReminder;
     },
     []
@@ -113,16 +121,34 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const removeReminder = useCallback(async (id: string) => {
     setReminders((prev) => prev.filter((r) => r.id !== id));
+    onReminderRemoved(id).catch(() => {});
   }, []);
 
   const updateReminder = useCallback(
     async (id: string, updates: Partial<Reminder>) => {
+      const existing = remindersRef.current.find((r) => r.id === id);
+      const updated: Reminder | null = existing ? { ...existing, ...updates } : null;
       setReminders((prev) =>
         prev.map((r) => (r.id === id ? { ...r, ...updates } : r))
       );
+      // Eski zamanlamayı iptal et, güncel haliyle yeniden planla
+      await onReminderRemoved(id).catch(() => {});
+      if (updated) onReminderAdded(updated).catch(() => {});
     },
     []
   );
+
+  // Buluttan geri yükleme: tüm listeyi değiştir, kaydet ve gelecekteki
+  // hatırlatıcıları yeniden zamanla.
+  const replaceAllReminders = useCallback((list: Reminder[]) => {
+    // Listeden düşenlerin bildirimi çalmaya devam etmesin.
+    const kept = new Set(list.map((r) => r.id));
+    remindersRef.current
+      .filter((r) => !kept.has(r.id))
+      .forEach((r) => onReminderRemoved(r.id).catch(() => {}));
+    setReminders(list);
+    rescheduleFuture(list);
+  }, []);
 
   const getRemindersForDate = useCallback(
     (date: string) => reminders.filter((r) => r.date === date),
@@ -141,17 +167,29 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({
     return marks;
   }, [reminders]);
 
+  const contextValue = useMemo(
+    () => ({
+      reminders,
+      addReminder,
+      removeReminder,
+      updateReminder,
+      replaceAllReminders,
+      getRemindersForDate,
+      getMarkedDates,
+    }),
+    [
+      reminders,
+      addReminder,
+      removeReminder,
+      updateReminder,
+      replaceAllReminders,
+      getRemindersForDate,
+      getMarkedDates,
+    ],
+  );
+
   return (
-    <RemindersContext.Provider
-      value={{
-        reminders,
-        addReminder,
-        removeReminder,
-        updateReminder,
-        getRemindersForDate,
-        getMarkedDates,
-      }}
-    >
+    <RemindersContext.Provider value={contextValue}>
       {children}
     </RemindersContext.Provider>
   );

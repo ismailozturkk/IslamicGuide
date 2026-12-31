@@ -1,10 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ThemeType } from "@/theme/Theme";
 import {
   DEFAULT_QURAN_AUDIO_RECITER,
   QuranAudioReciter,
-} from "@/app/data/quran-audio";
+} from "@/data/quran-audio";
+import { mergeAppSettings } from "@/utils/appSettingsStorage";
 
 // ------------------ TİPLER ------------------
 export type HapticLevel = "microlight" | "ultralight" | "soft" | "light" | "medium" | "heavy";
@@ -25,6 +26,8 @@ const normalizeQuranAudioFollowCount = (
 
 interface SettingsState {
   calculationMethod: number;
+  // Hesaplama yöntemi konuma göre otomatik mi seçilsin (yoksa manuel mi)
+  calculationMethodAuto: boolean;
   theme: ThemeType;
   isFirstLaunch: boolean;
   language: "tr" | "en" | "ar" | "id" | "ur" | "bn" | "fa" | "fr";
@@ -46,12 +49,26 @@ interface SettingsState {
   juzMealDisplay: "tap" | "auto";
   hapticEnabled: boolean;
   hapticLevel: HapticLevel;
+  kerahatEnabled: boolean;
   kerahatDuration: number;
-  kerahatWarningEnabled: boolean;
-  kerahatWarningBeforeMinutes: number;
+  appLanguage: string;
   tesbihSelectedId: number;
   tesbihHaptic: boolean;
   dhikrMode: "tap" | "tesbih";
+  notifPersistentEnabled: boolean;
+  notifAlertEnabled: boolean;
+  notifAlertMinutesBefore: number;
+  // Kalıcı bildirim özelleştirmeleri
+  notifShowChronometer: boolean;
+  notifShowProgress: boolean;
+  notifShowSchedule: boolean;
+  notifShowLocationDate: boolean;
+  notifAccentMode: "dynamic" | "theme";
+  hapticMainMenu: boolean;
+  // Widget teması uygulama temasından ayrı tutulsun mu
+  widgetThemeSeparate: boolean;
+  // Ayrı moddayken widget'larda kullanılacak tema anahtarı
+  widgetTheme: ThemeType;
 }
 
 interface SettingsContextType {
@@ -65,6 +82,7 @@ interface SettingsContextType {
 
 const DEFAULT_SETTINGS_STATE: SettingsState = {
   calculationMethod: 13,
+  calculationMethodAuto: true,
   theme: "blue",
   isFirstLaunch: true,
   language: "tr",
@@ -86,12 +104,23 @@ const DEFAULT_SETTINGS_STATE: SettingsState = {
   juzMealDisplay: "tap",
   hapticEnabled: true,
   hapticLevel: "soft",
+  kerahatEnabled: true,
   kerahatDuration: 45,
-  kerahatWarningEnabled: true,
-  kerahatWarningBeforeMinutes: 30,
+  appLanguage: "tr",
   tesbihSelectedId: 0,
   tesbihHaptic: true,
   dhikrMode: "tap",
+  notifPersistentEnabled: true,
+  notifAlertEnabled: true,
+  notifAlertMinutesBefore: 10,
+  notifShowChronometer: true,
+  notifShowProgress: true,
+  notifShowSchedule: true,
+  notifShowLocationDate: true,
+  notifAccentMode: "dynamic",
+  hapticMainMenu: true,
+  widgetThemeSeparate: false,
+  widgetTheme: "blue",
 };
 
 // ------------------ CONTEXT ------------------
@@ -121,6 +150,7 @@ export const SettingsProvider = ({
           const parsed = JSON.parse(storedSettings);
           setSettingsState({
             calculationMethod: parsed.calculationMethod ?? 13,
+            calculationMethodAuto: parsed.calculationMethodAuto ?? true,
             theme: (parsed.theme as ThemeType) ?? "blue",
             isFirstLaunch: parsed.isFirstLaunch ?? true,
             language: parsed.language || "tr",
@@ -152,13 +182,27 @@ export const SettingsProvider = ({
             juzMealDisplay: (parsed.juzMealDisplay as "tap" | "auto") ?? "tap",
             hapticEnabled: parsed.hapticEnabled ?? true,
             hapticLevel: (parsed.hapticLevel as HapticLevel) ?? "soft",
+            kerahatEnabled: parsed.kerahatEnabled ?? true,
             kerahatDuration: parsed.kerahatDuration ?? 45,
-            kerahatWarningEnabled: parsed.kerahatWarningEnabled ?? true,
-            kerahatWarningBeforeMinutes:
-              parsed.kerahatWarningBeforeMinutes ?? 30,
+            appLanguage: parsed.appLanguage ?? "tr",
             tesbihSelectedId: parsed.tesbihSelectedId ?? 0,
             tesbihHaptic: parsed.tesbihHaptic ?? true,
             dhikrMode: (parsed.dhikrMode as "tap" | "tesbih") ?? "tap",
+            notifPersistentEnabled: parsed.notifPersistentEnabled ?? true,
+            notifAlertEnabled: parsed.notifAlertEnabled ?? true,
+            notifAlertMinutesBefore: parsed.notifAlertMinutesBefore ?? 10,
+            notifShowChronometer: parsed.notifShowChronometer ?? true,
+            notifShowProgress: parsed.notifShowProgress ?? true,
+            notifShowSchedule: parsed.notifShowSchedule ?? true,
+            notifShowLocationDate: parsed.notifShowLocationDate ?? true,
+            notifAccentMode:
+              (parsed.notifAccentMode as "dynamic" | "theme") ?? "dynamic",
+            hapticMainMenu: parsed.hapticMainMenu ?? true,
+            widgetThemeSeparate: parsed.widgetThemeSeparate ?? false,
+            widgetTheme:
+              (parsed.widgetTheme as ThemeType) ??
+              (parsed.theme as ThemeType) ??
+              "blue",
           });
         }
       } catch (e) {
@@ -171,26 +215,29 @@ export const SettingsProvider = ({
   }, []);
 
   // --- AYAR GÜNCELLEME VE KAYDETME ---
-  const updateSetting = async <K extends keyof SettingsState>(
-    key: K,
-    value: SettingsState[K],
-  ) => {
-    setSettingsState((prev) => {
-      const newState = { ...prev, [key]: value };
+  const updateSetting = useCallback(
+    async <K extends keyof SettingsState>(key: K, value: SettingsState[K]) => {
+      setSettingsState((prev) => {
+        const newState = { ...prev, [key]: value };
 
-      // Verileri ana app_settings'e yazıyoruz ki eski yapı bozulmasın
-      AsyncStorage.getItem("app_settings").then((stored) => {
-        const currentSettings = stored ? JSON.parse(stored) : {};
-        const mergedSettings = { ...currentSettings, ...newState };
-        AsyncStorage.setItem("app_settings", JSON.stringify(mergedSettings));
+        // Verileri ana app_settings'e yazıyoruz ki eski yapı bozulmasın
+        mergeAppSettings(newState).catch((error) =>
+          console.error("Ayarlar kaydedilemedi:", error),
+        );
+
+        return newState;
       });
+    },
+    [],
+  );
 
-      return newState;
-    });
-  };
+  const contextValue = useMemo(
+    () => ({ settingsState, loading, updateSetting }),
+    [settingsState, loading, updateSetting],
+  );
 
   return (
-    <SettingsContext.Provider value={{ settingsState, loading, updateSetting }}>
+    <SettingsContext.Provider value={contextValue}>
       {children}
     </SettingsContext.Provider>
   );

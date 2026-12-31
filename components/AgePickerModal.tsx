@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Modal,
@@ -172,6 +172,17 @@ const AgePickerModal: React.FC<AgePickerModalProps> = ({
   const [yearIdx, setYearIdx] = useState(
     Math.max(0, YEARS.indexOf(initYear) >= 0 ? YEARS.indexOf(initYear) : 18),
   );
+
+  useEffect(() => {
+    if (!visible) return;
+    const now = new Date();
+    const d = value?.day ?? now.getDate();
+    const m = value?.month ?? now.getMonth() + 1;
+    const y = value?.year ?? now.getFullYear() - 18;
+    setDayIdx(Math.max(0, d - 1));
+    setMonthIdx(Math.max(0, m - 1));
+    setYearIdx(Math.max(0, YEARS.indexOf(y) >= 0 ? YEARS.indexOf(y) : 18));
+  }, [visible, value?.day, value?.month, value?.year]);
 
   const selectedYear = YEARS[yearIdx];
   const selectedMonth = monthIdx + 1;

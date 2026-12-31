@@ -10,7 +10,7 @@ import {
 import * as Haptics from "expo-haptics";
 import * as Progress from "react-native-progress";
 import { useSettings } from "../../context/SettingsContext";
-import { TESBIHS, TESBIH_COLORS, saveDhikrCount } from "./TesbihScreen";
+import { TESBIHS, TESBIH_COLORS, useDhikrRecorder } from "./TesbihScreen";
 
 export default function DhikrScreen({ compact = false }: { compact?: boolean }) {
   const theme = useTheme();
@@ -29,18 +29,24 @@ export default function DhikrScreen({ compact = false }: { compact?: boolean }) 
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const rippleAnim = useRef(new Animated.Value(0)).current;
   const glowAnim = useRef(new Animated.Value(0)).current;
+  const previousSelectedIdRef = useRef(selectedId);
 
   const progress = isFreeMode ? 0 : Math.min(count / limit, 1);
   const isDone = !isFreeMode && count >= limit;
+  const countRef = useRef(count);
+  const { flush, flushAndReset } = useDhikrRecorder(countRef, previousSelectedIdRef);
 
   const handlePress = useCallback(() => {
-    if (isDone) {
+    // Sayaç ref'ten okunur: hızlı dokunuşlar aynı karede gelse de sayılır.
+    if (!isFreeMode && countRef.current >= limit) {
+      flushAndReset();
       setCount(0);
       return;
     }
 
-    const next = count + 1;
+    const next = countRef.current + 1;
     setCount(next);
+    countRef.current = next;
 
     // Haptic
     if (hapticEnabled) {
@@ -63,29 +69,38 @@ export default function DhikrScreen({ compact = false }: { compact?: boolean }) 
 
     // Tur tamamlandıysa kaydet
     if (!isFreeMode && next >= limit) {
-      saveDhikrCount(selectedId, next);
+      flush();
     }
-  }, [count, isDone, selectedId, hapticEnabled, isFreeMode, limit]);
+  }, [
+    flush,
+    flushAndReset,
+    hapticEnabled,
+    isFreeMode,
+    limit,
+    scaleAnim,
+    rippleAnim,
+    glowAnim,
+  ]);
 
   const handleReset = useCallback(() => {
-    if (count > 0 && (isFreeMode || !isDone)) {
-      saveDhikrCount(selectedId, count);
-    }
+    flushAndReset();
     setCount(0);
     rippleAnim.setValue(0);
     glowAnim.setValue(0);
     if (hapticEnabled) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     }
-  }, [count, selectedId, hapticEnabled, isFreeMode, isDone]);
+  }, [flushAndReset, hapticEnabled, rippleAnim, glowAnim]);
 
-  // selectedId değişince sıfırla
+  // selectedId değişince sıfırla (henüz tamamlanmamış kısmı kaydet)
   useEffect(() => {
-    if (count > 0) {
-      saveDhikrCount(selectedId, count);
-    }
+    const previousSelectedId = previousSelectedIdRef.current;
+    if (previousSelectedId === selectedId) return;
+
+    flushAndReset(); // önceki zikre yazar; kimlik aşağıda güncellenir
     setCount(0);
-  }, [selectedId]);
+    previousSelectedIdRef.current = selectedId;
+  }, [selectedId, flushAndReset]);
 
   const circleSize = compact ? 108 : 148;
   const circleRadius = circleSize / 2;

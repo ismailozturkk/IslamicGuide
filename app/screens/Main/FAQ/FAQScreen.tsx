@@ -2,27 +2,19 @@ import IconSymbol from "@/components/IconSymbol";
 import AssistantSheet from "@/components/AssistantSheet";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useTheme } from "@/hooks/useTheme";
+import { normalizeSearch } from "@/utils/searchText";
 import faqData from "@/json/data/faq-data.json";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
   FlatList,
   LayoutAnimation,
-  Platform,
   ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
-  UIManager,
   View,
 } from "react-native";
-
-if (
-  Platform.OS === "android" &&
-  UIManager.setLayoutAnimationEnabledExperimental
-) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 const H_PAD = 15;
 
@@ -45,13 +37,16 @@ const FAQScreen = () => {
 
   const filteredItems: FAQItem[] = useMemo(() => {
     if (!search.trim()) return currentCat.items;
-    const q = search.toLocaleLowerCase("tr-TR");
-    return currentCat.items.filter(
-      (item) =>
-        item.q.toLocaleLowerCase("tr-TR").includes(q) ||
-        item.a.toLocaleLowerCase("tr-TR").includes(q),
+    const q = normalizeSearch(search);
+    // Arama tüm kategorilerde yapılır; cevabın hangi başlıkta olduğunu
+    // kullanıcının bilmesi gerekmez.
+    const all = categories.flatMap((category) => category.items);
+    const inQuestion = all.filter((item) => normalizeSearch(item.q).includes(q));
+    const inAnswer = all.filter(
+      (item) => !inQuestion.includes(item) && normalizeSearch(item.a).includes(q),
     );
-  }, [search, currentCat]);
+    return [...inQuestion, ...inAnswer]; // sorusu eşleşenler önce
+  }, [search, currentCat, categories]);
 
   const toggleFaq = (idx: number) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -138,7 +133,10 @@ const FAQScreen = () => {
             placeholder="Soru ara..."
             placeholderTextColor={theme.text.level4}
             value={search}
-            onChangeText={setSearch}
+            onChangeText={(text) => {
+              setSearch(text);
+              setOpenIdx(null);
+            }}
             style={{
               flex: 1,
               color: theme.text.level1,
@@ -147,7 +145,13 @@ const FAQScreen = () => {
             }}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch("")}>
+            <TouchableOpacity
+              accessibilityLabel="Aramayı temizle"
+              onPress={() => {
+                setSearch("");
+                setOpenIdx(null);
+              }}
+            >
               <IconSymbol
                 family="Ionicons"
                 name="close-circle"
@@ -253,7 +257,7 @@ const FAQScreen = () => {
             fontWeight: "800",
           }}
         >
-          {currentCat.label}
+          {search.trim() ? "Tüm Kategoriler" : currentCat.label}
         </Text>
         {search.trim() && (
           <Text

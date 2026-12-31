@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { createAudioPlayer, AudioPlayer } from "expo-audio";
 import * as FileSystem from "expo-file-system/legacy";
+import { router } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Dimensions,
@@ -404,7 +405,7 @@ interface LetterCardProps {
   styles: any;
 }
 
-const LetterCard = React.memo(({
+const LetterCard = React.memo(function LetterCard({
   item,
   theme,
   onPress,
@@ -413,7 +414,7 @@ const LetterCard = React.memo(({
   isLearned,
   arabicFontSize,
   styles,
-}: LetterCardProps) => {
+}: LetterCardProps) {
   const typeColor = getTypeColor(item.type, theme);
   return (
     <TouchableOpacity
@@ -480,14 +481,14 @@ interface PracticeCardProps {
   styles: any;
 }
 
-const PracticeCard = React.memo(({
+const PracticeCard = React.memo(function PracticeCard({
   item,
   theme,
   onPlaySound,
   isPlaying,
   arabicFontSize,
   styles,
-}: PracticeCardProps) => {
+}: PracticeCardProps) {
   return (
     <TouchableOpacity
       style={[
@@ -538,7 +539,7 @@ type Tab = "lessons" | "alphabet" | "practice" | "quiz";
 
 const ElifBa = () => {
   const theme = useTheme();
-  const styles = getStyles(theme);
+  const styles = useMemo(() => getStyles(theme), [theme]);
 
   // Navigational & State Management
   const [activeTab, setActiveTab] = useState<Tab>("alphabet");
@@ -569,22 +570,41 @@ const ElifBa = () => {
 
   // Audio Playback Ref
   const activeSoundRef = useRef<AudioPlayer | null>(null);
+  const activeSoundSubRef = useRef<{ remove: () => void } | null>(null);
+
+  // Her çalma isteği yeni numara alır; indirme sürerken pencere kapanırsa ya da
+  // başka harfe dokunulursa eski isteğin sesi çalmaz.
+  const playRequestRef = useRef(0);
+
+  const cleanupActiveSound = useCallback(() => {
+    playRequestRef.current += 1;
+    try {
+      activeSoundSubRef.current?.remove();
+    } catch {}
+    activeSoundSubRef.current = null;
+    if (activeSoundRef.current) {
+      try {
+        activeSoundRef.current.remove();
+      } catch {}
+      activeSoundRef.current = null;
+    }
+  }, []);
 
   // CACHING LOGIC
   const ELIFBA_CACHE_DIR = `${FileSystem.documentDirectory}elifba_audio/`;
 
-  const ensureElifBaAudioDir = async () => {
+  const ensureElifBaAudioDir = useCallback(async () => {
     try {
       const dirInfo = await FileSystem.getInfoAsync(ELIFBA_CACHE_DIR);
       if (!dirInfo.exists) {
         await FileSystem.makeDirectoryAsync(ELIFBA_CACHE_DIR, { intermediates: true });
       }
-    } catch (e) {}
-  };
+    } catch {}
+  }, [ELIFBA_CACHE_DIR]);
 
   useEffect(() => {
     ensureElifBaAudioDir();
-  }, []);
+  }, [ensureElifBaAudioDir]);
 
   // Kalıcı İlerleme Verilerini Yükleme
   useEffect(() => {
@@ -607,11 +627,9 @@ const ElifBa = () => {
   // Clean audio on unmount
   useEffect(() => {
     return () => {
-      if (activeSoundRef.current) {
-        activeSoundRef.current.remove();
-      }
+      cleanupActiveSound();
     };
-  }, []);
+  }, [cleanupActiveSound]);
 
   const getCachedAudioUri = async (audioPath: string) => {
     // If running on Web where documentDirectory is null, fallback immediately
@@ -658,20 +676,19 @@ const ElifBa = () => {
   const playSound = async (audioPath: string | undefined, id: string | number) => {
     if (!audioPath) return;
     try {
-      if (activeSoundRef.current) {
-        activeSoundRef.current.remove();
-        activeSoundRef.current = null;
-      }
+      cleanupActiveSound();
+      const request = playRequestRef.current;
 
       setPlayingId(id);
 
       const uriToPlay = await getCachedAudioUri(audioPath);
+      if (playRequestRef.current !== request) return;
 
       const player = createAudioPlayer({ uri: uriToPlay });
       player.play();
       activeSoundRef.current = player;
 
-      player.addListener("playbackStatusUpdate", (status) => {
+      activeSoundSubRef.current = player.addListener("playbackStatusUpdate", (status) => {
         if (status.didJustFinish) {
           setPlayingId(null);
         }
@@ -685,11 +702,15 @@ const ElifBa = () => {
   // Harf Öğrenilme Durumunu Değiştirme ve Kaydetme
   const toggleLetterLearned = async (letterId: number) => {
     try {
-      const updated = learnedLetters.includes(letterId)
-        ? learnedLetters.filter((id) => id !== letterId)
-        : [...learnedLetters, letterId];
-      setLearnedLetters(updated);
-      await AsyncStorage.setItem("elifba_learned_letters", JSON.stringify(updated));
+      setLearnedLetters((prev) => {
+        const updated = prev.includes(letterId)
+          ? prev.filter((id) => id !== letterId)
+          : [...prev, letterId];
+        AsyncStorage.setItem("elifba_learned_letters", JSON.stringify(updated)).catch((error) =>
+          console.warn("Harf ezber durumu kaydedilemedi:", error),
+        );
+        return updated;
+      });
     } catch (error) {
       console.warn("Harf ezber durumu kaydedilemedi:", error);
     }
@@ -698,11 +719,15 @@ const ElifBa = () => {
   // Ders Tamamlanma Durumunu Değiştirme ve Kaydetme
   const toggleLessonCompleted = async (lessonId: number) => {
     try {
-      const updated = completedLessons.includes(lessonId)
-        ? completedLessons.filter((id) => id !== lessonId)
-        : [...completedLessons, lessonId];
-      setCompletedLessons(updated);
-      await AsyncStorage.setItem("elifba_completed_lessons", JSON.stringify(updated));
+      setCompletedLessons((prev) => {
+        const updated = prev.includes(lessonId)
+          ? prev.filter((id) => id !== lessonId)
+          : [...prev, lessonId];
+        AsyncStorage.setItem("elifba_completed_lessons", JSON.stringify(updated)).catch((error) =>
+          console.warn("Ders tamamlama durumu kaydedilemedi:", error),
+        );
+        return updated;
+      });
     } catch (error) {
       console.warn("Ders tamamlama durumu kaydedilemedi:", error);
     }
@@ -733,9 +758,7 @@ const ElifBa = () => {
 
   const closeModal = () => {
     setSelected(null);
-    if (activeSoundRef.current) {
-      activeSoundRef.current.pause();
-    }
+    cleanupActiveSound();
     setPlayingId(null);
   };
 
@@ -748,9 +771,7 @@ const ElifBa = () => {
 
   const closeLesson = () => {
     setSelectedLesson(null);
-    if (activeSoundRef.current) {
-      activeSoundRef.current.pause();
-    }
+    cleanupActiveSound();
     setPlayingId(null);
   };
 
@@ -875,15 +896,15 @@ const ElifBa = () => {
 
   const handleLetterPress = useCallback((item: Letter) => {
     openModal(item);
-  }, []);
+  }, [openModal]);
 
   const handleLetterAudio = useCallback((item: Letter) => {
     playSound(item.audio, item.id);
-  }, []);
+  }, [playSound]);
 
   const handlePracticeAudio = useCallback((item: PracticeExample) => {
     playSound(item.audio, item.id);
-  }, []);
+  }, [playSound]);
 
   const renderLetterItem = useCallback(({ item }: { item: Letter }) => {
     const isPlaying = playingId === item.id;
@@ -921,11 +942,27 @@ const ElifBa = () => {
       {/* ── Header ── */}
       <View style={styles.header}>
         <View style={styles.headerTopRow}>
-          <View>
-            <Text style={styles.title}>Elif-Ba Akademisi</Text>
-            <Text style={styles.subtitle}>
-              Cüz Dersleri, İnteraktif Sınavlar ve Pratikler
-            </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+            <TouchableOpacity
+              onPress={() => router.back()}
+              activeOpacity={0.7}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 12,
+                backgroundColor: theme.ui.level3,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons name="arrow-back" size={20} color={theme.text.level1} />
+            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title}>Elif-Ba Akademisi</Text>
+              <Text style={styles.subtitle}>
+                Cüz Dersleri, İnteraktif Sınavlar ve Pratikler
+              </Text>
+            </View>
           </View>
           
           {/* Erişilebilirlik Yazı Boyutu Butonları */}
@@ -1127,7 +1164,7 @@ const ElifBa = () => {
 
           <Text style={styles.sectionHeaderTitle}>Cüz Eğitim Haritası</Text>
           <Text style={styles.sectionHeaderSubtitle}>
-            Sıfırdan başlayarak Kur'an okumaya giden yapılandırılmış adım adım rehber.
+            Sıfırdan başlayarak Kur’an okumaya giden yapılandırılmış adım adım rehber.
           </Text>
           
           {elifbaLessons.map((lesson) => {
@@ -1501,7 +1538,7 @@ const ElifBa = () => {
       >
         <View style={styles.overlay}>
           {/* Arka plan kapatıcı katman */}
-          <Pressable style={StyleSheet.absoluteFillObject} onPress={closeLesson} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeLesson} />
           
           <View style={[styles.sheet, { shadowColor: theme.shadow }]}>
             {selectedLesson && (
@@ -1526,7 +1563,7 @@ const ElifBa = () => {
 
                   {/* Önemli İpuçları */}
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Eğitsel İpuçları & Kurallar</Text>
+                    <Text style={styles.sectionTitle}>EĞİTSEL İPUÇLARI & KURALLAR</Text>
                     <View style={styles.tipsContainer}>
                       {selectedLesson.tips.map((tip, idx) => (
                         <View key={idx} style={styles.tipRow}>
@@ -1539,7 +1576,7 @@ const ElifBa = () => {
 
                   {/* Sesli Örnek Kelimeler */}
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Uygulamalı Sesli Örnekler</Text>
+                    <Text style={styles.sectionTitle}>UYGULAMALI SESLİ ÖRNEKLER</Text>
                     <View style={styles.lessonExamplesGrid}>
                       {selectedLesson.examples.map((example, idx) => {
                         const isPlaying = playingId === `lesson-example-${idx}`;
@@ -1608,7 +1645,7 @@ const ElifBa = () => {
       >
         <View style={styles.overlay}>
           {/* Arka plan kapatıcı katman */}
-          <Pressable style={StyleSheet.absoluteFillObject} onPress={closeModal} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeModal} />
           
           <View style={[styles.sheet, { shadowColor: theme.shadow }]}>
             {selected && (
@@ -1716,7 +1753,7 @@ const ElifBa = () => {
 
                   {/* Forms Section */}
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Kelime İçindeki Yazılış Şekilleri</Text>
+                    <Text style={styles.sectionTitle}>KELİME İÇİNDEKİ YAZILIŞ ŞEKİLLERİ</Text>
                     <View style={styles.formsRow}>
                       {(
                         [
@@ -1747,7 +1784,7 @@ const ElifBa = () => {
                   {/* Vowels (Diacritics) Section */}
                   {vowelKeys.length > 0 && (
                     <View style={styles.section}>
-                      <Text style={styles.sectionTitle}>Harekeler ve Okunuş Farkları</Text>
+                      <Text style={styles.sectionTitle}>HAREKELER VE OKUNUŞ FARKLARI</Text>
 
                       <View style={styles.tabs}>
                         {vowelKeys.map((k) => {
@@ -1805,7 +1842,7 @@ const ElifBa = () => {
 
                   {/* Kurallar & Şedde Cezm Vurguları */}
                   <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Temel Tecvid ve Uygulama Kuralları</Text>
+                    <Text style={styles.sectionTitle}>TEMEL TECVİD VE UYGULAMA KURALLARI</Text>
                     <View style={styles.rulesRow}>
                       {selected.rules?.shedde && (
                         <View style={styles.ruleCard}>
@@ -2822,7 +2859,6 @@ const getStyles = (theme: any) =>
       fontSize: 11,
       fontWeight: "800",
       color: theme.text.level4,
-      textTransform: "uppercase",
       letterSpacing: 0.8,
       marginBottom: 10,
     },

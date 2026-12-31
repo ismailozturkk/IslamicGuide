@@ -1,7 +1,19 @@
 import React, { useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text } from "react-native";
 
-const EsmaItem = ({ item, playAudio }) => {
+interface EsmaData {
+  arabic: string;
+  transliteration: string;
+  translation: string;
+  audio: string;
+}
+
+interface EsmaItemProps {
+  item: EsmaData;
+  playAudio: (audio: string) => void;
+}
+
+const EsmaItem = ({ item, playAudio }: EsmaItemProps) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const onPressIn = () => {

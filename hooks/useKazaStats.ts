@@ -26,16 +26,17 @@ export function useKazaStats(): KazaStats | null {
   const { worshipState } = useWorship();
 
   return useMemo(() => {
-    if (!settings.showKazaNamaz || !userMeta.birthDay) return null;
+    const { birthDay, birthMonth, birthYear } = userMeta;
+    if (!settings.showKazaNamaz || !birthDay || !birthMonth || !birthYear) return null;
 
     const pad = (n: number) => String(n).padStart(2, "0");
     const toKey = (d: Date) =>
       `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
     const farzStart = new Date(
-      userMeta.birthYear! + settings.kazaFarzAge,
-      userMeta.birthMonth! - 1,
-      userMeta.birthDay,
+      birthYear + settings.kazaFarzAge,
+      birthMonth - 1,
+      birthDay,
     );
     farzStart.setHours(0, 0, 0, 0);
 
@@ -47,7 +48,7 @@ export function useKazaStats(): KazaStats | null {
     }
 
     const totalDays =
-      Math.floor((today.getTime() - farzStart.getTime()) / 86400000) + 1;
+      Math.round((today.getTime() - farzStart.getTime()) / 86400000) + 1;
     const totalObligated = totalDays * 5;
     const farzStartStr = toKey(farzStart);
     const todayStr = toKey(today);

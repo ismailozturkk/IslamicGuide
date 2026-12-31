@@ -12,8 +12,8 @@
  */
 
 import IconSymbol from "@/components/IconSymbol";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { supabase } from "@/database/supabase";
+import { loadUserList } from "@/services/CloudSyncService";
+import { getLocalUserId } from "@/database/supabase";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -41,25 +41,9 @@ interface Note {
   reminderId?: string;
 }
 
-// ─── Sabitler ─────────────────────────────────────────────────────────────────
-
-const BASE_STORAGE_KEY = "@islamic_guide_notes";
-
-async function getUserId(): Promise<string> {
-  try {
-    const { data } = await supabase.auth.getUser();
-    return data.user?.id || "anonymous";
-  } catch {
-    return "anonymous";
-  }
-}
-
 async function loadNotes(): Promise<Note[]> {
   try {
-    const userId = await getUserId();
-    const key = `${BASE_STORAGE_KEY}_${userId}`;
-    const raw = await AsyncStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
+    return await loadUserList<Note>("notes", await getLocalUserId());
   } catch {
     return [];
   }

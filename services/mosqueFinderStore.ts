@@ -303,7 +303,11 @@ export const useMosqueStore = create<MosqueStore>()(
             loading: false,
           }));
         } catch (error) {
-          console.warn("Camiler Overpass API ile alınamadı:", error);
+          if (error instanceof Error && error.name === "AbortError") {
+            // İptal edildiğinde log atmaya gerek yok veya sadece console.log ile geçilebilir
+          } else {
+            console.warn("Camiler Overpass API ile alınamadı:", error);
+          }
           set({
             loading: false,
             error: getOverpassErrorMessage(error),

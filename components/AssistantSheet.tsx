@@ -1,7 +1,8 @@
 // components/AssistantSheet.tsx
+import { trUpper } from "@/utils/turkishText";
 import { askImamRobo } from "@/lib/gemini";
 import { AIResponse } from "@/lib/aiTypes";
-import { aiResponseToText, parseQuranReference } from "@/lib/aiHelpers";
+import { aiResponseToText, friendlyError, parseQuranReference } from "@/lib/aiHelpers";
 import AIResponseRenderer from "./ai-cards/AIResponseRenderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import LottieView from "lottie-react-native";
@@ -28,10 +29,10 @@ import Markdown from "react-native-markdown-display";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import IconSymbol from "./IconSymbol";
 
-import { useUserContent } from "@/context/UserContentContext";
+import { AD_REWARD_TOKENS, useUserContent } from "@/context/UserContentContext";
 import { useTheme } from "@/hooks/useTheme";
 import { useHaptics } from "@/hooks/useHaptics";
-import { BlurView } from "expo-blur";
+import AdaptiveBlurView from "@/components/common/AdaptiveBlurView";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -183,9 +184,9 @@ const AnimatedMessageBubble = ({
                 <View style={styles.userAyahHeaderRow}>
                   <IconSymbol family="Ionicons" name="book-outline" size={9} color={theme.brand.purple} />
                   <Text allowFontScaling={false} numberOfLines={1} style={[styles.userAyahLabel, { color: theme.brand.purple }]}>
-                    {ayah.suraName
+                    {trUpper(ayah.suraName
                       ? `${ayah.suraName} · ${ayah.ayahIndex}. Ayet`
-                      : `${ayah.suraIndex}:${ayah.ayahIndex}`}
+                      : `${ayah.suraIndex}:${ayah.ayahIndex}`)}
                   </Text>
                 </View>
                 <Text allowFontScaling={false} numberOfLines={3} style={styles.userAyahArabic}>
@@ -212,11 +213,11 @@ const AnimatedMessageBubble = ({
                 <View style={styles.userAyahHeaderRow}>
                   <IconSymbol family="Ionicons" name="chatbubble-ellipses-outline" size={9} color="#f59e0b" />
                   <Text allowFontScaling={false} numberOfLines={1} style={[styles.userAyahLabel, { color: "#f59e0b" }]}>
-                    {hadith.category} · {hadith.source}
+                    {trUpper(hadith.category)} · {trUpper(hadith.source)}
                   </Text>
                 </View>
                 <Text allowFontScaling={false} numberOfLines={3} style={[styles.userAyahArabic, { fontSize: 13, lineHeight: 20, letterSpacing: 0, textAlign: "left" }]}>
-                  "{hadith.text}"
+                  “{hadith.text}”
                 </Text>
                 <Text allowFontScaling={false} numberOfLines={1} style={[styles.userAyahMeal, { textAlign: "left" }]}>
                   — {hadith.rumor}
@@ -415,7 +416,7 @@ export default function AssistantSheet({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [chatHistory, setChatHistory] = useState<
-    Array<{ id: string; date: string; preview: string; messages: Message[] }>
+    { id: string; date: string; preview: string; messages: Message[] }[]
   >([]);
   const sheetAnim = useRef(new Animated.Value(0)).current;
   const backdropAnim = useRef(new Animated.Value(0)).current;
@@ -432,6 +433,7 @@ export default function AssistantSheet({
     setFavorites,
     userContentState,
     useAiToken: consumeAiToken,
+    refundAiToken,
     rewardAiTokensWithAd,
   } = useUserContent();
 
@@ -592,7 +594,15 @@ export default function AssistantSheet({
         }),
       ]).start(() => setModalVisible(false));
     }
-  }, [backdropAnim, initialInput, modalVisible, sheetAnim, visible]);
+  }, [
+    ayahContext,
+    backdropAnim,
+    hadithContext,
+    initialInput,
+    modalVisible,
+    sheetAnim,
+    visible,
+  ]);
 
   useEffect(() => {
     Animated.timing(inputFocusAnim, {
@@ -660,21 +670,23 @@ export default function AssistantSheet({
   };
 
   const sendMessage = async () => {
-    if (!input.trim()) return;
+    // Yanıt beklenirken ikinci kez gönderilirse iki hak birden harcanıyordu.
+    if (!input.trim() || loadingMessage) return;
     triggerHaptic();
 
     const hasToken = consumeAiToken();
     if (!hasToken) {
       Alert.alert(
         "Soru Hakkınız Doldu ⏳",
-        "Günlük ücretsiz yapay zeka soru hakkınız doldu. Kısa bir reklam izleyerek 5 soru hakkı daha kazanmak ister misiniz?",
+        "Günlük ücretsiz yapay zeka soru hakkınız doldu. Kısa bir reklam izleyerek " +
+          `${AD_REWARD_TOKENS} soru hakkı daha kazanmak ister misiniz?`,
         [
           { text: "İptal", style: "cancel" },
           {
             text: "Reklam İzle",
             onPress: () => {
               rewardAiTokensWithAd();
-              Alert.alert("Başarılı", "5 Soru Hakkı Kazandınız!");
+              Alert.alert("Başarılı", `${AD_REWARD_TOKENS} Soru Hakkı Kazandınız!`);
             },
           },
         ],
@@ -727,9 +739,15 @@ export default function AssistantSheet({
       const failMsg: Message = {
         id: "e" + Date.now().toString(),
         from: "assistant",
-        text: "⚠️ Üzgünüm, şu anda yanıt veremedim.",
+        text: `⚠️ ${friendlyError(err)} Soru hakkınız iade edildi.`,
       };
-      console.log(err);
+      if (__DEV__) console.log(err);
+      refundAiToken();
+      // Soru ve bağlam kaybolmasın: kullanıcı tek dokunuşla yeniden gönderebilir.
+      contextUsedRef.current = false;
+      setInput((current) => current || userText);
+      setLocalAyahCtxs(currentAyahs);
+      setLocalHadithCtxs(currentHadiths);
       setMessages((m) => [...m, failMsg]);
       setLoadingMessage(false);
     } finally {
@@ -859,10 +877,13 @@ export default function AssistantSheet({
           ]}
         >
           {/* İçerik aynen kalıyor */}
-          <BlurView
-            tint="dark"
-            experimentalBlurMethod="dimezisBlurView"
+          {/* Android'de Modal ayrı bir penceredir, arkası bulanıklaştırılamaz;
+              yazılar birbirine karışmasın diye neredeyse opak zemin kullanılır. */}
+          <AdaptiveBlurView
+            tint={theme.statusBar === "dark" ? "light" : "dark"}
             intensity={80}
+            fallbackColor={theme.ui.level1}
+            fallbackAlpha={0.97}
             style={StyleSheet.absoluteFill}
           />
 
@@ -887,7 +908,7 @@ export default function AssistantSheet({
                     family="Ionicons"
                     name="time-outline"
                     size={18}
-                    color={showHistory ? theme.accent : "#ffffff4d"}
+                    color={showHistory ? theme.accent : theme.text.level4}
                   />
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -913,7 +934,7 @@ export default function AssistantSheet({
                     family="AntDesign"
                     name="clear"
                     size={18}
-                    color="#ffffff4d"
+                    color={theme.text.level4}
                   />
                 </TouchableOpacity>
               </View>
@@ -937,7 +958,7 @@ export default function AssistantSheet({
                   family="FontAwesome"
                   name="close"
                   size={18}
-                  color="#ffffff4d"
+                  color={theme.text.level4}
                 />
               </TouchableOpacity>
             </View>
@@ -1252,7 +1273,7 @@ export default function AssistantSheet({
                       numberOfLines={2}
                       style={[styles.ayahChipMeal, { color: theme.text.level2 }]}
                     >
-                      "{hadith.text}"
+                      “{hadith.text}”
                     </Text>
                   </View>
                 ))}
@@ -1502,7 +1523,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 0.5,
     flex: 1,
-    textTransform: "uppercase",
   },
   userAyahArabic: {
     fontSize: 15,

@@ -1,3 +1,4 @@
+import { trUpper } from "@/utils/turkishText";
 import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
 import React, { memo, useCallback, useEffect, useState } from "react";
@@ -113,7 +114,7 @@ function ColorPickerControlComponent({
           allowFontScaling={false}
           style={[styles.groupLabel, { color: theme.text.level4 }]}
         >
-          {label}
+          {trUpper(label)}
         </Text>
       ) : null}
 
@@ -200,7 +201,6 @@ const styles = StyleSheet.create({
   groupLabel: {
     fontSize: 10,
     fontWeight: "900",
-    textTransform: "uppercase",
   },
   grid: {
     flexDirection: "row",

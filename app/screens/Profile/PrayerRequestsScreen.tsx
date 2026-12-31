@@ -1,7 +1,7 @@
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useSettings } from "@/context/SettingsContext";
-import { supabase } from "@/database/supabase";
+import { readStoredSession, supabase } from "@/database/supabase";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useTheme } from "@/hooks/useTheme";
 import {
@@ -106,8 +106,7 @@ const PrayerRequestsScreen = () => {
 
   const loadRequests = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase.auth.getUser();
-    const userId = data.user?.id ?? null;
+    const userId = (await readStoredSession())?.user?.id ?? null;
     setCurrentUserId(userId);
 
     if (!userId) {

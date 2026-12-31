@@ -47,7 +47,7 @@ class PrayerWideWidgetProvider : AppWidgetProvider() {
       views.setTextViewText(R.id.compactNextTime, nextTime)
       views.setTextViewText(R.id.compactFajrText, "İmsak ${prefs.getString("fajr", "--:--")}")
       views.setTextViewText(R.id.compactSunriseText, "Güneş ${prefs.getString("sunrise", "--:--")}")
-      views.setTextViewText(R.id.compactDhuhrText, "Öğle ${prefs.getString("dhuhr", "--:--")}")
+      views.setTextViewText(R.id.compactDhuhrText, "${PrayerTimeCalculator.labelFor("Dhuhr")} ${prefs.getString("dhuhr", "--:--")}")
       views.setTextViewText(R.id.compactAsrText, "İkindi ${prefs.getString("asr", "--:--")}")
       views.setTextViewText(R.id.compactMaghribText, "Akşam ${prefs.getString("maghrib", "--:--")}")
       views.setTextViewText(R.id.compactIshaText, "Yatsı ${prefs.getString("isha", "--:--")}")

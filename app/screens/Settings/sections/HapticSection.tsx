@@ -49,30 +49,56 @@ const HapticSection = ({ sectionStyle }: { sectionStyle: any }) => {
       </View>
 
       <Collapsible collapsed={!(settings.hapticEnabled && isOpen)}>
-        <View style={{ marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.ui.level3, gap: 8 }}>
-          <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 11, fontWeight: "600", letterSpacing: 0.5, textTransform: "uppercase", marginBottom: 2 }}>
-            Titreşim Şiddeti
-          </Text>
-          <View style={{ flexDirection: "row", gap: 6 }}>
-            {HAPTIC_LEVELS.map(({ key, label, bars, barH }) => {
-              const isSelected = settings.hapticLevel === key;
-              return (
-                <TouchableOpacity key={key} onPress={() => { updateSetting("hapticLevel", key); triggerHaptic(key); }} activeOpacity={0.7}
-                  style={{ flex: 1, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 12, borderWidth: 1.5, alignItems: "center", gap: 6, backgroundColor: isSelected ? `${theme.accent}18` : theme.ui.level2, borderColor: isSelected ? theme.accent : theme.ui.level4 }}>
-                  <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, height: 20 }}>
-                    {Array.from({ length: bars }).map((_, i) => {
-                      const h = bars === 1 ? barH : Math.round(barH * (0.5 + (i / (bars - 1)) * 0.5));
-                      return (
-                        <View key={i} style={{ width: 4, height: h, borderRadius: 2, backgroundColor: isSelected ? theme.accent : theme.ui.level5, opacity: isSelected ? 1 : 0.6 + i * 0.1 }} />
-                      );
-                    })}
-                  </View>
-                  <Text allowFontScaling={false} style={{ color: isSelected ? theme.accent : theme.text.level4, fontSize: 10, fontWeight: isSelected ? "700" : "400", textAlign: "center" }}>
-                    {label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+        <View style={{ marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.ui.level3 }}>
+          <View style={{ gap: 8 }}>
+            <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 11, fontWeight: "600", letterSpacing: 0.5, marginBottom: 2 }}>
+              TİTREŞİM ŞİDDETİ
+            </Text>
+            <View style={{ flexDirection: "row", gap: 6 }}>
+              {HAPTIC_LEVELS.map(({ key, label, bars, barH }) => {
+                const isSelected = settings.hapticLevel === key;
+                return (
+                  <TouchableOpacity key={key} onPress={() => { updateSetting("hapticLevel", key); triggerHaptic(key); }} activeOpacity={0.7}
+                    style={{ flex: 1, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 12, borderWidth: 1.5, alignItems: "center", gap: 6, backgroundColor: isSelected ? `${theme.accent}18` : theme.ui.level2, borderColor: isSelected ? theme.accent : theme.ui.level4 }}>
+                    <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, height: 20 }}>
+                      {Array.from({ length: bars }).map((_, i) => {
+                        const h = bars === 1 ? barH : Math.round(barH * (0.5 + (i / (bars - 1)) * 0.5));
+                        return (
+                          <View key={i} style={{ width: 4, height: h, borderRadius: 2, backgroundColor: isSelected ? theme.accent : theme.ui.level5, opacity: isSelected ? 1 : 0.6 + i * 0.1 }} />
+                        );
+                      })}
+                    </View>
+                    <Text allowFontScaling={false} style={{ color: isSelected ? theme.accent : theme.text.level4, fontSize: 10, fontWeight: isSelected ? "700" : "400", textAlign: "center" }}>
+                      {label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Titreşim Alanları */}
+          <View style={{ gap: 8, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.ui.level3 }}>
+            <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 11, fontWeight: "600", letterSpacing: 0.5 }}>
+              TİTREŞİM ALANLARI
+            </Text>
+            
+            <View style={{ gap: 12, marginTop: 4 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Text allowFontScaling={false} style={{ color: theme.text.level2, fontSize: 13, fontWeight: "600" }}>Ana Menü & Tıklamalar</Text>
+                <SwitchToggle 
+                  value={settings.hapticMainMenu} 
+                  onValueChange={(v) => { triggerHaptic(); updateSetting("hapticMainMenu", v); }} 
+                />
+              </View>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Text allowFontScaling={false} style={{ color: theme.text.level2, fontSize: 13, fontWeight: "600" }}>Tesbih & Zikirmatik</Text>
+                <SwitchToggle 
+                  value={settings.tesbihHaptic} 
+                  onValueChange={(v) => { triggerHaptic(); updateSetting("tesbihHaptic", v); }} 
+                />
+              </View>
+            </View>
           </View>
         </View>
       </Collapsible>

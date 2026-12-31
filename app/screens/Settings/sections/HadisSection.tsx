@@ -18,7 +18,10 @@ const HadisSection = ({ sectionStyle }: { sectionStyle: any }) => {
           {settings.selectionHadiths ? "Her gün 1 tane" : "Her girişte rastgele 1 tane"}
         </Text>
       </View>
-      <SwitchToggle onPress={async () => updateSetting("selectionHadiths", !settings.selectionHadiths)} />
+      <SwitchToggle
+        value={settings.selectionHadiths}
+        onValueChange={(val) => updateSetting("selectionHadiths", val)}
+      />
     </View>
   );
 };

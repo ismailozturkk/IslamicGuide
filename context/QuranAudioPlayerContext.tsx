@@ -1,14 +1,16 @@
-import { getAyahAudioUrl, QuranAudioReciter } from "@/app/data/quran-audio";
+import { getAyahAudioUrl, QuranAudioReciter } from "@/data/quran-audio";
 import quranInfo from "@/json/quran/core/QuranInfo.json";
 import { useSettings } from "@/context/SettingsContext";
 import * as FileSystem from "expo-file-system/legacy";
 import { createAudioPlayer, setAudioModeAsync, AudioPlayer } from "expo-audio";
 import * as Speech from "expo-speech";
+import Toast from "react-native-toast-message";
 import React, {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -25,6 +27,7 @@ export interface QuranAudioTrack {
   ayahIndex: number;
   suraName: string;
   source: QuranAudioSource;
+  reciter?: QuranAudioReciter;
   text?: string;
   origin?: QuranAudioOrigin;
 }
@@ -75,6 +78,9 @@ const QuranAudioPlayerContext = createContext<QuranAudioPlayerContextType>({
   requestFocusCurrentTrack: () => {},
 });
 
+/** Ses bu sürede yüklenmezse bağlantı hatası gösterilir. */
+const LOAD_TIMEOUT_MS = 20000;
+
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 const getSuraInfo = (suraIndex: number) =>
@@ -96,6 +102,7 @@ export const QuranAudioPlayerProvider = ({
 }) => {
   const { settingsState } = useSettings();
   const soundRef = useRef<AudioPlayer | null>(null);
+  const soundSubRef = useRef<{ remove?: () => void } | null>(null);
   const continuousRef = useRef(false);
   const currentTrackRef = useRef<QuranAudioTrack | null>(null);
   const rateRef = useRef(1);
@@ -103,6 +110,9 @@ export const QuranAudioPlayerProvider = ({
   const speechPausedWithStopRef = useRef(false);
   const speechSessionRef = useRef(0);
   const playSessionRef = useRef(0);
+  // Kullanıcı mı duraklattı, yoksa ses arabelleğe mi alınıyor?
+  const userPausedRef = useRef(false);
+  const loadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [currentTrack, setCurrentTrack] = useState<QuranAudioTrack | null>(null);
   const [status, setStatus] = useState<PlaybackStatus>("idle");
@@ -150,12 +160,21 @@ export const QuranAudioPlayerProvider = ({
     isPreloadingRef.current = true;
     try {
       await ensureAudioDir();
-      const remoteUrl = getAyahAudioUrl(settingsState.quranAudioReciter, track.suraIndex, track.ayahIndex);
-      const fileName = `${settingsState.quranAudioReciter}_${track.suraIndex}_${track.ayahIndex}.mp3`;
+      const reciter = track.reciter ?? settingsState.quranAudioReciter;
+      const remoteUrl = getAyahAudioUrl(reciter, track.suraIndex, track.ayahIndex);
+      const fileName = `${reciter}_${track.suraIndex}_${track.ayahIndex}.mp3`;
       const localUri = `${AUDIO_CACHE_DIR}${fileName}`;
       const fileInfo = await FileSystem.getInfoAsync(localUri);
       if (!fileInfo.exists) {
-        await FileSystem.downloadAsync(remoteUrl, localUri);
+        // Önce geçici dosyaya indir: yarım kalan indirme ya da 404 sayfası
+        // kalıcı olarak "ayet sesi" diye önbelleğe girmesin.
+        const tempUri = `${localUri}.part`;
+        const { status: httpStatus } = await FileSystem.downloadAsync(remoteUrl, tempUri);
+        if (httpStatus === 200) {
+          await FileSystem.moveAsync({ from: tempUri, to: localUri });
+        } else {
+          await FileSystem.deleteAsync(tempUri, { idempotent: true });
+        }
       }
     } catch (e) {
       // Preload failure is non-critical; playback will fall back to remote URL.
@@ -164,7 +183,15 @@ export const QuranAudioPlayerProvider = ({
     }
   };
 
+  const clearLoadTimeout = useCallback(() => {
+    if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+    loadTimeoutRef.current = null;
+  }, []);
+
   const unloadCurrentSound = useCallback(async () => {
+    clearLoadTimeout();
+    soundSubRef.current?.remove?.();
+    soundSubRef.current = null;
     const sound = soundRef.current;
     soundRef.current = null;
     if (!sound) return;
@@ -173,7 +200,7 @@ export const QuranAudioPlayerProvider = ({
     // and prevent the next player from producing sound on iOS/Android).
     try { sound.muted = true; } catch {}
     sound.remove();
-  }, []);
+  }, [clearLoadTimeout]);
 
   const buildTrack = useCallback(
     (
@@ -182,6 +209,7 @@ export const QuranAudioPlayerProvider = ({
       source: QuranAudioSource = "recitation",
       text?: string,
       origin?: QuranAudioOrigin,
+      reciter?: QuranAudioReciter,
     ): QuranAudioTrack | null => {
       const sura = getSuraInfo(suraIndex);
       if (!sura || ayahIndex < 1 || ayahIndex > sura.verseCount) return null;
@@ -191,6 +219,7 @@ export const QuranAudioPlayerProvider = ({
         ayahIndex,
         suraName: sura.turkishName,
         source,
+        reciter,
         text,
         origin,
       };
@@ -222,10 +251,14 @@ export const QuranAudioPlayerProvider = ({
       // Each call gets a unique session. Any previous in-flight call will see
       // its session is stale and bail out, preventing overlapping audio.
       const session = ++playSessionRef.current;
+      speechSessionRef.current += 1; // çalan meal seslendirmesinin olaylarını yok say
+      userPausedRef.current = false;
+      const activeReciter = track.reciter ?? settingsState.quranAudioReciter;
+      const resolvedTrack: QuranAudioTrack = { ...track, reciter: activeReciter };
 
       continuousRef.current = continuous;
-      currentTrackRef.current = track;
-      setCurrentTrack(track);
+      currentTrackRef.current = resolvedTrack;
+      setCurrentTrack(resolvedTrack);
       setStatus("loading");
 
       try {
@@ -234,7 +267,7 @@ export const QuranAudioPlayerProvider = ({
 
         if (playSessionRef.current !== session) return;
 
-        const uri = await getAudioUri(settingsState.quranAudioReciter, track.suraIndex, track.ayahIndex);
+        const uri = await getAudioUri(activeReciter, resolvedTrack.suraIndex, resolvedTrack.ayahIndex);
 
         // A newer call may have started while we awaited the URI
         if (playSessionRef.current !== session) return;
@@ -243,30 +276,47 @@ export const QuranAudioPlayerProvider = ({
         playerToPlay.setPlaybackRate(rateRef.current);
         playerToPlay.play();
         soundRef.current = playerToPlay;
-        setStatus("playing");
+        // Ses yüklenince "playing" olur. İnternet yoksa oynatıcı hata olayı
+        // yayınlamadan sessiz kalabildiği için süre sınırı konur.
+        clearLoadTimeout();
+        loadTimeoutRef.current = setTimeout(() => {
+          if (playSessionRef.current !== session) return;
+          unloadCurrentSound().catch(() => {});
+          setStatus("idle");
+          Toast.show({
+            type: "error",
+            text1: "Ses yüklenemedi",
+            text2: "İnternet bağlantınızı kontrol edip tekrar deneyin.",
+          });
+        }, LOAD_TIMEOUT_MS);
 
         // Kick off preload for the next track
         if (continuous) {
-          const nextAyahIndex = track.ayahIndex + 1;
-          const sura = getSuraInfo(track.suraIndex);
+          const nextAyahIndex = resolvedTrack.ayahIndex + 1;
+          const sura = getSuraInfo(resolvedTrack.suraIndex);
           if (sura && nextAyahIndex <= sura.verseCount) {
-            const nTrack = buildTrack(track.suraIndex, nextAyahIndex, track.source, track.text, track.origin);
+            const nTrack = buildTrack(resolvedTrack.suraIndex, nextAyahIndex, resolvedTrack.source, undefined, resolvedTrack.origin, activeReciter);
             if (nTrack) preloadTrackAudio(nTrack);
-          } else if (track.suraIndex < 114) {
-            const nTrack = buildTrack(track.suraIndex + 1, 1, track.source, undefined, track.origin);
+          } else if (resolvedTrack.suraIndex < 114) {
+            const nTrack = buildTrack(resolvedTrack.suraIndex + 1, 1, resolvedTrack.source, undefined, resolvedTrack.origin, activeReciter);
             if (nTrack) preloadTrackAudio(nTrack);
           }
         }
 
-        playerToPlay.addListener("playbackStatusUpdate", (playbackStatus) => {
+        soundSubRef.current = playerToPlay.addListener("playbackStatusUpdate", (playbackStatus) => {
           // Ignore callbacks from a replaced player
           if (playSessionRef.current !== session) return;
           if (!playbackStatus.isLoaded) return;
+          clearLoadTimeout();
 
           if (playbackStatus.playing) {
             setStatus("playing");
           } else if (!playbackStatus.didJustFinish) {
-            setStatus("paused");
+            setStatus(
+              playbackStatus.isBuffering && !userPausedRef.current
+                ? "loading"
+                : "paused",
+            );
           }
 
           if (playbackStatus.didJustFinish) {
@@ -282,9 +332,9 @@ export const QuranAudioPlayerProvider = ({
             let nextTrack: QuranAudioTrack | null = null;
 
             if (sura && nextAyahIndex <= sura.verseCount) {
-              nextTrack = buildTrack(activeTrack.suraIndex, nextAyahIndex, activeTrack.source, activeTrack.text, activeTrack.origin);
+              nextTrack = buildTrack(activeTrack.suraIndex, nextAyahIndex, activeTrack.source, undefined, activeTrack.origin, activeTrack.reciter);
             } else if (activeTrack.suraIndex < 114) {
-              nextTrack = buildTrack(activeTrack.suraIndex + 1, 1, activeTrack.source, undefined, activeTrack.origin);
+              nextTrack = buildTrack(activeTrack.suraIndex + 1, 1, activeTrack.source, undefined, activeTrack.origin, activeTrack.reciter);
             }
 
             if (!nextTrack) {
@@ -304,8 +354,19 @@ export const QuranAudioPlayerProvider = ({
         setStatus("idle");
       }
     },
-    [buildTrack, settingsState.quranAudioReciter, unloadCurrentSound],
+    [buildTrack, clearLoadTimeout, settingsState.quranAudioReciter, unloadCurrentSound],
   );
+
+  // Reciter değiştiğinde aktif tilavet parçasını yeni kari ile yeniden yükle
+  const prevReciterRef = useRef(settingsState.quranAudioReciter);
+  useEffect(() => {
+    if (prevReciterRef.current === settingsState.quranAudioReciter) return;
+    prevReciterRef.current = settingsState.quranAudioReciter;
+    const active = currentTrackRef.current;
+    if (active && active.source === "recitation" && (status === "playing" || status === "loading")) {
+      playTrack({ ...active, reciter: settingsState.quranAudioReciter }, continuousRef.current).catch(() => {});
+    }
+  }, [settingsState.quranAudioReciter, status, playTrack]);
 
   const playSpeechTrack = useCallback(
     async (track: QuranAudioTrack, continuous: boolean) => {
@@ -320,8 +381,10 @@ export const QuranAudioPlayerProvider = ({
       try {
         const speechSession = speechSessionRef.current + 1;
         speechSessionRef.current = speechSession;
+        playSessionRef.current += 1; // yüklenmekte olan tilaveti iptal et
         await unloadCurrentSound();
         await Speech.stop().catch(() => {});
+        if (speechSessionRef.current !== speechSession) return;
 
         Speech.speak(track.text, {
           language: getTranslationLanguage(settingsState.quranTranslation),
@@ -398,22 +461,32 @@ export const QuranAudioPlayerProvider = ({
 
   const playAyah = useCallback(
     async ({ suraIndex, ayahIndex, continuous, origin }: PlayAyahOptions) => {
-      const track = buildTrack(suraIndex, ayahIndex, "recitation", undefined, origin);
+      const track = buildTrack(
+        suraIndex,
+        ayahIndex,
+        "recitation",
+        undefined,
+        origin,
+        settingsState.quranAudioReciter,
+      );
       if (!track) return;
 
       const activeTrack = currentTrackRef.current;
       const isSameTrack =
         activeTrack?.source === "recitation" &&
         activeTrack?.suraIndex === suraIndex &&
-        activeTrack?.ayahIndex === ayahIndex;
+        activeTrack?.ayahIndex === ayahIndex &&
+        activeTrack?.reciter === settingsState.quranAudioReciter;
 
       if (isSameTrack && status === "playing") {
+        userPausedRef.current = true;
         soundRef.current?.pause();
         setStatus("paused");
         return;
       }
 
       if (isSameTrack && status === "paused") {
+        userPausedRef.current = false;
         soundRef.current?.play();
         setStatus("playing");
         return;
@@ -425,6 +498,7 @@ export const QuranAudioPlayerProvider = ({
       buildTrack,
       playTrack,
       settingsState.quranAudioContinuous,
+      settingsState.quranAudioReciter,
       status,
     ],
   );
@@ -497,7 +571,8 @@ export const QuranAudioPlayerProvider = ({
         }
         setStatus("paused");
       } else if (activeTrack.text) {
-        if (speechPausedWithStopRef.current) {
+        // "idle" = meal bitti: baştan oku.
+        if (speechPausedWithStopRef.current || status === "idle") {
           await playSpeechTrack(activeTrack, continuousRef.current);
         } else {
           await Speech.resume().catch(() =>
@@ -510,16 +585,25 @@ export const QuranAudioPlayerProvider = ({
     }
 
     const sound = soundRef.current;
-    if (!sound) return;
+    if (!sound) {
+      // Ayet bitince ses serbest bırakılır; oynat tuşu aynı ayeti baştan çalar.
+      if (activeTrack && status === "idle") {
+        await playTrack(activeTrack, continuousRef.current);
+      }
+      return;
+    }
 
-    if (status === "playing") {
+    if (status === "playing" || status === "loading") {
+      userPausedRef.current = true;
+      clearLoadTimeout();
       sound.pause();
       setStatus("paused");
     } else {
+      userPausedRef.current = false;
       sound.play();
       setStatus("playing");
     }
-  }, [playSpeechTrack, status]);
+  }, [clearLoadTimeout, playSpeechTrack, playTrack, status]);
 
   const playNext = useCallback(async () => {
     const activeTrack = currentTrackRef.current;
@@ -663,6 +747,9 @@ export const QuranAudioPlayerProvider = ({
     }).catch(() => {});
 
     return () => {
+      if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+      soundSubRef.current?.remove?.();
+      soundSubRef.current = null;
       soundRef.current?.pause();
       soundRef.current?.remove();
       soundRef.current = null;
@@ -670,24 +757,41 @@ export const QuranAudioPlayerProvider = ({
     };
   }, []);
 
+  const contextValue = useMemo(
+    () => ({
+      currentTrack,
+      status,
+      rate,
+      playAyah,
+      playTranslation,
+      registerTranslations,
+      togglePlayback,
+      playNext,
+      playPrevious,
+      closePlayer,
+      cycleRate,
+      focusRequestId,
+      requestFocusCurrentTrack,
+    }),
+    [
+      currentTrack,
+      status,
+      rate,
+      playAyah,
+      playTranslation,
+      registerTranslations,
+      togglePlayback,
+      playNext,
+      playPrevious,
+      closePlayer,
+      cycleRate,
+      focusRequestId,
+      requestFocusCurrentTrack,
+    ],
+  );
+
   return (
-    <QuranAudioPlayerContext.Provider
-      value={{
-        currentTrack,
-        status,
-        rate,
-        playAyah,
-        playTranslation,
-        registerTranslations,
-        togglePlayback,
-        playNext,
-        playPrevious,
-        closePlayer,
-        cycleRate,
-        focusRequestId,
-        requestFocusCurrentTrack,
-      }}
-    >
+    <QuranAudioPlayerContext.Provider value={contextValue}>
       {children}
     </QuranAudioPlayerContext.Provider>
   );

@@ -1,11 +1,10 @@
+import { useCompass } from "@/components/useCompass";
 import { useTheme } from "@/hooks/useTheme";
 import { Feather, FontAwesome6, Octicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
-import { Magnetometer } from "expo-sensors";
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useState } from "react";
 import {
   Animated,
-  Easing,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -19,19 +18,6 @@ interface MiniCompassProps {
   compactMode?: boolean; // true: sadece pusula halkası, heading satırı gizli
   live?: boolean;
 }
-
-const SENSOR_UPDATE_INTERVAL_MS = 220;
-const DISPLAY_UPDATE_INTERVAL_MS = 600;
-const HEADING_DEADZONE_DEG = 1.2;
-
-const normalizeDegrees = (value: number) => ((value % 360) + 360) % 360;
-
-const shortestDegreeDiff = (from: number, to: number) => {
-  let diff = to - from;
-  if (diff > 180) diff -= 360;
-  if (diff < -180) diff += 360;
-  return diff;
-};
 
 // ─── Kadran çizgileri ─────────────────────────────────────────────────────────
 
@@ -76,125 +62,27 @@ const MiniQiblaCompass = ({
   const { worshipState } = useWorship();
   const theme = useTheme();
 
-  const [displayHeading, setDisplayHeading] = useState(0);
-  const [isAligned, setIsAligned] = useState(false);
+  const [focused, setFocused] = useState(false);
 
-  const subscriptionRef = useRef<ReturnType<typeof Magnetometer.addListener> | null>(
-    null,
-  );
-  const isAlignedRef = useRef(false);
-  const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0);
-  const compassAnim = useRef(new Animated.Value(0)).current;
-  const smoothedAngle = useRef(0);
-  const hasHeadingRef = useRef(false);
-  const lastTargetValue = useRef(0);
-  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
-  const lastHeadingUpdateRef = useRef(0);
-
-  useEffect(() => {
-    qiblaAngleRef.current = worshipState.qiblaAngle || 0;
-  }, [worshipState.qiblaAngle]);
-
-  const unsubscribe = useCallback(() => {
-    subscriptionRef.current?.remove();
-    subscriptionRef.current = null;
-    animationRef.current?.stop();
-    animationRef.current = null;
-  }, []);
-
-  const handleMagnetometerData = useCallback(
-    (data: { x: number; y: number }) => {
-      let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
-      angle = normalizeDegrees(360 - angle);
-
-      if (!hasHeadingRef.current) {
-        hasHeadingRef.current = true;
-        smoothedAngle.current = angle;
-        lastTargetValue.current = -angle;
-        compassAnim.setValue(lastTargetValue.current);
-        setDisplayHeading(angle);
-        return;
-      }
-
-      const diff = shortestDegreeDiff(smoothedAngle.current, angle);
-      const absDiff = Math.abs(diff);
-
-      if (absDiff < HEADING_DEADZONE_DEG) return;
-
-      const alpha = absDiff < 4 ? 0.08 : absDiff < 18 ? 0.15 : 0.26;
-      smoothedAngle.current = normalizeDegrees(
-        smoothedAngle.current + alpha * diff,
-      );
-
-      const alignmentDiff = Math.abs(
-        shortestDegreeDiff(smoothedAngle.current, qiblaAngleRef.current),
-      );
-      const isAlignedNow = alignmentDiff < 5;
-
-      if (isAlignedNow !== isAlignedRef.current) {
-        isAlignedRef.current = isAlignedNow;
-        setIsAligned(isAlignedNow);
-      }
-
-      const now = Date.now();
-      if (now - lastHeadingUpdateRef.current > DISPLAY_UPDATE_INTERVAL_MS) {
-        lastHeadingUpdateRef.current = now;
-        setDisplayHeading(smoothedAngle.current);
-      }
-
-      const targetRotation = -smoothedAngle.current;
-      const rotationDiff = shortestDegreeDiff(
-        lastTargetValue.current % 360,
-        targetRotation,
-      );
-
-      if (Math.abs(rotationDiff) < HEADING_DEADZONE_DEG) return;
-
-      lastTargetValue.current += rotationDiff;
-      animationRef.current?.stop();
-      animationRef.current = Animated.timing(compassAnim, {
-        toValue: lastTargetValue.current,
-        duration: SENSOR_UPDATE_INTERVAL_MS + 120,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      });
-      animationRef.current.start(({ finished }) => {
-        if (finished) animationRef.current = null;
-      });
-    },
-    [compassAnim],
-  );
-
-  const subscribe = useCallback(() => {
-    unsubscribe();
-    Magnetometer.setUpdateInterval(SENSOR_UPDATE_INTERVAL_MS);
-    subscriptionRef.current = Magnetometer.addListener(handleMagnetometerData);
-  }, [handleMagnetometerData, unsubscribe]);
+  // Paylaşılan yön motoru: pürüzsüz dönüş + gerçek kuzey hizalama.
+  const {
+    rotation: compassAnim,
+    heading: displayHeading,
+    isAligned,
+    recalibrate,
+  } = useCompass(worshipState.qiblaAngle, live && focused);
 
   useFocusEffect(
     useCallback(() => {
-      if (!live) {
-        unsubscribe();
-        return unsubscribe;
-      }
-
-      subscribe();
-      return unsubscribe;
-    }, [live, subscribe, unsubscribe]),
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
   );
 
   const handleRecalibrate = useCallback(() => {
     if (!live) return;
-
-    unsubscribe();
-    smoothedAngle.current = 0;
-    hasHeadingRef.current = false;
-    lastTargetValue.current = 0;
-    animationRef.current?.stop();
-    animationRef.current = null;
-    compassAnim.setValue(0);
-    subscribe();
-  }, [compassAnim, live, subscribe, unsubscribe]);
+    recalibrate();
+  }, [live, recalibrate]);
 
   const qiblaAngle = worshipState.qiblaAngle || 0;
   const hasData = worshipState.qiblaAngle !== undefined;
@@ -288,7 +176,7 @@ const MiniQiblaCompass = ({
                       },
                     ]}
                   >
-                    {dir}
+                    {TURKISH_DIRECTIONS[dir]}
                   </Text>
                 );
               })}
@@ -327,7 +215,7 @@ const MiniQiblaCompass = ({
           {/* Mevcut derece */}
           <View style={styles.infoChip}>
             <Text allowFontScaling={false} style={styles.infoLabel}>
-              Yön
+              YÖN
             </Text>
             <Text
               allowFontScaling={false}
@@ -364,7 +252,7 @@ const MiniQiblaCompass = ({
           {/* Kıble derece */}
           <View style={styles.infoChip}>
             <Text allowFontScaling={false} style={styles.infoLabel}>
-              Kıble
+              KIBLE
             </Text>
             <Text
               allowFontScaling={false}
@@ -395,7 +283,7 @@ const MiniQiblaCompass = ({
         <View style={styles.infoRow}>
           <View style={styles.infoChip}>
             <Text allowFontScaling={false} style={styles.infoLabel}>
-              Kıble
+              KIBLE
             </Text>
             <Text
               allowFontScaling={false}
@@ -470,6 +358,9 @@ const MiniQiblaCompass = ({
 export default MiniQiblaCompass;
 
 // ─── Stiller ──────────────────────────────────────────────────────────────────
+
+/** Kuzey, Güney, Doğu, Batı */
+const TURKISH_DIRECTIONS = { N: "K", S: "G", E: "D", W: "B" } as const;
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -556,7 +447,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: "#475569",
     fontWeight: "600",
-    textTransform: "uppercase",
     letterSpacing: 0.4,
   },
   infoValue: {

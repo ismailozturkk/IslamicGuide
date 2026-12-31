@@ -423,7 +423,7 @@
     {
       "index": 31,
       "arabicName": "لقمان",
-      "turkishName": "Lukman",
+      "turkishName": "Lokman",
       "englishName": "Luqman",
       "meaning": "Hz. Lokman",
       "verseCount": 34,
@@ -464,7 +464,7 @@
     },
     {
       "index": 34,
-      "arabicName": "سبأ",
+      "arabicName": "سبإ",
       "turkishName": "Sebâ",
       "englishName": "Sheba",
       "meaning": "Sebâ",
@@ -1066,8 +1066,8 @@
     },
     {
       "index": 77,
-      "arabicName": "المر",
-      "turkishName": "Mür",
+      "arabicName": "المرسلات",
+      "turkishName": "Mürselât",
       "englishName": "The Cursed",
       "meaning": "Lanetliler",
       "verseCount": 50,
@@ -1080,7 +1080,7 @@
     },
     {
       "index": 78,
-      "arabicName": "النبأ",
+      "arabicName": "النبإ",
       "turkishName": "Nebe",
       "englishName": "The Tidings",
       "meaning": "Haber",
@@ -1151,7 +1151,7 @@
     {
       "index": 83,
       "arabicName": "المطففين",
-      "turkishName": "Mütaffin",
+      "turkishName": "Mutaffifîn",
       "englishName": "Defrauding",
       "meaning": "Hilecilik",
       "verseCount": 36,
@@ -1193,7 +1193,7 @@
     {
       "index": 86,
       "arabicName": "الطارق",
-      "turkishName": "Târiq",
+      "turkishName": "Târık",
       "englishName": "The Morning Star",
       "meaning": "Gökyüzünde Yıldız",
       "verseCount": 17,
@@ -1249,7 +1249,7 @@
     {
       "index": 90,
       "arabicName": "البلد",
-      "turkishName": "Belad",
+      "turkishName": "Beled",
       "englishName": "The City",
       "meaning": "Şehir",
       "verseCount": 20,
