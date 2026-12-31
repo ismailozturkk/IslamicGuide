@@ -132,6 +132,12 @@ const DraftPreview = ({
       {draft.blocks.map((block) => {
         const blockStyle = block.style;
         const isQuote = block.type === "quote";
+        const isHadith = block.type === "hadith";
+        const hadithList = block.hadith
+          ? [block.hadith]
+          : Array.isArray((block as { hadiths?: { text: string }[] }).hadiths)
+            ? (block as { hadiths?: { text: string }[] }).hadiths!
+            : [];
         const ayahReference =
           block.ayahs.length === 1
             ? `${block.ayahs[0].suraName} ${block.ayahs[0].ayahIndex}`
@@ -141,7 +147,8 @@ const DraftPreview = ({
                   .join(", ")}`
               : "";
 
-        if (!isQuote && block.ayahs.length === 0) return null;
+        if (!isQuote && !isHadith && block.ayahs.length === 0) return null;
+        if (isHadith && hadithList.length === 0) return null;
 
         return (
           <View
@@ -162,7 +169,7 @@ const DraftPreview = ({
               },
             ]}
           >
-            {isQuote ? (
+            {isQuote || isHadith ? (
               <Text
                 allowFontScaling={false}
                 numberOfLines={5}
@@ -182,7 +189,9 @@ const DraftPreview = ({
                   },
                 ]}
               >
-                {block.text}
+                {isHadith
+                  ? hadithList.map((h: { text: string }) => h.text).join("\n")
+                  : block.text}
               </Text>
             ) : (
               <>
@@ -595,7 +604,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   previewScrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   previewTextBlock: {
     position: "absolute",

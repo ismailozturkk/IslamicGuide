@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   communityCtaText: { fontSize: 11, fontWeight: "900" },
   communityCountPill: { flexDirection: "row", alignItems: "center", justifyContent: "center", minWidth: 24, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 999 },
   communityCountText: { fontSize: 10, fontWeight: "900" },
-  communityChipArea: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 4, paddingHorizontal: 12, paddingBottom: 12 },
+  communityChipArea: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", alignItems: "stretch", gap: 4, paddingHorizontal: 12, paddingBottom: 12 },
   communityEmptyChip: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 14 },
   communityEmptyText: { fontSize: 12 },
   communityFooter: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 11, borderTopWidth: 1 },

@@ -150,14 +150,23 @@ export function parseAIResponse(rawText: string): AIResponse | null {
  * HTTP hata kodlarını kullanıcı dostu mesaja çevirir.
  */
 export function friendlyError(error: any): string {
-  const msg = error?.message || String(error);
+  const msg = String(error?.message || error).toLowerCase();
+  if (msg.includes("daily_limit")) {
+    return "Bugünkü soru sınırına ulaştınız. Lütfen yarın tekrar deneyin.";
+  }
+  if (msg.includes("unauthorized")) {
+    return "Oturumunuzun süresi dolmuş. Lütfen çıkış yapıp yeniden giriş yapın.";
+  }
+  if (msg.includes("message_too_long")) {
+    return "Sorunuz çok uzun. Lütfen kısaltıp ya da daha az ayet/hadis ekleyip tekrar deneyin.";
+  }
   if (msg.includes("429") || msg.includes("quota")) {
     return "Şu anda çok fazla istek var. Lütfen biraz bekleyip tekrar deneyin.";
   }
   if (msg.includes("503") || msg.includes("unavailable")) {
     return "Sunucu şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.";
   }
-  if (msg.includes("network") || msg.includes("fetch")) {
+  if (msg.includes("network") || msg.includes("fetch") || msg.includes("failed to send")) {
     return "İnternet bağlantınızı kontrol edip tekrar deneyin.";
   }
   return "Bir hata oluştu, lütfen tekrar deneyin.";
@@ -308,7 +317,7 @@ export function parseQuranReference(ref: string): { suraIndex: string; targetAya
   const normalizeStr = (str: string) =>
     str
       .toLocaleLowerCase("tr-TR")
-      .replace(/[’'`´]/g, "")
+      .replace(/[’‘'`´]/g, "")
       .replace(/[.\-–—_:;,\s]/g, "")
       .replace(/â/g, "a")
       .replace(/î/g, "i")
@@ -322,8 +331,8 @@ export function parseQuranReference(ref: string): { suraIndex: string; targetAya
       .replace(/ç/g, "c")
       .replace(/suresi/g, "")
       .replace(/sure/g, "")
-      .replace(/ayet/g, "")
       .replace(/ayeti/g, "")
+      .replace(/ayet/g, "")
       .replace(/surah/g, "");
 
   const normalizedRef = normalizeStr(ref);
@@ -358,14 +367,15 @@ export function parseQuranReference(ref: string): { suraIndex: string; targetAya
     return null;
   };
 
-  const numericRef = ref.match(/\b(1[0-1][0-4]|[1-9][0-9]?|[1-9])\s*[:/]\s*(\d{1,3})\b/);
+  const numericRef = ref.match(/\b(\d{1,3})\s*[:/]\s*(\d{1,3})\b/);
   const numericMatch = resolveNumberedRef(numericRef?.[1], numericRef?.[2]);
   if (numericMatch) return numericMatch;
 
   const numberedSuraRef =
+    plainRef.match(/\b(?:ayet|ayeti|ayah)\s*(\d{1,3})\b[^\d]*(?:sure|suresi|surah)\s*(\d{1,3})\b/) ??
     plainRef.match(/\b(\d{1,3})\s*\.?\s*(?:sure|suresi|surah)\b[^\d]*(\d{1,3})?\s*(?:\.?\s*(?:ayet|ayeti|ayah))?/) ??
-    plainRef.match(/\b(?:sure|suresi|surah)\s*(\d{1,3})\b[^\d]*(\d{1,3})?\s*(?:\.?\s*(?:ayet|ayeti|ayah))?/) ??
-    plainRef.match(/\b(?:ayet|ayeti|ayah)\s*(\d{1,3})\b[^\d]*(?:sure|suresi|surah)\s*(\d{1,3})\b/);
+    // "suresi" bilerek yok: "Kâfirûn Suresi 6"daki 6 sure değil ayet numarasıdır.
+    plainRef.match(/\b(?:sure|surah)\s*(\d{1,3})\b[^\d]*(\d{1,3})?\s*(?:\.?\s*(?:ayet|ayeti|ayah))?/);
 
   if (numberedSuraRef) {
     const firstToken = numberedSuraRef[0].toLocaleLowerCase("tr-TR");
@@ -380,30 +390,39 @@ export function parseQuranReference(ref: string): { suraIndex: string; targetAya
   const numbers = ref.match(/\d+/g);
   const targetAyah = numbers ? numbers[numbers.length - 1] : "1";
 
-  // Sure eşleşmesi bul
-  for (const sura of quranInfo.sura as any[]) {
-    const suraName = normalizeStr(sura.turkishName);
-    const englishName = normalizeStr(sura.englishName ?? "");
-    const meaning = normalizeStr(sura.meaning ?? "");
-    const aliases = [
-      suraName,
-      englishName,
-      meaning,
-      suraName.replace(/^al/, ""),
-      suraName.replace(/^el/, ""),
-    ].filter(Boolean);
+  // Sure adı eşleşmesi: kelime bütünü aranır (yan yana iki kelime de denenir:
+  // "Ta Ha", "Al-i İmran") ve en uzun ad kazanır. Alt dize araması "Kâfirûn"u
+  // Kâf, "Sadaka"yı Sâd, "Nasr"ı Nâs sanabiliyordu.
+  const words = ref.split(/[\s.,;:()[\]"“”\-–—_/]+/).map(normalizeStr).filter(Boolean);
+  const candidates = new Set<string>(words);
+  words.forEach((word, i) => {
+    if (words[i + 1]) candidates.add(word + words[i + 1]);
+    if (words[i + 2]) candidates.add(word + words[i + 1] + words[i + 2]);
+  });
+  // "el-Bakara" / "Bakara'nın" gibi ön ve son ekler
+  const matches = (name: string) => {
+    if (candidates.has(name)) return true;
+    if (name.length < 5) return false;
+    return words.some((word) => word.replace(/^(el|al|er|en|es|et|ez)/, "").startsWith(name) || word.startsWith(name));
+  };
 
-    if (aliases.some((name) => normalizedRef.includes(name))) {
-      const ayahNumber = Number(targetAyah);
-      const safeAyah =
-        Number.isFinite(ayahNumber) &&
-        ayahNumber >= 1 &&
-        ayahNumber <= Number(sura.verseCount)
-          ? targetAyah
-          : "1";
-      return { suraIndex: sura.index.toString(), targetAyah: safeAyah };
+  let best: { sura: any; length: number } | null = null;
+  for (const sura of quranInfo.sura as any[]) {
+    const names = [sura.turkishName, sura.englishName]
+      .map((name) => normalizeStr(name ?? ""))
+      .filter(Boolean);
+    for (const name of names) {
+      if (matches(name) && name.length > (best?.length ?? 0)) {
+        best = { sura, length: name.length };
+      }
     }
   }
+  if (!best) return null;
 
-  return null;
+  const ayahNumber = Number(targetAyah);
+  const validAyah = ayahNumber >= 1 && ayahNumber <= Number(best.sura.verseCount);
+  return {
+    suraIndex: String(best.sura.index),
+    targetAyah: validAyah ? targetAyah : "1",
+  };
 }

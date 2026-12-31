@@ -52,27 +52,38 @@ const KerahatSection = ({ sectionStyle }: { sectionStyle: any }) => {
   const { settingsState: settings, updateSetting } = useSettings();
   const { triggerHaptic } = useHaptics();
   const [kerahatOpen, setKerahatOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
 
   return (
     <>
       {/* Kerahat Vakti Ayarları */}
       <View style={sectionStyle}>
-        <TouchableOpacity activeOpacity={0.75} onPress={() => { triggerHaptic(); setKerahatOpen((p) => !p); }}
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <TouchableOpacity
+            onPress={() => { if (!(settings.kerahatEnabled ?? true)) return; triggerHaptic(); setKerahatOpen((p) => !p); }}
+            disabled={!(settings.kerahatEnabled ?? true)}
+            activeOpacity={0.75}
+            style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, opacity: (settings.kerahatEnabled ?? true) ? 1 : 0.72 }}
+          >
             <IconSymbol name="weather-sunset-down" family="MaterialCommunityIcons" size={20} color={theme.accent} />
             <View style={{ flex: 1 }}>
-              <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "600", fontSize: 14 }}>Kerahat Vakti Ayarları</Text>
+              <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "600", fontSize: 14 }}>Kerahat Vakti</Text>
               <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 11, marginTop: 1, lineHeight: 15 }}>
-                Sabah/akşam namazı geri sayım süresi ve bildirimler
+                Sabah/akşam namazı geri sayım süresi
               </Text>
             </View>
-          </View>
-          <IconSymbol name={kerahatOpen ? "chevron-up" : "chevron-down"} family="Ionicons" size={16} color={theme.text.level4} />
-        </TouchableOpacity>
+            {(settings.kerahatEnabled ?? true) && (
+              <View style={{ marginRight: 12 }}>
+                <IconSymbol name={kerahatOpen ? "chevron-up" : "chevron-down"} family="Ionicons" size={16} color={theme.text.level4} />
+              </View>
+            )}
+          </TouchableOpacity>
+          <SwitchToggle
+            value={settings.kerahatEnabled ?? true}
+            onValueChange={(val: boolean) => { updateSetting("kerahatEnabled", val); setKerahatOpen(val); }}
+          />
+        </View>
 
-        <Collapsible collapsed={!kerahatOpen}>
+        <Collapsible collapsed={!((settings.kerahatEnabled ?? true) && kerahatOpen)}>
           <View style={{ marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.ui.level3 }}>
             <SliderRow
               theme={theme}
@@ -87,48 +98,6 @@ const KerahatSection = ({ sectionStyle }: { sectionStyle: any }) => {
         </Collapsible>
       </View>
 
-      {/* Üst Bildirim */}
-      <View style={sectionStyle}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <TouchableOpacity
-            onPress={() => { if (!(settings.kerahatWarningEnabled ?? true)) return; triggerHaptic(); setNotifOpen((p) => !p); }}
-            disabled={!(settings.kerahatWarningEnabled ?? true)}
-            activeOpacity={0.75}
-            style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1, opacity: (settings.kerahatWarningEnabled ?? true) ? 1 : 0.72 }}
-          >
-            <IconSymbol name="bell-outline" family="MaterialCommunityIcons" size={20} color={theme.accent} />
-            <View style={{ flex: 1 }}>
-              <Text allowFontScaling={false} style={{ color: theme.text.level1, fontWeight: "600", fontSize: 14 }}>Üst Bildirim</Text>
-              <Text allowFontScaling={false} style={{ color: theme.text.level3, fontSize: 11, marginTop: 1, lineHeight: 15 }}>
-                Namaz bitimi veya kerahat yaklaşınca uyarı göster
-              </Text>
-            </View>
-            {(settings.kerahatWarningEnabled ?? true) && (
-              <View style={{ marginRight: 12 }}>
-                <IconSymbol name={notifOpen ? "chevron-up" : "chevron-down"} family="Ionicons" size={16} color={theme.text.level4} />
-              </View>
-            )}
-          </TouchableOpacity>
-          <SwitchToggle
-            value={settings.kerahatWarningEnabled ?? true}
-            onValueChange={(val: boolean) => { updateSetting("kerahatWarningEnabled", val); setNotifOpen(val); }}
-          />
-        </View>
-
-        <Collapsible collapsed={!((settings.kerahatWarningEnabled ?? true) && notifOpen)}>
-          <View style={{ marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.ui.level3 }}>
-            <SliderRow
-              theme={theme}
-              label="Süre"
-              value={settings.kerahatWarningBeforeMinutes ?? 30}
-              min={10}
-              max={60}
-              onDecrement={() => { triggerHaptic(); updateSetting("kerahatWarningBeforeMinutes", Math.max(10, (settings.kerahatWarningBeforeMinutes ?? 30) - 5)); }}
-              onIncrement={() => { triggerHaptic(); updateSetting("kerahatWarningBeforeMinutes", Math.min(60, (settings.kerahatWarningBeforeMinutes ?? 30) + 5)); }}
-            />
-          </View>
-        </Collapsible>
-      </View>
     </>
   );
 };

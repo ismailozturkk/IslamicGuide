@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="prayer_notif_text_primary">#F8FAFC</color>
+  <color name="prayer_notif_text_secondary">#CBD5E1</color>
+</resources>

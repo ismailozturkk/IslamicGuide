@@ -66,7 +66,7 @@ async function getOrCreateCalendar(): Promise<string | null> {
       },
     });
   } catch (error) {
-    console.log("Takvim oluşturulamadı:", error);
+    if (__DEV__) console.log("Takvim oluşturulamadı:", error);
     return null;
   }
 }
@@ -195,7 +195,7 @@ export async function createPhoneCalendarEvents(
 
     return { success: true, eventIds, skipped };
   } catch (error) {
-    console.log("Takvim ekleme hatası:", error);
+    if (__DEV__) console.log("Takvim ekleme hatası:", error);
     return {
       success: false,
       eventIds: [],

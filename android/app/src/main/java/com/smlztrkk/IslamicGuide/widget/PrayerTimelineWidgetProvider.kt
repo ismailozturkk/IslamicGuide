@@ -52,7 +52,6 @@ class PrayerTimelineWidgetProvider : AppWidgetProvider() {
       var nextLabel = prefs.getString("nextLabel", "Sıradaki") ?: "Sıradaki"
       val nextAtMillis = prefs.getLong("nextAtMillis", 0L)
       
-      val dateReadable = prefs.getString("dateReadable", "") ?: ""
       val dateHijri = prefs.getString("dateHijri", "") ?: ""
 
       val fajr = prefs.getString("fajr", "--:--") ?: "--:--"
@@ -65,14 +64,10 @@ class PrayerTimelineWidgetProvider : AppWidgetProvider() {
       if (currentLabel.lowercase() == "imsak") currentLabel = "Sabah"
       if (nextLabel.lowercase() == "imsak") nextLabel = "Sabah"
 
-      // Tarihleri Ayarla (Yoksa Kotlin'den üret veya gizle)
-      if (dateReadable.isNotEmpty()) {
-        views.setTextViewText(R.id.timelineDateReadable, dateReadable)
-        views.setViewVisibility(R.id.timelineDateReadable, View.VISIBLE)
-      } else {
-        val formatter = SimpleDateFormat("dd MMM yyyy", Locale("tr", "TR"))
-        views.setTextViewText(R.id.timelineDateReadable, formatter.format(Date()))
-      }
+      // Vakit servisinin metni İngilizce ("27 Dec 2026"); tarih Türkçe üretilir.
+      val formatter = SimpleDateFormat("d MMM yyyy", Locale("tr", "TR"))
+      views.setTextViewText(R.id.timelineDateReadable, formatter.format(Date()))
+      views.setViewVisibility(R.id.timelineDateReadable, View.VISIBLE)
 
       if (dateHijri.isNotEmpty()) {
         views.setTextViewText(R.id.timelineDateHijri, dateHijri)
@@ -87,14 +82,20 @@ class PrayerTimelineWidgetProvider : AppWidgetProvider() {
       views.setTextColor(R.id.timelineDateHijri, tGold)
       views.tintBackground(R.id.timelineDateHijri, tGold)
 
+      // Vurgu/ikon mantığı etiket metniyle değil vakit anahtarıyla yapılır:
+      // etiket cuma günü "Cuma" olur, "İkindi" gibi etiketler de Türkçe harf
+      // dönüşümünde bozulmaz.
+      val currentKey = prefs.getString("currentKey", null)
+      val nextKey = prefs.getString("nextKey", null)
+
       // Üst Kısım: Şimdiki ve Sonraki
-      views.setTextViewText(R.id.timelineCurrentText, currentLabel.uppercase())
+      views.setTextViewText(R.id.timelineCurrentText, currentLabel.uppercase(TURKISH))
       views.setTextColor(R.id.timelineCurrentText, tPrimary)
-      views.setTextViewText(R.id.timelineNextLabel, nextLabel.uppercase() + " - KALAN SÜRE")
+      views.setTextViewText(R.id.timelineNextLabel, nextLabel.uppercase(TURKISH) + " - KALAN SÜRE")
       views.setTextColor(R.id.timelineNextLabel, tMuted)
       views.setTextColor(R.id.timelineCountdown, tAccent)
 
-      views.setImageViewResource(R.id.timelineCurrentIcon, iconForPrayer(currentLabel))
+      views.setImageViewResource(R.id.timelineCurrentIcon, iconForKey(currentKey))
       views.setInt(R.id.timelineCurrentIcon, "setColorFilter", tAccent)
 
       // Geri Sayım
@@ -110,7 +111,11 @@ class PrayerTimelineWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.timelineCountdown, "--:--:--")
       }
 
-      // Vakitleri Ayarla
+      // Vakitleri Ayarla (cuma günleri öğle sütunu "CUMA")
+      views.setTextViewText(
+        R.id.timelineLabelDhuhr,
+        PrayerTimeCalculator.labelFor("Dhuhr").uppercase(TURKISH),
+      )
       views.setTextViewText(R.id.timelineTimeFajr, fajr)
       views.setTextViewText(R.id.timelineTimeSunrise, sunrise)
       views.setTextViewText(R.id.timelineTimeDhuhr, dhuhr)
@@ -118,17 +123,15 @@ class PrayerTimelineWidgetProvider : AppWidgetProvider() {
       views.setTextViewText(R.id.timelineTimeMaghrib, maghrib)
       views.setTextViewText(R.id.timelineTimeIsha, isha)
 
-      // Renklendirme Mantığı (Geçmiş soluk, Gelecek / Şimdiki parlak, Sıradaki Vurgulu)
-      val order = listOf("sabah", "güneş", "öğle", "ikindi", "akşam", "yatsı")
-      val currentIndex = order.indexOf(currentLabel.lowercase()).takeIf { it >= 0 } ?: 0
-      val nextIndex = order.indexOf(nextLabel.lowercase()).takeIf { it >= 0 } ?: 1
+      // Renklendirme: sıradaki vakit vurgulu, diğerleri normal.
+      val nextIndex = PrayerTimeCalculator.ORDER.indexOf(nextKey)
 
       val labels = listOf(R.id.timelineLabelFajr, R.id.timelineLabelSunrise, R.id.timelineLabelDhuhr, R.id.timelineLabelAsr, R.id.timelineLabelMaghrib, R.id.timelineLabelIsha)
       val times = listOf(R.id.timelineTimeFajr, R.id.timelineTimeSunrise, R.id.timelineTimeDhuhr, R.id.timelineTimeAsr, R.id.timelineTimeMaghrib, R.id.timelineTimeIsha)
       val rings = listOf(R.id.timelineRingFajr, R.id.timelineRingSunrise, R.id.timelineRingDhuhr, R.id.timelineRingAsr, R.id.timelineRingMaghrib, R.id.timelineRingIsha)
       val icons = listOf(R.id.timelineIconFajr, R.id.timelineIconSunrise, R.id.timelineIconDhuhr, R.id.timelineIconAsr, R.id.timelineIconMaghrib, R.id.timelineIconIsha)
 
-      for (i in order.indices) {
+      for (i in labels.indices) {
         val isNext = i == nextIndex
 
         views.setTextColor(labels[i], tPrimary)
@@ -177,18 +180,15 @@ class PrayerTimelineWidgetProvider : AppWidgetProvider() {
       appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun iconForPrayer(label: String): Int {
-      // Türkçe "İ" -> lowercase() ROOT locale'de combining-dot üretir ("ikindi" eşleşmez),
-      // bu yüzden tam etiket string'leriyle eşleştiriyoruz.
-      return when (label) {
-        "Sabah", "İmsak", "imsak", "sabah" -> R.drawable.ic_widget_fajr
-        "Güneş", "güneş" -> R.drawable.ic_widget_sunrise
-        "Öğle", "Cuma", "öğle", "cuma" -> R.drawable.ic_widget_dhuhr
-        "İkindi", "ikindi" -> R.drawable.ic_widget_asr
-        "Akşam", "akşam" -> R.drawable.ic_widget_maghrib
-        "Yatsı", "yatsı" -> R.drawable.ic_widget_isha
-        else -> R.drawable.ic_widget_dhuhr
-      }
+    private val TURKISH: Locale = Locale.forLanguageTag("tr")
+
+    private fun iconForKey(prayerKey: String?): Int = when (prayerKey) {
+      "Fajr" -> R.drawable.ic_widget_fajr
+      "Sunrise" -> R.drawable.ic_widget_sunrise
+      "Asr" -> R.drawable.ic_widget_asr
+      "Maghrib" -> R.drawable.ic_widget_maghrib
+      "Isha" -> R.drawable.ic_widget_isha
+      else -> R.drawable.ic_widget_dhuhr
     }
 
     fun updateAllWidgets(context: Context) {

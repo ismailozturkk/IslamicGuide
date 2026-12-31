@@ -1,13 +1,14 @@
 import IconSymbol from "@/components/IconSymbol";
+import TabScrollMarker from "@/components/navigation/TabScrollMarker";
 import RamadanPattern from "@/components/RamadanPattern";
-import { QURAN_AUDIO_RECITERS } from "@/app/data/quran-audio";
+import { QURAN_AUDIO_RECITERS } from "@/data/quran-audio";
 import { useQuran } from "@/context/QuranContext";
 import { useSettings } from "@/context/SettingsContext";
+import { useTabBarScrollSync } from "@/hooks/useTabBarScrollSync";
 import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -59,6 +60,7 @@ const TOTAL_QURAN_AYAHS = 6236;
 
 const Quran = () => {
   const theme = useTheme();
+  const { onScroll, contentBottom } = useTabBarScrollSync();
   const { savedPage, quranState } = useQuran();
   const { settingsState } = useSettings();
 
@@ -120,7 +122,7 @@ const Quran = () => {
   );
 
   const totalElifbaSteps = elifbaLettersCount + elifbaLessonsCount;
-  const elifbaProgressPercent = Math.round((totalElifbaSteps / 34) * 100);
+  const elifbaProgressPercent = Math.min(100, Math.round((totalElifbaSteps / 34) * 100));
   const selectedReciter =
     QURAN_AUDIO_RECITERS.find(
       (reciter) => reciter.id === settingsState.quranAudioReciter,
@@ -148,9 +150,12 @@ const Quran = () => {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.ui.level1 }]}>
       <RamadanPattern opacity={0.25} />
       
+      <TabScrollMarker>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContainer}
+        contentContainerStyle={[styles.scrollContainer, { paddingBottom: Math.max(110, contentBottom) }]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {/* Title */}
         <View style={styles.titleContainer}>
@@ -303,7 +308,7 @@ const Quran = () => {
           <View style={[styles.verseContainer, { backgroundColor: theme.ui.level3, borderColor: theme.ui.level4 }]}>
             <View style={styles.verseHeaderRow}>
               <Ionicons name="bookmark" size={12} color={theme.brand.gold} />
-              <Text style={[styles.verseTitleText, { color: theme.brand.gold }]}>Günün Ayeti</Text>
+              <Text style={[styles.verseTitleText, { color: theme.brand.gold }]}>GÜNÜN AYETİ</Text>
             </View>
             <Text style={[styles.verseBodyText, { color: theme.text.level2 }]}>
               {`"${verseOfTheDay.text}"`}
@@ -504,6 +509,7 @@ const Quran = () => {
           </View>
         </TouchableOpacity>
       </ScrollView>
+      </TabScrollMarker>
       <QuranSettingsModal
         visible={settingsModalVisible}
         onClose={() => setSettingsModalVisible(false)}
@@ -648,7 +654,6 @@ const styles = StyleSheet.create({
   verseTitleText: {
     fontSize: 10,
     fontWeight: "800",
-    textTransform: "uppercase",
     letterSpacing: 0.6,
   },
   verseBodyText: {

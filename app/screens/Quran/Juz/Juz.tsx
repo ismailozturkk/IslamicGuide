@@ -66,6 +66,13 @@ const SAJDAH_AYAHS = [
   "96-19",
 ];
 
+/** Çevrimiçi meallerin uygulamayla gelen karşılıkları */
+const LOCAL_TRANSLATIONS: Record<string, string> = {
+  "tr.diyanet": "offline.diyanet",
+  "en.sahih": "offline.saheeh",
+  "en.yusufali": "offline.yusufali",
+};
+
 const Juz = () => {
   // DİKKAT: Cüz numarası (cuzNo) alıyoruz, Sure numarası (index) değil.
   const { cuzNo, targetAyah, targetSura } = useLocalSearchParams<{
@@ -111,9 +118,13 @@ const Juz = () => {
   const theme = useTheme();
 
   useEffect(() => {
+    let cancelled = false; // başka cüze geçilince eski yanıt yazılmasın
     const fetchJuzData = async () => {
       const cuzInfo = juzMapping.find((c) => c.cuz === Number(cuzNo));
-      if (!cuzInfo) return;
+      if (!cuzInfo) {
+        setLoading(false);
+        return;
+      }
 
       let localAyahs: any[] = [];
       for (let s = cuzInfo.start.sura; s <= cuzInfo.end.sura; s++) {
@@ -138,22 +149,25 @@ const Juz = () => {
         );
       }
 
+      /** Uygulamayla gelen meal; internet yokken de gösterilir. */
+      const withLocalTranslation = () => {
+        const translationId = LOCAL_TRANSLATIONS[quranTranslation] ?? quranTranslation;
+        const texts = new Map<string, string>();
+        new Set(localAyahs.map((a) => String(a.suraIndex))).forEach((suraIndex) =>
+          getOfflineSuraAyahs(suraIndex, translationId).forEach((a) =>
+            texts.set(`${suraIndex}:${a._index}`, a._text),
+          ),
+        );
+        return localAyahs.map((aya) => ({
+          ...aya,
+          translation: texts.get(`${aya.suraIndex}:${aya.index}`) ?? null,
+          transliteration: null,
+        }));
+      };
+
       // ── Çevrimdışı mod ────────────────────────────────────────
       if (quranOfflineMode) {
-        const combined = localAyahs.map((aya) => {
-          const offlineAyahs = getOfflineSuraAyahs(
-            String(aya.suraIndex),
-            quranTranslation,
-          );
-          return {
-            ...aya,
-            translation:
-              offlineAyahs.find((a) => a._index === String(aya.index))?._text ??
-              null,
-            transliteration: null,
-          };
-        });
-        setAyahs(combined);
+        setAyahs(withLocalTranslation());
         setLoading(false);
         return;
       }
@@ -166,6 +180,7 @@ const Juz = () => {
 
       try {
         const cached = await AsyncStorage.getItem(cacheKey);
+        if (cancelled) return;
         if (cached) {
           setAyahs(JSON.parse(cached));
           setLoading(false);
@@ -173,34 +188,49 @@ const Juz = () => {
         }
       } catch {}
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8000);
       try {
         const [mealRes, okunusRes] = await Promise.all([
-          fetch(`https://api.alquran.cloud/v1/juz/${cuzNo}/${activeLang}`),
-          fetch(`https://api.alquran.cloud/v1/juz/${cuzNo}/tr.transliteration`),
+          fetch(`https://api.alquran.cloud/v1/juz/${cuzNo}/${activeLang}`, { signal: controller.signal }),
+          fetch(`https://api.alquran.cloud/v1/juz/${cuzNo}/tr.transliteration`, { signal: controller.signal }),
         ]);
+        if (!mealRes.ok || !okunusRes.ok) throw new Error("API Hatası");
 
         const mealData = await mealRes.json();
         const okunusData = await okunusRes.json();
 
-        const combined = localAyahs.map((aya, i) => ({
+        // Sıra numarasıyla değil sure:ayet ile eşle; tek bir kayma bütün cüzün
+        // mealini yanlış ayete düşürürdü.
+        const byRef = (data: any) =>
+          new Map<string, string>(
+            data.data.ayahs.map((a: any) => [`${a.surah.number}:${a.numberInSurah}`, a.text]),
+          );
+        const meals = byRef(mealData);
+        const readings = byRef(okunusData);
+        const combined = localAyahs.map((aya) => ({
           ...aya,
-          translation: mealData.data.ayahs[i]?.text || null,
-          transliteration: okunusData.data.ayahs[i]?.text || null,
+          translation: meals.get(`${aya.suraIndex}:${aya.index}`) || null,
+          transliteration: readings.get(`${aya.suraIndex}:${aya.index}`) || null,
         }));
 
-        setAyahs(combined);
+        if (!cancelled) setAyahs(combined);
         AsyncStorage.setItem(cacheKey, JSON.stringify(combined)).catch(
           () => {},
         );
       } catch (error) {
-        console.warn("API Çekilemedi, Sadece Arapça gösteriliyor.", error);
-        setAyahs(localAyahs);
+        console.warn("API çekilemedi, yerel meal gösteriliyor.", error);
+        if (!cancelled) setAyahs(withLocalTranslation());
       } finally {
-        setLoading(false);
+        clearTimeout(timeoutId);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchJuzData();
+    return () => {
+      cancelled = true;
+    };
   }, [cuzNo, quranOfflineMode, quranTranslation]);
 
   const focusAyahInList = useCallback(
@@ -538,6 +568,19 @@ const Juz = () => {
 
           return (
             <View>
+              {index === 0 && settings.juzMealDisplay === "tap" && (
+                <Text
+                  allowFontScaling={false}
+                  style={{
+                    color: theme.text.level4,
+                    fontSize: 12,
+                    textAlign: "center",
+                    marginTop: 6,
+                  }}
+                >
+                  Okunuş ve meal için ayete dokunun
+                </Text>
+              )}
               {showSuraHeader && (
                 <View
                   style={{
@@ -841,7 +884,7 @@ const Juz = () => {
       />
       <QuranScrollJumpButtons
         canScrollToTop={scrollJumpState.canScrollToTop}
-        canScrollToBottom={false}
+        canScrollToBottom={scrollJumpState.canScrollToBottom}
         onScrollToTop={scrollToTop}
         onScrollToBottom={scrollToBottom}
       />

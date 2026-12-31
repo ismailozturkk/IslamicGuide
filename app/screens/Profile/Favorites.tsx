@@ -1,9 +1,12 @@
+import { trUpper } from "@/utils/turkishText";
 import AIResponseRenderer from "@/components/ai-cards/AIResponseRenderer";
 import AssistantSheet, { AyahInfo, HadithInfo } from "@/components/AssistantSheet";
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useTheme } from "@/hooks/useTheme";
 import quranInfo from "@/json/quran/core/QuranInfo.json";
+import { aiResponseToText } from "@/lib/aiHelpers";
+import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
@@ -18,29 +21,33 @@ import Markdown from "react-native-markdown-display";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUserContent } from "../../../context/UserContentContext";
 
-type Tab = "ayah" | "chatbot";
+type Tab = "ayah" | "chatbot" | "hadith";
 
 const Favorites = () => {
   const suraList = quranInfo?.sura || [];
   const { favorites, setFavorites } = useUserContent();
   const [tab, setTab] = useState<Tab>("ayah");
   const [aiAyah, setAiAyah] = useState<AyahInfo | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const theme = useTheme();
 
   // ── İstatistikler ──────────────────────────────────────
   const stats = useMemo(() => {
     let suraCount = 0,
       ayahCount = 0,
-      aiCount = 0;
+      aiCount = 0,
+      hadithCount = 0;
     (favorites || []).forEach((fav) => {
       if (fav.item_type === "ayah_group" && Array.isArray(fav.content)) {
         suraCount++;
         ayahCount += fav.content.length;
       } else if (fav.item_type === "chatbot") {
         aiCount++;
+      } else if (fav.item_type === "hadith") {
+        hadithCount++;
       }
     });
-    return { suraCount, ayahCount, aiCount };
+    return { suraCount, ayahCount, aiCount, hadithCount };
   }, [favorites]);
 
   // ── Görüntülenecek Veri ────────────────────────────────
@@ -52,6 +59,13 @@ const Favorites = () => {
         ? [{ id: "chatbot-group", isChatbot: true, data: chatbotFavs }]
         : [];
     }
+    if (tab === "hadith") {
+      const hadithFavs =
+        favorites?.filter((f) => f.item_type === "hadith") || [];
+      return hadithFavs.length > 0
+        ? [{ id: "hadith-group", isHadith: true, data: hadithFavs }]
+        : [];
+    }
     return (favorites || [])
       .filter((f) => f.item_type === "ayah_group" && Array.isArray(f.content))
       .map((fav) => ({
@@ -61,6 +75,7 @@ const Favorites = () => {
           (a, b) => Number(a.ayahIndex) - Number(b.ayahIndex),
         ),
         isChatbot: false,
+        isHadith: false,
       }))
       .sort((a, b) => Number(a.suraIndex) - Number(b.suraIndex));
   }, [favorites, tab]);
@@ -90,6 +105,100 @@ const Favorites = () => {
 
   const removeChatbot = (item: any) => {
     setFavorites((prev: any[]) => prev.filter((f) => f.id !== item.id));
+  };
+
+  const removeHadith = (item: any) => {
+    setFavorites((prev: any[]) => prev.filter((f) => f.id !== item.id));
+  };
+
+  const copyToClipboard = async (key: string, text: string) => {
+    if (!text.trim()) return;
+    try {
+      await Clipboard.setStringAsync(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1800);
+    } catch (error) {
+      console.error("Favori kopyalama hatası:", error);
+    }
+  };
+
+  const buildAyahCopyText = (ayah: any) => {
+    const suraName =
+      suraList[Number(ayah?.suraIndex) - 1]?.turkishName ||
+      `${ayah?.suraIndex}. Sure`;
+    return [
+      `${suraName} Suresi, ${ayah?.ayahIndex}. Ayet`,
+      ayah?.arabicText,
+      ayah?.transliteration ? `Okunuş: ${ayah.transliteration}` : "",
+      ayah?.translation ? `Meal: ${ayah.translation}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  const buildSuraCopyText = (suraIndex: string, ayahs: any[]) => {
+    const suraName =
+      suraList[Number(suraIndex) - 1]?.turkishName || `${suraIndex}. Sure`;
+    const ayahTexts = [...ayahs]
+      .sort((a, b) => Number(a.ayahIndex) - Number(b.ayahIndex))
+      .map(buildAyahCopyText);
+
+    return [`${suraName} Suresi - Favori Ayetler`, ...ayahTexts].join(
+      "\n\n",
+    );
+  };
+
+  const buildChatbotCopyText = (item: any) => {
+    const question = item.content?.question;
+    const answer = item.content?.aiResponse
+      ? aiResponseToText(item.content.aiResponse)
+      : item.content?.text || "";
+
+    const ayahContexts = item.content?.ayahContexts?.map((ayah: AyahInfo) =>
+      [
+        ayah.suraName
+          ? `${ayah.suraName} Suresi, ${ayah.ayahIndex}. Ayet`
+          : `${ayah.suraIndex}. Sure, ${ayah.ayahIndex}. Ayet`,
+        ayah.arabicText,
+        ayah.translation ? `Meal: ${ayah.translation}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+
+    const hadithContexts = item.content?.hadithContexts?.map(
+      (hadith: HadithInfo) =>
+        [
+          `Hadis: ${hadith.category} · ${hadith.source}`,
+          `"${hadith.text}"`,
+          hadith.rumor ? `Rivayet: ${hadith.rumor}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+    );
+
+    return [
+      question ? `Soru:\n${question}` : "",
+      ayahContexts?.length ? `İlgili Ayetler:\n${ayahContexts.join("\n\n")}` : "",
+      hadithContexts?.length
+        ? `İlgili Hadisler:\n${hadithContexts.join("\n\n")}`
+        : "",
+      answer ? `Cevap:\n${answer}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  };
+
+  const buildHadithCopyText = (item: any) => {
+    const c = item.content;
+    return [
+      c?.hadith_text ? `"${c.hadith_text}"` : "",
+      c?.source ? `Kaynak: ${c.source}` : "",
+      c?.rumor ? `Rivayet: ${c.rumor}` : "",
+      c?.explanation ? `\n${c.explanation}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
   };
 
 
@@ -175,6 +284,13 @@ const Favorites = () => {
             color: theme.success,
           },
           {
+            icon: "chatbubble-ellipses-outline",
+            family: "Ionicons",
+            label: "Hadis",
+            value: stats.hadithCount,
+            color: theme.brand.gold,
+          },
+          {
             icon: "chatbubbles",
             family: "Ionicons",
             label: "Sohbet",
@@ -235,6 +351,12 @@ const Favorites = () => {
               family: "MaterialCommunityIcons",
             },
             {
+              key: "hadith",
+              label: "Hadisler",
+              icon: "chatbubble-ellipses-outline",
+              family: "Ionicons",
+            },
+            {
               key: "chatbot",
               label: "Yapay Zeka",
               icon: "chatbubbles",
@@ -246,7 +368,12 @@ const Favorites = () => {
             key={t.key}
             style={[
               styles.tabBtn,
-              tab === t.key && { backgroundColor: theme.ui.level3 },
+              tab === t.key && {
+                backgroundColor:
+                  t.key === "hadith"
+                    ? `${theme.brand.gold}22`
+                    : theme.ui.level3,
+              },
             ]}
             onPress={() => setTab(t.key)}
             activeOpacity={0.7}
@@ -255,14 +382,25 @@ const Favorites = () => {
               family={t.family as any}
               name={t.icon as any}
               size={15}
-              color={tab === t.key ? theme.accent : theme.text.level4}
+              color={
+                tab === t.key
+                  ? t.key === "hadith"
+                    ? theme.brand.gold
+                    : theme.accent
+                  : theme.text.level4
+              }
             />
             <Text
               allowFontScaling={false}
               style={[
                 styles.tabLabel,
                 {
-                  color: tab === t.key ? theme.accent : theme.text.level4,
+                  color:
+                    tab === t.key
+                      ? t.key === "hadith"
+                        ? theme.brand.gold
+                        : theme.accent
+                      : theme.text.level4,
                   fontWeight: tab === t.key ? "700" : "500",
                 },
               ]}
@@ -295,6 +433,182 @@ const Favorites = () => {
 
   // ── Öğe Render ─────────────────────────────────────────
   const renderItem = ({ item }: any) => {
+    // ── Hadis kartları ──
+    if (item.isHadith) {
+      return (
+        <View style={[styles.aiListWrap]}>
+          {item.data.map((hi: any) => {
+            const hadithId = String(hi.id);
+            const hadithCopyKey = `hadith-fav-${hadithId}`;
+            const isHadithCopied = copiedKey === hadithCopyKey;
+            const c = hi.content;
+            return (
+              <View
+                key={hadithId}
+                style={[
+                  styles.hadithFavCard,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level3,
+                    shadowColor: theme.shadow,
+                  },
+                ]}
+              >
+                {/* Kart başlık */}
+                <View style={styles.aiCardTop}>
+                  <View style={styles.aiCardTitleWrap}>
+                    <View
+                      style={[
+                        styles.aiIconBadge,
+                        { backgroundColor: `${theme.brand.gold}18` },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="Ionicons"
+                        name="chatbubble-ellipses-outline"
+                        size={15}
+                        color={theme.brand.gold}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.aiCardTitle, { color: theme.text.level1 }]}
+                      >
+                        {c?.source ?? "Hadis"}
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.aiCardSub, { color: theme.text.level5 }]}
+                      >
+                        {c?.category ?? ""}{c?.rumor ? ` · ${c.rumor}` : ""}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.aiActionRow}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        copyToClipboard(hadithCopyKey, buildHadithCopyText(hi))
+                      }
+                      activeOpacity={0.78}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      style={[
+                        styles.aiIconButton,
+                        {
+                          backgroundColor: isHadithCopied
+                            ? `${theme.success}16`
+                            : `${theme.brand.gold}16`,
+                        },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="Ionicons"
+                        name={isHadithCopied ? "checkmark" : "copy-outline"}
+                        size={15}
+                        color={isHadithCopied ? theme.success : theme.brand.gold}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => removeHadith(hi)}
+                      activeOpacity={0.78}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      style={[
+                        styles.aiIconButton,
+                        { backgroundColor: `${theme.error}16` },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="Feather"
+                        name="trash-2"
+                        size={15}
+                        color={theme.error}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {/* Hadis metni */}
+                <View
+                  style={[
+                    styles.hadithFavTextBox,
+                    {
+                      backgroundColor: `${theme.brand.emerald}0c`,
+                      borderColor: `${theme.brand.emerald}28`,
+                    },
+                  ]}
+                >
+                  <View style={[styles.favAyahQuoteBar, { backgroundColor: theme.brand.emerald }]} />
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.hadithFavText, { color: theme.brand.emerald }]}
+                  >
+                    {c?.hadith_text ? `"${c.hadith_text}"` : ""}
+                  </Text>
+                </View>
+
+                {/* Kaynak / Rivayet pill'leri */}
+                <View style={styles.hadithFavMeta}>
+                  {c?.source && (
+                    <View
+                      style={[
+                        styles.hadithFavPill,
+                        { backgroundColor: `${theme.secondaryAccent}20` },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.hadithFavPillLabel, { color: theme.accent }]}
+                      >
+                        KAYNAK
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        numberOfLines={1}
+                        style={[styles.hadithFavPillValue, { color: theme.text.level1 }]}
+                      >
+                        {c.source}
+                      </Text>
+                    </View>
+                  )}
+                  {c?.rumor && (
+                    <View
+                      style={[
+                        styles.hadithFavPill,
+                        { backgroundColor: `${theme.brand.purple}18` },
+                      ]}
+                    >
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.hadithFavPillLabel, { color: theme.brand.purple }]}
+                      >
+                        RİVAYET
+                      </Text>
+                      <Text
+                        allowFontScaling={false}
+                        numberOfLines={1}
+                        style={[styles.hadithFavPillValue, { color: theme.text.level1 }]}
+                      >
+                        {c.rumor}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+
+                {/* Açıklama */}
+                {c?.explanation ? (
+                  <Text
+                    allowFontScaling={false}
+                    style={[styles.hadithFavExplanation, { color: theme.text.level3 }]}
+                  >
+                    {c.explanation}
+                  </Text>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      );
+    }
     // ── Chatbot kartları (accordion) ──
     if (item.isChatbot) {
       return (
@@ -302,6 +616,8 @@ const Favorites = () => {
           {item.data.map((ci: any) => {
             const chatId = String(ci.id);
             const isOpen = expandedChats.includes(chatId);
+            const chatCopyKey = `chat-${chatId}`;
+            const isChatCopied = copiedKey === chatCopyKey;
             const question = ci.content?.question || "Kaydedilen yapay zeka yanıtı";
             return (
               <View
@@ -351,22 +667,46 @@ const Favorites = () => {
                       </Text>
                     </View>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => removeChatbot(ci)}
-                    activeOpacity={0.78}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    style={[
-                      styles.aiDeleteButton,
-                      { backgroundColor: `${theme.error}16` },
-                    ]}
-                  >
-                    <IconSymbol
-                      family="Feather"
-                      name="trash-2"
-                      size={15}
-                      color={theme.error}
-                    />
-                  </TouchableOpacity>
+                  <View style={styles.aiActionRow}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        copyToClipboard(chatCopyKey, buildChatbotCopyText(ci))
+                      }
+                      activeOpacity={0.78}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      style={[
+                        styles.aiIconButton,
+                        {
+                          backgroundColor: isChatCopied
+                            ? `${theme.success}16`
+                            : `${theme.accent}16`,
+                        },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="Ionicons"
+                        name={isChatCopied ? "checkmark" : "copy-outline"}
+                        size={15}
+                        color={isChatCopied ? theme.success : theme.accent}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => removeChatbot(ci)}
+                      activeOpacity={0.78}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      style={[
+                        styles.aiIconButton,
+                        { backgroundColor: `${theme.error}16` },
+                      ]}
+                    >
+                      <IconSymbol
+                        family="Feather"
+                        name="trash-2"
+                        size={15}
+                        color={theme.error}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
 
                 {/* Ayet alıntıları — birden fazla olabilir */}
@@ -385,9 +725,9 @@ const Favorites = () => {
                           <View style={styles.favAyahQuoteHeader}>
                             <IconSymbol family="Ionicons" name="book-outline" size={9} color={theme.brand.purple} />
                             <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteLabel, { color: theme.brand.purple }]}>
-                              {ayah.suraName
+                              {trUpper(ayah.suraName
                                 ? `${ayah.suraName} · ${ayah.ayahIndex}. Ayet`
-                                : `${ayah.suraIndex}:${ayah.ayahIndex}`}
+                                : `${ayah.suraIndex}:${ayah.ayahIndex}`)}
                             </Text>
                           </View>
                           <Text allowFontScaling={false} numberOfLines={2} style={[styles.favAyahQuoteArabic, { color: theme.text.level1 }]}>
@@ -420,11 +760,11 @@ const Favorites = () => {
                           <View style={styles.favAyahQuoteHeader}>
                             <IconSymbol family="Ionicons" name="chatbubble-ellipses-outline" size={9} color="#f59e0b" />
                             <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteLabel, { color: "#f59e0b" }]}>
-                              {hadith.category} · {hadith.source}
+                              {trUpper(hadith.category)} · {trUpper(hadith.source)}
                             </Text>
                           </View>
                           <Text allowFontScaling={false} numberOfLines={2} style={[styles.favAyahQuoteArabic, { fontSize: 12, lineHeight: 18, color: theme.text.level1, textAlign: "left" }]}>
-                            "{hadith.text}"
+                            {`"${hadith.text}"`}
                           </Text>
                           <Text allowFontScaling={false} numberOfLines={1} style={[styles.favAyahQuoteMeal, { color: theme.text.level4, textAlign: "left" }]}>
                             — {hadith.rumor}
@@ -458,7 +798,7 @@ const Favorites = () => {
                           { color: theme.accent },
                         ]}
                       >
-                        Soru
+                        SORU
                       </Text>
                       <IconSymbol
                         family="Ionicons"
@@ -574,6 +914,8 @@ const Favorites = () => {
     if (!item.isChatbot && tab === "ayah") {
       const suraKey = String(item.suraIndex);
       const sura = suraList[item.suraIndex - 1];
+      const suraCopyKey = `sura-${suraKey}`;
+      const isSuraCopied = copiedKey === suraCopyKey;
       const openAyahs = expandedAyahs[suraKey] || [];
       const allOpen = item.data.every((a: any) =>
         openAyahs.includes(String(a.ayahIndex)),
@@ -630,35 +972,62 @@ const Favorites = () => {
                 </Text>
               </View>
 
-              {/* Tümünü aç/kapat */}
-              <TouchableOpacity
-                onPress={() => toggleAllAyahs(suraKey, item.data)}
-                style={[
-                  styles.toggleAllBtn,
-                  {
-                    backgroundColor: allOpen
-                      ? `${theme.accent}22`
-                      : theme.ui.level3,
-                  },
-                ]}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              >
-                <IconSymbol
-                  family="Ionicons"
-                  name={allOpen ? "contract" : "expand"}
-                  size={14}
-                  color={allOpen ? theme.accent : theme.text.level4}
-                />
-                <Text
-                  allowFontScaling={false}
+              <View style={styles.suraHeaderActions}>
+                <TouchableOpacity
+                  onPress={() =>
+                    copyToClipboard(
+                      suraCopyKey,
+                      buildSuraCopyText(suraKey, item.data),
+                    )
+                  }
                   style={[
-                    styles.toggleAllText,
-                    { color: allOpen ? theme.accent : theme.text.level4 },
+                    styles.iconOnlyBtn,
+                    {
+                      backgroundColor: isSuraCopied
+                        ? `${theme.success}18`
+                        : theme.ui.level3,
+                    },
                   ]}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 >
-                  {allOpen ? "Kapat" : "Tümü"}
-                </Text>
-              </TouchableOpacity>
+                  <IconSymbol
+                    family="Ionicons"
+                    name={isSuraCopied ? "checkmark" : "copy-outline"}
+                    size={15}
+                    color={isSuraCopied ? theme.success : theme.text.level4}
+                  />
+                </TouchableOpacity>
+
+                {/* Tümünü aç/kapat */}
+                <TouchableOpacity
+                  onPress={() => toggleAllAyahs(suraKey, item.data)}
+                  style={[
+                    styles.toggleAllBtn,
+                    {
+                      backgroundColor: allOpen
+                        ? `${theme.accent}22`
+                        : theme.ui.level3,
+                    },
+                  ]}
+                  hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                >
+                  <IconSymbol
+                    family="Ionicons"
+                    name={allOpen ? "contract" : "expand"}
+                    size={14}
+                    color={allOpen ? theme.accent : theme.text.level4}
+                  />
+                  <Text
+                    allowFontScaling={false}
+                    style={[
+                      styles.toggleAllText,
+                      { color: allOpen ? theme.accent : theme.text.level4 },
+                    ]}
+                  >
+                    {allOpen ? "Kapat" : "Tümü"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             {/* ── Ayet numarası chip'leri (yatay scroll) ── */}
@@ -704,7 +1073,11 @@ const Favorites = () => {
             <View style={styles.ayahCardsWrap}>
               {item.data
                 .filter((a: any) => openAyahs.includes(String(a.ayahIndex)))
-                .map((c: any) => (
+                .map((c: any) => {
+                  const ayahCopyKey = `ayah-${c?.suraIndex}-${c?.ayahIndex}`;
+                  const isAyahCopied = copiedKey === ayahCopyKey;
+
+                  return (
                   <View
                     key={c.ayahIndex}
                     style={[
@@ -763,6 +1136,19 @@ const Favorites = () => {
                           />
                         </TouchableOpacity>
                         <TouchableOpacity
+                          onPress={() =>
+                            copyToClipboard(ayahCopyKey, buildAyahCopyText(c))
+                          }
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        >
+                          <IconSymbol
+                            family="Ionicons"
+                            name={isAyahCopied ? "checkmark" : "copy-outline"}
+                            size={16}
+                            color={isAyahCopied ? theme.success : theme.text.level4}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity
                           onPress={() => removeAyah(item.suraIndex, c)}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         >
@@ -804,7 +1190,8 @@ const Favorites = () => {
                       </View>
                     )}
                   </View>
-                ))}
+                  );
+                })}
             </View>
           )}
         </View>
@@ -989,6 +1376,18 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginTop: 1,
   },
+  aiActionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  aiIconButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   aiDeleteButton: {
     width: 34,
     height: 34,
@@ -1012,7 +1411,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "900",
     letterSpacing: 0.8,
-    textTransform: "uppercase",
   },
   questionText: { fontSize: 14, lineHeight: 20, fontWeight: "600" },
   chatToggleRow: {
@@ -1055,6 +1453,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   toggleAllText: { fontSize: 11, fontWeight: "600" },
+  suraHeaderActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  iconOnlyBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
   // Ayet chip satırı
   chipRow: {
@@ -1109,7 +1519,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: "800",
     letterSpacing: 0.5,
-    textTransform: "uppercase",
     flex: 1,
   },
   favAyahQuoteArabic: {
@@ -1122,5 +1531,59 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 14,
     marginTop: 1,
+  },
+
+  // Hadis favori kartı
+  hadithFavCard: {
+    padding: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+    gap: 10,
+  },
+  hadithFavTextBox: {
+    flexDirection: "row",
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  hadithFavText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: "700",
+    lineHeight: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontStyle: "italic",
+  },
+  hadithFavMeta: {
+    flexDirection: "row",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  hadithFavPill: {
+    flex: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    minWidth: 0,
+  },
+  hadithFavPillLabel: {
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  hadithFavPillValue: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  hadithFavExplanation: {
+    fontSize: 12,
+    lineHeight: 18,
+    fontStyle: "italic",
   },
 });

@@ -21,7 +21,7 @@ import {
   getUpcomingEvents,
   IslamicEvent,
   IslamicEventType,
-} from "../../../data/islamic-events";
+} from "@/data/islamic-events";
 import AddReminderModal from "@/components/AddReminderModal";
 import { useReminders } from "@/context/RemindersContext";
 import { createPhoneCalendarEvents } from "@/services/calendarIntegration";
@@ -203,7 +203,9 @@ const IslamicCalendar = () => {
     const marks: Record<string, any> = {};
     // İslami olaylar
     allEvents.forEach((ev) => {
-      marks[ev.date] = { dots: [{ key: ev.id, color: ev.color }] };
+      // Kandil/bayram cumaya denk gelince ikisinin de noktası görünsün.
+      const dots = marks[ev.date]?.dots ?? [];
+      marks[ev.date] = { dots: [...dots, { key: ev.id, color: ev.color }] };
     });
     // Hatırlatıcılar
     const reminderMarks = getMarkedDates();

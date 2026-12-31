@@ -1,0 +1,3 @@
+[functions.imam-robo]
+# Yalnızca giriş yapmış kullanıcılar çağırır; işlev ayrıca kullanıcıyı doğrular.
+verify_jwt = true

@@ -1,3 +1,5 @@
+import { toDateKey } from "@/utils/dateKey";
+
 // Expo Router bu dosyayı route olarak algılamasın diye gerekli default export.
 export default function IslamicEventsData() {
   return null;
@@ -575,7 +577,7 @@ const generateFridays = (
   }
 
   while (d.getFullYear() <= endYear) {
-    const dateStr = d.toISOString().split("T")[0];
+    const dateStr = toDateKey(d);
     fridays.push({
       id: `cuma-${dateStr}`,
       type: "cuma",

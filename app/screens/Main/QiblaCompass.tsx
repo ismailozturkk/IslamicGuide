@@ -1,4 +1,5 @@
 import IconSymbol from "@/components/IconSymbol";
+import { useCompass } from "@/components/useCompass";
 import { useTheme } from "@/hooks/useTheme";
 import {
   Feather,
@@ -8,36 +9,22 @@ import {
 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
-import { Magnetometer } from "expo-sensors";
-import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Animated,
   Dimensions,
-  Easing,
+  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { useSettings } from "../../../context/SettingsContext";
 import { useWorship } from "../../../context/WorshipContext";
 
 const { width } = Dimensions.get("window");
 const COMPASS_SIZE = width * 0.8;
-const SENSOR_UPDATE_INTERVAL_MS = 160;
-const DISPLAY_UPDATE_INTERVAL_MS = 500;
-const HEADING_DEADZONE_DEG = 1.0;
-
-const normalizeDegrees = (value: number) => ((value % 360) + 360) % 360;
-
-const shortestDegreeDiff = (from: number, to: number) => {
-  let diff = to - from;
-  if (diff > 180) diff -= 360;
-  if (diff < -180) diff += 360;
-  return diff;
-};
 
 const CompassTicks = memo(({ tickColor }: { tickColor: string }) => {
   return (
@@ -69,105 +56,25 @@ CompassTicks.displayName = "CompassTicks";
 const QiblaCompass = () => {
   const theme = useTheme();
   const { worshipState, refreshLocation } = useWorship();
-  const { settingsState } = useSettings();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isAligned, setIsAligned] = useState(false);
-  const [normalizedHeading, setNormalizedHeading] = useState(0);
+  const [needsSettings, setNeedsSettings] = useState(false);
+  const [focused, setFocused] = useState(false);
 
-  const compassAnim = useRef(new Animated.Value(0)).current;
-  const subscriptionRef = useRef<ReturnType<typeof Magnetometer.addListener> | null>(
-    null,
-  );
-  const smoothedAngle = useRef(0);
-  const hasHeadingRef = useRef(false);
-  const isAlignedRef = useRef(false);
-  const lastTargetValue = useRef(0);
-  const animationRef = useRef<Animated.CompositeAnimation | null>(null);
-  const qiblaAngleRef = useRef(worshipState.qiblaAngle || 0);
-  const lastHeadingUpdateRef = useRef(0);
   const isScreenActiveRef = useRef(false);
 
-  useEffect(() => {
-    qiblaAngleRef.current = worshipState.qiblaAngle || 0;
-  }, [worshipState.qiblaAngle]);
+  // Yön motoru: pürüzsüz dönüş + gerçek kuzey (declination düzeltilmiş) hizalama.
+  // Sensörler yalnızca ekran odaktayken ve yükleme/hata yokken çalışır.
+  const {
+    rotation: compassAnim,
+    heading: normalizedHeading,
+    isAligned,
+    accuracy,
+    recalibrate,
+  } = useCompass(worshipState.qiblaAngle, focused && !loading && !error);
 
-  const unsubscribe = useCallback(() => {
-    subscriptionRef.current?.remove();
-    subscriptionRef.current = null;
-    animationRef.current?.stop();
-    animationRef.current = null;
-  }, []);
-
-  const handleMagnetometerData = useCallback(
-    (data: { x: number; y: number }) => {
-      let angle = Math.atan2(data.x, data.y) * (180 / Math.PI);
-      angle = normalizeDegrees(360 - angle);
-
-      if (!hasHeadingRef.current) {
-        hasHeadingRef.current = true;
-        smoothedAngle.current = angle;
-        lastTargetValue.current = -angle;
-        compassAnim.setValue(lastTargetValue.current);
-        setNormalizedHeading(angle);
-        return;
-      }
-
-      const diff = shortestDegreeDiff(smoothedAngle.current, angle);
-      const absDiff = Math.abs(diff);
-
-      if (absDiff < HEADING_DEADZONE_DEG) return;
-
-      const alpha = absDiff < 4 ? 0.08 : absDiff < 18 ? 0.16 : 0.28;
-      smoothedAngle.current = normalizeDegrees(
-        smoothedAngle.current + alpha * diff,
-      );
-
-      const alignmentDiff = Math.abs(
-        shortestDegreeDiff(smoothedAngle.current, qiblaAngleRef.current),
-      );
-      const isAlignedNow = alignmentDiff < 5;
-
-      if (isAlignedNow !== isAlignedRef.current) {
-        isAlignedRef.current = isAlignedNow;
-        setIsAligned(isAlignedNow);
-      }
-
-      const now = Date.now();
-      if (now - lastHeadingUpdateRef.current > DISPLAY_UPDATE_INTERVAL_MS) {
-        lastHeadingUpdateRef.current = now;
-        setNormalizedHeading(smoothedAngle.current);
-      }
-
-      const targetRotation = -smoothedAngle.current;
-      const rotationDiff = shortestDegreeDiff(
-        lastTargetValue.current % 360,
-        targetRotation,
-      );
-
-      if (Math.abs(rotationDiff) < HEADING_DEADZONE_DEG) return;
-
-      lastTargetValue.current += rotationDiff;
-      animationRef.current?.stop();
-      animationRef.current = Animated.timing(compassAnim, {
-        toValue: lastTargetValue.current,
-        duration: SENSOR_UPDATE_INTERVAL_MS + 80,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      });
-      animationRef.current.start(({ finished }) => {
-        if (finished) animationRef.current = null;
-      });
-    },
-    [compassAnim],
-  );
-
-  const subscribe = useCallback(() => {
-    unsubscribe();
-    Magnetometer.setUpdateInterval(SENSOR_UPDATE_INTERVAL_MS);
-    subscriptionRef.current = Magnetometer.addListener(handleMagnetometerData);
-  }, [handleMagnetometerData, unsubscribe]);
+  const needsCalibration = accuracy >= 0 && accuracy < 2;
 
   const initCompass = useCallback(async () => {
     setError(null);
@@ -175,16 +82,14 @@ const QiblaCompass = () => {
     try {
       if (worshipState.qiblaAngle !== undefined) {
         setLoading(false);
-        subscribe();
         return;
       }
 
-      const result = await refreshLocation(settingsState.calculationMethod);
+      const result = await refreshLocation();
       if (!isScreenActiveRef.current) return;
 
-      if (result.success) {
-        subscribe();
-      } else {
+      if (!result.success) {
+        setNeedsSettings(!!result.needsSettings);
         setError(result.error || "Konum alınamadı.");
       }
     } catch {
@@ -194,41 +99,39 @@ const QiblaCompass = () => {
     }
   }, [
     refreshLocation,
-    settingsState.calculationMethod,
-    subscribe,
     worshipState.qiblaAngle,
   ]);
 
   useFocusEffect(
     useCallback(() => {
       isScreenActiveRef.current = true;
+      setFocused(true);
       initCompass();
       return () => {
         isScreenActiveRef.current = false;
-        unsubscribe();
+        setFocused(false);
       };
-    }, [initCompass, unsubscribe]),
+    }, [initCompass]),
   );
 
+  const retry = () => {
+    setLoading(true);
+    initCompass();
+  };
+
   const handleRecalibrate = async () => {
-    unsubscribe();
-    smoothedAngle.current = 0;
-    hasHeadingRef.current = false;
-    lastTargetValue.current = 0;
-    animationRef.current?.stop();
-    animationRef.current = null;
-    compassAnim.setValue(0);
+    recalibrate();
     setError(null);
     setLoading(true);
-    const result = await refreshLocation(settingsState.calculationMethod);
+    const result = await refreshLocation();
     if (!isScreenActiveRef.current) return;
 
-    if (!result.success) {
-      setError(result.error || "Konum alınamadı.");
-    } else {
-      subscribe();
-    }
     setLoading(false);
+    if (!result.success) {
+      setNeedsSettings(!!result.needsSettings);
+      setError(result.error || "Konum alınamadı.");
+      return;
+    }
     Alert.alert(
       "Pusula Sıfırlandı",
       "En doğru sonuç için telefonunuzu havada '8' çizecek şekilde hareket ettirin.",
@@ -257,9 +160,27 @@ const QiblaCompass = () => {
   if (error) {
     return (
       <View style={[styles.centerContainer, { backgroundColor: theme.ui.level1 }]}>
-        <Text allowFontScaling={false} style={{ color: theme.error }}>
+        <MaterialCommunityIcons name="map-marker-off-outline" size={44} color={theme.text.level4} />
+        <Text
+          allowFontScaling={false}
+          style={{ color: theme.text.level1, fontSize: 15, lineHeight: 22, textAlign: "center", marginVertical: 16, paddingHorizontal: 32 }}
+        >
           {error}
         </Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={needsSettings ? () => Linking.openSettings() : retry}
+          style={{ minHeight: 46, paddingHorizontal: 28, borderRadius: 14, justifyContent: "center", backgroundColor: theme.accent }}
+        >
+          <Text allowFontScaling={false} style={{ color: theme.ui.level1, fontWeight: "800" }}>
+            {needsSettings ? "Ayarları Aç" : "Tekrar Dene"}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={router.back} style={{ padding: 16 }}>
+          <Text allowFontScaling={false} style={{ color: theme.text.level3 }}>
+            Geri Dön
+          </Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -376,6 +297,15 @@ const QiblaCompass = () => {
             </Text>
           </View>
         )}
+
+        {needsCalibration && (
+          <View style={styles.calibrationChip}>
+            <MaterialCommunityIcons name="rotate-3d-variant" size={13} color="#f59e0b" />
+            <Text allowFontScaling={false} style={styles.calibrationText} numberOfLines={1}>
+              Düşük pusula doğruluğu — telefonu havada 8 çizerek kalibre edin
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.compassContainer}>
@@ -385,25 +315,25 @@ const QiblaCompass = () => {
               allowFontScaling={false}
               style={[styles.directionText, styles.northText]}
             >
-              N
+              K
             </Text>
             <Text
               allowFontScaling={false}
               style={[styles.directionText, styles.eastText]}
             >
-              E
+              D
             </Text>
             <Text
               allowFontScaling={false}
               style={[styles.directionText, styles.southText]}
             >
-              S
+              G
             </Text>
             <Text
               allowFontScaling={false}
               style={[styles.directionText, styles.westText]}
             >
-              W
+              B
             </Text>
             <CompassTicks tickColor={theme.text.level5} />
             <View style={styles.crossHairVer} />
@@ -605,5 +535,22 @@ const styles = StyleSheet.create({
     color: "#94a3b8",
     fontSize: 12,
     fontWeight: "500",
+  },
+  calibrationChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+    backgroundColor: "#f59e0b1a",
+    borderWidth: 1,
+    borderColor: "#f59e0b55",
+    maxWidth: 300,
+  },
+  calibrationText: {
+    color: "#f59e0b",
+    fontSize: 11,
+    fontWeight: "600",
   },
 });

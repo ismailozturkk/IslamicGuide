@@ -1,7 +1,25 @@
 import { supabase } from "@/database/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AppState } from "react-native";
+import { useAuth } from "@/context/AuthContext";
+import {
+  backupUserData,
+  favoritesKey,
+  restoreIfNeverSynced,
+  restoreProgressIfEmpty,
+  type BackupResult,
+} from "@/services/CloudSyncService";
+import { mergeAppSettings } from "@/utils/appSettingsStorage";
+import { toDateKey } from "@/utils/dateKey";
 
 // ------------------ TİPLER ------------------
 export interface UserMeta {
@@ -32,16 +50,24 @@ interface UserContentContextType {
   updateUserContentState: (updates: Partial<UserContentState>) => Promise<void>;
   refreshUserMeta: () => Promise<void>;
 
-  syncCloudManualWithAd: () => Promise<boolean>;
+  /** Tüm yerel veriyi buluta yedekler; yedeklenemeyen alanları döner. */
+  syncCloudManualWithAd: () => Promise<BackupResult>;
   useAiToken: () => boolean;
+  /** İstek başarısız olduğunda harcanan hakkı geri verir. */
+  refundAiToken: () => void;
   rewardAiTokensWithAd: () => void;
 }
+
+/** Ücretsiz günlük soru hakkı. */
+const DAILY_AI_TOKENS = 3;
+/** "Ek hak kazan" ile eklenen soru sayısı. */
+export const AD_REWARD_TOKENS = 3;
 
 const DEFAULT_USER_CONTENT_STATE: UserContentState = {
   isPremium: false,
   hasUnsyncedChanges: false,
   geminiApiKey: null,
-  aiTokensLeft: 3,
+  aiTokensLeft: DAILY_AI_TOKENS,
   lastAiResetDate: null,
 };
 
@@ -64,8 +90,9 @@ const UserContentContext = createContext<UserContentContextType>({
   setFavorites: () => {},
   updateUserContentState: async () => {},
   refreshUserMeta: async () => {},
-  syncCloudManualWithAd: async () => false,
+  syncCloudManualWithAd: async () => ({ ok: false, failed: [] }),
   useAiToken: () => false,
+  refundAiToken: () => {},
   rewardAiTokensWithAd: () => {},
 });
 
@@ -75,16 +102,45 @@ export const UserContentProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
+  const { session, userId: authUserId } = useAuth();
+  const userId = authUserId ?? "";
+
   const [userContentState, setUserContentState] = useState<UserContentState>(
     DEFAULT_USER_CONTENT_STATE,
   );
+  // Art arda çağrılarda (ör. hızlı iki soru) hep güncel değerle hesapla.
+  const stateRef = useRef(userContentState);
   const [loading, setLoading] = useState(true);
 
-  const [displayName, setDisplayName] = useState("");
-  const [email, setEmail] = useState("");
-  const [userId, setUserId] = useState("");
-  const [userMeta, setUserMeta] = useState<UserMeta>(DEFAULT_USER_META);
-  const [favorites, setFavorites] = useState<any[]>([]);
+  const [metaOverride, setMetaOverride] = useState<Record<string, any> | null>(
+    null,
+  );
+  // owner: listenin ait olduğu kullanıcı; null = henüz yüklenmedi.
+  const [favoritesState, setFavoritesState] = useState<{
+    owner: string | null;
+    items: any[];
+  }>({ owner: null, items: [] });
+  const favorites = favoritesState.items;
+
+  const setFavorites = useCallback<React.Dispatch<React.SetStateAction<any[]>>>(
+    (update) =>
+      setFavoritesState((prev) => ({
+        ...prev,
+        items: typeof update === "function" ? update(prev.items) : update,
+      })),
+    [],
+  );
+
+  const updateUserContentState = useCallback(
+    async (updates: Partial<UserContentState>) => {
+      stateRef.current = { ...stateRef.current, ...updates };
+      setUserContentState(stateRef.current);
+      await mergeAppSettings(updates).catch((error) =>
+        console.error("Kullanıcı verileri kaydedilemedi:", error),
+      );
+    },
+    [],
+  );
 
   // --- BAŞLANGIÇTA AYARLARI YÜKLE ---
   useEffect(() => {
@@ -93,13 +149,14 @@ export const UserContentProvider = ({
         const storedSettings = await AsyncStorage.getItem("app_settings");
         if (storedSettings) {
           const parsed = JSON.parse(storedSettings);
-          setUserContentState({
+          stateRef.current = {
             isPremium: parsed.isPremium || false,
             hasUnsyncedChanges: parsed.hasUnsyncedChanges || false,
             geminiApiKey: parsed.geminiApiKey || null,
-            aiTokensLeft: parsed.aiTokensLeft ?? 3,
+            aiTokensLeft: parsed.aiTokensLeft ?? DAILY_AI_TOKENS,
             lastAiResetDate: parsed.lastAiResetDate || null,
-          });
+          };
+          setUserContentState(stateRef.current);
         }
       } catch (e) {
         console.error("Kullanıcı verileri yüklenemedi:", e);
@@ -110,213 +167,180 @@ export const UserContentProvider = ({
     loadUserContentData();
   }, []);
 
-  // --- GÜNLÜK AI TOKEN SIFIRLAMA ---
+  // --- GÜNLÜK AI TOKEN SIFIRLAMA (yerel gece yarısı; uygulama açık kalsa da) ---
   useEffect(() => {
-    const today = new Date().toISOString().split("T")[0];
-    if (userContentState.lastAiResetDate !== today && !loading) {
-      updateUserContentState({ aiTokensLeft: 3, lastAiResetDate: today });
-    }
-  }, [userContentState.lastAiResetDate, loading]);
-
-  const updateUserContentState = async (updates: Partial<UserContentState>) => {
-    setUserContentState((prev) => {
-      const newState = { ...prev, ...updates };
-      AsyncStorage.getItem("app_settings").then((stored) => {
-        const currentSettings = stored ? JSON.parse(stored) : {};
-        const mergedSettings = { ...currentSettings, ...newState };
-        AsyncStorage.setItem("app_settings", JSON.stringify(mergedSettings));
+    if (loading) return;
+    const resetIfNewDay = () => {
+      const today = toDateKey();
+      if (stateRef.current.lastAiResetDate === today) return;
+      updateUserContentState({
+        aiTokensLeft: DAILY_AI_TOKENS,
+        lastAiResetDate: today,
       });
-      return newState;
+    };
+    resetIfNewDay();
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "active") resetIfNewDay();
     });
-  };
+    return () => subscription.remove();
+  }, [loading, updateUserContentState]);
 
   // --- AI (YAPAY ZEKA) MANTIĞI ---
-  const useAiToken = (): boolean => {
-    if (userContentState.isPremium || userContentState.geminiApiKey)
-      return true;
-    if (userContentState.aiTokensLeft > 0) {
-      updateUserContentState({
-        aiTokensLeft: userContentState.aiTokensLeft - 1,
-      });
-      return true;
-    }
-    return false;
-  };
+  const useAiToken = useCallback((): boolean => {
+    const { isPremium, geminiApiKey, aiTokensLeft } = stateRef.current;
+    if (isPremium || geminiApiKey) return true;
+    if (aiTokensLeft <= 0) return false;
+    updateUserContentState({ aiTokensLeft: aiTokensLeft - 1 });
+    return true;
+  }, [updateUserContentState]);
 
-  const rewardAiTokensWithAd = () => {
-    updateUserContentState({ aiTokensLeft: userContentState.aiTokensLeft + 3 });
-  };
+  const refundAiToken = useCallback(() => {
+    const { isPremium, geminiApiKey, aiTokensLeft } = stateRef.current;
+    if (isPremium || geminiApiKey) return;
+    updateUserContentState({ aiTokensLeft: aiTokensLeft + 1 });
+  }, [updateUserContentState]);
 
-  // ---------- YARDIMCI: metadata'yı parse edip state'e yaz ----------
-  const applyUserMeta = (meta: Record<string, any> | null | undefined) => {
-    if (!meta) return;
-    // Önce doğum günü bazlı alanları dene, sonra eski 'age' alanını
-    const birthDay: number | null = meta.birth_day ?? null;
-    const birthMonth: number | null = meta.birth_month ?? null;
-    const birthYear: number | null =
-      meta.birth_year ??
-      (meta.age ? new Date().getFullYear() - meta.age : null);
-    const gender: "erkek" | "kadın" | null =
-      (meta.gender as "erkek" | "kadın" | null) ?? null;
-    setUserMeta({ birthDay, birthMonth, birthYear, gender });
-  };
+  const rewardAiTokensWithAd = useCallback(() => {
+    updateUserContentState({
+      aiTokensLeft: stateRef.current.aiTokensLeft + AD_REWARD_TOKENS,
+    });
+  }, [updateUserContentState]);
 
-  // ---------- refreshUserMeta: ProfilScreen'den çağrılabilir ----------
-  const refreshUserMeta = async () => {
-    const { data } = await supabase.auth.getUser();
-    applyUserMeta(data.user?.user_metadata);
-  };
-
-  // --- SUPABASE AUTH (OTURUM) ---
+  // --- PROFİL BİLGİSİ (oturumdan türetilir) ---
   useEffect(() => {
-    // İlk yükleme: mevcut oturumu al
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        setUserId(session.user.id);
-        setDisplayName(
-          session.user.user_metadata?.display_name || "İsimsiz Kullanıcı",
-        );
-        setEmail(session.user.email || "E-posta bulunamadı");
-        applyUserMeta(session.user.user_metadata);
-      }
-    });
+    setMetaOverride(null);
+  }, [session]);
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session) {
-        setUserId(session.user.id);
-        setDisplayName(
-          session.user.user_metadata?.display_name || "İsimsiz Kullanıcı",
-        );
-        setEmail(session.user.email || "E-posta bulunamadı");
-        applyUserMeta(session.user.user_metadata);
-      } else {
-        setUserId("");
-        setDisplayName("");
-        setEmail("");
-        setUserMeta(DEFAULT_USER_META);
-      }
-    });
-    return () => {
-      subscription.unsubscribe();
-    };
+  const user = session?.user;
+  const meta = metaOverride ?? user?.user_metadata ?? null;
+  const displayName = user ? meta?.display_name || "İsimsiz Kullanıcı" : "";
+  const email = user ? user.email || "E-posta bulunamadı" : "";
+  const userMeta = useMemo<UserMeta>(
+    () =>
+      meta
+        ? {
+            birthDay: meta.birth_day ?? null,
+            birthMonth: meta.birth_month ?? null,
+            // Eski kayıtlarda yalnızca 'age' alanı vardı.
+            birthYear:
+              meta.birth_year ??
+              (meta.age ? new Date().getFullYear() - meta.age : null),
+            gender: meta.gender ?? null,
+          }
+        : DEFAULT_USER_META,
+    [meta],
+  );
+
+  const refreshUserMeta = useCallback(async () => {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) setMetaOverride(data.user.user_metadata);
   }, []);
 
   // --- FAVORİLERİ YÜKLEME ---
-  const getAllFavoritesFromSupabase = async (uid: string) => {
-    try {
-      const { data, error } = await supabase
-        .from("favorites")
-        .select("*")
-        .eq("user_id", uid)
-        .order("created_at", { ascending: false });
-      if (error) return [];
-      return data;
-    } catch (error) {
-      return [];
-    }
-  };
-
   useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+
     const initFavorites = async () => {
-      if (!userId) return;
+      let loaded: any[] = [];
       try {
-        const localFavs = await AsyncStorage.getItem(`favorites_${userId}`);
-        if (localFavs) {
-          setFavorites(JSON.parse(localFavs));
-        } else {
-          const data = await getAllFavoritesFromSupabase(userId);
-          setFavorites(data);
-          await AsyncStorage.setItem(
-            `favorites_${userId}`,
-            JSON.stringify(data),
-          );
-        }
+        // Bu cihazda hiç kullanılmadıysa buluttan geri yükle (sırayla: ikisi de
+        // aynı depo anahtarına yazar).
+        await restoreIfNeverSynced(userId, "favorites");
+        await restoreIfNeverSynced(userId, "hadith");
+        const raw = await AsyncStorage.getItem(favoritesKey(userId));
+        if (raw) loaded = JSON.parse(raw);
       } catch (error) {
         console.error("Favorileri başlatma hatası:", error);
       }
+      if (cancelled) return;
+      // Yükleme sürerken eklenen favoriler korunur.
+      setFavoritesState((prev) => {
+        const idOf = (f: any) => `${f?.item_type}:${f?.item_id}`;
+        const added = new Set(prev.items.map(idOf));
+        return {
+          owner: userId,
+          items: [...prev.items, ...loaded.filter((f) => !added.has(idOf(f)))],
+        };
+      });
+      restoreProgressIfEmpty(userId).catch(() => {});
     };
     initFavorites();
+
+    return () => {
+      cancelled = true;
+      setFavoritesState({ owner: null, items: [] });
+    };
   }, [userId]);
 
-  // --- FAVORİLERİ SENKRONİZE ETME (OFFLINE-FIRST) ---
-  const syncFavoritesToSupabase = async (dataToSync: any[]) => {
-    if (!userId || dataToSync.length === 0) return;
-    try {
-      const cleanData = dataToSync.map((fav) => ({
-        user_id: userId,
-        item_type: fav.item_type,
-        item_id: String(fav.item_id),
-        content: fav.content,
-      }));
-      await supabase.from("favorites").delete().eq("user_id", userId);
-      await supabase.from("favorites").insert(cleanData);
-
-      updateUserContentState({ hasUnsyncedChanges: false });
-    } catch (error) {
-      console.error("Buluta yedekleme hatası:", error);
-    }
-  };
-
-  const syncCloudManualWithAd = async (): Promise<boolean> => {
-    await syncFavoritesToSupabase(favorites);
-    return true;
-  };
-
+  // --- FAVORİLERİ KAYDETME ---
+  const { isPremium } = userContentState;
   useEffect(() => {
-    if (!userId) return;
-    if (favorites.length > 0) {
-      AsyncStorage.setItem(`favorites_${userId}`, JSON.stringify(favorites));
-    } else {
-      AsyncStorage.removeItem(`favorites_${userId}`);
-    }
-
-    if (userContentState.isPremium) {
-      const timeoutId = setTimeout(() => {
-        syncFavoritesToSupabase(favorites);
-      }, 3000);
-      return () => clearTimeout(timeoutId);
-    } else {
-      if (!userContentState.hasUnsyncedChanges && favorites.length > 0) {
-        updateUserContentState({ hasUnsyncedChanges: true });
-      }
-    }
-  }, [favorites, userId, userContentState.isPremium]);
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener(
-      "change",
-      async (nextAppState) => {
-        if (
-          userContentState.isPremium &&
-          (nextAppState === "background" || nextAppState === "inactive")
-        ) {
-          await syncFavoritesToSupabase(favorites);
-        }
-      },
+    const { owner, items } = favoritesState;
+    if (!owner) return;
+    AsyncStorage.setItem(favoritesKey(owner), JSON.stringify(items)).catch(
+      (error) => console.error("Favoriler kaydedilemedi:", error),
     );
+    if (!isPremium) return;
+    const timeoutId = setTimeout(() => {
+      backupUserData(owner, ["favorites", "hadith"]);
+    }, 3000);
+    return () => clearTimeout(timeoutId);
+  }, [favoritesState, isPremium]);
+
+  // Premium: uygulama arka plana geçince tümünü yedekle.
+  useEffect(() => {
+    if (!isPremium || !userId) return;
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next === "background") backupUserData(userId);
+    });
     return () => subscription.remove();
-  }, [favorites, userId, userContentState.isPremium]);
+  }, [userId, isPremium]);
+
+  const syncCloudManualWithAd = useCallback(async (): Promise<BackupResult> => {
+    if (!userId) return { ok: false, failed: [] };
+    const result = await backupUserData(userId);
+    if (result.ok) updateUserContentState({ hasUnsyncedChanges: false });
+    return result;
+  }, [userId, updateUserContentState]);
+
+  const contextValue = useMemo(
+    () => ({
+      userContentState,
+      loading,
+      displayName,
+      email,
+      userId,
+      userMeta,
+      favorites,
+      setFavorites,
+      updateUserContentState,
+      refreshUserMeta,
+      syncCloudManualWithAd,
+      useAiToken,
+      refundAiToken,
+      rewardAiTokensWithAd,
+    }),
+    [
+      userContentState,
+      loading,
+      displayName,
+      email,
+      userId,
+      userMeta,
+      favorites,
+      setFavorites,
+      updateUserContentState,
+      refreshUserMeta,
+      syncCloudManualWithAd,
+      useAiToken,
+      refundAiToken,
+      rewardAiTokensWithAd,
+    ],
+  );
 
   return (
-    <UserContentContext.Provider
-      value={{
-        userContentState,
-        loading,
-        displayName,
-        email,
-        userId,
-        userMeta,
-        favorites,
-        setFavorites,
-        updateUserContentState,
-        refreshUserMeta,
-        syncCloudManualWithAd,
-        useAiToken,
-        rewardAiTokensWithAd,
-      }}
-    >
+    <UserContentContext.Provider value={contextValue}>
       {children}
     </UserContentContext.Provider>
   );

@@ -24,6 +24,7 @@ import React, {
 import {
   Alert,
   Animated,
+  Dimensions,
   Image as RNImage,
   PanResponder,
   Pressable,
@@ -81,6 +82,8 @@ import type {
   TextAlign,
   TextBlockStyle,
 } from "@/components/shareStory/types";
+
+const { height: SCREEN_H } = Dimensions.get("window");
 
 // ─── Custom Slider ──────────────────────────────────────────────────────────
 const SLIDER_TRACK_H = 6;
@@ -241,6 +244,8 @@ export default function ShareStoryScreen() {
   const [selectedImageId, setSelectedImageId] = useState("000");
   const [galleryImageUri, setGalleryImageUri] = useState<string | null>(null);
   const [ratioId, setRatioId] = useState("story");
+  // Panel açıkken tuvalin küçüleceği oran (transform: scale ile)
+  const compactPreviewScale = ratioId === "square" ? 0.62 : 0.5;
   const [ayahEditTarget, setAyahEditTarget] = useState<
     "all" | "arabic" | "meal" | "ref"
   >("all");
@@ -263,6 +268,10 @@ export default function ShareStoryScreen() {
   const [resizingBlockId, setResizingBlockId] = useState<string | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: 1, height: 1 });
   const [settingsPanelOpen, setSettingsPanelOpen] = useState(false);
+  // Panel kapanış animasyonu biterken içeriğin mount'ta kalması için
+  const [panelMounted, setPanelMounted] = useState(false);
+  // 0 = kapalı, 1 = açık — tuval küçülme + panel kayma animasyonunu sürer
+  const panelAnim = useRef(new Animated.Value(0)).current;
   const [sharing, setSharing] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
@@ -550,6 +559,7 @@ export default function ShareStoryScreen() {
     imagePadding,
     editingBlockId,
     resizingBlockId,
+    canvasScale: 1,
   });
   useEffect(() => {
     dragStateRef.current = {
@@ -559,6 +569,7 @@ export default function ShareStoryScreen() {
       imagePadding,
       editingBlockId,
       resizingBlockId,
+      canvasScale: settingsPanelOpen ? compactPreviewScale : 1,
     };
   });
 
@@ -1113,9 +1124,10 @@ export default function ShareStoryScreen() {
             }
           },
           onPanResponderMove: (_, gestureState) => {
-            const { canvasSize } = dragStateRef.current;
-            const deltaWidth = gestureState.dx / canvasSize.width;
-            const deltaHeight = gestureState.dy / canvasSize.height;
+            const { canvasSize, canvasScale } = dragStateRef.current;
+            const deltaWidth = gestureState.dx / canvasScale / canvasSize.width;
+            const deltaHeight =
+              gestureState.dy / canvasScale / canvasSize.height;
 
             const nextBoxWidth = clamp(
               resizeStartRef.current.boxWidth + deltaWidth,
@@ -1160,13 +1172,14 @@ export default function ShareStoryScreen() {
           },
           onPanResponderMove: (_, gestureState) => {
             const limits = getBlockLimits(blockId);
+            const { canvasScale } = dragStateRef.current;
             let nextX = clamp(
-              dragStartRef.current.x + gestureState.dx,
+              dragStartRef.current.x + gestureState.dx / canvasScale,
               limits.minX,
               limits.maxX,
             );
             let nextY = clamp(
-              dragStartRef.current.y + gestureState.dy,
+              dragStartRef.current.y + gestureState.dy / canvasScale,
               limits.minY,
               limits.maxY,
             );
@@ -1175,14 +1188,14 @@ export default function ShareStoryScreen() {
           },
           onPanResponderRelease: (_, gestureState) => {
             const limits = getBlockLimits(blockId);
-            const { canvasSize } = dragStateRef.current;
+            const { canvasSize, canvasScale } = dragStateRef.current;
             let nextX = clamp(
-              dragStartRef.current.x + gestureState.dx,
+              dragStartRef.current.x + gestureState.dx / canvasScale,
               limits.minX,
               limits.maxX,
             );
             let nextY = clamp(
-              dragStartRef.current.y + gestureState.dy,
+              dragStartRef.current.y + gestureState.dy / canvasScale,
               limits.minY,
               limits.maxY,
             );
@@ -1568,6 +1581,9 @@ export default function ShareStoryScreen() {
     if (!previewRef.current || sharing) return;
     if (settingsPanelOpen) {
       setSettingsPanelOpen(false);
+      // Yakalama tam boyutlu tuvalde olsun diye animasyonu anında sıfırla
+      panelAnim.setValue(0);
+      setPanelMounted(false);
       await waitForRender();
     }
     setSharing(true);
@@ -1624,7 +1640,8 @@ export default function ShareStoryScreen() {
     const isHadith = block.type === "hadith";
     const isFocused = focusedBlockId === block.id && !exporting;
     const style = block.style;
-    const displayScale = settingsPanelOpen ? 0.5 : 1;
+    // Tuval bütün olarak transform: scale ile küçüldüğü için burada ek ölçek yok
+    const displayScale = 1;
     const scaledPadding = style.padding * displayScale;
     const scaledBorderRadius = style.borderRadius * displayScale;
     const fontStyle = getFontStyle(style.font);
@@ -1680,7 +1697,7 @@ export default function ShareStoryScreen() {
             {style.backgroundBlur > 0 && (
               <BlurView
                 pointerEvents="none"
-                experimentalBlurMethod="dimezisBlurView"
+                blurMethod="dimezisBlurViewSdk31Plus"
                 intensity={style.backgroundBlur}
                 tint={style.background === "#FFFFFF" ? "light" : "dark"}
                 style={[
@@ -1976,7 +1993,7 @@ export default function ShareStoryScreen() {
   };
 
   const getWatermarkPositionStyle = () => {
-    const displayScale = settingsPanelOpen ? 0.5 : 1;
+    const displayScale = 1;
     const inset = clamp(
       Math.round((12 + backgroundBorderRadius * 0.35) * displayScale),
       6,
@@ -2013,6 +2030,32 @@ export default function ShareStoryScreen() {
   const openSettingsPanel = useCallback(() => {
     setSettingsPanelOpen(true);
   }, []);
+
+  const closeSettingsPanel = useCallback(() => {
+    setSettingsPanelOpen(false);
+  }, []);
+
+  // Tuval küçülme + panel kayma animasyonu (Fabric'te native driver güvenilir)
+  useEffect(() => {
+    if (settingsPanelOpen) {
+      setPanelMounted(true);
+      Animated.spring(panelAnim, {
+        toValue: 1,
+        useNativeDriver: true,
+        damping: 20,
+        stiffness: 170,
+        mass: 0.9,
+      }).start();
+    } else {
+      Animated.timing(panelAnim, {
+        toValue: 0,
+        duration: 240,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) setPanelMounted(false);
+      });
+    }
+  }, [settingsPanelOpen, panelAnim]);
 
   const selectBackgroundImage = useCallback((imageId: string) => {
     setBackgroundImageFailed(false);
@@ -2056,12 +2099,26 @@ export default function ShareStoryScreen() {
   const activeAlignValue = isRefStyleTarget
     ? (currentStyle.refAlign ?? currentStyle.align)
     : currentStyle.align;
-  const compactPreviewScale = ratioId === "square" ? 0.62 : 0.5;
-  const previewWidth = (settingsPanelOpen
-    ? `${Math.round(compactPreviewScale * 100)}%`
-    : "100%") as `${number}%`;
-  const previewDisplayScale = settingsPanelOpen ? compactPreviewScale : 1;
-  const previewBorderRadius = backgroundBorderRadius * previewDisplayScale;
+  // Tuval artık layout (genişlik) ile değil, transform: scale ile küçülür;
+  // böylece canvasSize sabit kalır ve metin blokları tuvalle birlikte ölçeklenir.
+  const previewDisplayScale = 1;
+  const previewBorderRadius = backgroundBorderRadius;
+  const canvasScaleAnim = panelAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, compactPreviewScale],
+  });
+  const canvasTranslateY = panelAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -(canvasSize.height * (1 - compactPreviewScale)) / 2],
+  });
+  const panelTranslateY = panelAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [SCREEN_H, 0],
+  });
+  const actionBarOpacity = panelAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0],
+  });
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.ui.level1 }]}>
@@ -2081,10 +2138,14 @@ export default function ShareStoryScreen() {
             style={[
               styles.previewShell,
               {
-                width: previewWidth,
+                width: "100%",
                 aspectRatio: selectedRatio.ratio,
                 backgroundColor: theme.ui.level2,
                 borderRadius: previewBorderRadius,
+                transform: [
+                  { translateY: canvasTranslateY },
+                  { scale: canvasScaleAnim },
+                ],
               },
             ]}
             onLayout={(event) => {
@@ -2147,7 +2208,7 @@ export default function ShareStoryScreen() {
               >
                 <BlurView
                   pointerEvents="none"
-                  experimentalBlurMethod="dimezisBlurView"
+                  blurMethod="dimezisBlurViewSdk31Plus"
                   intensity={30}
                   tint={"dark"}
                   style={StyleSheet.absoluteFill}
@@ -2178,22 +2239,28 @@ export default function ShareStoryScreen() {
             </View>
           </Animated.View>
 
-          {!settingsPanelOpen && (
+          <Animated.View
+            pointerEvents={settingsPanelOpen ? "none" : "auto"}
+            style={{ opacity: actionBarOpacity }}
+          >
             <ShareActionBar
               disabled={sharing || savingDraft}
               sharing={sharing}
               onOpenSettings={openSettingsPanel}
               onShare={shareDesign}
             />
-          )}
+          </Animated.View>
 
-          {settingsPanelOpen && (
-            <View
+          {panelMounted && (
+            <Animated.View
+              pointerEvents={settingsPanelOpen ? "auto" : "none"}
               style={[
                 styles.editorPanel,
                 {
+                  top: canvasSize.height * compactPreviewScale + 12,
                   backgroundColor: theme.ui.level1,
                   borderColor: theme.ui.level3,
+                  transform: [{ translateY: panelTranslateY }],
                 },
               ]}
             >
@@ -2222,7 +2289,7 @@ export default function ShareStoryScreen() {
                 </View>
                 <TouchableOpacity
                   activeOpacity={0.78}
-                  onPress={() => setSettingsPanelOpen(false)}
+                  onPress={closeSettingsPanel}
                   style={[
                     styles.editorPanelClose,
                     {
@@ -2244,6 +2311,7 @@ export default function ShareStoryScreen() {
               <ScrollView
                 nestedScrollEnabled
                 showsVerticalScrollIndicator={false}
+                style={styles.editorPanelScroll}
                 contentContainerStyle={styles.editorPanelScrollContent}
               >
               <SettingsTabs
@@ -2322,7 +2390,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Görsel Blur
+                  GÖRSEL BLUR
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -2351,7 +2419,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Karartma
+                  KARARTMA
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -2380,7 +2448,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  İç Boşluk
+                  İÇ BOŞLUK
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -2424,7 +2492,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Köşe
+                  KÖŞE
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -2541,7 +2609,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Filigran
+                  FİLİGRAN
                 </Text>
                 <View style={[styles.controlRow, { flex: 1 }]}>
                   {(
@@ -3024,7 +3092,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Boyut
+                  BOYUT
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -3246,7 +3314,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  İç Boşluk
+                  İÇ BOŞLUK
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -3271,7 +3339,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Ovallik
+                  OVALLİK
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -3307,7 +3375,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Zemin
+                  ZEMİN
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -3334,7 +3402,7 @@ export default function ShareStoryScreen() {
                   allowFontScaling={false}
                   style={[styles.controlLabel, { color: theme.text.level4 }]}
                 >
-                  Metin Blur
+                  METİN BLUR
                 </Text>
                 <CustomSlider
                   style={styles.slider}
@@ -3358,7 +3426,7 @@ export default function ShareStoryScreen() {
             </View>
           )}
               </ScrollView>
-            </View>
+            </Animated.View>
           )}
         </View>
       </SafeAreaView>
@@ -3426,7 +3494,7 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   imageScrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#00000022",
   },
   textBlock: {
@@ -3475,14 +3543,22 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
   editorPanel: {
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+    // WatchFlix'teki gibi: kenardan kenara, küçülen tuvalin altından ekran
+    // altına kadar uzanan, yukarı kayarak açılan alt sheet.
+    position: "absolute",
+    left: -14, // content paddingHorizontal'ı iptal et → tam genişlik
+    right: -14,
+    bottom: -16, // content paddingBottom'u iptal et → ekran altına kadar
+    borderTopWidth: 1,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
     paddingTop: 6,
     gap: 10,
-    maxHeight: 460,
-    flexShrink: 1,
+  },
+  editorPanelScroll: {
+    flex: 1,
   },
   editorPanelHandleRow: {
     alignItems: "center",
@@ -3654,7 +3730,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.2,
-    textTransform: "uppercase",
   },
   slider: {
     flex: 1,
@@ -3726,7 +3801,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   gridContainer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     flexDirection: "row",
     justifyContent: "space-evenly",
   },

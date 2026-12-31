@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, Text, TouchableOpacity } from "react-native";
 
 interface SwitchToggleProps {
@@ -23,7 +23,7 @@ const SwitchToggle = ({
   const slideAnim = useRef(new Animated.Value(current ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const runAnimation = (toValue: number) => {
+  const runAnimation = useCallback((toValue: number) => {
     Animated.spring(slideAnim, {
       toValue,
       useNativeDriver: false,
@@ -46,7 +46,7 @@ const SwitchToggle = ({
         friction: 5,
       }),
     ]).start();
-  };
+  }, [scaleAnim, slideAnim]);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
@@ -55,7 +55,7 @@ const SwitchToggle = ({
       return;
     }
     if (isControlled) runAnimation(value ? 1 : 0);
-  }, [value]);
+  }, [isControlled, runAnimation, value]);
 
   const handlePress = () => {
     if (isControlled) {

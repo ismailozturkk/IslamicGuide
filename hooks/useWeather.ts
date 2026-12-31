@@ -4,6 +4,7 @@ import {
   fetchForecast,
   WeatherData,
 } from "@/services/weatherService";
+import { toDateKey } from "@/utils/dateKey";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type WeatherError = "network" | "missing_location" | null;
@@ -48,7 +49,9 @@ export function useCurrentWeather(coords?: Coords | null) {
       setForecast([]);
     } else {
       setWeather(data);
-      setForecast(forecastData);
+      // Önbellek gece yarısını aşmış olabilir; geçmiş günleri gösterme.
+      const today = toDateKey();
+      setForecast(forecastData.filter((day) => day.date >= today));
       lastLoadedAt.current = Date.now();
     }
     setLoading(false);

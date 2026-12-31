@@ -44,12 +44,9 @@ class HadithWidgetProvider : AppWidgetProvider() {
                 val dayOfYear = calendar.get(Calendar.DAY_OF_YEAR)
 
                 // Read hadiths.json from assets
-                val inputStream = context.assets.open("hadiths.json")
-                val size = inputStream.available()
-                val buffer = ByteArray(size)
-                inputStream.read(buffer)
-                inputStream.close()
-                val jsonString = String(buffer, Charsets.UTF_8)
+                val jsonString = context.assets.open("hadiths.json")
+                    .bufferedReader(Charsets.UTF_8)
+                    .use { it.readText() }
 
                 // Parse JSON and find hadith
                 val jsonArray = JSONArray(jsonString)

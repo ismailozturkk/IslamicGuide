@@ -1,5 +1,7 @@
 import IconSymbol from "@/components/IconSymbol";
+import TabScrollMarker from "@/components/navigation/TabScrollMarker";
 import RamadanPattern from "@/components/RamadanPattern";
+import { useTabBarScrollSync } from "@/hooks/useTabBarScrollSync";
 import { useTheme } from "@/hooks/useTheme";
 import { router } from "expo-router";
 import React from "react";
@@ -138,6 +140,7 @@ const SectionHead = ({
 
 const ToolsScreen = () => {
   const theme = useTheme();
+  const { onScroll, contentBottom } = useTabBarScrollSync();
   const { settingsState, updateSetting } = useSettings();
   const isTesbihMode = settingsState.dhikrMode === "tesbih";
   const selectedTesbih = TESBIHS[settingsState.tesbihSelectedId] || TESBIHS[0];
@@ -149,9 +152,12 @@ const ToolsScreen = () => {
   return (
     <View style={{ flex: 1, backgroundColor: theme.ui.level1 }}>
       <RamadanPattern opacity={0.3} />
+      <TabScrollMarker>
       <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: 110 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: Math.max(110, contentBottom) }}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         <SafeAreaView style={{ flex: 1 }}>
           {/* Header */}
@@ -395,6 +401,15 @@ const ToolsScreen = () => {
               route="../screens/EsmaUlHusna"
               theme={theme}
             />
+            <ToolCard
+              label="Hac ve Umre"
+              sub="Menasik Rehberi"
+              icon="kaaba"
+              family="FontAwesome6"
+              color="#D4A017"
+              route="../screens/Main/HajjUmrahGuide/HajjUmrahGuide"
+              theme={theme}
+            />
           </View>
 
           {/* ── HESAP & KONUM ─────────────────────────────── */}
@@ -435,6 +450,7 @@ const ToolsScreen = () => {
           </View>
         </SafeAreaView>
       </ScrollView>
+      </TabScrollMarker>
     </View>
   );
 };

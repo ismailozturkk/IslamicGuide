@@ -1,4 +1,5 @@
 import { useTheme } from "@/hooks/useTheme";
+import { calcPrayerStreak } from "@/utils/worshipStats";
 import React, { useMemo, useState } from "react";
 import {
   ScrollView,
@@ -131,15 +132,7 @@ const StatsScreen = () => {
     0,
   );
 
-  const streak = useMemo(() => {
-    let s = 0;
-    const d = new Date(today);
-    while (((history[localDateKey(d)] as number[]) || []).length === 5) {
-      s++;
-      d.setDate(d.getDate() - 1);
-    }
-    return s;
-  }, [history]);
+  const streak = useMemo(() => calcPrayerStreak(history), [history]);
 
   const yearPct = useMemo(() => {
     let total = 0,
@@ -325,7 +318,7 @@ const StatsScreen = () => {
               allowFontScaling={false}
               style={[styles.hadithText, { color: theme.text.level4 }]}
             >
-              "Amellerin en sevimlisi, az da olsa devamlı olanıdır."
+              “Amellerin en sevimlisi, az da olsa devamlı olanıdır.”
             </Text>
             <Text
               allowFontScaling={false}

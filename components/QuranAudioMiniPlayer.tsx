@@ -1,21 +1,17 @@
 import IconSymbol from "@/components/IconSymbol";
 import { useQuranAudioPlayer } from "@/context/QuranAudioPlayerContext";
 import { useSettings } from "@/context/SettingsContext";
-import { QURAN_AUDIO_RECITERS } from "@/app/data/quran-audio";
+import { QURAN_AUDIO_RECITERS } from "@/data/quran-audio";
 import { useTheme } from "@/hooks/useTheme";
-import quran from "@/json/quran/core/Quran.json";
-import quranPages from "@/json/quran/core/QuranByPages.json";
 import quranInfo from "@/json/quran/core/QuranInfo.json";
-import diyanetData from "@/json/quran/translations/Diyanet_isleri.json";
-import elmaliliData from "@/json/quran/translations/Elmalili_Hamdi_Yazir.json";
-import saheehData from "@/json/quran/translations/Saheeh_International.json";
-import yusufAliData from "@/json/quran/translations/Abdullah_Yusuf_Ali.json";
 import { router, useLocalSearchParams, usePathname } from "expo-router";
 import LottieView from "lottie-react-native";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
+  Keyboard,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -24,6 +20,12 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+// Büyük JSON dosyalarını uygulama açılışında (currentTrack === null iken) belleğe
+// yüklememek için yalnızca mini oynatıcı aktif olduğunda tembel (lazy) yükle.
+const getQuranCore = () => require("@/json/quran/core/Quran.json");
+const getQuranPages = () => require("@/json/quran/core/QuranByPages.json") as any[];
 
 type FollowAyah = {
   key: string;
@@ -67,6 +69,7 @@ const getRelativeAyahRef = (
 };
 
 const getArabicAyahText = (suraIndex: number, ayahIndex: number) => {
+  const quran = getQuranCore();
   const sura = (quran as any).sura?.find(
     (item: any) => Number(item.index) === suraIndex,
   );
@@ -75,10 +78,16 @@ const getArabicAyahText = (suraIndex: number, ayahIndex: number) => {
 };
 
 const getTranslationSource = (translationId: string) => {
-  if (translationId.includes("elmalili")) return elmaliliData;
-  if (translationId.includes("saheeh")) return saheehData;
-  if (translationId.includes("yusuf")) return yusufAliData;
-  return diyanetData;
+  if (translationId.includes("elmalili")) {
+    return require("@/json/quran/translations/Elmalili_Hamdi_Yazir.json");
+  }
+  if (translationId.includes("saheeh")) {
+    return require("@/json/quran/translations/Saheeh_International.json");
+  }
+  if (translationId.includes("yusuf")) {
+    return require("@/json/quran/translations/Abdullah_Yusuf_Ali.json");
+  }
+  return require("@/json/quran/translations/Diyanet_isleri.json");
 };
 
 const getTranslationText = (
@@ -94,8 +103,18 @@ const getTranslationText = (
   return ayah?._text ?? "";
 };
 
+const TAB_ROUTES = new Set([
+  "/MainScreen",
+  "/Quran",
+  "/ToolsScreen",
+  "/SettingScreen",
+  "/ProfilScreen",
+  "/",
+]);
+
 const QuranAudioMiniPlayer = () => {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const {
     currentTrack,
     status,
@@ -115,6 +134,23 @@ const QuranAudioMiniPlayer = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isFollowOpen, setIsFollowOpen] = useState(false);
   const [isFollowPanelMounted, setIsFollowPanelMounted] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const show = () => setKeyboardVisible(true);
+    const hide = () => setKeyboardVisible(false);
+    const subs = [
+      Keyboard.addListener("keyboardDidShow", show),
+      Keyboard.addListener("keyboardDidHide", hide),
+    ];
+    if (Platform.OS === "ios") {
+      subs.push(
+        Keyboard.addListener("keyboardWillShow", show),
+        Keyboard.addListener("keyboardWillHide", hide),
+      );
+    }
+    return () => subs.forEach((s) => s.remove());
+  }, []);
   const compactAnim = useRef(new Animated.Value(0)).current;
   const settingsAnim = useRef(new Animated.Value(0)).current;
   const followModalAnim = useRef(new Animated.Value(0)).current;
@@ -328,7 +364,13 @@ const QuranAudioMiniPlayer = () => {
     });
   }, [followModalAnim, shouldShowFollowPanel]);
 
-  if (!currentTrack) return null;
+  if (!currentTrack || keyboardVisible) return null;
+
+  const isOnTabScreen =
+    TAB_ROUTES.has(pathname) || pathname.startsWith("/(tabs)");
+  const dynamicBottom = isOnTabScreen
+    ? Math.max(16, insets.bottom + 10) + 58 + 12
+    : Math.max(20, insets.bottom + 14);
 
   const expandedWidth = Math.max(windowWidth - 40, 300);
   const playerWidth = compactAnim.interpolate({
@@ -365,6 +407,7 @@ const QuranAudioMiniPlayer = () => {
       ? currentTrack.origin.pageIndex
       : 1;
 
+    const quranPages = getQuranPages();
     const page = quranPages.find((pageItem) => {
       const versesBySura = pageItem.verses_by_sura as unknown as Record<
         string,
@@ -447,7 +490,7 @@ const QuranAudioMiniPlayer = () => {
   };
 
   return (
-    <View pointerEvents="box-none" style={styles.overlay}>
+    <View pointerEvents="box-none" style={[styles.overlay, { bottom: dynamicBottom }]}>
       <Animated.View
         pointerEvents={isSettingsOpen && !isCompact ? "auto" : "none"}
         style={[

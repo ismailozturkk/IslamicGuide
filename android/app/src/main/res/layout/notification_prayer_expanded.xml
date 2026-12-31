@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Kalıcı namaz bildirimi — GENİŞLETİLMİŞ görünüm (DecoratedCustomViewStyle içeriği).
-  Vakit cetvelindeki renkler runtime'da setTextColor ile verilir; bu sayede
-  şimdiki vakit GERÇEKTEN vurgu renginde görünür (standart şablon renk span'lerini
-  siliyordu). Vurgulanmayan metinler ?android:attr/textColor* ile temaya uyumlu kalır.
+  Şimdiki/sıradaki vakit vurgu renkleri runtime'da verilir (standart şablon renk
+  span'lerini siliyordu). Temel metinler sistem temasına göre çözülen
+  @color/prayer_notif_* kaynaklarıdır.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/notifExpRoot"
@@ -19,7 +19,7 @@
     android:layout_height="wrap_content"
     android:maxLines="2"
     android:ellipsize="end"
-    android:textColor="?android:attr/textColorPrimary"
+    android:textColor="@color/prayer_notif_text_primary"
     android:textSize="15sp"
     android:textStyle="bold" />
 
@@ -30,7 +30,7 @@
     android:layout_marginTop="2dp"
     android:maxLines="1"
     android:ellipsize="end"
-    android:textColor="?android:attr/textColorSecondary"
+    android:textColor="@color/prayer_notif_text_secondary"
     android:textSize="12sp" />
 
   <Chronometer
@@ -38,7 +38,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginTop="4dp"
-    android:textColor="?android:attr/textColorPrimary"
+    android:textColor="@color/prayer_notif_text_primary"
     android:textSize="26sp"
     android:textStyle="bold" />
 
@@ -64,8 +64,8 @@
       android:layout_weight="1"
       android:gravity="center"
       android:orientation="vertical">
-      <TextView android:id="@+id/notifLabelFajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
-      <TextView android:id="@+id/notifTimeFajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="?android:attr/textColorSecondary" android:textSize="12sp" android:textStyle="bold" />
+      <TextView android:id="@+id/notifLabelFajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/prayer_notif_text_primary" android:textSize="11sp" />
+      <TextView android:id="@+id/notifTimeFajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="@color/prayer_notif_text_secondary" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -74,8 +74,8 @@
       android:layout_weight="1"
       android:gravity="center"
       android:orientation="vertical">
-      <TextView android:id="@+id/notifLabelSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
-      <TextView android:id="@+id/notifTimeSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="?android:attr/textColorSecondary" android:textSize="12sp" android:textStyle="bold" />
+      <TextView android:id="@+id/notifLabelSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/prayer_notif_text_primary" android:textSize="11sp" />
+      <TextView android:id="@+id/notifTimeSunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="@color/prayer_notif_text_secondary" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -84,8 +84,8 @@
       android:layout_weight="1"
       android:gravity="center"
       android:orientation="vertical">
-      <TextView android:id="@+id/notifLabelDhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
-      <TextView android:id="@+id/notifTimeDhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="?android:attr/textColorSecondary" android:textSize="12sp" android:textStyle="bold" />
+      <TextView android:id="@+id/notifLabelDhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/prayer_notif_text_primary" android:textSize="11sp" />
+      <TextView android:id="@+id/notifTimeDhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="@color/prayer_notif_text_secondary" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -94,8 +94,8 @@
       android:layout_weight="1"
       android:gravity="center"
       android:orientation="vertical">
-      <TextView android:id="@+id/notifLabelAsr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
-      <TextView android:id="@+id/notifTimeAsr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="?android:attr/textColorSecondary" android:textSize="12sp" android:textStyle="bold" />
+      <TextView android:id="@+id/notifLabelAsr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/prayer_notif_text_primary" android:textSize="11sp" />
+      <TextView android:id="@+id/notifTimeAsr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="@color/prayer_notif_text_secondary" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -104,8 +104,8 @@
       android:layout_weight="1"
       android:gravity="center"
       android:orientation="vertical">
-      <TextView android:id="@+id/notifLabelMaghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
-      <TextView android:id="@+id/notifTimeMaghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="?android:attr/textColorSecondary" android:textSize="12sp" android:textStyle="bold" />
+      <TextView android:id="@+id/notifLabelMaghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/prayer_notif_text_primary" android:textSize="11sp" />
+      <TextView android:id="@+id/notifTimeMaghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="@color/prayer_notif_text_secondary" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
@@ -114,8 +114,8 @@
       android:layout_weight="1"
       android:gravity="center"
       android:orientation="vertical">
-      <TextView android:id="@+id/notifLabelIsha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="?android:attr/textColorPrimary" android:textSize="11sp" />
-      <TextView android:id="@+id/notifTimeIsha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="?android:attr/textColorSecondary" android:textSize="12sp" android:textStyle="bold" />
+      <TextView android:id="@+id/notifLabelIsha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/prayer_notif_text_primary" android:textSize="11sp" />
+      <TextView android:id="@+id/notifTimeIsha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:textColor="@color/prayer_notif_text_secondary" android:textSize="12sp" android:textStyle="bold" />
     </LinearLayout>
   </LinearLayout>
 </LinearLayout>

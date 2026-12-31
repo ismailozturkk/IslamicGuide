@@ -1,6 +1,6 @@
 import IconSymbol from "@/components/IconSymbol";
 import SwitchToggle from "@/components/SwitchToggle";
-import { getAyahAudioUrl, QURAN_AUDIO_RECITERS } from "@/app/data/quran-audio";
+import { getAyahAudioUrl, QURAN_AUDIO_RECITERS } from "@/data/quran-audio";
 import { useSettings } from "@/context/SettingsContext";
 import { useTheme } from "@/hooks/useTheme";
 import { createAudioPlayer, setAudioModeAsync, AudioPlayer } from "expo-audio";
@@ -32,6 +32,20 @@ function QuranSettingsModalComponent({
   const { settingsState: settings, updateSetting } = useSettings();
   const [previewReciterId, setPreviewReciterId] = useState<string | null>(null);
   const previewSoundRef = useRef<AudioPlayer | null>(null);
+  const previewSubRef = useRef<{ remove: () => void } | null>(null);
+
+  const cleanupPreviewSound = () => {
+    try {
+      previewSubRef.current?.remove();
+    } catch {}
+    previewSubRef.current = null;
+    if (previewSoundRef.current) {
+      try {
+        previewSoundRef.current.remove();
+      } catch {}
+      previewSoundRef.current = null;
+    }
+  };
 
   useEffect(() => {
     setAudioModeAsync({
@@ -41,16 +55,14 @@ function QuranSettingsModalComponent({
     }).catch(() => {});
 
     return () => {
-      previewSoundRef.current?.remove();
-      previewSoundRef.current = null;
+      cleanupPreviewSound();
     };
   }, []);
 
   useEffect(() => {
     if (visible) return;
 
-    previewSoundRef.current?.remove();
-    previewSoundRef.current = null;
+    cleanupPreviewSound();
     setPreviewReciterId(null);
   }, [visible]);
 
@@ -59,21 +71,15 @@ function QuranSettingsModalComponent({
   ) => {
     setPreviewReciterId(reciterId);
     try {
-      if (previewSoundRef.current) {
-        previewSoundRef.current.remove();
-        previewSoundRef.current = null;
-      }
+      cleanupPreviewSound();
 
       const player = createAudioPlayer({ uri: getAyahAudioUrl(reciterId, 1, 1) });
       player.play();
       previewSoundRef.current = player;
-      player.addListener("playbackStatusUpdate", (status) => {
+      previewSubRef.current = player.addListener("playbackStatusUpdate", (status) => {
         if (!status.isLoaded) return;
         if (status.didJustFinish) {
-          player.remove();
-          if (previewSoundRef.current === player) {
-            previewSoundRef.current = null;
-          }
+          cleanupPreviewSound();
           setPreviewReciterId(null);
         }
       });
@@ -688,7 +694,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   sheet: {
     maxHeight: "88%",

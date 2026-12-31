@@ -486,15 +486,6 @@ const CalendarTrackerScreen = () => {
 
   const getArr = (key: string): number[] => history[key] || [];
 
-  function calcStreak(): number {
-    let streak = 0;
-    const d = new Date(today);
-    while (getArr(dateKey(d)).length === 5) {
-      streak++;
-      d.setDate(d.getDate() - 1);
-    }
-    return streak;
-  }
   function totalFull(): number {
     return Object.values(history).filter((a) => (a as number[]).length === 5)
       .length;
@@ -1105,9 +1096,11 @@ const CalendarTrackerScreen = () => {
                   disabled={allDisabled}
                   onPress={() => {
                     if (allDisabled) return;
-                    allDone
-                      ? safeClearVakitRange(v.id, monthDates)
-                      : safeMarkVakitRange(v.id, monthDates);
+                    if (allDone) {
+                      safeClearVakitRange(v.id, monthDates);
+                    } else {
+                      safeMarkVakitRange(v.id, monthDates);
+                    }
                   }}
                   activeOpacity={0.7}
                 >

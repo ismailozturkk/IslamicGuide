@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Kalıcı namaz bildirimi metin renkleri. Bildirim görünümünü SystemUI şişirdiği
+  için bu kaynaklar SİSTEMİN açık/koyu moduna göre çözülür (uygulamanın kendi
+  temasından bağımsız). Koyu karşılıkları values-night-v29'dadır: bildirim
+  gölgesi Android 10 öncesinde daima açık zeminlidir.
+-->
+<resources>
+  <color name="prayer_notif_text_primary">#111827</color>
+  <color name="prayer_notif_text_secondary">#475569</color>
+</resources>

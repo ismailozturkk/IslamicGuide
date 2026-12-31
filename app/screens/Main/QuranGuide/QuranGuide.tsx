@@ -222,7 +222,7 @@ const QuranGuide = () => {
 
         <View style={styles.headerCenter}>
           <Text allowFontScaling={false} style={styles.headerTitle}>
-            Kur'an Rehberi
+            Kur’an Rehberi
           </Text>
           <Text allowFontScaling={false} style={styles.headerSub}>
             {categories.length} konu • {totalVerses} ayet

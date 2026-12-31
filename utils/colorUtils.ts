@@ -43,6 +43,50 @@ export const shiftLightness = (hex: string, deltaL: number): string => {
 export const generateLevels5 = (base: string, step: number): [string, string, string, string, string] =>
   [0, 1, 2, 3, 4].map((i) => shiftLightness(base, i * step)) as [string, string, string, string, string];
 
+export const normalizeHex = (input?: string | null): string | null => {
+  if (typeof input !== "string") return null;
+  let h = input.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(h)) {
+    h = h.split("").map((c) => c + c).join("");
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(h)) return "#" + h.toUpperCase();
+  return null;
+};
+
+export const toHex = (color?: string | null): string => {
+  if (typeof color !== "string") return "#000000";
+  const hex = normalizeHex(color);
+  if (hex) return hex;
+  const match = color.match(/rgba?\(([^)]+)\)/i);
+  if (match) {
+    const [r, g, b] = match[1].split(",").map((s) => parseFloat(s.trim()));
+    return rgbToHex(
+      Math.max(0, Math.min(255, Math.round(r || 0))),
+      Math.max(0, Math.min(255, Math.round(g || 0))),
+      Math.max(0, Math.min(255, Math.round(b || 0))),
+    );
+  }
+  return "#000000";
+};
+
+export const luminance = (color?: string | null): number => {
+  const rgb = hexToRgb(toHex(color)) || [0, 0, 0];
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+export const isLightSurface = (color?: string | null): boolean =>
+  luminance(toHex(color)) > 0.179;
+
+export const alpha = (color: string, opacity: number): string => {
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(opacity) ? opacity : 1));
+  const rgb = hexToRgb(toHex(color)) || [0, 0, 0];
+  return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${clamped})`;
+};
+
 export const ACCENT_PRESETS = [
   "#84B5FF", "#4992FF", "#60A5FA", "#38BDF8",
   "#FACC15", "#FCD34D", "#DEB872", "#CEAC75",

@@ -1,6 +1,7 @@
 // components/ai-cards/KnowledgeCard.tsx
 // Genel İslami bilgi kartı — içerik + anahtar noktalar + kaynaklar
 
+import { trUpper } from "@/utils/turkishText";
 import { useTheme } from "@/hooks/useTheme";
 import { AIKnowledge, AISource } from "@/lib/aiTypes";
 import { Ionicons } from "@expo/vector-icons";
@@ -182,7 +183,7 @@ export default function KnowledgeCard({
                       allowFontScaling={false}
                       style={[s.sourceBlockTitle, { color: sColor }]}
                     >
-                      {sTitle}
+                      {trUpper(sTitle)}
                     </Text>
                     {parsedRef && (
                       <Ionicons
@@ -204,7 +205,7 @@ export default function KnowledgeCard({
                       allowFontScaling={false}
                       style={[s.sourceQuote, { color: theme.text.level3, borderLeftColor: sColor }]}
                     >
-                      "{src.quote}"
+                      “{src.quote}”
                     </Text>
                   )}
                 </View>
@@ -322,7 +323,7 @@ const s = StyleSheet.create({
     gap: 6,
     marginBottom: 6,
   },
-  sourceBlockTitle: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
+  sourceBlockTitle: { fontSize: 12, fontWeight: "700", letterSpacing: 0.5 },
   sourceReference: { fontSize: 14, fontWeight: "600", marginBottom: 4 },
   sourceQuote: {
     fontSize: 13,

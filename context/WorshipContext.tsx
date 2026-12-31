@@ -1,49 +1,23 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Platform } from "react-native";
 import localAsmaulHusna from "@/json/data/AsmaulHusna.json";
-import { refreshPrayerNotification } from "@/services/NotificationService";
-import { supabase } from "@/database/supabase";
-import { Config } from "@/constants/config";
-
-async function fetchPrayerTimes(lat: number, lng: number, method = 13) {
-  const url = `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=${method}`;
-  const resp = await fetch(url);
-  const data = await resp.json();
-  if (!data?.data?.timings) throw new Error("Namaz vakitleri alınamadı");
-  return data.data;
-}
-
-async function fetchLocationName(lat: number, lng: number): Promise<string | null> {
-  try {
-    const url = `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${Config.opencageApiKey}&language=tr&no_annotations=1&min_confidence=1&limit=1`;
-    const resp = await fetch(url);
-    const data = await resp.json();
-    if (!data?.results?.length) return null;
-    const c = data.results[0].components;
-    const state = c.state || c.province || "";
-    const district = c.state_district || c.county || c.city_district || c.suburb || "";
-    if (state && district) return `${state}, ${district}`;
-    return state || district || null;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchQiblaAngle(lat: number, lng: number) {
-  try {
-    const response = await fetch(
-      `https://api.aladhan.com/v1/qibla/${lat}/${lng}`,
-    );
-    const json = await response.json();
-    if (json?.data?.direction) return json.data.direction;
-    return undefined;
-  } catch (e) {
-    console.log("Kıble açısı alınamadı:", e);
-    return undefined;
-  }
-}
+import { onPrayerTimesLoaded } from "@/services/NotificationManager";
+import { updatePrayerWidget, syncPrayerTrackingWindow, getPendingTrackingUpdates } from "@/services/PrayerWidgetService";
+import { restoreIfNeverSynced, worshipKey } from "@/services/CloudSyncService";
+import { useAuth } from "@/context/AuthContext";
+import {
+  distanceKm,
+  fetchLocationInfo,
+  fetchPrayerTimes,
+  fetchQiblaAngle,
+  getCachedToday,
+  getPrayerCalendar,
+  type LocationInfo,
+} from "@/services/prayerApi";
+import { autoMethodFor } from "@/constants/prayerMethod";
+import { mergeAppSettings } from "@/utils/appSettingsStorage";
 
 interface PrayerTimesData {
   Fajr: string;
@@ -73,6 +47,15 @@ interface WorshipState {
   lastKnownLocation?: { lat: number; lng: number };
   lastFetchDate?: string;
   locationName?: string | null;
+  countryCode?: string | null;
+  resolvedCalculationMethod?: number;
+}
+
+interface RefreshResult {
+  success: boolean;
+  error?: string;
+  /** İzin kalıcı reddedilmiş: yalnızca sistem ayarlarından açılabilir. */
+  needsSettings?: boolean;
 }
 
 interface WorshipContextType {
@@ -81,8 +64,8 @@ interface WorshipContextType {
   loadPrayerTimes: (
     method?: number,
     coords?: { lat: number; lng: number },
-  ) => Promise<void>;
-  refreshLocation: (method?: number) => Promise<{ success: boolean; error?: string }>;
+  ) => Promise<boolean>;
+  refreshLocation: (method?: number) => Promise<RefreshResult>;
   loadAsmaulHusna: (language?: string) => Promise<void>;
   toggleWorship: (date: string, prayerId: number) => Promise<void>;
   markRangeWorship: (dates: string[]) => Promise<void>;
@@ -101,12 +84,68 @@ const DEFAULT_WORSHIP_STATE: WorshipState = {
   lastKnownLocation: undefined,
   lastFetchDate: undefined,
   locationName: null,
+  countryCode: null,
+  resolvedCalculationMethod: undefined,
 };
+
+const GPS_TIMEOUT_MS = 15000;
+
+const finiteOr = (value: unknown, fallback: number): number =>
+  value != null && Number.isFinite(Number(value)) ? Number(value) : fallback;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Zaman aşımı")), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Cihaz konumu. "Konum Doğruluğu" kapalıysa Google'ın izin penceresi yerine
+ * doğrudan GPS kullanılır; o pencere reddedilince hem konum alınamıyor hem de
+ * her denemede yeniden açılıyordu. Pencere yalnızca konum tümüyle kapalıyken ve
+ * kullanıcı kendisi istediğinde gösterilir.
+ */
+async function readPosition(userInitiated: boolean): Promise<{ lat: number; lng: number }> {
+  const provider = await Location.getProviderStatusAsync().catch(() => null);
+  const servicesOn = provider?.locationServicesEnabled ?? true;
+  const gpsOnly = Platform.OS === "android" && provider?.networkAvailable === false;
+  const { coords } = await withTimeout(
+    Location.getCurrentPositionAsync({
+      accuracy: gpsOnly ? Location.Accuracy.High : Location.Accuracy.Balanced,
+      mayShowUserSettingsDialog: userInitiated && !servicesOn,
+    }),
+    GPS_TIMEOUT_MS,
+  );
+  return { lat: coords.latitude, lng: coords.longitude };
+}
+
+/** Sistemin bildiği son konum (yeni ölçüm yapmaz). */
+async function readLastPosition(): Promise<{ lat: number; lng: number } | undefined> {
+  const last = await Location.getLastKnownPositionAsync().catch(() => null);
+  return last ? { lat: last.coords.latitude, lng: last.coords.longitude } : undefined;
+}
+
+/** GPS konumu; izin yoksa ya da GPS yanıt vermezse bilinen son konum. */
+async function getCoords(
+  lastKnown?: { lat: number; lng: number },
+): Promise<{ lat: number; lng: number } | undefined> {
+  try {
+    const { granted } = await Location.requestForegroundPermissionsAsync();
+    if (!granted) return lastKnown;
+    return await readPosition(false);
+  } catch {
+    return (await readLastPosition()) ?? lastKnown;
+  }
+}
 
 const WorshipContext = createContext<WorshipContextType>({
   worshipState: DEFAULT_WORSHIP_STATE,
   loading: true,
-  loadPrayerTimes: async () => {},
+  loadPrayerTimes: async () => false,
   refreshLocation: async () => ({ success: false }),
   loadAsmaulHusna: async () => {},
   toggleWorship: async () => {},
@@ -122,247 +161,507 @@ export const WorshipProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
+  const { ready: authReady, userId: authUserId, storageUserId } = useAuth();
   const [worshipState, setWorshipState] = useState<WorshipState>(
     DEFAULT_WORSHIP_STATE,
   );
-  const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState<string>("anonymous");
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  // Bellekteki namaz geçmişinin sahibi; null = henüz yüklenmedi.
+  const [historyOwner, setHistoryOwner] = useState<string | null>(null);
+  const loading = !settingsLoaded || historyOwner !== storageUserId;
 
-  // userId'yi Supabase'den al
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUserId(data.user?.id || "anonymous");
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      setUserId(session?.user?.id || "anonymous");
-    });
-    return () => subscription.unsubscribe();
+  // State'in her zaman güncel kopyası: kaydetme/senkronizasyon gibi yan etkiler
+  // setState güncelleyicisinin içinde değil, buradan hesaplanan değerle yapılır.
+  const stateRef = useRef<WorshipState>(DEFAULT_WORSHIP_STATE);
+  const historyOwnerRef = useRef<string | null>(null);
+  const applyState = useCallback((updates: Partial<WorshipState>) => {
+    stateRef.current = { ...stateRef.current, ...updates };
+    setWorshipState(stateRef.current);
   }, []);
 
-  const historyKey = () => `worship_history_${userId}`;
-
-  // Günlük kontrol
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (nextAppState === "active") {
-        setWorshipState((prevState) => {
-          const todayStr = new Date().toDateString();
-          if (prevState.lastFetchDate && prevState.lastFetchDate !== todayStr) {
-            loadPrayerTimes();
-          }
-          return prevState;
-        });
-      }
-    });
-    return () => subscription.remove();
-  }, []);
-
-  // Konum takibi (1 km değişim)
-  useEffect(() => {
-    let locationSubscription: Location.LocationSubscription | null = null;
-    const startTracking = async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") return;
-      locationSubscription = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Balanced, distanceInterval: 1000 },
-        (location) => {
-          const { latitude, longitude } = location.coords;
-          loadPrayerTimes(13, { lat: latitude, lng: longitude });
-        },
+  // Namaz geçmişini değiştirmenin tek yolu: bellek + depo + widget.
+  const persistHistory = useCallback(
+    (updater: (prevHistory: WorshipHistory) => WorshipHistory) => {
+      const owner = historyOwnerRef.current;
+      if (!owner) return;
+      const nextHistory = updater(stateRef.current.worshipHistory);
+      applyState({ worshipHistory: nextHistory });
+      AsyncStorage.setItem(worshipKey(owner), JSON.stringify(nextHistory)).catch(
+        (e) => console.error("Namaz takibi kaydedilemedi:", e),
       );
-    };
-    startTracking();
-    return () => {
-      if (locationSubscription) locationSubscription.remove();
-    };
-  }, []);
+      syncPrayerTrackingWindow(nextHistory).catch(() => {});
+    },
+    [applyState],
+  );
 
-  // Başlangıçta verileri yükle
-  useEffect(() => {
-    const loadWorshipData = async () => {
+  // Widget'tan yapılan işaretlemeleri geçmişe işle. Native taraf okunanları
+  // sildiği için yalnızca geçmiş yüklendikten SONRA çağrılmalıdır.
+  const applyWidgetUpdates = useCallback(async () => {
+    if (!historyOwnerRef.current) return;
+    try {
+      const pending = await getPendingTrackingUpdates();
+      if (pending.length === 0) return;
+      persistHistory((prevHistory) => {
+        const history = { ...prevHistory };
+        for (const { date, prayerId, done } of pending) {
+          const rest = (history[date] ?? []).filter((id) => id !== prayerId);
+          history[date] = done ? [...rest, prayerId] : rest;
+        }
+        return history;
+      });
+    } catch (e) {
+      if (__DEV__) console.log("Widget güncellemeleri alınamadı", e);
+    }
+  }, [persistHistory]);
+
+  const updateWorshipState = useCallback(
+    async (updates: Partial<WorshipState>) => {
+      const { worshipHistory, asmaulHusna, ...settingsFields } = updates;
+      if (asmaulHusna) applyState({ asmaulHusna });
+      if (worshipHistory) persistHistory(() => worshipHistory);
+      if (Object.keys(settingsFields).length === 0) return;
+      applyState(settingsFields);
+      await mergeAppSettings(settingsFields).catch((error) =>
+        console.error("İbadet verileri kaydedilemedi:", error),
+      );
+    },
+    [applyState, persistHistory],
+  );
+
+  // Kullanılacak hesaplama yöntemini çöz:
+  //  • method açıkça verildiyse onu kullan (manuel seçim).
+  //  • değilse ayarlara bak: otomatik mod açıksa konumdan (ülke kodu/ad) türet,
+  //    türetilemezse kayıtlı yönteme düş; otomatik kapalıysa kayıtlı yöntemi kullan.
+  const resolveCalcMethod = useCallback(
+    async (
+      method?: number,
+      info?: { countryCode?: string | null; locationName?: string | null },
+    ): Promise<number> => {
+      if (method != null) return method;
       try {
-        const storedSettings = await AsyncStorage.getItem("app_settings");
-        // worshipHistory'yi kendi key'inden yükle
-        const storedHistory = await AsyncStorage.getItem(historyKey());
-        const parsedHistory: WorshipHistory = storedHistory ? JSON.parse(storedHistory) : {};
+        const stored = await AsyncStorage.getItem("app_settings");
+        const parsed = stored ? JSON.parse(stored) : null;
+        const fallback = finiteOr(parsed?.calculationMethod, 13);
+        if (!(parsed?.calculationMethodAuto ?? true)) return fallback;
+        return autoMethodFor(info ?? {}) ?? fallback;
+      } catch {
+        return 13;
+      }
+    },
+    [],
+  );
 
-        if (storedSettings) {
-          const parsed = JSON.parse(storedSettings);
-          setWorshipState({
-            prayerTimes: parsed.prayerTimes || null,
-            prayerDate: parsed.prayerDate || null,
-            worshipHistory: parsedHistory,
-            asmaulHusna: localAsmaulHusna,
+  // Aynı anda birden çok istek (açılış + konum takibi + yöntem değişimi)
+  // çalışabilir; yalnızca en son başlatılanın sonucu yazılır.
+  const requestIdRef = useRef(0);
+
+  const loadPrayerTimes = useCallback(
+    async (
+      method?: number,
+      coords?: { lat: number; lng: number },
+    ): Promise<boolean> => {
+      const requestId = ++requestIdRef.current;
+      const isStale = () => requestId !== requestIdRef.current;
+      try {
+        const previous = stateRef.current;
+        const place = coords ?? (await getCoords(previous.lastKnownLocation));
+        if (!place) return false;
+        // Daha yeni bir istek başladıysa sonucu o yazar.
+        if (isStale()) return true;
+
+        // Konum adı: aynı yerdeysek yeniden sorma. Servis yanıt vermezse yakın
+        // çevrede eski adı koru, uzaktaysak yanlış şehir göstermektense boş bırak.
+        const moved = previous.lastKnownLocation
+          ? distanceKm(previous.lastKnownLocation, place)
+          : Infinity;
+        const known: LocationInfo = {
+          name: previous.locationName ?? null,
+          countryCode: previous.countryCode ?? null,
+        };
+        let info = known;
+        if (moved > 1 || !known.name || !known.countryCode) {
+          const fresh = await fetchLocationInfo(place.lat, place.lng);
+          const nearby = moved < 25;
+          info = {
+            name: fresh.name ?? (nearby ? known.name : null),
+            countryCode: fresh.countryCode ?? (nearby ? known.countryCode : null),
+          };
+        }
+
+        const resolvedMethod = await resolveCalcMethod(method, {
+          countryCode: info.countryCode,
+          locationName: info.name,
+        });
+
+        const [fetched, qibla, calendar] = await Promise.all([
+          fetchPrayerTimes(place.lat, place.lng, resolvedMethod).catch(() => null),
+          moved < 1 && previous.qiblaAngle !== undefined
+            ? previous.qiblaAngle
+            : fetchQiblaAngle(place.lat, place.lng),
+          getPrayerCalendar(place.lat, place.lng, resolvedMethod).catch(() => null),
+        ]);
+        // İnternet yoksa cihazdaki ~3 aylık takvimden devam et.
+        const today =
+          fetched ?? (await getCachedToday(place.lat, place.lng, resolvedMethod));
+        if (isStale()) return true;
+        if (!today) return false;
+
+        const updates: Partial<WorshipState> = {
+          prayerTimes: today.timings,
+          prayerDate: today.date,
+          lastKnownLocation: place,
+          lastFetchDate: new Date().toDateString(),
+          locationName: info.name,
+          countryCode: info.countryCode,
+          resolvedCalculationMethod: resolvedMethod,
+        };
+        if (qibla !== undefined) updates.qiblaAngle = qibla;
+        await updateWorshipState(updates);
+        // Native (widget + kalıcı bildirim + alarmlar) için TEK veri yazımı.
+        updatePrayerWidget(
+          today.timings,
+          info.name,
+          {
+            readable: today.date?.readable ?? null,
+            hijri: today.date?.hijri?.date ?? null,
+          },
+          {
+            latitude: place.lat,
+            longitude: place.lng,
+            calculationMethod: resolvedMethod,
+            schedule: calendar,
+          },
+        ).catch(() => {});
+        onPrayerTimesLoaded(today.timings).catch(() => {});
+        return true;
+      } catch (e) {
+        if (__DEV__) console.log("Namaz vakitleri yüklenemedi:", e);
+        return false;
+      }
+    },
+    [resolveCalcMethod, updateWorshipState],
+  );
+
+  // Kayıtlı vakitleri yükle (kullanıcıdan bağımsız, bir kez)
+  useEffect(() => {
+    const loadStoredTimes = async () => {
+      try {
+        const raw = await AsyncStorage.getItem("app_settings");
+        const parsed = raw ? JSON.parse(raw) : {};
+        const location = parsed.lastKnownLocation;
+        const method = finiteOr(
+          parsed.resolvedCalculationMethod,
+          finiteOr(parsed.calculationMethod, 13),
+        );
+        let prayerTimes = parsed.prayerTimes || null;
+        let prayerDate = parsed.prayerDate || null;
+        // Kayıt önceki bir güne aitse, ağ yanıtını beklemeden takvim
+        // önbelleğindeki bugünün vakitlerini göster.
+        if (location && parsed.lastFetchDate !== new Date().toDateString()) {
+          const today = await getCachedToday(location.lat, location.lng, method);
+          if (today) {
+            prayerTimes = today.timings;
+            prayerDate = today.date;
+          }
+        }
+        // Bu sırada taze vakit geldiyse üzerine yazma.
+        if (!stateRef.current.prayerTimes) {
+          applyState({
+            prayerTimes,
+            prayerDate,
             qiblaAngle: parsed.qiblaAngle,
-            lastKnownLocation: parsed.lastKnownLocation,
+            lastKnownLocation: location,
             lastFetchDate: parsed.lastFetchDate,
             locationName: parsed.locationName ?? null,
+            countryCode: parsed.countryCode ?? null,
+            resolvedCalculationMethod: parsed.resolvedCalculationMethod,
           });
-        } else {
-          setWorshipState((prev) => ({ ...prev, asmaulHusna: localAsmaulHusna, worshipHistory: parsedHistory }));
+          if (prayerTimes) {
+            updatePrayerWidget(
+              prayerTimes,
+              parsed.locationName ?? null,
+              {
+                readable: prayerDate?.readable ?? null,
+                hijri: prayerDate?.hijri?.date ?? null,
+              },
+              location
+                ? {
+                    latitude: location.lat,
+                    longitude: location.lng,
+                    calculationMethod: method,
+                  }
+                : undefined,
+            ).catch(() => {});
+            onPrayerTimesLoaded(prayerTimes).catch(() => {});
+          }
         }
       } catch (e) {
         console.error("İbadet verileri yüklenemedi:", e);
-        setWorshipState((prev) => ({ ...prev, asmaulHusna: localAsmaulHusna }));
       } finally {
-        setLoading(false);
+        applyState({ asmaulHusna: localAsmaulHusna });
+        setSettingsLoaded(true);
       }
     };
-    loadWorshipData();
-  }, [userId]);
+    loadStoredTimes();
+  }, [applyState]);
 
-  const updateWorshipState = async (updates: Partial<WorshipState>) => {
-    setWorshipState((prev) => {
-      const newState = { ...prev, ...updates };
+  // Namaz geçmişini kullanıcıya göre yükle. Oturum okunmadan başlanmaz: aksi
+  // hâlde widget işaretlemeleri "anonymous" geçmişine yazılıp kayboluyordu.
+  useEffect(() => {
+    if (!authReady) return;
+    let cancelled = false;
 
-      // worshipHistory'yi ayrı key'e kaydet
-      if (updates.worshipHistory !== undefined) {
-        AsyncStorage.setItem(historyKey(), JSON.stringify(newState.worshipHistory));
+    const loadHistory = async () => {
+      let history: WorshipHistory = {};
+      try {
+        await restoreIfNeverSynced(storageUserId, "worship");
+        const raw = await AsyncStorage.getItem(worshipKey(storageUserId));
+        history = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        console.error("Namaz takibi yüklenemedi:", e);
       }
+      if (cancelled) return;
+      historyOwnerRef.current = storageUserId;
+      applyState({ worshipHistory: history });
+      setHistoryOwner(storageUserId);
+      await applyWidgetUpdates();
+      syncPrayerTrackingWindow(stateRef.current.worshipHistory).catch(() => {});
+    };
+    loadHistory();
 
-      // Diğer alanları app_settings'e kaydet (worshipHistory hariç)
-      const { worshipHistory: _wh, asmaulHusna: _ah, ...settingsFields } = newState;
-      AsyncStorage.getItem("app_settings").then((stored) => {
-        const currentSettings = stored ? JSON.parse(stored) : {};
-        const mergedSettings = { ...currentSettings, ...settingsFields };
-        AsyncStorage.setItem("app_settings", JSON.stringify(mergedSettings));
-      });
-      return newState;
+    return () => {
+      cancelled = true;
+      historyOwnerRef.current = null;
+      setHistoryOwner(null);
+      applyState({ worshipHistory: {} });
+    };
+  }, [authReady, storageUserId, applyState, applyWidgetUpdates]);
+
+  // Uygulama öne gelince: widget işaretlemelerini al, gün değiştiyse yenile.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState !== "active") return;
+      applyWidgetUpdates();
+      const { lastFetchDate } = stateRef.current;
+      if (lastFetchDate && lastFetchDate !== new Date().toDateString()) {
+        loadPrayerTimes();
+      }
     });
-  };
+    return () => subscription.remove();
+  }, [applyWidgetUpdates, loadPrayerTimes]);
+
+  // Konum takibi (1 km değişim) — yalnızca giriş yapılmışken ve uygulama öndeyken.
+  // İzin burada İSTENMEZ (loadPrayerTimes ister); verilmişse takip başlar.
+  useEffect(() => {
+    if (!authUserId) return;
+    let subscription: Location.LocationSubscription | null = null;
+    // Her başlat/durdur çağrısı önceki yarım kalmış başlatmayı geçersiz kılar.
+    let generation = 0;
+
+    const stopTracking = () => {
+      generation++;
+      subscription?.remove();
+      subscription = null;
+    };
+
+    const startTracking = async () => {
+      stopTracking();
+      const current = generation;
+      try {
+        const { granted } = await Location.getForegroundPermissionsAsync();
+        if (!granted || current !== generation) return;
+        const next = await Location.watchPositionAsync(
+          {
+            accuracy: Location.Accuracy.Balanced,
+            distanceInterval: 1000,
+            mayShowUserSettingsDialog: false,
+          },
+          ({ coords }) => {
+            const place = { lat: coords.latitude, lng: coords.longitude };
+            const { lastKnownLocation, lastFetchDate } = stateRef.current;
+            // Takip her açılışta mevcut konumu bildirir; yer ve gün aynıysa
+            // vakitler zaten güncel, ağa çıkma.
+            if (
+              lastKnownLocation &&
+              lastFetchDate === new Date().toDateString() &&
+              distanceKm(lastKnownLocation, place) < 1
+            )
+              return;
+            loadPrayerTimes(undefined, place);
+          },
+        );
+        if (current !== generation) next.remove();
+        else subscription = next;
+      } catch (e) {
+        if (__DEV__) console.log("Konum takibi başlatılamadı:", e);
+      }
+    };
+
+    if (AppState.currentState === "active") startTracking();
+    const appSub = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") startTracking();
+      else stopTracking();
+    });
+
+    return () => {
+      appSub.remove();
+      stopTracking();
+    };
+  }, [authUserId, loadPrayerTimes]);
 
   // Tek vakit toggle
-  const toggleWorship = async (date: string, prayerId: number) => {
-    const currentHistory = { ...worshipState.worshipHistory };
-    const dayData = currentHistory[date] || [];
-    const newDayData = dayData.includes(prayerId)
-      ? dayData.filter((id) => id !== prayerId)
-      : [...dayData, prayerId];
-    await updateWorshipState({
-      worshipHistory: { ...currentHistory, [date]: newDayData },
-    });
-  };
+  const toggleWorship = useCallback(
+    async (date: string, prayerId: number) => {
+      persistHistory((prevHistory) => {
+        const currentHistory = { ...prevHistory };
+        const dayData = currentHistory[date] || [];
+        const newDayData = dayData.includes(prayerId)
+          ? dayData.filter((id) => id !== prayerId)
+          : [...dayData, prayerId];
+        return { ...currentHistory, [date]: newDayData };
+      });
+    },
+    [persistHistory],
+  );
 
   // Verilen günlerin tümünü 5 vakit olarak işaretle
-  const markRangeWorship = async (dates: string[]) => {
-    const h = { ...worshipState.worshipHistory };
-    dates.forEach((d) => {
-      h[d] = [0, 1, 2, 3, 4];
-    });
-    await updateWorshipState({ worshipHistory: h });
-  };
+  const markRangeWorship = useCallback(
+    async (dates: string[]) => {
+      persistHistory((prevHistory) => {
+        const h = { ...prevHistory };
+        dates.forEach((d) => {
+          h[d] = [0, 1, 2, 3, 4];
+        });
+        return h;
+      });
+    },
+    [persistHistory],
+  );
 
   // Verilen günlerin tümünü temizle
-  const clearRangeWorship = async (dates: string[]) => {
-    const h = { ...worshipState.worshipHistory };
-    dates.forEach((d) => {
-      delete h[d];
-    });
-    await updateWorshipState({ worshipHistory: h });
-  };
+  const clearRangeWorship = useCallback(
+    async (dates: string[]) => {
+      persistHistory((prevHistory) => {
+        const h = { ...prevHistory };
+        dates.forEach((d) => {
+          delete h[d];
+        });
+        return h;
+      });
+    },
+    [persistHistory],
+  );
 
   // Belirli bir vakiti verilen günlerin tümüne işaretle
-  const markVakitRange = async (vakitId: number, dates: string[]) => {
-    const h = { ...worshipState.worshipHistory };
-    dates.forEach((d) => {
-      const arr = [...(h[d] || [])];
-      if (!arr.includes(vakitId)) arr.push(vakitId);
-      h[d] = arr;
-    });
-    await updateWorshipState({ worshipHistory: h });
-  };
+  const markVakitRange = useCallback(
+    async (vakitId: number, dates: string[]) => {
+      persistHistory((prevHistory) => {
+        const h = { ...prevHistory };
+        dates.forEach((d) => {
+          const arr = [...(h[d] || [])];
+          if (!arr.includes(vakitId)) arr.push(vakitId);
+          h[d] = arr;
+        });
+        return h;
+      });
+    },
+    [persistHistory],
+  );
 
   // Belirli bir vakiti verilen günlerin tümünden kaldır
-  const clearVakitRange = async (vakitId: number, dates: string[]) => {
-    const h = { ...worshipState.worshipHistory };
-    dates.forEach((d) => {
-      const arr = [...(h[d] || [])];
-      const idx = arr.indexOf(vakitId);
-      if (idx >= 0) arr.splice(idx, 1);
-      h[d] = arr;
-    });
-    await updateWorshipState({ worshipHistory: h });
-  };
-
-  const loadPrayerTimes = async (
-    method = 13,
-    coords?: { lat: number; lng: number },
-  ) => {
-    try {
-      let latitude, longitude;
-      if (coords) {
-        latitude = coords.lat;
-        longitude = coords.lng;
-      } else {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== "granted") return;
-        const loc = await Location.getCurrentPositionAsync({});
-        latitude = loc.coords.latitude;
-        longitude = loc.coords.longitude;
-      }
-      const fetched = await fetchPrayerTimes(latitude, longitude, method);
-      const [qibla, locationName] = await Promise.all([
-        fetchQiblaAngle(latitude, longitude),
-        fetchLocationName(latitude, longitude),
-      ]);
-      const updates: Partial<WorshipState> = {
-        prayerTimes: fetched.timings,
-        prayerDate: fetched.date,
-        lastKnownLocation: { lat: latitude, lng: longitude },
-        lastFetchDate: new Date().toDateString(),
-        locationName,
-      };
-      if (qibla !== undefined) updates.qiblaAngle = qibla;
-      await updateWorshipState(updates);
-      // Kalıcı bildirimi yeni vakitlerle güncelle
-      if (Platform.OS === "android") {
-        refreshPrayerNotification().catch(() => {});
-      }
-    } catch (e) {
-      console.log("Namaz vakitleri yüklenemedi:", e);
-    }
-  };
-
-  const loadAsmaulHusna = async (_language = "tr") => {
-    if (worshipState.asmaulHusna.length > 0) return;
-    await updateWorshipState({ asmaulHusna: localAsmaulHusna });
-  };
-
-  // GPS'den taze konum çekip tüm bağımlı verileri güncelle
-  const refreshLocation = async (method = 13): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        return { success: false, error: "Konum izni reddedildi. Lütfen ayarlardan izin verin." };
-      }
-      const loc = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
+  const clearVakitRange = useCallback(
+    async (vakitId: number, dates: string[]) => {
+      persistHistory((prevHistory) => {
+        const h = { ...prevHistory };
+        dates.forEach((d) => {
+          const arr = [...(h[d] || [])];
+          const idx = arr.indexOf(vakitId);
+          if (idx >= 0) arr.splice(idx, 1);
+          h[d] = arr;
+        });
+        return h;
       });
-      const { latitude, longitude } = loc.coords;
-      await loadPrayerTimes(method, { lat: latitude, lng: longitude });
-      return { success: true };
-    } catch (e) {
-      console.log("Konum güncellenemedi:", e);
-      return { success: false, error: "Konum alınamadı. GPS'in açık olduğundan emin olun." };
-    }
-  };
+    },
+    [persistHistory],
+  );
+
+  const loadAsmaulHusna = useCallback(
+    async (_language = "tr") => {
+      if (stateRef.current.asmaulHusna.length > 0) return;
+      applyState({ asmaulHusna: localAsmaulHusna });
+    },
+    [applyState],
+  );
+
+  // GPS'den taze konum çekip tüm bağımlı verileri güncelle.
+  // Not: yöntem parametresi artık zorlanmaz; hesaplama yöntemi loadPrayerTimes
+  // içinde (otomatik mod açıksa konuma göre, değilse kayıtlı yönteme göre) çözülür.
+  const refreshLocation = useCallback(
+    async (_method?: number): Promise<RefreshResult> => {
+      let place: { lat: number; lng: number };
+      try {
+        const { granted, canAskAgain } =
+          await Location.requestForegroundPermissionsAsync();
+        if (!granted) {
+          return {
+            success: false,
+            error: "Konum izni verilmedi. Ayarlardan izin verebilirsiniz.",
+            needsSettings: !canAskAgain,
+          };
+        }
+        place = await readPosition(true).catch(async (error) => {
+          const last = await readLastPosition();
+          if (last) return last;
+          throw error;
+        });
+      } catch (e) {
+        if (__DEV__) console.log("Konum güncellenemedi:", e);
+        return {
+          success: false,
+          error: "Konum alınamadı. GPS'in açık olduğundan emin olun.",
+        };
+      }
+      return (await loadPrayerTimes(undefined, place))
+        ? { success: true }
+        : {
+            success: false,
+            error: "Vakitler alınamadı. İnternet bağlantınızı kontrol edin.",
+          };
+    },
+    [loadPrayerTimes],
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      worshipState,
+      loading,
+      loadPrayerTimes,
+      refreshLocation,
+      loadAsmaulHusna,
+      toggleWorship,
+      markRangeWorship,
+      clearRangeWorship,
+      markVakitRange,
+      clearVakitRange,
+      updateWorshipState,
+    }),
+    [
+      worshipState,
+      loading,
+      loadPrayerTimes,
+      refreshLocation,
+      loadAsmaulHusna,
+      toggleWorship,
+      markRangeWorship,
+      clearRangeWorship,
+      markVakitRange,
+      clearVakitRange,
+      updateWorshipState,
+    ],
+  );
 
   return (
-    <WorshipContext.Provider
-      value={{
-        worshipState,
-        loading,
-        loadPrayerTimes,
-        refreshLocation,
-        loadAsmaulHusna,
-        toggleWorship,
-        markRangeWorship,
-        clearRangeWorship,
-        markVakitRange,
-        clearVakitRange,
-        updateWorshipState,
-      }}
-    >
+    <WorshipContext.Provider value={contextValue}>
       {children}
     </WorshipContext.Provider>
   );

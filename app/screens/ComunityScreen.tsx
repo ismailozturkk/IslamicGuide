@@ -1,7 +1,8 @@
 import RamadanPattern from "@/components/RamadanPattern";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSettings } from "@/context/SettingsContext";
 import { useHaptics } from "@/hooks/useHaptics";
-import { supabase } from "@/database/supabase";
+import { readStoredSession, supabase } from "@/database/supabase";
 import { useTheme } from "@/hooks/useTheme";
 import {
   getCachedPrayerRequests,
@@ -53,6 +54,7 @@ const CATEGORIES = [
   "Hidayet Talebi",
 ];
 const TARGET_VALUES = [1, 10, 100, 1000, 10000];
+const BLOCKED_USERS_KEY = "@blocked_users";
 const formatCooldown = (ms: number) => {
   const totalMinutes = Math.ceil(ms / 60000);
   const hours = Math.floor(totalMinutes / 60);
@@ -164,6 +166,8 @@ const ComunityScreen = () => {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [userPrayedIds, setUserPrayedIds] = useState<string[]>([]);
   const [userReportedIds, setUserReportedIds] = useState<string[]>([]);
+  const [blockedUserIds, setBlockedUserIds] = useState<string[]>([]);
+  const [menuItem, setMenuItem] = useState<PrayerRequest | null>(null);
   const [pendingPrayerIds, setPendingPrayerIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [inputFocused, setInputFocused] = useState(false);
@@ -193,11 +197,14 @@ const ComunityScreen = () => {
     : 0;
   const isCreateCooldownActive = !editingId && cooldownRemainingMs > 0;
 
-  // Client-side kategori filtresi — ağ isteği yok
+  // Client-side filtre — kategori + engellenen kullanıcılar (ağ isteği yok)
   const requests = useMemo(() => {
-    if (filterCategory === "Tümü") return allRequests;
-    return allRequests.filter((r) => r.category === filterCategory);
-  }, [allRequests, filterCategory]);
+    const visible = allRequests.filter(
+      (r) => !blockedUserIds.includes(r.user_id),
+    );
+    if (filterCategory === "Tümü") return visible;
+    return visible.filter((r) => r.category === filterCategory);
+  }, [allRequests, filterCategory, blockedUserIds]);
 
   // Klavye kapanınca genişletilmiş paneli kapat
   useEffect(() => {
@@ -211,6 +218,29 @@ const ComunityScreen = () => {
     const interval = setInterval(() => setCooldownNow(Date.now()), 60000);
     return () => clearInterval(interval);
   }, []);
+
+  // Engellenen kullanıcıları yerel depodan yükle.
+  useEffect(() => {
+    AsyncStorage.getItem(BLOCKED_USERS_KEY)
+      .then((raw) => {
+        if (raw) setBlockedUserIds(JSON.parse(raw));
+      })
+      .catch(() => {});
+  }, []);
+
+  const blockUser = useCallback(
+    (userId: string) => {
+      setBlockedUserIds((prev) => {
+        if (prev.includes(userId)) return prev;
+        const next = [...prev, userId];
+        AsyncStorage.setItem(BLOCKED_USERS_KEY, JSON.stringify(next)).catch(
+          () => {},
+        );
+        return next;
+      });
+    },
+    [],
+  );
 
   const fetchUserPrayedList = useCallback(async (userId: string) => {
     const { data } = await supabase
@@ -229,14 +259,12 @@ const ComunityScreen = () => {
   }, []);
 
   const getUser = useCallback(async () => {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    setCurrentUserId(user?.id ?? null);
-    if (user) {
-      fetchUserPrayedList(user.id);
-      fetchUserReportedList(user.id);
-      const cooldown = await getPrayerRequestCooldown(user.id, appLanguage);
+    const userId = (await readStoredSession())?.user?.id ?? null;
+    setCurrentUserId(userId);
+    if (userId) {
+      fetchUserPrayedList(userId);
+      fetchUserReportedList(userId);
+      const cooldown = await getPrayerRequestCooldown(userId, appLanguage);
       setLastRequestCreatedAt(cooldown.lastCreatedAt);
     }
   }, [appLanguage, fetchUserPrayedList, fetchUserReportedList]);
@@ -259,6 +287,7 @@ const ComunityScreen = () => {
       setRequestsLoaded(true);
     } catch {
       setRequestsLoaded(true);
+      Toast.show({ type: "error", text1: "Dua istekleri yüklenemedi.", text2: "İnternet bağlantınızı kontrol edin." });
     } finally {
       setLoadingRequests(false);
     }
@@ -328,6 +357,8 @@ const ComunityScreen = () => {
         );
         handleCancel();
         Toast.show({ type: "success", text1: "Dua isteği güncellendi." });
+      } else {
+        Toast.show({ type: "error", text1: "Dua isteği güncellenemedi.", text2: "Lütfen tekrar deneyin." });
       }
     } else {
       const { data, error } = await supabase
@@ -349,6 +380,8 @@ const ComunityScreen = () => {
         setCooldownNow(Date.now());
         handleCancel();
         Toast.show({ type: "success", text1: "Dua isteği paylaşıldı." });
+      } else {
+        Toast.show({ type: "error", text1: "Dua isteği paylaşılamadı.", text2: "Lütfen tekrar deneyin." });
       }
     }
     setSubmittingRequest(false);
@@ -388,6 +421,8 @@ const ComunityScreen = () => {
         ),
       );
       Toast.show({ type: "success", text1: "Dua ettiniz, Allah kabul etsin." });
+    } else {
+      Toast.show({ type: "error", text1: "Kaydedilemedi, bağlantınızı kontrol edin.", text2: "Lütfen tekrar deneyin." });
     }
     setPendingPrayerIds((prev) => prev.filter((id) => id !== requestId));
   };
@@ -406,6 +441,8 @@ const ComunityScreen = () => {
         if (!error) {
           syncRequestCache((items) => items.filter((item) => item.id !== id));
           Toast.show({ type: "success", text1: "Dua isteği silindi." });
+        } else {
+          Toast.show({ type: "error", text1: "Dua isteği silinemedi.", text2: "Lütfen tekrar deneyin." });
         }
         setModalVisible(false);
       },
@@ -431,7 +468,36 @@ const ComunityScreen = () => {
           setUserReportedIds((prev) => [...prev, item.id]);
           invalidatePrayerRequestCache(appLanguage);
           Toast.show({ type: "success", text1: "Şikayetiniz alındı." });
+        } else {
+          Toast.show({ type: "error", text1: "Şikayet gönderilemedi.", text2: "Lütfen tekrar deneyin." });
         }
+        setModalVisible(false);
+      },
+    });
+    setModalVisible(true);
+  };
+
+  const openItemMenu = (item: PrayerRequest) => {
+    triggerHaptic();
+    setMenuItem(item);
+  };
+
+  const handleReportFromMenu = (item: PrayerRequest) => {
+    setMenuItem(null);
+    showReportMenu(item);
+  };
+
+  const handleBlockFromMenu = (item: PrayerRequest) => {
+    setMenuItem(null);
+    triggerHaptic();
+    setModalConfig({
+      title: "Kullanıcıyı Engelle",
+      message:
+        "Bu kullanıcının tüm dua isteklerini artık görmeyeceksin. Devam etmek istiyor musun?",
+      type: "block",
+      onConfirm: () => {
+        blockUser(item.user_id);
+        Toast.show({ type: "success", text1: "Kullanıcı engellendi." });
         setModalVisible(false);
       },
     });
@@ -510,7 +576,7 @@ const ComunityScreen = () => {
               </Text>
               {!isOwner && (
                 <TouchableOpacity
-                  onPress={() => showReportMenu(item)}
+                  onPress={() => openItemMenu(item)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
                   <Entypo
@@ -1043,12 +1109,62 @@ const ComunityScreen = () => {
                   allowFontScaling={false}
                   style={[styles.modalBtnText, { color: "#fff" }]}
                 >
-                  {modalConfig.type === "delete" ? "Sil" : "Şikayet Et"}
+                  {modalConfig.type === "delete"
+                    ? "Sil"
+                    : modalConfig.type === "block"
+                      ? "Engelle"
+                      : "Şikayet Et"}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
+      </Modal>
+
+      {/* ── İçerik Aksiyon Menüsü (şikayet / engelle) ── */}
+      <Modal
+        animationType="fade"
+        transparent
+        visible={menuItem !== null}
+        onRequestClose={() => setMenuItem(null)}
+      >
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setMenuItem(null)}
+        >
+          <View
+            style={[
+              styles.menuSheet,
+              { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3 },
+            ]}
+          >
+            <TouchableOpacity
+              style={[styles.menuRow, { borderBottomWidth: 1, borderBottomColor: theme.ui.level3 }]}
+              onPress={() => menuItem && handleReportFromMenu(menuItem)}
+            >
+              <Ionicons name="flag-outline" size={20} color={theme.warning} />
+              <Text
+                allowFontScaling={false}
+                style={[styles.menuRowText, { color: theme.text.level1 }]}
+              >
+                Şikayet Et
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.menuRow}
+              onPress={() => menuItem && handleBlockFromMenu(menuItem)}
+            >
+              <Ionicons name="person-remove-outline" size={20} color={theme.error} />
+              <Text
+                allowFontScaling={false}
+                style={[styles.menuRowText, { color: theme.error }]}
+              >
+                Kullanıcıyı Engelle
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
       </Modal>
     </KeyboardAvoidingView>
   );
@@ -1276,6 +1392,20 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontSize: 18, fontWeight: "800" },
   modalMsg: { fontSize: 14, textAlign: "center", lineHeight: 20 },
+  menuSheet: {
+    width: "78%",
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  menuRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+  },
+  menuRowText: { fontSize: 15, fontWeight: "600" },
   modalBtns: { flexDirection: "row", gap: 10, width: "100%", marginTop: 4 },
   modalBtn: {
     flex: 1,

@@ -2,12 +2,14 @@ import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { supabase } from "@/database/supabase";
+import { getLocalUserId } from "@/database/supabase";
+import { loadUserList, notesKey } from "@/services/CloudSyncService";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import AddReminderModal from "@/components/AddReminderModal";
 import { useReminders } from "@/context/RemindersContext";
 import {
+  Alert,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -47,7 +49,6 @@ interface Note {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const BASE_STORAGE_KEY = "@islamic_guide_notes";
 const NOTE_COLORS = [
   "#6366F1",
   "#10B981",
@@ -58,31 +59,15 @@ const NOTE_COLORS = [
 ];
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-async function getUserId(): Promise<string> {
-  try {
-    const { data } = await supabase.auth.getUser();
-    return data.user?.id || "anonymous";
-  } catch {
-    return "anonymous";
-  }
-}
-
-async function getStorageKey(): Promise<string> {
-  const userId = await getUserId();
-  return `${BASE_STORAGE_KEY}_${userId}`;
-}
-
 async function loadNotes(): Promise<Note[]> {
   try {
-    const key = await getStorageKey();
-    const raw = await AsyncStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
+    return await loadUserList<Note>("notes", await getLocalUserId());
   } catch {
     return [];
   }
 }
 async function saveNotes(notes: Note[]): Promise<void> {
-  const key = await getStorageKey();
+  const key = notesKey(await getLocalUserId());
   await AsyncStorage.setItem(key, JSON.stringify(notes));
 }
 
@@ -430,7 +415,14 @@ const EditModal: React.FC<EditModalProps> = ({
 
     // Tipe göre gereksiz alanları temizle
     const cleanContent = type === "note" ? content : "";
-    const cleanTodos = type === "todo" ? todos : [];
+    // Yazılıp "ekle"ye basılmamış madde de kaydedilir.
+    const pendingTodo = newTodoText.trim();
+    const cleanTodos =
+      type === "todo"
+        ? pendingTodo
+          ? [...todos, { id: uid(), text: pendingTodo, done: false }]
+          : todos
+        : [];
     const cleanDueDate = type === "todo" ? dueDate : undefined;
 
     const note: Note = initialNote
@@ -467,6 +459,27 @@ const EditModal: React.FC<EditModalProps> = ({
     onSave(note);
   };
 
+  // Boşluğa ya da geri tuşuna yanlışlıkla basınca yazılanlar kaybolmasın.
+  const requestClose = () => {
+    const before = initialNote ?? { title: "", content: "", todos: [], dueDate: undefined };
+    const dirty =
+      title !== before.title ||
+      content !== before.content ||
+      newTodoText.trim() !== "" ||
+      dueDate !== before.dueDate ||
+      JSON.stringify(todos) !== JSON.stringify(before.todos) ||
+      (!!initialNote && (color !== initialNote.color || type !== initialNote.type));
+    if (!dirty) {
+      onClose();
+      return;
+    }
+    Alert.alert("Kaydedilmemiş değişiklikler", "Yazdıklarınız kaydedilsin mi?", [
+      { text: "Düzenlemeye dön", style: "cancel" },
+      { text: "Kaydetme", style: "destructive", onPress: onClose },
+      { text: "Kaydet", onPress: handleSave },
+    ]);
+  };
+
   const activeTodos = todos.filter((t) => !t.done);
   const doneTodos = todos.filter((t) => t.done);
 
@@ -475,7 +488,7 @@ const EditModal: React.FC<EditModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={requestClose}
     >
       {/*
         FIX: KeyboardAvoidingView sarmalı eklendi.
@@ -485,7 +498,7 @@ const EditModal: React.FC<EditModalProps> = ({
         style={styles.overlay}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={requestClose} />
 
         <View style={[styles.editSheet, { backgroundColor: theme.ui.level2 }]}>
           <View style={[styles.handle, { backgroundColor: theme.ui.level4 }]} />

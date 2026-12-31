@@ -33,6 +33,9 @@ yarn-error.*
 # local env files — gerçek API anahtarları burada, commit etme
 .env
 .env*.local
+supabase/functions/.env
+supabase/.temp/
+supabase/.branches/
 
 # typescript
 *.tsbuildinfo
@@ -55,3 +58,21 @@ app-example
 # debug.keystore commit edilir; gerçek imza anahtarları edilmez
 *.keystore
 !/android/app/debug.keystore
+
+# Tek seferlik geliştirme scriptleri ve çıktıları (repoya girmesin)
+fix_syntax.py
+replace_script.py
+update_*.py
+rename/
+tsc_output.txt
+
+# Geliştirme notları / AI çalışma dosyaları
+CLAUDE_Geliştirme.txt
+GEMINI_Geliştirme.txt
+GPT_Geliştirme.txt
+navia_ai_response_system_prompt.md
+MEMORY_BANK.md
+
+# Ajan/araç çalışma çıktıları
+hatch-pet-runs/
+appDataDir/

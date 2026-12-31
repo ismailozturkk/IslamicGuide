@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { mergeAppSettings } from "@/utils/appSettingsStorage";
 
 // ------------------ TİPLER ------------------
 interface Bookmark {
@@ -81,6 +82,9 @@ const QuranContext = createContext<QuranContextType>({
 // ------------------ PROVIDER ------------------
 export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
   const [quranState, setQuranState] = useState<QuranState>(DEFAULT_QURAN_STATE);
+  // Ref her zaman son durumu taşır: art arda hızlı dokunuşlarda (ör. birkaç
+  // ayeti peş peşe ezberlendi işaretlemek) önceki değişiklik kaybolmaz.
+  const stateRef = useRef<QuranState>(DEFAULT_QURAN_STATE);
   const [loading, setLoading] = useState(true);
 
   // Mushaf (Sayfa Modu) State'leri
@@ -96,13 +100,14 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
         const storedSettings = await AsyncStorage.getItem("app_settings");
         if (storedSettings) {
           const parsed = JSON.parse(storedSettings);
-          setQuranState({
+          stateRef.current = {
             readJuzList: parsed.readJuzList || [],
             lastReadBookmark: parsed.lastReadBookmark || null,
             memorizedAyahs: parsed.memorizedAyahs || {},
             hifzRepetitions: parsed.hifzRepetitions || {},
             lastMemorizeBookmark: parsed.lastMemorizeBookmark || null,
-          });
+          };
+          setQuranState(stateRef.current);
         }
       } catch (e) {
         console.error("Kuran verileri yüklenemedi:", e);
@@ -134,26 +139,20 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
 
   // --- DURUM GÜNCELLEME VE KAYDETME YARDIMCISI ---
   const updateQuranState = async (updates: Partial<QuranState>) => {
-    setQuranState((prev) => {
-      const newState = { ...prev, ...updates };
-
-      // Verileri ana app_settings'e yazıyoruz ki eski yapı bozulmasın
-      AsyncStorage.getItem("app_settings").then((stored) => {
-        const currentSettings = stored ? JSON.parse(stored) : {};
-        const mergedSettings = { ...currentSettings, ...newState };
-        AsyncStorage.setItem("app_settings", JSON.stringify(mergedSettings));
-      });
-
-      return newState;
-    });
+    stateRef.current = { ...stateRef.current, ...updates };
+    setQuranState(stateRef.current);
+    // Verileri ana app_settings'e yazıyoruz ki eski yapı bozulmasın
+    await mergeAppSettings(updates).catch((error) =>
+      console.error("Kuran verileri kaydedilemedi:", error),
+    );
   };
 
   // --- FONKSİYONLAR ---
   const toggleJuzRead = async (cuzNo: number) => {
-    const isRead = quranState.readJuzList.includes(cuzNo);
+    const isRead = stateRef.current.readJuzList.includes(cuzNo);
     const newList = isRead
-      ? quranState.readJuzList.filter((n) => n !== cuzNo)
-      : [...quranState.readJuzList, cuzNo];
+      ? stateRef.current.readJuzList.filter((n) => n !== cuzNo)
+      : [...stateRef.current.readJuzList, cuzNo];
     await updateQuranState({ readJuzList: newList });
   };
 
@@ -168,7 +167,7 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const toggleAyahMemorized = async (suraIndex: number, ayahIndex: number) => {
-    const currentMem = quranState.memorizedAyahs || {};
+    const currentMem = stateRef.current.memorizedAyahs || {};
     const suraMem = currentMem[suraIndex] || [];
     const isMem = suraMem.includes(ayahIndex);
     const newSuraMem = isMem
@@ -180,7 +179,7 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const toggleSuraMemorized = async (suraIndex: number, totalAyahs: number) => {
-    const currentMem = quranState.memorizedAyahs || {};
+    const currentMem = stateRef.current.memorizedAyahs || {};
     const suraMem = currentMem[suraIndex] || [];
     const isFullyMemorized = suraMem.length === totalAyahs;
     const newSuraMem = isFullyMemorized
@@ -192,7 +191,7 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const incrementHifzRepeat = async (suraIndex: number, ayahIndex: number) => {
-    const currentRepetitions = quranState.hifzRepetitions || {};
+    const currentRepetitions = stateRef.current.hifzRepetitions || {};
     const suraRepetitions = currentRepetitions[suraIndex] || {};
     const nextCount = (suraRepetitions[ayahIndex] || 0) + 1;
 
@@ -209,7 +208,7 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const resetHifzRepeat = async (suraIndex: number, ayahIndex: number) => {
-    const currentRepetitions = quranState.hifzRepetitions || {};
+    const currentRepetitions = stateRef.current.hifzRepetitions || {};
     const suraRepetitions = { ...(currentRepetitions[suraIndex] || {}) };
     delete suraRepetitions[ayahIndex];
 
@@ -230,26 +229,29 @@ export const QuranProvider = ({ children }: { children: React.ReactNode }) => {
     await updateQuranState({ lastMemorizeBookmark: newBookmark });
   };
 
+  const contextValue = useMemo(
+    () => ({
+      quranState,
+      loading,
+      currentPage,
+      savedPage,
+      isLoaded,
+      setCurrentPage,
+      setSavedPage,
+      loadSavedPage,
+      toggleJuzRead,
+      setBookmark,
+      toggleAyahMemorized,
+      toggleSuraMemorized,
+      incrementHifzRepeat,
+      resetHifzRepeat,
+      setMemorizeBookmark,
+    }),
+    [quranState, loading, currentPage, savedPage, isLoaded],
+  );
+
   return (
-    <QuranContext.Provider
-      value={{
-        quranState,
-        loading,
-        currentPage,
-        savedPage,
-        isLoaded,
-        setCurrentPage,
-        setSavedPage,
-        loadSavedPage,
-        toggleJuzRead,
-        setBookmark,
-        toggleAyahMemorized,
-        toggleSuraMemorized,
-        incrementHifzRepeat,
-        resetHifzRepeat,
-        setMemorizeBookmark,
-      }}
-    >
+    <QuranContext.Provider value={contextValue}>
       {children}
     </QuranContext.Provider>
   );

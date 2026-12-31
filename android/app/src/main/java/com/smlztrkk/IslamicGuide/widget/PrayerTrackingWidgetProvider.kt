@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.widget.RemoteViews
 import com.smlztrkk.IslamicGuide.R
@@ -38,15 +39,15 @@ class PrayerTrackingWidgetProvider : AppWidgetProvider() {
         updateAllWidgets(context)
       }
     } else if (action == ACTION_PREV_DAY) {
-      val offset = prefs.getInt("view_offset", 0)
+      val offset = readViewOffset(prefs)
       if (offset > -14) {
-        prefs.edit().putInt("view_offset", offset - 1).apply()
+        saveViewOffset(prefs, offset - 1)
         updateAllWidgets(context)
       }
     } else if (action == ACTION_NEXT_DAY) {
-      val offset = prefs.getInt("view_offset", 0)
+      val offset = readViewOffset(prefs)
       if (offset < 2) {
-        prefs.edit().putInt("view_offset", offset + 1).apply()
+        saveViewOffset(prefs, offset + 1)
         updateAllWidgets(context)
       }
     } else if (action == ACTION_REFRESH) {
@@ -56,7 +57,7 @@ class PrayerTrackingWidgetProvider : AppWidgetProvider() {
 
   private fun togglePrayer(context: Context, prayerId: Int) {
     val prefs = context.getSharedPreferences(PREFS_NAME, 0)
-    val viewOffset = prefs.getInt("view_offset", 0)
+    val viewOffset = readViewOffset(prefs)
     val viewedKey = getDateKey(viewOffset)
     
     val key = "track_${viewedKey}_$prayerId"
@@ -75,12 +76,27 @@ class PrayerTrackingWidgetProvider : AppWidgetProvider() {
     private const val ACTION_PREV_DAY = "com.smlztrkk.IslamicGuide.widget.PREV_DAY"
     private const val ACTION_NEXT_DAY = "com.smlztrkk.IslamicGuide.widget.NEXT_DAY"
 
+    /**
+     * Görüntülenen günün bugüne uzaklığı. Seçimin yapıldığı günle birlikte
+     * saklanır; gün değişince bugüne döner. Aksi hâlde dün "dün"e bakılıp
+     * bırakılan widget, ertesi gün işaretlemeleri yanlış güne yazıyordu.
+     */
+    private fun readViewOffset(prefs: SharedPreferences): Int =
+      if (prefs.getString("view_offset_day", null) == getDateKey(0)) prefs.getInt("view_offset", 0) else 0
+
+    private fun saveViewOffset(prefs: SharedPreferences, offset: Int) {
+      prefs.edit().putInt("view_offset", offset).putString("view_offset_day", getDateKey(0)).apply()
+    }
+
     private fun getDateKey(offsetDays: Int): String {
       val cal = Calendar.getInstance()
       cal.add(Calendar.DAY_OF_YEAR, offsetDays)
-      val format = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+      val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
       return format.format(cal.time)
     }
+
+    private fun dayMillis(offsetDays: Int): Long =
+      Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offsetDays) }.timeInMillis
 
     private fun getFormattedDate(offsetDays: Int): String {
       if (offsetDays == 0) return "Bugün"
@@ -146,7 +162,7 @@ class PrayerTrackingWidgetProvider : AppWidgetProvider() {
       val views = RemoteViews(context.packageName, R.layout.prayer_tracking_widget)
       val prefs = context.getSharedPreferences(PREFS_NAME, 0)
       
-      val viewOffset = prefs.getInt("view_offset", 0)
+      val viewOffset = readViewOffset(prefs)
       val viewedKey = getDateKey(viewOffset)
       
       val p0 = prefs.getBoolean("track_${viewedKey}_0", false)
@@ -169,6 +185,8 @@ class PrayerTrackingWidgetProvider : AppWidgetProvider() {
       }
 
       views.setTextViewText(R.id.trackingDateText, "Namaz Takip · ${getFormattedDate(viewOffset)}")
+      // Görüntülenen gün cuma ise öğle namazı "Cuma"dır (uygulamadaki takip ekranıyla aynı).
+      views.setTextViewText(R.id.textDhuhr, PrayerTimeCalculator.labelFor("Dhuhr", dayMillis(viewOffset)))
       applyTheme(context, views)
       
       val nextPrayerId = if (viewOffset == 0) getNextPrayerId(context) else null

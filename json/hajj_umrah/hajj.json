@@ -1,0 +1,192 @@
+[
+  {
+    "sectionId": "phase_1",
+    "title": "1. Aşama: İhram ve Niyet (Mikat)",
+    "description": "Hac yolculuğunun başlangıcı ve ihram yasaklarının devreye girdiği evre.",
+    "data": [
+      {
+        "stepId": "hajj_1_1",
+        "title": "Gusül ve İhrama Girme",
+        "location": "Mikat Sınırları (Zülhuleyfe, Cuhfe vb.)",
+        "coordinates": { "lat": 24.4121, "lng": 39.5441 },
+        "fikhStatus": "Sünnet / Farz",
+        "timeframe": "Zilhicce ayı öncesi veya başı",
+        "isCompleted": false,
+        "details": "Mikat sınırını geçmeden önce boy abdesti (gusül) alınır. Erkekler dikişsiz iki parça (izar ve rida) ihram havlusuna bürünür. Kadınlar günlük temiz kıyafetlerini giyerler (yüz ve eller açık kalır). Kokulu sabun veya parfüm kullanılmaz.",
+        "duas": []
+      },
+      {
+        "stepId": "hajj_1_2",
+        "title": "İhram Namazı ve Hac Niyeti",
+        "location": "Mikat Sınırları",
+        "fikhStatus": "Farz",
+        "timeframe": "İhram giyildikten hemen sonra",
+        "isCompleted": false,
+        "details": "Kerahet vakti değilse 2 rekat ihram namazı kılınır. İlk rekatta Kafirun, ikinci rekatta İhlas suresi okunması efdaldir. Namazdan sonra Hac için niyet edilir ve Telbiye getirilir. Niyet ve Telbiye ile ihram yasakları resmen başlar.",
+        "duas": [
+          {
+            "type": "Niyet",
+            "arabic": "اللَّهُمَّ إِنِّي أُرِيدُ الْحَجَّ فَيَسِّرْهُ لِي وَتَقَبَّلْهُ مِنِّي",
+            "pronunciation": "Allahümme inni uridül-hacce feyessirhu li ve tekabbelhu minni.",
+            "translation": "Allah’ım! Hac yapmak istiyorum. Onu bana kolaylaştır ve benden kabul eyle."
+          },
+          {
+            "type": "Telbiye",
+            "arabic": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ، وَالنِّعْمَةَ، لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ",
+            "pronunciation": "Lebbeyk, Allahümme lebbeyk, lebbeyke lâ şerîke leke lebbeyk. İnnel-hamde ven-ni'mete leke vel-mülk, lâ şerîke lek.",
+            "translation": "Buyur Allah’ım buyur! Emrindeyim buyur! Senin hiçbir ortağın yoktur. Emrindeyim buyur! Şüphesiz hamd sana mahsustur. Nimet de senin, mülk de senindir. Senin hiçbir ortağın yoktur."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sectionId": "phase_2",
+    "title": "2. Aşama: Terviye Günü (8 Zilhicce)",
+    "description": "Mekke'den Mina'ya geçiş ve hacca hazırlık gecesi.",
+    "data": [
+      {
+        "stepId": "hajj_2_1",
+        "title": "Mina'ya İntikal ve Geceleme",
+        "location": "Mina",
+        "coordinates": { "lat": 21.4145, "lng": 39.8826 },
+        "fikhStatus": "Sünnet",
+        "timeframe": "8 Zilhicce sabahından 9 Zilhicce sabahına kadar",
+        "isCompleted": false,
+        "details": "Zilhicce'nin 8. günü sabah namazından sonra Mekke'den Mina'ya geçilir. Öğle, ikindi, akşam, yatsı ve ertesi günün sabah namazı Mina'da kılınır. Gece burada ibadetle geçirilir.",
+        "duas": []
+      }
+    ]
+  },
+  {
+    "sectionId": "phase_3",
+    "title": "3. Aşama: Arefe Günü (9 Zilhicce)",
+    "description": "Haccın en büyük rüknü olan Arafat vakfesi.",
+    "data": [
+      {
+        "stepId": "hajj_3_1",
+        "title": "Arafat Vakfesi",
+        "location": "Arafat",
+        "coordinates": { "lat": 21.3549, "lng": 39.9841 },
+        "fikhStatus": "Farz",
+        "timeframe": "9 Zilhicce Öğle vaktinden (Zeval) Güneş batımına kadar",
+        "isCompleted": false,
+        "details": "Haccın temel rüknüdür (olmazsa olmaz). Mina'dan Arafat'a geçilir. Öğle ve İkindi namazları cemaatle birleştirilerek (Cem-i Takdim) kılınır. Akşama kadar tövbe, dua ve zikirle ayakta (veya oturarak) vakfe yapılır. Vakfe anında dua çok önemlidir.",
+        "duas": [
+          {
+            "type": "Tövbe ve İstiğfar",
+            "arabic": "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+            "pronunciation": "Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül-mülkü ve lehül-hamdü ve hüve alâ külli şey'in kadîr.",
+            "translation": "Allah'tan başka ilah yoktur, O tektir, ortağı yoktur. Mülk O'nundur, hamd O'na mahsustur. O'nun her şeye gücü yeter."
+          }
+        ]
+      },
+      {
+        "stepId": "hajj_3_2",
+        "title": "Müzdelife Vakfesi ve Taş Toplama",
+        "location": "Müzdelife",
+        "coordinates": { "lat": 21.3891, "lng": 39.9142 },
+        "fikhStatus": "Vacip",
+        "timeframe": "9 Zilhicce Güneş batımından, 10 Zilhicce sabahına kadar",
+        "isCompleted": false,
+        "details": "Güneş battıktan sonra Arafat'tan Müzdelife'ye geçilir (Arafat'ta akşam namazı kılınmaz). Müzdelife'ye varıldığında Akşam ve Yatsı namazları birleştirilerek (Cem-i Tehir) kılınır. Şeytan taşlamak için burada nohut büyüklüğünde toplam 70 adet taş toplanır. Gece burada geçirilir ve sabah namazından sonra Müzdelife vakfesi yapılır.",
+        "duas": []
+      }
+    ]
+  },
+  {
+    "sectionId": "phase_4",
+    "title": "4. Aşama: Bayramın 1. Günü (10 Zilhicce)",
+    "description": "En yoğun gün: Taşlama, Kurban, Tıraş ve Ziyaret Tavafı.",
+    "data": [
+      {
+        "stepId": "hajj_4_1",
+        "title": "Akabe Cemresine Taş Atma (Büyük Şeytan)",
+        "location": "Mina (Cemarat)",
+        "coordinates": { "lat": 21.4225, "lng": 39.8735 },
+        "fikhStatus": "Vacip",
+        "timeframe": "10 Zilhicce sabahı (Bayram namazı vakti sonrası)",
+        "isCompleted": false,
+        "details": "Müzdelife'den Mina'ya geçilir. Sadece büyük şeytana (Akabe) 7 adet taş atılır. Her taş atışında tekbir getirilir. Telbiye, ilk taşı atarken kesilir.",
+        "duas": [
+          {
+            "type": "Taş Atarken",
+            "arabic": "بِسْمِ اللهِ اَللهُ أَكْبَرُ رَغْمًا لِلشَّيْطَانِ وَحِزْبِهِ",
+            "pronunciation": "Bismillahi Allahü Ekber. Rağmen liş-şeytani ve hizbih.",
+            "translation": "Allah'ın adıyla, Allah en büyüktür. Şeytana ve taraftarlarına rağmen (bu taşı atıyorum)."
+          }
+        ]
+      },
+      {
+        "stepId": "hajj_4_2",
+        "title": "Kurban Kesimi (Hedy)",
+        "location": "Mina / Mekke Mezbahaları",
+        "fikhStatus": "Vacip",
+        "timeframe": "Taş atmadan sonra",
+        "isCompleted": false,
+        "details": "Temettu veya Kıran haccı yapanların şükür kurbanı kesmesi vaciptir. Günümüzde bu işlem İslam Kalkınma Bankası aracılığıyla vekaleten yapılmaktadır."
+      },
+      {
+        "stepId": "hajj_4_3",
+        "title": "Tıraş Olma (Halk veya Taksir)",
+        "location": "Mina",
+        "fikhStatus": "Vacip",
+        "timeframe": "Kurban kesildikten sonra",
+        "isCompleted": false,
+        "details": "Erkekler saçlarını tamamen kazıtır (Halk - daha efdaldir) veya kısaltır (Taksir). Kadınlar saçlarının ucundan parmak boğumu kadar keser. Bu işlemle 'İlk Tahallül' gerçekleşir; eşle ilişki dışındaki tüm ihram yasakları kalkar."
+      },
+      {
+        "stepId": "hajj_4_4",
+        "title": "Ziyaret (İfada) Tavafı",
+        "location": "Mescid-i Haram (Kabe)",
+        "coordinates": { "lat": 21.4225, "lng": 39.8262 },
+        "fikhStatus": "Farz",
+        "timeframe": "10 Zilhicce (Bayramın 1. günü) yapılması efdaldir",
+        "isCompleted": false,
+        "details": "Haccın ikinci büyük farzıdır. Kabe 7 kez tavaf edilir. Tavaf namazı kılınır. Bu tavaftan sonra eşle ilişki yasağı da kalkar (Büyük Tahallül). Eğer daha önce yapılmadıysa Hac Sa'y'ı da bu tavaftan sonra yapılır.",
+        "duas": []
+      }
+    ]
+  },
+  {
+    "sectionId": "phase_5",
+    "title": "5. Aşama: Teşrik Günleri (11, 12, 13 Zilhicce)",
+    "description": "Şeytan taşlamaya devam ve veda hazırlığı.",
+    "data": [
+      {
+        "stepId": "hajj_5_1",
+        "title": "Küçük, Orta ve Büyük Şeytana Taş Atma",
+        "location": "Mina (Cemarat)",
+        "fikhStatus": "Vacip",
+        "timeframe": "Bayramın 2. ve 3. günü zeval (öğle) vaktinden sonra",
+        "isCompleted": false,
+        "details": "Sırasıyla Küçük, Orta ve Büyük (Akabe) şeytana yedişer taş atılır (Günde toplam 21 taş). Atışlar öğle vaktinden sonra başlar. Küçük ve orta şeytan taşlandıktan sonra kenara çekilip dua edilir, büyük şeytandan sonra beklenmez.",
+        "duas": []
+      }
+    ]
+  },
+  {
+    "sectionId": "phase_6",
+    "title": "6. Aşama: Veda ve Kapanış",
+    "description": "Haccın tamamlanması ve memlekete dönüş.",
+    "data": [
+      {
+        "stepId": "hajj_6_1",
+        "title": "Veda Tavafı",
+        "location": "Mescid-i Haram (Kabe)",
+        "fikhStatus": "Vacip",
+        "timeframe": "Mekke'den ayrılmadan hemen önce",
+        "isCompleted": false,
+        "details": "Mekke sınırları dışından (Afaki) gelen hacıların memleketlerine dönmeden önce yaptıkları son tavaftır. 7 şavttan oluşur, tavaf namazı kılınır, zemzem içilir ve Kabe'ye bakılarak geri geri çıkılır (saygı ifadesi olarak).",
+        "duas": [
+          {
+            "type": "Veda Duası",
+            "arabic": "اللَّهُمَّ لا تَجْعَلْ هَذَا آخِرَ الْعَهْدِ بِبَيْتِكَ الْحَرَامِ",
+            "pronunciation": "Allahümme la tec'al haza ahiral-ahdi bi-beytikel-haram.",
+            "translation": "Allah'ım! Bunu, senin mukaddes evini son ziyaretim kılma."
+          }
+        ]
+      }
+    ]
+  }
+]

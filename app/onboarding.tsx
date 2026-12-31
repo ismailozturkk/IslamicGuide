@@ -1,3 +1,4 @@
+import { trUpper } from "@/utils/turkishText";
 import IconSymbol from "@/components/IconSymbol";
 import RamadanPattern from "@/components/RamadanPattern";
 import { useSettings } from "@/context/SettingsContext";
@@ -5,7 +6,7 @@ import { useHaptics } from "@/hooks/useHaptics";
 import { useTheme } from "@/hooks/useTheme";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Image,
@@ -18,8 +19,14 @@ import {
   View,
 } from "react-native";
 import Animated, {
+  Easing,
   FadeIn,
+  FadeInDown,
   FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -38,7 +45,7 @@ type OnboardingSlide = {
   chips: string[];
 };
 
-type LangCode = "tr" | "en" | "ar" | "id" | "ur" | "bn" | "fa" | "fr";
+type LangCode = "tr" | "en";
 
 type Language = {
   code: LangCode;
@@ -50,14 +57,8 @@ type Language = {
 // ─── Data ────────────────────────────────────────────────────────────────────
 
 const LANGUAGES: Language[] = [
-  { code: "tr", flag: "🇹🇷", native: "Türkçe",           label: "Türkçe" },
-  { code: "en", flag: "🇬🇧", native: "English",          label: "İngilizce" },
-  { code: "ar", flag: "🇸🇦", native: "العربية",          label: "Arapça" },
-  { code: "id", flag: "🇮🇩", native: "Bahasa Indonesia", label: "Endonezce" },
-  { code: "ur", flag: "🇵🇰", native: "اردو",             label: "Urduca" },
-  { code: "bn", flag: "🇧🇩", native: "বাংলা",            label: "Bengalce" },
-  { code: "fa", flag: "🇮🇷", native: "فارسی",            label: "Farsça" },
-  { code: "fr", flag: "🇫🇷", native: "Français",         label: "Fransızca" },
+  { code: "tr", flag: "🇹🇷", native: "Türkçe",  label: "Türkçe" },
+  { code: "en", flag: "🇬🇧", native: "English", label: "İngilizce" },
 ];
 
 const SLIDES: OnboardingSlide[] = [
@@ -103,117 +104,185 @@ const SLIDES: OnboardingSlide[] = [
   },
 ];
 
-// ─── Language Card ────────────────────────────────────────────────────────────
+// ─── Yüzen / parlayan madalyon ────────────────────────────────────────────────
 
-function LangCard({
-  lang,
-  selected,
-  accent,
-  onPress,
+function Medallion({
+  item,
+  color,
+  theme,
 }: {
-  lang: Language;
-  selected: boolean;
-  accent: string;
-  onPress: () => void;
+  item: OnboardingSlide;
+  color: string;
+  theme: any;
 }) {
-  const theme = useTheme();
+  const t = useSharedValue(0);
+
+  useEffect(() => {
+    t.value = withRepeat(
+      withTiming(1, { duration: 2800, easing: Easing.inOut(Easing.sin) }),
+      -1,
+      true,
+    );
+  }, [t]);
+
+  const floatStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -10 * t.value }],
+  }));
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 + 0.4 * t.value,
+    transform: [{ scale: 0.92 + 0.12 * t.value }],
+  }));
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: 0.5 - 0.25 * t.value,
+    transform: [{ scale: 1 + 0.18 * t.value }],
+  }));
+
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.langCard,
-        { borderColor: selected ? accent : theme.ui.level3, backgroundColor: theme.ui.level2 },
-        selected && { backgroundColor: `${accent}12` },
-        pressed && { opacity: 0.7 },
-      ]}
-    >
-      {selected && (
-        <View style={[styles.langCheckBadge, { backgroundColor: accent }]}>
-          <IconSymbol family="Ionicons" name="checkmark" size={9} color="#fff" />
+    <View style={styles.visualWrap}>
+      {/* Arka parıltı */}
+      <Animated.View style={[styles.medGlow, glowStyle, { backgroundColor: color }]} />
+      {/* Genişleyen halka */}
+      <Animated.View style={[styles.medRing, ringStyle, { borderColor: color }]} />
+
+      <Animated.View style={floatStyle}>
+        <View style={[styles.medallion, { shadowColor: color }]}>
+          <LinearGradient
+            colors={[color, `${color}D0`]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          {/* Cam parlaması */}
+          <LinearGradient
+            colors={["#FFFFFF40", "transparent"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.8, y: 0.9 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <IconSymbol family={item.family} name={item.icon} size={52} color="#FFFFFF" />
         </View>
-      )}
-      <Text style={styles.langFlag}>{lang.flag}</Text>
-      <Text
-        style={[styles.langNative, { color: selected ? accent : theme.text.level1 }]}
-        numberOfLines={1}
-      >
-        {lang.native}
-      </Text>
-      <Text style={[styles.langLabel, { color: theme.text.level4 }]} numberOfLines={1}>
-        {lang.label}
-      </Text>
-    </Pressable>
+      </Animated.View>
+    </View>
   );
 }
 
-// ─── Feature Chip ─────────────────────────────────────────────────────────────
+// ─── Özellik çipi ─────────────────────────────────────────────────────────────
 
-function FeatureChip({ label, color }: { label: string; color: string }) {
+function FeatureChip({ label, color, theme }: { label: string; color: string; theme: any }) {
   return (
-    <View style={[styles.chip, { backgroundColor: `${color}15`, borderColor: `${color}30` }]}>
-      <View style={[styles.chipDot, { backgroundColor: color }]} />
-      <Text style={[styles.chipText, { color }]} numberOfLines={1}>
+    <View style={[styles.chip, { backgroundColor: theme.ui.level2, borderColor: `${color}33` }]}>
+      <IconSymbol family="Ionicons" name="checkmark-circle" size={14} color={color} />
+      <Text allowFontScaling={false} style={[styles.chipText, { color: theme.text.level2 }]} numberOfLines={1}>
         {label}
       </Text>
     </View>
   );
 }
 
-// ─── Slide Item ───────────────────────────────────────────────────────────────
+// ─── Slayt ────────────────────────────────────────────────────────────────────
 
 function SlideItem({
   item,
   width,
-  activeColor,
+  color,
+  isActive,
+  theme,
 }: {
   item: OnboardingSlide;
   width: number;
-  activeColor: string;
+  color: string;
+  isActive: boolean;
+  theme: any;
 }) {
-  const theme = useTheme();
-
   return (
     <View style={[styles.slide, { width }]}>
-      {/* Visual */}
-      <View style={styles.visualWrap}>
-        <View style={[styles.orbitOuter, { borderColor: `${activeColor}20` }]} />
-        <View style={[styles.orbitMiddle, { borderColor: `${activeColor}38` }]} />
-        <View style={[styles.iconHalo, { backgroundColor: `${activeColor}14` }]}>
-          <View
-            style={[
-              styles.iconCircle,
-              { backgroundColor: theme.ui.level2, borderColor: `${activeColor}50` },
-            ]}
-          >
-            <IconSymbol
-              family={item.family}
-              name={item.icon}
-              size={54}
-              color={activeColor}
-            />
+      {/* Tam ekran renk gradyanı (slaytla birlikte kayar) */}
+      <LinearGradient
+        colors={[`${color}2E`, `${color}12`, "transparent"]}
+        locations={[0, 0.4, 0.92]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      {/* Dekoratif ışık küreleri */}
+      <View style={[styles.blob, styles.blobA, { backgroundColor: `${color}22` }]} pointerEvents="none" />
+      <View style={[styles.blob, styles.blobB, { backgroundColor: `${color}18` }]} pointerEvents="none" />
+
+      <View style={styles.slideInner}>
+        <Medallion item={item} color={color} theme={theme} />
+
+        {/* Metin — aktif olunca yumuşak giriş */}
+        <Animated.View
+          key={isActive ? "on" : "off"}
+          entering={isActive ? FadeInDown.duration(460).springify().damping(16) : undefined}
+          style={styles.copyWrap}
+        >
+          <View style={[styles.eyebrowChip, { backgroundColor: `${color}18`, borderColor: `${color}33` }]}>
+            <View style={[styles.eyebrowDot, { backgroundColor: color }]} />
+            <Text allowFontScaling={false} style={[styles.eyebrow, { color }]}>{trUpper(item.eyebrow)}</Text>
           </View>
-        </View>
-      </View>
 
-      {/* Copy */}
-      <View style={styles.copyWrap}>
-        <View style={[styles.eyebrowChip, { backgroundColor: `${activeColor}15`, borderColor: `${activeColor}28` }]}>
-          <Text style={[styles.eyebrow, { color: activeColor }]}>{item.eyebrow}</Text>
-        </View>
-        <Text style={[styles.title, { color: theme.text.level1 }]}>{item.title}</Text>
-        <Text style={[styles.body, { color: theme.text.level3 }]}>{item.body}</Text>
+          <Text allowFontScaling={false} style={[styles.title, { color: theme.text.level1 }]}>{item.title}</Text>
+          <Text allowFontScaling={false} style={[styles.body, { color: theme.text.level3 }]}>{item.body}</Text>
 
-        <View style={styles.chipsRow}>
-          {item.chips.map((chip) => (
-            <FeatureChip key={chip} label={chip} color={activeColor} />
-          ))}
-        </View>
+          <View style={styles.chipsRow}>
+            {item.chips.map((chip) => (
+              <FeatureChip key={chip} label={chip} color={color} theme={theme} />
+            ))}
+          </View>
+        </Animated.View>
       </View>
     </View>
   );
 }
 
-// ─── Language Step ─────────────────────────────────────────────────────────────
+// ─── Dil kartı ────────────────────────────────────────────────────────────────
+
+function LangCard({
+  lang,
+  selected,
+  accent,
+  onPress,
+  theme,
+}: {
+  lang: Language;
+  selected: boolean;
+  accent: string;
+  onPress: () => void;
+  theme: any;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.langCard,
+        { borderColor: selected ? accent : theme.ui.level3, backgroundColor: selected ? `${accent}14` : theme.ui.level2 },
+        pressed && { opacity: 0.75, transform: [{ scale: 0.98 }] },
+      ]}
+    >
+      <View style={[styles.langFlagWrap, { backgroundColor: selected ? `${accent}22` : theme.ui.level3 }]}>
+        <Text style={styles.langFlag}>{lang.flag}</Text>
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text allowFontScaling={false} style={[styles.langNative, { color: selected ? accent : theme.text.level1 }]} numberOfLines={1}>
+          {lang.native}
+        </Text>
+        <Text allowFontScaling={false} style={[styles.langLabel, { color: theme.text.level4 }]} numberOfLines={1}>
+          {lang.label}
+        </Text>
+      </View>
+      <View
+        style={[
+          styles.langRadio,
+          selected ? { backgroundColor: accent, borderColor: accent } : { borderColor: theme.ui.level4 },
+        ]}
+      >
+        {selected && <IconSymbol family="Ionicons" name="checkmark" size={11} color={theme.ui.level1} />}
+      </View>
+    </Pressable>
+  );
+}
+
+// ─── Dil adımı ────────────────────────────────────────────────────────────────
 
 function LanguageStep({
   selectedLang,
@@ -232,49 +301,43 @@ function LanguageStep({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Header */}
-      <View style={styles.topBar}>
-        <View style={styles.brandRow}>
-          <Image
-            source={require("../assets/images/android-icon-foreground.png")}
-            style={styles.brandLogo}
-          />
-          <View>
-            <Text style={[styles.brandTitle, { color: theme.text.level1 }]}>
-              İslam Rehberi
-            </Text>
-            <Text style={[styles.brandSub, { color: theme.text.level4 }]}>
-              Huzura Yolculuk
-            </Text>
-          </View>
+      {/* Marka + Arapça selam */}
+      <Animated.View entering={FadeInDown.duration(420)} style={styles.langHero}>
+        <View style={[styles.langLogoRing, { borderColor: `${accent}40`, backgroundColor: `${accent}14` }]}>
+          <Image source={require("../assets/images/android-icon-foreground.png")} style={styles.langLogo} />
         </View>
-      </View>
+        <Text allowFontScaling={false} style={[styles.arabicHi, { color: accent }]}>السَّلَامُ عَلَيْكُمْ</Text>
+        <Text allowFontScaling={false} style={[styles.brandTitle, { color: theme.text.level1 }]}>İslam Rehberi’ne Hoş Geldiniz</Text>
+        <Text allowFontScaling={false} style={[styles.brandSub, { color: theme.text.level4 }]}>Huzura yolculuğunuz burada başlıyor</Text>
+      </Animated.View>
 
-      {/* Title */}
+      {/* Başlık */}
       <View style={styles.langHeader}>
-        <Text style={[styles.langHeadTitle, { color: theme.text.level1 }]}>
-          Dilinizi seçin
-        </Text>
-        <Text style={[styles.langHeadSub, { color: theme.text.level4 }]}>
-          Choose your language
-        </Text>
+        <Text allowFontScaling={false} style={[styles.langHeadTitle, { color: theme.text.level1 }]}>Dilinizi seçin</Text>
+        <Text allowFontScaling={false} style={[styles.langHeadSub, { color: theme.text.level4 }]}>Choose your language · اختر لغتك</Text>
       </View>
 
-      {/* Grid */}
-      <View style={styles.langGrid}>
-        {LANGUAGES.map((lang) => (
+      {/* Liste */}
+      <FlatList
+        data={LANGUAGES}
+        keyExtractor={(l) => l.code}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.langGrid}
+        columnWrapperStyle={{ gap: 10 }}
+        numColumns={2}
+        renderItem={({ item: lang }) => (
           <LangCard
-            key={lang.code}
             lang={lang}
             selected={selectedLang === lang.code}
             accent={accent}
+            theme={theme}
             onPress={() => {
               triggerSelection();
               onSelect(lang.code);
             }}
           />
-        ))}
-      </View>
+        )}
+      />
 
       {/* CTA */}
       <View style={styles.langFooter}>
@@ -284,14 +347,15 @@ function LanguageStep({
             triggerHaptic();
             onContinue();
           }}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            { backgroundColor: accent, shadowColor: accent, opacity: pressed ? 0.82 : 1 },
-          ]}
+          style={({ pressed }) => [styles.primaryButton, { shadowColor: accent, opacity: pressed ? 0.9 : 1 }]}
         >
-          <Text style={[styles.primaryButtonText, { color: theme.ui.level1 }]}>
-            Devam Et
-          </Text>
+          <LinearGradient
+            colors={[accent, `${accent}D0`]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <Text allowFontScaling={false} style={[styles.primaryButtonText, { color: theme.ui.level1 }]}>Devam Et</Text>
           <IconSymbol family="Ionicons" name="arrow-forward" size={20} color={theme.ui.level1} />
         </Pressable>
       </View>
@@ -299,7 +363,7 @@ function LanguageStep({
   );
 }
 
-// ─── Main Screen ──────────────────────────────────────────────────────────────
+// ─── Ana ekran ────────────────────────────────────────────────────────────────
 
 export default function OnboardingScreen() {
   const theme = useTheme();
@@ -346,18 +410,14 @@ export default function OnboardingScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.ui.level1 }]}>
-      <RamadanPattern opacity={0.18} />
+      <RamadanPattern opacity={0.16} />
 
       {step === "language" ? (
-        <Animated.View
-          key="lang"
-          entering={FadeIn.duration(320)}
-          exiting={FadeOut.duration(180)}
-          style={styles.flex1}
-        >
+        <Animated.View key="lang" entering={FadeIn.duration(320)} exiting={FadeOut.duration(180)} style={styles.flex1}>
           <LinearGradient
-            colors={[`${theme.brand.emerald}18`, "transparent"]}
+            colors={[`${theme.brand.emerald}22`, "transparent"]}
             style={StyleSheet.absoluteFill}
+            pointerEvents="none"
           />
           <LanguageStep
             selectedLang={selectedLang}
@@ -367,33 +427,13 @@ export default function OnboardingScreen() {
           />
         </Animated.View>
       ) : (
-        <Animated.View
-          key="slides"
-          entering={FadeIn.delay(120).duration(320)}
-          style={styles.flex1}
-        >
-          <LinearGradient
-            colors={[`${activeColor}1C`, "transparent", `${theme.ui.level1}F0`]}
-            locations={[0, 0.45, 1]}
-            style={StyleSheet.absoluteFill}
-          />
-
+        <Animated.View key="slides" entering={FadeIn.delay(100).duration(320)} style={styles.flex1}>
           <SafeAreaView style={styles.safeArea}>
             {/* Header */}
             <View style={styles.topBar}>
               <View style={styles.brandRow}>
-                <Image
-                  source={require("../assets/images/android-icon-foreground.png")}
-                  style={styles.brandLogo}
-                />
-                <View>
-                  <Text style={[styles.brandTitle, { color: theme.text.level1 }]}>
-                    İslam Rehberi
-                  </Text>
-                  <Text style={[styles.brandSub, { color: theme.text.level4 }]}>
-                    Huzura Yolculuk
-                  </Text>
-                </View>
+                <Image source={require("../assets/images/android-icon-foreground.png")} style={styles.brandLogoSm} />
+                <Text allowFontScaling={false} style={[styles.brandTitleSm, { color: theme.text.level1 }]}>İslam Rehberi</Text>
               </View>
 
               <Pressable
@@ -401,17 +441,15 @@ export default function OnboardingScreen() {
                 onPress={finishOnboarding}
                 style={({ pressed }) => [
                   styles.skipButton,
-                  {
-                    borderColor: theme.ui.level4,
-                    opacity: pressed || isCompleting ? 0.55 : 1,
-                  },
+                  { backgroundColor: theme.ui.level2, borderColor: theme.ui.level3, opacity: pressed || isCompleting ? 0.55 : 1 },
                 ]}
               >
-                <Text style={[styles.skipText, { color: theme.text.level3 }]}>Atla</Text>
+                <Text allowFontScaling={false} style={[styles.skipText, { color: theme.text.level3 }]}>Atla</Text>
+                <IconSymbol family="Ionicons" name="chevron-forward" size={13} color={theme.text.level4} />
               </Pressable>
             </View>
 
-            {/* Slides */}
+            {/* Slaytlar */}
             <FlatList
               ref={listRef}
               data={SLIDES}
@@ -421,18 +459,19 @@ export default function OnboardingScreen() {
               bounces={false}
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={handleScrollEnd}
-              renderItem={({ item }) => (
+              renderItem={({ item, index }) => (
                 <SlideItem
                   item={item}
                   width={width}
-                  activeColor={theme.brand[item.accent]}
+                  color={theme.brand[item.accent]}
+                  isActive={index === activeIndex}
+                  theme={theme}
                 />
               )}
             />
 
             {/* Footer */}
             <View style={styles.footer}>
-              {/* Pagination */}
               <View style={styles.pagination}>
                 {SLIDES.map((slide, index) => {
                   const isActive = index === activeIndex;
@@ -441,38 +480,28 @@ export default function OnboardingScreen() {
                       key={slide.key}
                       style={[
                         styles.dot,
-                        {
-                          width: isActive ? 28 : 8,
-                          backgroundColor: isActive ? activeColor : theme.ui.level4,
-                        },
+                        { width: isActive ? 26 : 8, backgroundColor: isActive ? activeColor : theme.ui.level4 },
                       ]}
                     />
                   );
                 })}
               </View>
 
-              {/* CTA */}
               <Pressable
                 disabled={isCompleting}
                 onPress={goNext}
-                style={({ pressed }) => [
-                  styles.primaryButton,
-                  {
-                    backgroundColor: activeColor,
-                    shadowColor: activeColor,
-                    opacity: pressed || isCompleting ? 0.8 : 1,
-                  },
-                ]}
+                style={({ pressed }) => [styles.primaryButton, { shadowColor: activeColor, opacity: pressed || isCompleting ? 0.85 : 1 }]}
               >
-                <Text style={[styles.primaryButtonText, { color: theme.ui.level1 }]}>
+                <LinearGradient
+                  colors={[activeColor, `${activeColor}D0`]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Text allowFontScaling={false} style={[styles.primaryButtonText, { color: theme.ui.level1 }]}>
                   {isLastSlide ? "Başla" : "Devam"}
                 </Text>
-                <IconSymbol
-                  family="Ionicons"
-                  name={isLastSlide ? "checkmark" : "arrow-forward"}
-                  size={20}
-                  color={theme.ui.level1}
-                />
+                <IconSymbol family="Ionicons" name={isLastSlide ? "checkmark" : "arrow-forward"} size={20} color={theme.ui.level1} />
               </Pressable>
             </View>
           </SafeAreaView>
@@ -489,153 +518,137 @@ const styles = StyleSheet.create({
   container: { flex: 1, overflow: "hidden" },
   safeArea: { flex: 1 },
 
-  // Header
+  // Header (slaytlar)
   topBar: {
-    minHeight: 60,
+    minHeight: 54,
     paddingHorizontal: 20,
     paddingTop: 6,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  brandLogo: { width: 40, height: 40 },
-  brandTitle: { fontSize: 15, fontWeight: "800" },
-  brandSub: { fontSize: 11, fontWeight: "600", marginTop: 1 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 9 },
+  brandLogoSm: { width: 30, height: 30, borderRadius: 9 },
+  brandTitleSm: { fontSize: 15, fontWeight: "800" },
   skipButton: {
     height: 34,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderWidth: 1,
     borderRadius: 17,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 2,
   },
   skipText: { fontSize: 13, fontWeight: "700" },
 
-  // Language step
-  langHeader: {
-    paddingHorizontal: 24,
-    paddingTop: 8,
-    paddingBottom: 20,
-    gap: 4,
+  // Dil adımı
+  langHero: { alignItems: "center", paddingTop: 14, paddingHorizontal: 24, gap: 4 },
+  langLogoRing: {
+    width: 78,
+    height: 78,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 6,
   },
-  langHeadTitle: { fontSize: 28, fontWeight: "900", lineHeight: 34 },
-  langHeadSub: { fontSize: 14, fontWeight: "500" },
-  langGrid: {
+  langLogo: { width: 52, height: 52, borderRadius: 14 },
+  arabicHi: { fontSize: 22, fontWeight: "700", writingDirection: "rtl", marginTop: 2 },
+  brandTitle: { fontSize: 19, fontWeight: "900", textAlign: "center", marginTop: 4 },
+  brandSub: { fontSize: 12.5, fontWeight: "600", textAlign: "center" },
+
+  langHeader: { paddingHorizontal: 24, paddingTop: 18, paddingBottom: 12, gap: 3 },
+  langHeadTitle: { fontSize: 24, fontWeight: "900", lineHeight: 30 },
+  langHeadSub: { fontSize: 13, fontWeight: "500" },
+  langGrid: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
+  langCard: {
     flex: 1,
     flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 16,
+    alignItems: "center",
     gap: 10,
-    alignContent: "flex-start",
-  },
-  langCard: {
-    width: "47.5%",
     borderRadius: 16,
     borderWidth: 1.5,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    gap: 4,
-    position: "relative",
+    paddingVertical: 11,
+    paddingHorizontal: 11,
   },
-  langCheckBadge: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+  langFlagWrap: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  langFlag: { fontSize: 22, lineHeight: 28 },
+  langNative: { fontSize: 14.5, fontWeight: "800" },
+  langLabel: { fontSize: 11, fontWeight: "600", marginTop: 1 },
+  langRadio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
     alignItems: "center",
     justifyContent: "center",
   },
-  langFlag: { fontSize: 28, lineHeight: 36 },
-  langNative: { fontSize: 15, fontWeight: "800", marginTop: 2 },
-  langLabel: { fontSize: 11, fontWeight: "600" },
-  langFooter: {
-    paddingHorizontal: 20,
-    paddingBottom: 18,
-    paddingTop: 14,
+  langFooter: { paddingHorizontal: 20, paddingBottom: 18, paddingTop: 12 },
+
+  // Slayt
+  slide: { flex: 1, overflow: "hidden" },
+  slideInner: { flex: 1, paddingHorizontal: 26, justifyContent: "center" },
+  blob: { position: "absolute", borderRadius: 999 },
+  blobA: { width: 260, height: 260, top: -40, right: -70 },
+  blobB: { width: 200, height: 200, bottom: 40, left: -60 },
+
+  visualWrap: { height: 220, alignItems: "center", justifyContent: "center", marginBottom: 18 },
+  medGlow: { position: "absolute", width: 190, height: 190, borderRadius: 95 },
+  medRing: { position: "absolute", width: 150, height: 150, borderRadius: 75, borderWidth: 1.5 },
+  medallion: {
+    width: 122,
+    height: 122,
+    borderRadius: 38,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.45,
+    shadowRadius: 26,
+    elevation: 12,
+  },
+  medBadge: {
+    position: "absolute",
+    top: 30,
+    right: 56,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
-  // Slide
-  slide: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: "center",
-  },
-  visualWrap: {
-    height: 230,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
-  },
-  orbitOuter: {
-    position: "absolute",
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    borderWidth: 1,
-    borderStyle: "dashed",
-  },
-  orbitMiddle: {
-    position: "absolute",
-    width: 158,
-    height: 158,
-    borderRadius: 79,
-    borderWidth: 1,
-  },
-  iconHalo: {
-    width: 124,
-    height: 124,
-    borderRadius: 62,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconCircle: {
-    width: 98,
-    height: 98,
-    borderRadius: 30,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  copyWrap: { gap: 10 },
+  copyWrap: { gap: 11 },
   eyebrowChip: {
     alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  eyebrow: { fontSize: 11, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5 },
-  title: { fontSize: 26, lineHeight: 33, fontWeight: "900" },
-  body: { fontSize: 14, lineHeight: 21, fontWeight: "500" },
-  chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 2 },
-  chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 10,
+    gap: 6,
+    paddingHorizontal: 11,
     paddingVertical: 5,
     borderRadius: 20,
     borderWidth: 1,
   },
-  chipDot: { width: 5, height: 5, borderRadius: 3 },
-  chipText: { fontSize: 12, fontWeight: "700" },
-
-  // Footer
-  footer: {
-    paddingHorizontal: 20,
-    paddingBottom: 18,
-    gap: 16,
-  },
-  pagination: {
-    height: 10,
+  eyebrowDot: { width: 6, height: 6, borderRadius: 3 },
+  eyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 0.6 },
+  title: { fontSize: 27, lineHeight: 34, fontWeight: "900", letterSpacing: -0.3 },
+  body: { fontSize: 14.5, lineHeight: 22, fontWeight: "500" },
+  chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  chip: {
     flexDirection: "row",
-    justifyContent: "center",
     alignItems: "center",
     gap: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 20,
+    borderWidth: 1,
   },
+  chipText: { fontSize: 12.5, fontWeight: "700" },
+
+  // Footer
+  footer: { paddingHorizontal: 20, paddingBottom: 18, paddingTop: 6, gap: 16 },
+  pagination: { height: 10, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6 },
   dot: { height: 8, borderRadius: 4 },
   primaryButton: {
     height: 56,
@@ -644,9 +657,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    overflow: "hidden",
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.24,
-    shadowRadius: 22,
+    shadowOpacity: 0.28,
+    shadowRadius: 20,
     elevation: 6,
   },
   primaryButtonText: { fontSize: 16, fontWeight: "900" },

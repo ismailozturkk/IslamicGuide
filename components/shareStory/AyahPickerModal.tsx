@@ -3,13 +3,13 @@ import { useTheme } from "@/hooks/useTheme";
 import React, { memo } from "react";
 import {
   FlatList,
-  Modal,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { AnimatedBottomSheet } from "./AnimatedBottomSheet";
 
 type AyahPickerStep = "sura" | "ayah";
 
@@ -64,264 +64,250 @@ function AyahPickerModalComponent({
   const searchValue = step === "sura" ? suraSearchInput : ayahSearchInput;
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
-    >
-      <View style={styles.modalOverlay}>
-        <View style={[styles.ayahSheet, { backgroundColor: theme.ui.level1 }]}>
-          <View style={styles.modalHeader}>
-            <View>
-              <Text
-                allowFontScaling={false}
-                style={[styles.modalTitle, { color: theme.text.level1 }]}
-              >
-                Ayet Seç
-              </Text>
-              <Text
-                allowFontScaling={false}
-                style={[styles.modalSub, { color: theme.text.level4 }]}
-              >
-                Sure ve ayeti seçerek tasarıma ekle
-              </Text>
-            </View>
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={onClose}
-              style={[
-                styles.headerButton,
-                { backgroundColor: theme.ui.level2 },
-              ]}
+    <AnimatedBottomSheet visible={visible} onClose={onClose}>
+      <View style={[styles.ayahSheet, { backgroundColor: theme.ui.level1 }]}>
+        <View style={styles.modalHeader}>
+          <View>
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalTitle, { color: theme.text.level1 }]}
             >
-              <IconSymbol
-                family="Ionicons"
-                name="close"
-                size={19}
-                color={theme.text.level3}
-              />
-            </TouchableOpacity>
+              Ayet Seç
+            </Text>
+            <Text
+              allowFontScaling={false}
+              style={[styles.modalSub, { color: theme.text.level4 }]}
+            >
+              Sure ve ayeti seçerek tasarıma ekle
+            </Text>
           </View>
-
-          <TextInput
-            value={searchValue}
-            onChangeText={(text) => {
-              if (step === "sura") {
-                onChangeSuraSearch(text);
-              } else {
-                onChangeAyahSearch(text);
-              }
-            }}
-            placeholder={
-              step === "sura"
-                ? "Sure adı veya ayet içeriği ara..."
-                : "Ayet numarası veya içeriği ara..."
-            }
-            placeholderTextColor={theme.text.level5}
-            style={[
-              styles.searchInput,
-              {
-                backgroundColor: theme.ui.level2,
-                borderColor: theme.ui.level3,
-                color: theme.text.level1,
-              },
-            ]}
-          />
-
-          {step === "sura" ? (
-            <FlatList
-              data={filteredSuras}
-              keyExtractor={(item) => String(item.index)}
-              showsVerticalScrollIndicator={false}
-              style={styles.modalList}
-              renderItem={({ item }) => {
-                const suraIndex = Number(item.index);
-                const matchCount = getSuraAyahMatchCount(suraIndex);
-                return (
-                  <TouchableOpacity
-                    activeOpacity={0.78}
-                    onPress={() => onSelectSura(suraIndex)}
-                    style={[
-                      styles.suraItem,
-                      {
-                        backgroundColor: theme.ui.level2,
-                        borderColor: theme.ui.level3,
-                      },
-                    ]}
-                  >
-                    <View style={styles.suraItemTop}>
-                      <Text
-                        allowFontScaling={false}
-                        style={[styles.suraIndex, { color: theme.accent }]}
-                      >
-                        {item.index}
-                      </Text>
-                      <Text
-                        allowFontScaling={false}
-                        numberOfLines={1}
-                        style={[styles.suraName, { color: theme.text.level2 }]}
-                      >
-                        {item.turkishName}
-                      </Text>
-                      <IconSymbol
-                        family="Ionicons"
-                        name="chevron-forward"
-                        size={15}
-                        color={theme.text.level5}
-                      />
-                    </View>
-                    {matchCount > 0 ? (
-                      <Text
-                        allowFontScaling={false}
-                        style={[
-                          styles.suraMatchText,
-                          { color: theme.text.level4 },
-                        ]}
-                      >
-                        {matchCount} ayette arama eşleşmesi
-                      </Text>
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              }}
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={onClose}
+            style={[styles.headerButton, { backgroundColor: theme.ui.level2 }]}
+          >
+            <IconSymbol
+              family="Ionicons"
+              name="close"
+              size={19}
+              color={theme.text.level3}
             />
-          ) : (
-            <>
-              <View style={styles.ayahStepHeader}>
+          </TouchableOpacity>
+        </View>
+
+        <TextInput
+          value={searchValue}
+          onChangeText={(text) => {
+            if (step === "sura") {
+              onChangeSuraSearch(text);
+            } else {
+              onChangeAyahSearch(text);
+            }
+          }}
+          placeholder={
+            step === "sura"
+              ? "Sure adı veya ayet içeriği ara..."
+              : "Ayet numarası veya içeriği ara..."
+          }
+          placeholderTextColor={theme.text.level5}
+          style={[
+            styles.searchInput,
+            {
+              backgroundColor: theme.ui.level2,
+              borderColor: theme.ui.level3,
+              color: theme.text.level1,
+            },
+          ]}
+        />
+
+        {step === "sura" ? (
+          <FlatList
+            data={filteredSuras}
+            keyExtractor={(item) => String(item.index)}
+            showsVerticalScrollIndicator={false}
+            style={styles.modalList}
+            renderItem={({ item }) => {
+              const suraIndex = Number(item.index);
+              const matchCount = getSuraAyahMatchCount(suraIndex);
+              return (
                 <TouchableOpacity
                   activeOpacity={0.78}
-                  onPress={onBackToSura}
+                  onPress={() => onSelectSura(suraIndex)}
                   style={[
-                    styles.backToSuraButton,
+                    styles.suraItem,
                     {
                       backgroundColor: theme.ui.level2,
                       borderColor: theme.ui.level3,
                     },
                   ]}
                 >
-                  <IconSymbol
-                    family="Ionicons"
-                    name="chevron-back"
-                    size={15}
-                    color={theme.text.level3}
-                  />
-                  <Text
-                    allowFontScaling={false}
-                    style={[styles.backToSuraText, { color: theme.text.level3 }]}
-                  >
-                    Sureler
-                  </Text>
-                </TouchableOpacity>
-                <Text
-                  allowFontScaling={false}
-                  numberOfLines={1}
-                  style={[styles.selectedSuraTitle, { color: theme.text.level1 }]}
-                >
-                  {activeSuraName}
-                </Text>
-                <Text
-                  allowFontScaling={false}
-                  style={[styles.selectedCountText, { color: theme.accent }]}
-                >
-                  {selectedAyahIndexes.length} seçili
-                </Text>
-              </View>
-
-              <FlatList
-                data={filteredAyahs}
-                keyExtractor={(item) => String(item._index)}
-                showsVerticalScrollIndicator={false}
-                style={styles.modalList}
-                renderItem={({ item }) => {
-                  const ayahIndex = Number(item._index);
-                  const selected = selectedAyahIndexes.includes(ayahIndex);
-                  return (
-                    <TouchableOpacity
-                      activeOpacity={0.78}
-                      onPress={() => onToggleAyah(ayahIndex)}
+                  <View style={styles.suraItemTop}>
+                    <Text
+                      allowFontScaling={false}
+                      style={[styles.suraIndex, { color: theme.accent }]}
+                    >
+                      {item.index}
+                    </Text>
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={1}
+                      style={[styles.suraName, { color: theme.text.level2 }]}
+                    >
+                      {item.turkishName}
+                    </Text>
+                    <IconSymbol
+                      family="Ionicons"
+                      name="chevron-forward"
+                      size={15}
+                      color={theme.text.level5}
+                    />
+                  </View>
+                  {matchCount > 0 ? (
+                    <Text
+                      allowFontScaling={false}
                       style={[
-                        styles.ayahItem,
-                        {
-                          backgroundColor: selected
-                            ? `${theme.accent}18`
-                            : theme.ui.level2,
-                          borderColor: selected
-                            ? theme.accent
-                            : theme.ui.level3,
-                        },
+                        styles.suraMatchText,
+                        { color: theme.text.level4 },
                       ]}
                     >
-                      <View style={styles.ayahItemHeader}>
-                        <Text
-                          allowFontScaling={false}
-                          style={[styles.ayahItemRef, { color: theme.accent }]}
-                        >
-                          {activeSuraName} {item._index}
-                        </Text>
-                        <View
-                          style={[
-                            styles.ayahCheck,
-                            {
-                              backgroundColor: selected
-                                ? theme.accent
-                                : "transparent",
-                              borderColor: selected
-                                ? theme.accent
-                                : theme.ui.level4,
-                            },
-                          ]}
-                        >
-                          {selected ? (
-                            <IconSymbol
-                              family="Ionicons"
-                              name="checkmark"
-                              size={13}
-                              color="#fff"
-                            />
-                          ) : null}
-                        </View>
-                      </View>
-                      <Text
-                        allowFontScaling={false}
-                        numberOfLines={4}
-                        style={[styles.ayahItemText, { color: theme.text.level2 }]}
-                      >
-                        {item._text}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                }}
-              />
-
+                      {matchCount} ayette arama eşleşmesi
+                    </Text>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            }}
+          />
+        ) : (
+          <>
+            <View style={styles.ayahStepHeader}>
               <TouchableOpacity
-                activeOpacity={0.84}
-                onPress={onConfirm}
+                activeOpacity={0.78}
+                onPress={onBackToSura}
                 style={[
-                  styles.confirmAyahButton,
-                  { backgroundColor: theme.accent },
+                  styles.backToSuraButton,
+                  {
+                    backgroundColor: theme.ui.level2,
+                    borderColor: theme.ui.level3,
+                  },
                 ]}
               >
-                <Text allowFontScaling={false} style={styles.confirmAyahText}>
-                  {selectedAyahIndexes.length} ayeti ekle
+                <IconSymbol
+                  family="Ionicons"
+                  name="chevron-back"
+                  size={15}
+                  color={theme.text.level3}
+                />
+                <Text
+                  allowFontScaling={false}
+                  style={[styles.backToSuraText, { color: theme.text.level3 }]}
+                >
+                  Sureler
                 </Text>
               </TouchableOpacity>
-            </>
-          )}
-        </View>
+              <Text
+                allowFontScaling={false}
+                numberOfLines={1}
+                style={[styles.selectedSuraTitle, { color: theme.text.level1 }]}
+              >
+                {activeSuraName}
+              </Text>
+              <Text
+                allowFontScaling={false}
+                style={[styles.selectedCountText, { color: theme.accent }]}
+              >
+                {selectedAyahIndexes.length} seçili
+              </Text>
+            </View>
+
+            <FlatList
+              data={filteredAyahs}
+              keyExtractor={(item) => String(item._index)}
+              showsVerticalScrollIndicator={false}
+              style={styles.modalList}
+              renderItem={({ item }) => {
+                const ayahIndex = Number(item._index);
+                const selected = selectedAyahIndexes.includes(ayahIndex);
+                return (
+                  <TouchableOpacity
+                    activeOpacity={0.78}
+                    onPress={() => onToggleAyah(ayahIndex)}
+                    style={[
+                      styles.ayahItem,
+                      {
+                        backgroundColor: selected
+                          ? `${theme.accent}18`
+                          : theme.ui.level2,
+                        borderColor: selected ? theme.accent : theme.ui.level3,
+                      },
+                    ]}
+                  >
+                    <View style={styles.ayahItemHeader}>
+                      <Text
+                        allowFontScaling={false}
+                        style={[styles.ayahItemRef, { color: theme.accent }]}
+                      >
+                        {activeSuraName} {item._index}
+                      </Text>
+                      <View
+                        style={[
+                          styles.ayahCheck,
+                          {
+                            backgroundColor: selected
+                              ? theme.accent
+                              : "transparent",
+                            borderColor: selected
+                              ? theme.accent
+                              : theme.ui.level4,
+                          },
+                        ]}
+                      >
+                        {selected ? (
+                          <IconSymbol
+                            family="Ionicons"
+                            name="checkmark"
+                            size={13}
+                            color="#fff"
+                          />
+                        ) : null}
+                      </View>
+                    </View>
+                    <Text
+                      allowFontScaling={false}
+                      numberOfLines={4}
+                      style={[
+                        styles.ayahItemText,
+                        { color: theme.text.level2 },
+                      ]}
+                    >
+                      {item._text}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }}
+            />
+
+            <TouchableOpacity
+              activeOpacity={0.84}
+              onPress={onConfirm}
+              style={[
+                styles.confirmAyahButton,
+                { backgroundColor: theme.accent },
+              ]}
+            >
+              <Text allowFontScaling={false} style={styles.confirmAyahText}>
+                {selectedAyahIndexes.length} ayeti ekle
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
       </View>
-    </Modal>
+    </AnimatedBottomSheet>
   );
 }
 
 export const AyahPickerModal = memo(AyahPickerModalComponent);
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "#00000099",
-    justifyContent: "flex-end",
-  },
   ayahSheet: {
     height: "84%",
     borderTopLeftRadius: 26,

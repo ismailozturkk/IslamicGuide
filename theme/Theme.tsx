@@ -346,11 +346,11 @@ export const Themes: Record<ThemeType, ThemePalette> = {
   // ── 9. BORDO — Derin şarap kırmızısı teması ────────────────────────────
   maroon: {
     ui: {
-      level1: "#14080B",
-      level2: "#221014",
-      level3: "#341820",
-      level4: "#4A2430",
-      level5: "#633240",
+      level1: "#200D12",  // ~10% lighter than #14080B
+      level2: "#2E161C",  // ~10% lighter than #221014
+      level3: "#42202B",  // ~10% lighter than #341820
+      level4: "#5A2E3C",  // ~10% lighter than #4A2430
+      level5: "#7A3E4E",  // ~10% lighter than #633240
     },
     text: {
       level1: "#FFF7ED",
@@ -368,33 +368,33 @@ export const Themes: Record<ThemeType, ThemePalette> = {
       red: "#FB7185",
       green: "#86EFAC",
     },
-    glass: "rgba(216, 191, 160, 0.06)", // FIX: rastgele altındı (rgba(248,217,139)) — diğer renkli temalardaki gibi text tonuna (text.level3 sıcak tan) bağlandı
-    accent: "#C2415D",
-    secondaryAccent: "#8F263E",
+    glass: "rgba(216, 191, 160, 0.06)",
+    accent: "#D4546A",          // ~10% lighter than #C2415D
+    secondaryAccent: "#A33351", // ~10% lighter than #8F263E
     error: "#F87171",
     success: "#34D399",
     warning: "#FBBF24",
     statusBar: "light",
     shadow: "rgba(20, 8, 11, 0.75)",
-    glow: "rgba(194, 65, 93, 0.16)",
-    borderHighlight: "#C2415D",
+    glow: "rgba(212, 84, 106, 0.16)",
+    borderHighlight: "#D4546A",
   },
 
   // ── 10. TURKUAZ — Canlı deniz mavisi / teal teması ─────────────────────
   turquoise: {
     ui: {
-      level1: "#071A22",
-      level2: "#0D2730",
-      level3: "#123642",
-      level4: "#1D4B57",
-      level5: "#2B6470",
+      level1: "#0C2430",  // ~10% lighter than #071A22
+      level2: "#13333F",  // ~10% lighter than #0D2730
+      level3: "#1A4554",  // ~10% lighter than #123642
+      level4: "#265C6A",  // ~10% lighter than #1D4B57
+      level5: "#357A88",  // ~10% lighter than #2B6470
     },
     text: {
       level1: "#F0FDFA",
       level2: "#CCFBF1",
-      level3: "#A5D7D0", // FIX: parlak Teal-200'dü (#99F6E4) — yardımcı metin için desatüre edildi (hiyerarşi düzeltildi)
-      level4: "#7AA8A2", // FIX: parlak Teal-300'dü (#5EEAD4) — alt metin satürasyonu ters artıyordu, mutelendirildi
-      level5: "#557E78", // FIX: accent (#2DD4BF) ile bire bir AYNIYDI — silik ipucu metni için mute teal-gri yapıldı
+      level3: "#A5D7D0",
+      level4: "#7AA8A2",
+      level5: "#557E78",
     },
     brand: {
       cyan: "#22D3EE",
@@ -407,7 +407,7 @@ export const Themes: Record<ThemeType, ThemePalette> = {
     },
     glass: "rgba(45, 212, 191, 0.07)",
     accent: "#2DD4BF",
-    secondaryAccent: "#0F766E",
+    secondaryAccent: "#14917F",  // slightly lighter than #0F766E
     error: "#F87171",
     success: "#34D399",
     warning: "#FBBF24",

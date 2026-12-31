@@ -57,7 +57,8 @@ class PrayerModernWidgetProvider : AppWidgetProvider() {
 
       views.setTextViewText(R.id.modernLocationText, locationName)
 
-      // Sağ Taraf Vakitleri
+      // Sağ Taraf Vakitleri (cuma günleri öğle satırı "Cuma")
+      views.setTextViewText(R.id.modernLabelDhuhr, PrayerTimeCalculator.labelFor("Dhuhr"))
       views.setTextViewText(R.id.modernTimeFajr, fajr)
       views.setTextViewText(R.id.modernTimeSunrise, sunrise)
       views.setTextViewText(R.id.modernTimeDhuhr, dhuhr)
@@ -82,20 +83,15 @@ class PrayerModernWidgetProvider : AppWidgetProvider() {
       views.setInt(R.id.modernLocationIcon, "setColorFilter", tSecondary)
 
       // Satırlar: sıradaki vakit accent + vurgulu zemin, diğerleri normal renk.
+      // Eşleşme etiket metniyle değil vakit anahtarıyla yapılır (etiket cuma
+      // günü "Cuma" olur).
       val rowIds = listOf(R.id.modernRowFajr, R.id.modernRowSunrise, R.id.modernRowDhuhr, R.id.modernRowAsr, R.id.modernRowMaghrib, R.id.modernRowIsha)
       val labelIds = listOf(R.id.modernLabelFajr, R.id.modernLabelSunrise, R.id.modernLabelDhuhr, R.id.modernLabelAsr, R.id.modernLabelMaghrib, R.id.modernLabelIsha)
       val iconIds = listOf(R.id.modernIconFajr, R.id.modernIconSunrise, R.id.modernIconDhuhr, R.id.modernIconAsr, R.id.modernIconMaghrib, R.id.modernIconIsha)
       val timeIds = listOf(R.id.modernTimeFajr, R.id.modernTimeSunrise, R.id.modernTimeDhuhr, R.id.modernTimeAsr, R.id.modernTimeMaghrib, R.id.modernTimeIsha)
-      val rowMatches = listOf(
-        nextLabel.contains("Sabah") || nextLabel.contains("İmsak"),
-        nextLabel.contains("Güneş"),
-        nextLabel.contains("Öğle"),
-        nextLabel.contains("İkindi"),
-        nextLabel.contains("Akşam"),
-        nextLabel.contains("Yatsı")
-      )
+      val nextIndex = PrayerTimeCalculator.ORDER.indexOf(prefs.getString("nextKey", null))
       for (i in rowIds.indices) {
-        if (rowMatches[i]) {
+        if (i == nextIndex) {
           views.setInt(rowIds[i], "setBackgroundResource", R.drawable.prayer_modern_row_highlight)
           views.tintBackground(rowIds[i], tSurface2)
           views.setTextColor(labelIds[i], tAccent)

@@ -23,6 +23,8 @@ export interface CustomThemeEntry {
 }
 
 interface CustomThemesContextValue {
+  /** Kayıtlı temalar depodan okunana kadar true. */
+  loading: boolean;
   customThemes: CustomThemeEntry[];
   pinnedKeys: string[];
   usageCount: Record<string, number>;
@@ -41,18 +43,30 @@ export const CustomThemesProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [customThemes, setCustomThemes] = useState<CustomThemeEntry[]>([]);
   const [pinnedKeys, setPinnedKeys] = useState<string[]>([]);
   const [usageCount, setUsageCount] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const [a, b, c] = await Promise.all([
-        AsyncStorage.getItem(STORAGE_CUSTOM),
-        AsyncStorage.getItem(STORAGE_PINNED),
-        AsyncStorage.getItem(STORAGE_USAGE),
-      ]);
-      if (a) setCustomThemes(JSON.parse(a));
-      if (b) setPinnedKeys(JSON.parse(b));
-      if (c) setUsageCount(JSON.parse(c));
-    })();
+      try {
+        const [a, b, c] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_CUSTOM),
+          AsyncStorage.getItem(STORAGE_PINNED),
+          AsyncStorage.getItem(STORAGE_USAGE),
+        ]);
+        const themes: unknown = a ? JSON.parse(a) : [];
+        const pinned: unknown = b ? JSON.parse(b) : [];
+        const usage: unknown = c ? JSON.parse(c) : {};
+        if (Array.isArray(themes)) setCustomThemes(themes);
+        if (Array.isArray(pinned)) setPinnedKeys(pinned);
+        if (usage && typeof usage === "object" && !Array.isArray(usage)) {
+          setUsageCount(usage as Record<string, number>);
+        }
+      } catch (error) {
+        console.error("Özel temalar yüklenemedi:", error);
+      } finally {
+        setLoading(false);
+      }
+    })().catch(() => undefined);
   }, []);
 
   const saveCustomTheme = useCallback(
@@ -132,21 +146,38 @@ export const CustomThemesProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return [...pinned, ...byUsage].slice(0, 3);
   }, [pinnedKeys, usageCount]);
 
+  // Sabit referans: aksi hâlde her render'da tüm tema tüketicileri yeniden çizilir.
+  const value = useMemo(
+    () => ({
+      loading,
+      customThemes,
+      pinnedKeys,
+      usageCount,
+      saveCustomTheme,
+      updateCustomTheme,
+      deleteCustomTheme,
+      togglePin,
+      recordUsage,
+      resolvePalette,
+      topThemeKeys,
+    }),
+    [
+      loading,
+      customThemes,
+      pinnedKeys,
+      usageCount,
+      saveCustomTheme,
+      updateCustomTheme,
+      deleteCustomTheme,
+      togglePin,
+      recordUsage,
+      resolvePalette,
+      topThemeKeys,
+    ],
+  );
+
   return (
-    <CustomThemesContext.Provider
-      value={{
-        customThemes,
-        pinnedKeys,
-        usageCount,
-        saveCustomTheme,
-        updateCustomTheme,
-        deleteCustomTheme,
-        togglePin,
-        recordUsage,
-        resolvePalette,
-        topThemeKeys,
-      }}
-    >
+    <CustomThemesContext.Provider value={value}>
       {children}
     </CustomThemesContext.Provider>
   );

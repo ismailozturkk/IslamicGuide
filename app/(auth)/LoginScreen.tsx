@@ -1,6 +1,7 @@
 import RamadanPattern from "@/components/RamadanPattern";
 import IconSymbol from "@/components/IconSymbol";
 import { supabase } from "@/database/supabase";
+import { authErrorMessage } from "@/utils/authErrors";
 import { useTheme } from "@/hooks/useTheme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Checkbox } from "expo-checkbox";
@@ -30,7 +31,6 @@ const LoginScreen = () => {
   const [loading, setLoading] = useState(false);
   const [rememberedAccount, setRememberedAccount] = useState<{
     email: string;
-    password: string;
     username?: string;
   } | null>(null);
 
@@ -44,20 +44,18 @@ const LoginScreen = () => {
         if (storedIsChecked === "true") {
           setChecked(true);
           const storedEmail = await AsyncStorage.getItem("remembered_email");
-          const storedPassword = await AsyncStorage.getItem(
-            "remembered_password",
-          );
           const storedUsername = await AsyncStorage.getItem(
             "remembered_username",
           );
 
+          // Eski sürümlerin düz metin sakladığı parolayı ilk fırsatta temizle.
+          await AsyncStorage.removeItem("remembered_password");
+
           if (storedEmail) setEmail(storedEmail);
-          if (storedPassword) setPassword(storedPassword);
           if (storedUsername) setUsername(storedUsername);
-          if (storedEmail && storedPassword) {
+          if (storedEmail) {
             setRememberedAccount({
               email: storedEmail,
-              password: storedPassword,
               username: storedUsername ?? undefined,
             });
           }
@@ -101,31 +99,17 @@ const LoginScreen = () => {
     });
   };
 
-  const handleRememberedLogin = async () => {
+  const handleRememberedLogin = () => {
     if (!rememberedAccount || loading) return;
 
     setChecked(true);
     setEmail(rememberedAccount.email);
-    setPassword(rememberedAccount.password);
+    setPassword("");
     setUsername(rememberedAccount.username ?? "");
-
-    setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: rememberedAccount.email,
-      password: rememberedAccount.password,
+    Toast.show({
+      type: "warning",
+      text1: "Güvenliğiniz için şifrenizi girin",
     });
-    setLoading(false);
-
-    if (error) {
-      Toast.show({
-        type: "error",
-        text1: "Kayıtlı hesapla giriş yapılamadı",
-        text2: error.message,
-      });
-      return;
-    }
-
-    completeLogin(data);
   };
 
   const handleLogin = async () => {
@@ -138,58 +122,43 @@ const LoginScreen = () => {
       return;
     }
 
-    if (isChecked && username.trim() === "") {
-      Toast.show({
-        type: "warning",
-        text1: "Lütfen kullanıcı adı giriniz.",
-      });
-      return;
-    }
-
     setLoading(true);
-    // 2. Giriş İşlemi
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      // If login fails, and remember me was checked, we might want to clear it
-      // or at least not save the current (failed) attempt.
-      Toast.show({
-        type: "error",
-        text1: error.message,
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
       });
-    } else {
-      // Login successful
+
+      if (error) throw error;
+
       if (isChecked) {
         try {
           await AsyncStorage.setItem("remember_me_checked", "true");
-          await AsyncStorage.setItem("remembered_email", email);
-          await AsyncStorage.setItem("remembered_password", password);
+          await AsyncStorage.setItem("remembered_email", normalizedEmail);
+          await AsyncStorage.removeItem("remembered_password");
           if (username.trim() !== "") {
-            await AsyncStorage.setItem("remembered_username", username);
+            await AsyncStorage.setItem("remembered_username", username.trim());
           } else {
-            await AsyncStorage.removeItem("remembered_username"); // Clear if it was previously saved but not provided now
+            await AsyncStorage.removeItem("remembered_username");
           }
           setRememberedAccount({
-            email,
-            password,
+            email: normalizedEmail,
             username: username.trim() || undefined,
           });
-        } catch (e) {
-          console.error("Failed to save remembered credentials:", e);
+        } catch (storageError) {
+          console.error("Hesap tercihi kaydedilemedi:", storageError);
         }
-      } else {
-        // If "Remember Me" is unchecked, clear any previously saved credentials
-        // This is already handled by handleCheckboxChange, but good to have a fallback here too.
-        // Or, more simply, just don't save if not checked.
-        // The handleCheckboxChange is more immediate for user feedback.
       }
 
       completeLogin(data);
+    } catch (error) {
+      Toast.show({
+        type: "error",
+        text1: authErrorMessage(error, "Giriş yapılamadı"),
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -287,7 +256,7 @@ const LoginScreen = () => {
               </View>
               <View style={styles.savedChipTextArea}>
                 <Text allowFontScaling={false} style={styles.savedChipLabel}>
-                  Kayıtlı hesap
+                  KAYITLI HESAP
                 </Text>
                 <Text
                   allowFontScaling={false}
@@ -299,7 +268,7 @@ const LoginScreen = () => {
               </View>
               <View style={styles.savedChipAction}>
                 <Text allowFontScaling={false} style={styles.savedChipActionText}>
-                  Giriş
+                  Seç
                 </Text>
                 <IconSymbol
                   family="Ionicons"
@@ -322,7 +291,7 @@ const LoginScreen = () => {
             {isChecked &&
               renderInput({
                 icon: "person-outline",
-                placeholder: "Kullanıcı adı",
+                placeholder: "Kullanıcı adı (opsiyonel)",
                 value: username,
                 onChangeText: setUsername,
                 textContentType: "username",
@@ -343,6 +312,16 @@ const LoginScreen = () => {
               secureTextEntry: true,
               textContentType: "password",
             })}
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => router.push("/(auth)/ForgotPaswordScreen")}
+              style={styles.forgotButton}
+            >
+              <Text allowFontScaling={false} style={styles.forgotText}>
+                Şifremi unuttum
+              </Text>
+            </TouchableOpacity>
 
             <TouchableOpacity
               activeOpacity={0.8}
@@ -484,7 +463,6 @@ const getStyles = (theme: any) =>
       color: theme.text.level5,
       fontSize: 10,
       fontWeight: "900",
-      textTransform: "uppercase",
       letterSpacing: 0.2,
     },
     savedChipName: {
@@ -559,6 +537,16 @@ const getStyles = (theme: any) =>
       alignItems: "center",
       gap: 8,
       paddingVertical: 2,
+    },
+    forgotButton: {
+      alignSelf: "flex-end",
+      marginTop: -4,
+      paddingVertical: 3,
+    },
+    forgotText: {
+      color: theme.accent,
+      fontSize: 12,
+      fontWeight: "800",
     },
     checkbox: {
       width: 20,

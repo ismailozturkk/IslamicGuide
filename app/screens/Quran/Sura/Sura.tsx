@@ -18,6 +18,7 @@ import diyanetData from "@/json/quran/translations/Diyanet_isleri.json";
 import elmaliliData from "@/json/quran/translations/Elmalili_Hamdi_Yazir.json";
 import saheehData from "@/json/quran/translations/Saheeh_International.json";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Clipboard from "expo-clipboard";
 import { router, useLocalSearchParams } from "expo-router";
 import React, {
   useCallback,
@@ -44,7 +45,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 const getOfflineSuraAyahs = (
   suraIdx: string,
   translId: string,
-): Array<{ _index: string; _text: string }> => {
+): { _index: string; _text: string }[] => {
   let src: any;
   if (translId === "offline.elmalili") src = elmaliliData;
   else if (translId === "offline.saheeh") src = saheehData;
@@ -53,6 +54,13 @@ const getOfflineSuraAyahs = (
   return (
     (src as any).quran.sura.find((s: any) => s._index === suraIdx)?.aya ?? []
   );
+};
+
+/** Çevrimiçi meallerin uygulamayla gelen karşılıkları */
+const LOCAL_TRANSLATIONS: Record<string, string> = {
+  "tr.diyanet": "offline.diyanet",
+  "en.sahih": "offline.saheeh",
+  "en.yusufali": "offline.yusufali",
 };
 
 interface AyahItem {
@@ -86,7 +94,7 @@ const normalizeSearchText = (value?: string | null) => {
     .replace(/ؤ/g, "و")
     .replace(/ة/g, "ه")
     .replace(/ı/g, "i")
-    .replace(/['’`´]/g, "")
+    .replace(/['’‘`´]/g, "")
     .replace(/[^\w\u0600-\u06ff]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -197,13 +205,13 @@ const Sura = () => {
     focusRequestId,
   } = useQuranAudioPlayer();
 
-  const [selectedLang, setSelectedLang] = useState("tr.diyanet");
-  const [selectedLangTransliteration, setSelectedLangTransliteration] =
-    useState("tr.transliteration");
+  const [selectedLang] = useState("tr.diyanet");
+  const [selectedLangTransliteration] = useState("tr.transliteration");
   const [expandedAyahs, setExpandedAyahs] = useState<string[]>([]);
   const [hiddenHifzAyahs, setHiddenHifzAyahs] = useState<string[]>([]);
   const [sajdahGuideVisible, setSajdahGuideVisible] = useState(false);
   const [aiAyah, setAiAyah] = useState<AyahInfo | null>(null);
+  const [copiedAyahId, setCopiedAyahId] = useState<string | null>(null);
 
   const toggleExpand = (id: string) => {
     setExpandedAyahs((prev) =>
@@ -229,25 +237,29 @@ const Sura = () => {
   );
 
   useEffect(() => {
+    let cancelled = false; // başka sureye geçilince eski yanıt yazılmasın
+    const { quranOfflineMode, quranTranslation } = settingsState;
+
+    /** Uygulamayla gelen meal; internet yokken de gösterilir. */
+    const withLocalTranslation = (): AyahItem[] => {
+      const localTranslations = new Map(
+        getOfflineSuraAyahs(String(index), LOCAL_TRANSLATIONS[quranTranslation] ?? quranTranslation).map(
+          (a) => [a._index, a._text],
+        ),
+      );
+      return (localSuraItem?.aya ?? []).map((aya) => ({
+        ...aya,
+        translation: localTranslations.get(String(aya.index)) ?? null,
+        transliteration: null,
+      }));
+    };
+
     const fetchTranslation = async () => {
       if (!localSuraItem) return;
 
-      const { quranOfflineMode, quranTranslation } = settingsState;
-
       // ── Çevrimdışı mod: yerel JSON'dan çek, API'ye gitme ──────────
       if (quranOfflineMode) {
-        const offlineAyahs = getOfflineSuraAyahs(
-          String(index),
-          quranTranslation,
-        );
-        const combinedAyahs = localSuraItem.aya.map((aya) => ({
-          ...aya,
-          translation:
-            offlineAyahs.find((a) => a._index === String(aya.index))?._text ??
-            null,
-          transliteration: null,
-        }));
-        setAyahs(combinedAyahs);
+        setAyahs(withLocalTranslation());
         setLoading(false);
         return;
       }
@@ -261,12 +273,13 @@ const Sura = () => {
       // 1. Cache kontrolü — varsa direkt kullan, API'ye gitme
       try {
         const cached = await AsyncStorage.getItem(cacheKey);
+        if (cancelled) return;
         if (cached) {
           setAyahs(JSON.parse(cached));
           setLoading(false);
           return;
         }
-      } catch (_) {}
+      } catch {}
 
       // 2. Cache yok → API'den çek
       const controller = new AbortController();
@@ -299,7 +312,7 @@ const Sura = () => {
           transliteration: transliterations[i]?.text || null,
         }));
 
-        setAyahs(combinedAyahs);
+        if (!cancelled) setAyahs(combinedAyahs);
 
         // 3. Başarılı çekim → cache'e yaz (hata olursa sessizce geç)
         AsyncStorage.setItem(cacheKey, JSON.stringify(combinedAyahs)).catch(
@@ -310,18 +323,24 @@ const Sura = () => {
           "Timeout veya Hata! Yerel veriye dönülüyor:",
           error instanceof Error ? error.message : String(error),
         );
-        setAyahs(localSuraItem.aya);
+        if (!cancelled) setAyahs(withLocalTranslation());
       } finally {
-        setLoading(false);
+        clearTimeout(timeoutId);
+        if (!cancelled) setLoading(false);
       }
     };
 
     fetchTranslation();
+    return () => {
+      cancelled = true;
+    };
   }, [
     index,
     selectedLang,
     settingsState.quranOfflineMode,
     settingsState.quranTranslation,
+    selectedLangTransliteration,
+    localSuraItem,
   ]);
 
   useEffect(() => {
@@ -570,11 +589,30 @@ const Sura = () => {
     });
   };
 
+  const handleCopyAyah = async (ayahItem: AyahItem) => {
+    const ayahIndex = String(ayahItem.index);
+    const reference = `${suraName} Suresi, ${ayahIndex}. Ayet`;
+    const parts = [
+      reference,
+      ayahItem.text,
+      ayahItem.transliteration ? `Okunuş: ${ayahItem.transliteration}` : "",
+      ayahItem.translation ? `Meal: ${ayahItem.translation}` : "",
+    ].filter(Boolean);
+
+    try {
+      await Clipboard.setStringAsync(parts.join("\n"));
+      setCopiedAyahId(ayahIndex);
+      setTimeout(() => setCopiedAyahId(null), 1800);
+    } catch (error) {
+      console.error("Ayet kopyalama hatası:", error);
+    }
+  };
+
   const goToNextSura = async () => {
     if (!nextSuraItem) return;
 
     setSearchQuery("");
-    router.push({
+    router.replace({
       pathname: "/screens/Quran/Sura/Sura",
       params: { index: String(nextSuraItem.index) },
     });
@@ -916,6 +954,7 @@ const Sura = () => {
             isCurrentTranslationAyah && audioStatus === "paused";
           const hasTranslation = Boolean(item.translation?.trim());
           const shouldConcealAyah = hiddenHifzAyahs.includes(itemIndexStr);
+          const isCopiedAyah = copiedAyahId === itemIndexStr;
 
           const ItemWrapper =
             settingsState.suraMealDisplay === "tap" ? TouchableOpacity : View;
@@ -1046,6 +1085,20 @@ const Sura = () => {
                         name={isFav ? "heart" : "heart-outline"}
                         size={22}
                         color={isFav ? theme.error : theme.text.level4}
+                      />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={(event) => {
+                        event.stopPropagation?.();
+                        handleCopyAyah(item);
+                      }}
+                    >
+                      <IconSymbol
+                        family="Ionicons"
+                        name={isCopiedAyah ? "checkmark" : "copy-outline"}
+                        size={21}
+                        color={isCopiedAyah ? theme.success : theme.text.level4}
                       />
                     </TouchableOpacity>
 
@@ -1331,7 +1384,7 @@ const Sura = () => {
       />
       <QuranScrollJumpButtons
         canScrollToTop={scrollJumpState.canScrollToTop}
-        canScrollToBottom={false}
+        canScrollToBottom={scrollJumpState.canScrollToBottom}
         onScrollToTop={scrollToTop}
         onScrollToBottom={scrollToBottom}
       />

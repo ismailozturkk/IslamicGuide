@@ -1,10 +1,12 @@
 import IconSymbol from "@/components/IconSymbol";
 import { useTheme } from "@/hooks/useTheme";
+import { toDateKey } from "@/utils/dateKey";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
+  AppState,
   Dimensions,
   PanResponder,
   StyleSheet,
@@ -42,23 +44,65 @@ interface TesbihHistory {
   [date: string]: { [tesbihId: number]: number };
 }
 
-export const saveDhikrCount = async (tesbihId: number, count: number) => {
-  if (count <= 0) return;
-  try {
-    const today = new Date().toISOString().split("T")[0];
-    const stored = await AsyncStorage.getItem(TESBIH_HISTORY_KEY);
-    const history: TesbihHistory = stored ? JSON.parse(stored) : {};
-    if (!history[today]) history[today] = {};
-    history[today][tesbihId] = (history[today][tesbihId] || 0) + count;
-    await AsyncStorage.setItem(TESBIH_HISTORY_KEY, JSON.stringify(history));
-  } catch (e) {
-    console.error("Tesbih kaydı yapılamadı:", e);
-  }
+// Art arda gelen kayıtların birbirini ezmemesi için yazmalar sıraya girer.
+let dhikrWriteQueue: Promise<void> = Promise.resolve();
+
+export const saveDhikrCount = (tesbihId: number, count: number): Promise<void> => {
+  if (count <= 0) return Promise.resolve();
+  const today = toDateKey();
+  dhikrWriteQueue = dhikrWriteQueue.then(async () => {
+    try {
+      const stored = await AsyncStorage.getItem(TESBIH_HISTORY_KEY);
+      const history: TesbihHistory = stored ? JSON.parse(stored) : {};
+      if (!history[today]) history[today] = {};
+      history[today][tesbihId] = (history[today][tesbihId] || 0) + count;
+      await AsyncStorage.setItem(TESBIH_HISTORY_KEY, JSON.stringify(history));
+    } catch (e) {
+      console.error("Tesbih kaydı yapılamadı:", e);
+    }
+  });
+  return dhikrWriteQueue;
 };
+
+/**
+ * Sayımı geçmişe yazar. Tur bitince, sıfırlayınca, zikir değişince, ekrandan
+ * çıkınca VE uygulama arka plana geçince çağrılır; yalnızca henüz yazılmamış
+ * kısmı ekler. Böylece uygulama son uygulamalardan silinse de sayım kaybolmaz.
+ */
+export function useDhikrRecorder(
+  countRef: React.RefObject<number>,
+  tesbihIdRef: React.RefObject<number>,
+) {
+  const savedRef = useRef(0);
+
+  const flush = useCallback(() => {
+    saveDhikrCount(tesbihIdRef.current, countRef.current - savedRef.current);
+    savedRef.current = countRef.current;
+  }, [countRef, tesbihIdRef]);
+
+  /** Kalanı yazar ve sayacı sıfırlar. */
+  const flushAndReset = useCallback(() => {
+    flush();
+    countRef.current = 0;
+    savedRef.current = 0;
+  }, [countRef, flush]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (next) => {
+      if (next !== "active") flush();
+    });
+    return () => {
+      subscription.remove();
+      flush();
+    };
+  }, [flush]);
+
+  return { flush, flushAndReset };
+}
 
 export const getTodayTesbihTotal = async (): Promise<number> => {
   try {
-    const today = new Date().toISOString().split("T")[0];
+    const today = toDateKey();
     const stored = await AsyncStorage.getItem(TESBIH_HISTORY_KEY);
     if (!stored) return 0;
     const history: TesbihHistory = JSON.parse(stored);
@@ -126,10 +170,8 @@ export default function TesbihScreen({
   const beadsCountedInGesture = useRef(0);
   const countRef = useRef(count);
   const isDoneRef = useRef(isDone);
-
-  useEffect(() => {
-    countRef.current = count;
-  }, [count]);
+  const previousSelectedIdRef = useRef(selectedId);
+  const { flush, flushAndReset } = useDhikrRecorder(countRef, previousSelectedIdRef);
 
   useEffect(() => {
     isDoneRef.current = isDone;
@@ -211,7 +253,7 @@ export default function TesbihScreen({
 
     // Tur tamamlandıysa kaydet
     if (!isFreeMode && next >= limit) {
-      saveDhikrCount(selectedId, next);
+      flush();
       setRoundCount((r) => r + 1);
 
       // Tamamlanma animasyonu
@@ -227,7 +269,7 @@ export default function TesbihScreen({
     hapticEnabled,
     isFreeMode,
     limit,
-    selectedId,
+    flush,
     beadScales,
     beadOpacities,
     glowAnim,
@@ -236,11 +278,8 @@ export default function TesbihScreen({
 
   // ─── Sıfırlama ────────────────────────────────────────
   const handleReset = useCallback(() => {
-    if (count > 0 && (isFreeMode || !isDone)) {
-      saveDhikrCount(selectedId, count);
-    }
+    flushAndReset();
     setCount(0);
-    countRef.current = 0;
     isDoneRef.current = false;
     setRoundCount(0);
     translateX.setValue(0);
@@ -253,19 +292,19 @@ export default function TesbihScreen({
     if (hapticEnabled) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     }
-  }, [count, selectedId, hapticEnabled, isFreeMode, isDone, translateX, beadScales, beadOpacities]);
+  }, [flushAndReset, hapticEnabled, translateX, beadScales, beadOpacities]);
 
   // ─── Yeni tur (tamamlanmışsa) ─────────────────────────
   const handleNewRound = useCallback(() => {
+    flushAndReset();
     setCount(0);
-    countRef.current = 0;
     isDoneRef.current = false;
     translateX.setValue(0);
     beadsCountedInGesture.current = 0;
     doneAnim.setValue(0);
     beadScales.forEach((s) => s.setValue(1));
     beadOpacities.forEach((o) => o.setValue(1));
-  }, [translateX, doneAnim, beadScales, beadOpacities]);
+  }, [flushAndReset, translateX, doneAnim, beadScales, beadOpacities]);
 
   // ─── Ref for increment (PanResponder closure) ─────────
   const incrementRef = useRef(incrementCount);
@@ -356,11 +395,11 @@ export default function TesbihScreen({
 
   // ─── selectedId değişince sıfırla ─────────────────────
   useEffect(() => {
-    if (count > 0) {
-      saveDhikrCount(selectedId, count);
-    }
+    const previousSelectedId = previousSelectedIdRef.current;
+    if (previousSelectedId === selectedId) return;
+
+    flushAndReset(); // önceki zikre yazar; kimlik aşağıda güncellenir
     setCount(0);
-    countRef.current = 0;
     isDoneRef.current = false;
     setRoundCount(0);
     translateX.setValue(0);
@@ -368,7 +407,8 @@ export default function TesbihScreen({
     doneAnim.setValue(0);
     beadScales.forEach((s) => s.setValue(1));
     beadOpacities.forEach((o) => o.setValue(1));
-  }, [selectedId]);
+    previousSelectedIdRef.current = selectedId;
+  }, [selectedId, flushAndReset, translateX, doneAnim, beadScales, beadOpacities]);
 
   // ─── Boncuk render ─────────────────────────────────────
   const renderBeads = () => {

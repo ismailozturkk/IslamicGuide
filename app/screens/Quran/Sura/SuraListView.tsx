@@ -4,6 +4,7 @@ import RamadanPattern from "@/components/RamadanPattern";
 import { useQuran } from "@/context/QuranContext";
 import { useUserContent } from "@/context/UserContentContext";
 import { useTheme } from "@/hooks/useTheme";
+import { normalizeSearch } from "@/utils/searchText";
 import quran from "@/json/quran/core/Quran.json";
 import quranInfo from "@/json/quran/core/QuranInfo.json";
 import { router } from "expo-router";
@@ -44,26 +45,17 @@ const SuraListView = () => {
     arabicName: suraMap[infoItem.index] || "",
   }));
 
-  const normalizeText = (text: string) => {
-    if (!text) return "";
-    return text
-      .toLocaleLowerCase("tr-TR")
-      .replace(/â/g, "a")
-      .replace(/î/g, "i")
-      .replace(/û/g, "u");
-  };
-
   const filteredData = mergedData.filter((item) => {
     if (!searchQuery) return true;
-    const query = normalizeText(searchQuery);
+    const query = normalizeSearch(searchQuery);
 
     return (
       item.index.toString().includes(query) ||
-      normalizeText(item.turkishName).includes(query) ||
-      item.arabicName.includes(query) ||
-      normalizeText(item.meaning).includes(query) ||
+      normalizeSearch(item.turkishName).includes(query) ||
+      normalizeSearch(item.arabicName).includes(query) ||
+      normalizeSearch(item.meaning).includes(query) ||
       (item.description?.tr
-        ? normalizeText(item.description.tr).includes(query)
+        ? normalizeSearch(item.description.tr).includes(query)
         : false)
     );
   });
@@ -421,7 +413,7 @@ const SuraListView = () => {
                       }}
                     >
                       {suraCountList.find(
-                        (s) => s.suraIndex === (index + 1).toString(),
+                        (s) => s.suraIndex === String(item.index),
                       )?.count || 0}
                     </Text>
                     <IconSymbol
